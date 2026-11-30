@@ -23,7 +23,7 @@ export function BackCta() {
       style={{
         position: "fixed",
         top: 68,
-        left: 28,
+        left: 32,
         zIndex: 190,
         background: "rgba(255,255,255,0.72)",
         backdropFilter: "blur(12px) saturate(160%)",
@@ -38,7 +38,6 @@ export function BackCta() {
         color: "#0d0d0d",
         cursor: "pointer",
         lineHeight: 1,
-        boxShadow: "0 1px 6px rgba(0,0,0,0.08)",
         transition: "background 0.15s, transform 0.15s",
       }}
       onMouseEnter={e => {
