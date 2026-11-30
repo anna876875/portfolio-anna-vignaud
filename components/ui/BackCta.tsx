@@ -23,7 +23,7 @@ export function BackCta() {
       style={{
         position: "fixed",
         top: 68,
-        left: 32,
+        left: "max(32px, calc(50% - 580px))",
         zIndex: 190,
         background: "rgba(255,255,255,0.72)",
         backdropFilter: "blur(12px) saturate(160%)",
