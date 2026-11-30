@@ -1134,7 +1134,7 @@ export default function RibbonPage() {
   /* slide-out → navigate */
   useEffect(() => {
     if (!slideOut || !pendingRouteRef.current) return;
-    const timer = setTimeout(() => router.push(pendingRouteRef.current!), 460);
+    const timer = setTimeout(() => router.push(pendingRouteRef.current!), 440);
     return () => clearTimeout(timer);
   }, [slideOut, router]);
 
@@ -1307,7 +1307,7 @@ export default function RibbonPage() {
   }, [showWork, showAbout, tileDlg]);
 
   function navigateTo(href: string) {
-    setNavDir("right");
+    setNavDir("zoom-in");
     pendingRouteRef.current = href;
     setSlideOut(true);
   }
@@ -1334,9 +1334,12 @@ export default function RibbonPage() {
         background: "radial-gradient(ellipse at 50% 46%,#fbfbfc 25%,#f1f2f5 65%,#e6e8ec 100%)",
         userSelect: "none",
         touchAction: "none",
-        transform: slideOut ? "translateX(-100vw)" : "translateX(0)",
-        transition: slideOut ? "transform 0.5s cubic-bezier(0.76,0,0.24,1)" : "none",
-        willChange: "transform",
+        transform: slideOut ? "scale(5)" : "scale(1)",
+        opacity: slideOut ? 0 : 1,
+        transition: slideOut
+          ? "transform 0.52s cubic-bezier(0.3,0,0.8,1), opacity 0.32s ease-in 0.1s"
+          : "none",
+        willChange: "transform, opacity",
       }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

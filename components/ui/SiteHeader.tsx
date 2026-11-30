@@ -1,7 +1,7 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
-import { setNavDir } from "@/components/ui/navDir";
+import { setNavDir, type NavType } from "@/components/ui/navDir";
 
 const EMAIL = "vignaudanna87520@gmail.com";
 
@@ -18,8 +18,8 @@ export function SiteHeader() {
   const router = useRouter();
   const isHome = pathname === "/";
 
-  function go(href: string, dir: "right" | "left" = "right") {
-    setNavDir(dir);
+  function go(href: string, type: NavType = "right") {
+    setNavDir(type);
     router.push(href);
   }
 
@@ -43,7 +43,7 @@ export function SiteHeader() {
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         {!isHome && (
           <button
-            onClick={() => go("/", "left")}
+            onClick={() => go("/", "zoom-out")}
             style={{
               background: "none", border: "none", cursor: "pointer",
               fontFamily: "'Cabinet Grotesk', sans-serif", fontWeight: 700,
@@ -55,7 +55,7 @@ export function SiteHeader() {
           </button>
         )}
         <button
-          onClick={() => go("/", isHome ? "right" : "left")}
+          onClick={() => go("/", isHome ? "right" : "zoom-out")}
           style={{
             background: "none", border: "none", cursor: "pointer",
             fontFamily: "'Clash Display', sans-serif", fontWeight: 700,
