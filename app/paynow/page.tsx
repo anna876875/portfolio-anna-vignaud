@@ -15,6 +15,7 @@ const MONO = "var(--font-mono)";
 const VIO  = "#A259FF";
 const FGRN = "#A8D400";
 const SP   = [0.22, 1, 0.36, 1] as const;
+const CAVEAT = "'Caveat', cursive";
 
 /* ── MacOS window frame ─────────────────────────────────────────────────── */
 function MacOSFrame({ children, url = "app.paynow.fr" }: { children: React.ReactNode; url?: string }) {
@@ -47,30 +48,215 @@ function MacOSFrame({ children, url = "app.paynow.fr" }: { children: React.React
   );
 }
 
-/* ── Decisions content ──────────────────────────────────────────────────── */
-const DECISIONS = [
-  {
-    num: "01", type: "UX / UI",
-    title: "Dashboard first — pas la liste de transactions",
-    chosen: "Dashboard KPI au-dessus de la ligne de flottaison : taux d'acceptation, volume et panier moyen visibles sans scroll.",
-    rejected: "Page de liste transactions comme écran d'accueil (interface v1).",
-    reason: "3 entretiens sur 4 : les commerçants ouvraient le back-office pour « vérifier que tout va bien », pas chercher une transaction précise. L'écran d'accueil devait répondre à ce job-to-be-done.",
-  },
-  {
-    num: "02", type: "Vibe Coding",
-    title: "Prototype React pour valider les filtres — pas un Figma statique",
-    chosen: "Prototype codé avec Cursor : états vides, filtres multi-critères et comportements de chargement testables en temps réel.",
-    rejected: "Maquettes Figma avec états simulés à la main et liens de proto manuels.",
-    reason: "Les devs avaient besoin de voir les comportements réels des filtres, pas des screenshots. 2 jours de code ont remplacé 2 semaines de spec Figma.",
-  },
-  {
-    num: "03", type: "Renoncement",
-    title: "Analytiques avancées coupées pour tenir le délai",
-    chosen: "Dashboard J-30, KPIs agrégés — couvre [XX]% des décisions opérationnelles quotidiennes.",
-    rejected: "Cohortes, entonnoirs de conversion, export CSV enrichi, drill-down par canal.",
-    reason: "[XX]% des sessions s'arrêtaient au dashboard. Tenir le délai de 6 mois valait plus qu'une feature utilisée par [XX]% des comptes.",
-  },
-];
+/* ═══════════════════════════════════════════════════════════════════════════
+   FIGJAM BOARD COMPONENTS
+═══════════════════════════════════════════════════════════════════════════ */
+
+function PostIt({
+  x, y, w = 300, h = 160, color, rotate = 0, label, labelColor, fontSize = 15, children,
+}: {
+  x: number; y: number; w?: number; h?: number; color: string;
+  rotate?: number; label?: string; labelColor?: string; fontSize?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div style={{
+      position: "absolute", left: x, top: y, width: w, height: h,
+      background: color,
+      borderRadius: 2,
+      padding: "14px 15px 14px",
+      transform: `rotate(${rotate}deg)`,
+      boxShadow: "3px 5px 14px rgba(0,0,0,0.13), 0 1px 3px rgba(0,0,0,0.07)",
+      fontFamily: CAVEAT,
+      fontSize,
+      lineHeight: 1.5,
+      color: "#2a2420",
+      boxSizing: "border-box",
+      overflow: "hidden",
+    }}>
+      {label && (
+        <div style={{
+          fontSize: 11, fontWeight: 700, letterSpacing: "0.09em",
+          textTransform: "uppercase", color: labelColor ?? "rgba(0,0,0,0.38)",
+          marginBottom: 7, fontFamily: MONO,
+        }}>
+          {label}
+        </div>
+      )}
+      {children}
+    </div>
+  );
+}
+
+function ImageFrame({
+  x, y, w = 400, h = 230, label, rotate = 0,
+}: {
+  x: number; y: number; w?: number; h?: number; label: string; rotate?: number;
+}) {
+  return (
+    <div style={{
+      position: "absolute", left: x, top: y, width: w, height: h,
+      background: "rgba(255,255,255,0.72)",
+      border: "2px dashed rgba(162,89,255,0.35)",
+      borderRadius: 6,
+      transform: `rotate(${rotate}deg)`,
+      display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center",
+      gap: 10,
+      backdropFilter: "blur(4px)",
+    }}>
+      <div style={{
+        position: "absolute", top: -13, left: 14,
+        background: VIO, color: "white", fontSize: 10, fontWeight: 700,
+        padding: "2px 11px", borderRadius: 20, fontFamily: MONO,
+        letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap",
+      }}>
+        {label}
+      </div>
+      <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+        <rect x="1" y="1" width="36" height="36" rx="4" stroke="#C8C4BE" strokeWidth="1.5" strokeDasharray="4 3" />
+        <circle cx="13" cy="14" r="4" stroke="#C8C4BE" strokeWidth="1.5" />
+        <path d="M4 28l8-8 6 6 5-5 11 10" stroke="#C8C4BE" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span style={{ fontFamily: CAVEAT, fontSize: 14, color: "#A8A4A0", letterSpacing: "0.01em" }}>
+        glisser screenshot ici
+      </span>
+    </div>
+  );
+}
+
+function BoardLabel({
+  x, y, rotate = 0, children,
+}: {
+  x: number; y: number; rotate?: number; children: React.ReactNode;
+}) {
+  return (
+    <div style={{
+      position: "absolute", left: x, top: y,
+      fontFamily: CAVEAT, fontSize: 20, fontWeight: 700,
+      color: "rgba(0,0,0,0.3)", transform: `rotate(${rotate}deg)`,
+      letterSpacing: "0.01em", whiteSpace: "nowrap",
+      userSelect: "none",
+    }}>
+      {children}
+    </div>
+  );
+}
+
+/* Handwritten SVG arrows */
+function BoardArrows() {
+  const stroke = "#7A6F68";
+  const sw = 2.2;
+
+  /* Arrowhead helper */
+  function head(x2: number, y2: number, angle: number) {
+    const len = 11;
+    const a1 = angle + 2.6;
+    const a2 = angle - 2.6;
+    return (
+      <g>
+        <line x1={x2} y1={y2} x2={x2 + len * Math.cos(a1)} y2={y2 + len * Math.sin(a1)}
+          stroke={stroke} strokeWidth={sw} strokeLinecap="round" />
+        <line x1={x2} y1={y2} x2={x2 + len * Math.cos(a2)} y2={y2 + len * Math.sin(a2)}
+          stroke={stroke} strokeWidth={sw} strokeLinecap="round" />
+      </g>
+    );
+  }
+
+  return (
+    <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", overflow: "visible" }}>
+      {/* ImageFrame V1 → PostIt "La tension" */}
+      <path d="M 382 142 C 408 142 418 118 430 110" stroke={stroke} strokeWidth={sw} fill="none" strokeLinecap="round" />
+      {head(430, 110, Math.atan2(110 - 142, 430 - 382) + 0.3)}
+
+      {/* PostIt "La tension" → PostIt "L'insight" */}
+      <path d="M 752 128 C 772 118 782 138 793 142" stroke={stroke} strokeWidth={sw} fill="none" strokeLinecap="round" />
+      {head(793, 142, Math.atan2(142 - 118, 793 - 752) - 0.1)}
+
+      {/* ImageFrame "Résultats" → metric cluster */}
+      <path d="M 342 745 C 362 745 368 710 378 700" stroke={stroke} strokeWidth={sw} fill="none" strokeLinecap="round" />
+      {head(378, 700, Math.atan2(700 - 745, 378 - 342) + 0.4)}
+
+      {/* metric cluster → retro post-it */}
+      <path d="M 762 760 C 775 760 782 752 790 752" stroke={stroke} strokeWidth={sw} fill="none" strokeLinecap="round" />
+      {head(790, 752, Math.atan2(752 - 760, 790 - 762))}
+
+      {/* D1 → D2 light connector */}
+      <path d="M 352 448 C 372 440 380 452 393 455" stroke={stroke} strokeWidth={1.4} strokeDasharray="5 4" fill="none" strokeLinecap="round" strokeOpacity={0.6} />
+
+      {/* D2 → D3 light connector */}
+      <path d="M 746 456 C 766 448 772 450 783 453" stroke={stroke} strokeWidth={1.4} strokeDasharray="5 4" fill="none" strokeLinecap="round" strokeOpacity={0.6} />
+    </svg>
+  );
+}
+
+/* Zone separator line */
+function ZoneLine({ y }: { y: number }) {
+  return (
+    <div style={{
+      position: "absolute", left: 0, top: y, width: "100%",
+      height: 1, background: "rgba(0,0,0,0.07)",
+      backgroundImage: "repeating-linear-gradient(to right, rgba(0,0,0,0.12) 0, rgba(0,0,0,0.12) 8px, transparent 8px, transparent 18px)",
+    }} />
+  );
+}
+
+function FigJamBoard() {
+  return (
+    <div style={{ position: "relative", width: 1160, height: 940 }}>
+      <BoardArrows />
+
+      {/* ── ZONE 1 : CONTEXTE ──────────────────────────── */}
+      <BoardLabel x={4} y={6} rotate={-1}>Contexte & impasse business —</BoardLabel>
+      <ImageFrame x={4} y={34} w={376} h={226} label="Interface v1 · avant refonte" rotate={-0.5} />
+      <PostIt x={432} y={22} w={316} h={178} color="#FFE566" rotate={1} label="La tension" labelColor="#A07A00">
+        PayNow perdait des marchés face à Stripe et Adyen. Moderniser = risquer de casser les workflows des commerçants qui connaissaient l&apos;ancienne interface par cœur.
+      </PostIt>
+      <PostIt x={792} y={50} w={324} h={170} color="#B8F0A3" rotate={-2} label="L'insight ✓" labelColor="#2E6B1A">
+        [XX]% des tickets support = actions faisables en autonomie. La friction venait du vocabulaire, pas des features. « Merchant entity name » → personne ne comprenait.
+      </PostIt>
+
+      <ZoneLine y={286} />
+
+      {/* ── ZONE 2 : DÉCISIONS ─────────────────────────── */}
+      <BoardLabel x={4} y={302} rotate={0.8}>3 décisions design & trade-offs —</BoardLabel>
+      <PostIt x={4} y={334} w={350} h={204} color="#D8B4FE" rotate={-1.5} label="01 — UX / UI" labelColor="#6B1FCC">
+        Dashboard first, pas la liste transactions.{"\n\n"}✓ KPIs above-the-fold : taux d&apos;acceptation, volume, panier moyen.{"\n\n"}3/4 commerçants ouvraient le back-office pour « vérifier que tout va bien ».
+      </PostIt>
+      <PostIt x={398} y={350} w={350} h={190} color="#FFE566" rotate={2} label="02 — Vibe Coding" labelColor="#A07A00">
+        Prototype React (Cursor) &gt; Figma statique.{"\n\n"}✓ États vides + filtres multi-critères testables en live.{"\n\n"}2 jours de code = 2 semaines de spec économisées.
+      </PostIt>
+      <PostIt x={792} y={336} w={350} h={190} color="#FBB8D4" rotate={-1} label="03 — Renoncement" labelColor="#8C1A45">
+        Analytiques avancées coupées pour tenir le délai.{"\n\n"}✓ Dashboard J-30 suffisant pour [XX]% des décisions op.{"\n\n"}[XX]% des sessions = dashboard seulement.
+      </PostIt>
+
+      <ZoneLine y={576} />
+
+      {/* ── ZONE 3 : IMPACT ────────────────────────────── */}
+      <BoardLabel x={4} y={592} rotate={-0.8}>Impact & livraison —</BoardLabel>
+      <ImageFrame x={4} y={622} w={336} h={200} label="Résultats tests SUS" />
+
+      {/* Metric post-its cluster */}
+      <PostIt x={380} y={630} w={184} h={96} color="#B3E5FC" rotate={2} fontSize={16}>
+        SUS Score{"\n"}51 → <strong>84</strong>  (+33 pts)
+      </PostIt>
+      <PostIt x={578} y={632} w={184} h={96} color="#B8F0A3" rotate={-1} fontSize={16}>
+        Complétion tâche{"\n"}[XX]% → <strong>[XX]%</strong>
+      </PostIt>
+      <PostIt x={380} y={742} w={184} h={96} color="#FFDCA8" rotate={-2} fontSize={16}>
+        Temps / transac.{"\n"}[X]min → <strong>[X]min</strong>
+      </PostIt>
+      <PostIt x={578} y={748} w={184} h={96} color="#FFE566" rotate={1.5} fontSize={16}>
+        Tickets évitables{"\n"}−<strong>[XX]%</strong>
+      </PostIt>
+
+      {/* Retro */}
+      <PostIt x={792} y={622} w={344} h={224} color="#FFDCA8" rotate={1} label="Rétrospective →" labelColor="#7A4000">
+        J&apos;aurais embarqué des power users dès la phase recherche, pas uniquement en test.{"\n\n"}Les sessions finales ont révélé des raccourcis clavier attendus que je n&apos;avais pas mappés — un angle mort qu&apos;un entretien amont aurait corrigé en 20 min.
+      </PostIt>
+    </div>
+  );
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    PAGE
@@ -78,6 +264,9 @@ const DECISIONS = [
 export default function PayNowCaseStudy() {
   return (
     <div style={{ background: BG, color: INK, colorScheme: "light" }}>
+      <style suppressHydrationWarning>{`
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap');
+      `}</style>
       <div style={{ paddingTop: 56 }}>
 
         {/* ── A. HERO ───────────────────────────────────────────────── */}
@@ -85,8 +274,6 @@ export default function PayNowCaseStudy() {
           position: "relative", isolation: "isolate", overflow: "hidden", background: BG }}>
           <div style={{ maxWidth: 1160, margin: "0 auto" }}>
             <div className="cs-hero-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 64, alignItems: "flex-start" }}>
-
-              {/* Text col */}
               <div>
                 {C.hero.showBadge && (
                   <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
@@ -123,8 +310,6 @@ export default function PayNowCaseStudy() {
                   ))}
                 </motion.div>
               </div>
-
-              {/* Mockup col */}
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5, duration: 0.7, ease: SP }}>
                 <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.35, ease: SP }}
@@ -171,7 +356,6 @@ export default function PayNowCaseStudy() {
                   </MacOSFrame>
                 </motion.div>
               </motion.div>
-
             </div>
           </div>
         </section>
@@ -196,151 +380,18 @@ export default function PayNowCaseStudy() {
           </div>
         </section>
 
-        {/* ── B. CONTEXTE & IMPASSE BUSINESS ───────────────────────── */}
-        <section style={{ padding: "var(--sp-20) var(--sp-8)", borderBottom: `1px solid ${BORD}`, background: SURF }}>
-          <div style={{ maxWidth: 1160, margin: "0 auto" }}>
+        {/* ── FIGJAM BOARD ──────────────────────────────────────────── */}
+        <section style={{
+          borderBottom: `1px solid ${BORD}`,
+          background: "#F0EDE7",
+          backgroundImage: "radial-gradient(circle, #C6C2BB 1px, transparent 1px)",
+          backgroundSize: "26px 26px",
+          overflowX: "auto",
+          padding: "40px 0 60px",
+        }}>
+          <div style={{ minWidth: 1160, padding: "0 var(--sp-8)" }}>
             <Reveal>
-              <p className="hig-caption2" style={{ fontWeight: 700, color: VIO, letterSpacing: "0.14em",
-                textTransform: "uppercase", fontFamily: MONO, marginBottom: "var(--sp-8)" }}>
-                Contexte &amp; impasse business
-              </p>
-              <div className="cs-context-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--sp-12)" }}>
-                <div>
-                  <h2 style={{ fontSize: "clamp(20px,2.4vw,28px)", fontWeight: 500,
-                    letterSpacing: "-0.015em", color: INK, lineHeight: 1.3, margin: "0 0 var(--sp-4)" }}>
-                    La tension business
-                  </h2>
-                  <p className="hig-body" style={{ color: INK2, lineHeight: 1.75, margin: 0 }}>
-                    PayNow perdait des marchés face à Stripe et Adyen. L&apos;enjeu n&apos;était pas uniquement esthétique : moderniser signifiait casser des habitudes ancrées chez des commerçants qui connaissaient l&apos;ancienne interface par cœur. Chaque changement de navigation était un risque de perdre des utilisateurs existants.
-                  </p>
-                </div>
-                <div>
-                  <h2 style={{ fontSize: "clamp(20px,2.4vw,28px)", fontWeight: 500,
-                    letterSpacing: "-0.015em", color: INK, lineHeight: 1.3, margin: "0 0 var(--sp-4)" }}>
-                    L&apos;insight qui a changé la direction
-                  </h2>
-                  <p className="hig-body" style={{ color: INK2, lineHeight: 1.75, margin: 0 }}>
-                    [XX]% des tickets support concernaient des actions faisables en autonomie. La friction ne venait pas d&apos;un manque de fonctionnalités — elle venait du vocabulaire. Personne ne comprenait &laquo;&nbsp;Merchant entity name&nbsp;&raquo;. Rebaptiser en &laquo;&nbsp;Raison sociale&nbsp;&raquo; a réduit les appels sur ce seul champ de [XX]%.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* ── C. 3 DÉCISIONS & TRADE-OFFS ──────────────────────────── */}
-        <section style={{ padding: "var(--sp-20) var(--sp-8)", borderBottom: `1px solid ${BORD}`, background: BG }}>
-          <div style={{ maxWidth: 1160, margin: "0 auto" }}>
-            <Reveal>
-              <p className="hig-caption2" style={{ fontWeight: 700, color: VIO, letterSpacing: "0.14em",
-                textTransform: "uppercase", fontFamily: MONO, marginBottom: "var(--sp-3)" }}>
-                Décisions design &amp; trade-offs
-              </p>
-              <h2 style={{ fontSize: "clamp(28px,4vw,48px)", fontWeight: 300,
-                letterSpacing: "-0.02em", color: INK, lineHeight: 1.1, margin: "0 0 var(--sp-10)" }}>
-                3 choix qui ont défini le produit.
-              </h2>
-            </Reveal>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "var(--sp-4)" }}>
-              {DECISIONS.map((d, i) => (
-                <Reveal key={d.num} delay={i * 60}>
-                  <motion.div className="mat-regular" whileHover={{ y: -2 }}
-                    transition={{ duration: 0.2, ease: SP }}
-                    style={{ padding: "var(--sp-8)", borderRadius: "var(--r-xl)",
-                      border: `1px solid rgba(0,0,0,0.06)`,
-                      boxShadow: "0 4px 16px rgba(0,0,0,0.04)" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", marginBottom: "var(--sp-3)" }}>
-                      <span className="hig-caption2" style={{ fontWeight: 800, color: VIO, fontFamily: MONO }}>{d.num}</span>
-                      <span style={{ width: 1, height: 12, background: BORD }} />
-                      <span className="hig-caption2" style={{ fontWeight: 700, color: INK3,
-                        letterSpacing: "0.1em", textTransform: "uppercase", fontFamily: MONO }}>{d.type}</span>
-                    </div>
-                    <h3 style={{ fontSize: "clamp(16px,1.8vw,20px)", fontWeight: 500,
-                      letterSpacing: "-0.01em", color: INK, margin: "0 0 var(--sp-6)", lineHeight: 1.3 }}>
-                      {d.title}
-                    </h3>
-                    <div className="cs-two-col" style={{ display: "grid", gridTemplateColumns: "1fr 1fr",
-                      gap: "var(--sp-3)", marginBottom: "var(--sp-5)" }}>
-                      <div style={{ background: `${FGRN}14`, borderRadius: "var(--r-lg)", padding: "var(--sp-4)" }}>
-                        <p className="hig-caption2" style={{ fontWeight: 700, color: FGRN, letterSpacing: "0.1em",
-                          textTransform: "uppercase", fontFamily: MONO, margin: "0 0 var(--sp-2)" }}>
-                          ✓ {d.num === "03" ? "Gardé" : "Choisi"}
-                        </p>
-                        <p className="hig-footnote" style={{ color: INK2, margin: 0, lineHeight: 1.65 }}>{d.chosen}</p>
-                      </div>
-                      <div style={{ background: "rgba(0,0,0,0.03)", borderRadius: "var(--r-lg)", padding: "var(--sp-4)" }}>
-                        <p className="hig-caption2" style={{ fontWeight: 700, color: INK3, letterSpacing: "0.1em",
-                          textTransform: "uppercase", fontFamily: MONO, margin: "0 0 var(--sp-2)",
-                          textDecoration: "line-through" }}>
-                          {d.num === "03" ? "Coupé" : "Rejeté"}
-                        </p>
-                        <p className="hig-footnote" style={{ color: INK3, margin: 0, lineHeight: 1.65 }}>{d.rejected}</p>
-                      </div>
-                    </div>
-                    <p className="hig-footnote" style={{ color: INK2, margin: 0, lineHeight: 1.65,
-                      borderTop: `1px solid ${BORD}`, paddingTop: "var(--sp-4)" }}>
-                      <span style={{ fontWeight: 600, color: INK }}>Pourquoi : </span>{d.reason}
-                    </p>
-                  </motion.div>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── D. LIVRAISON & IMPACT ─────────────────────────────────── */}
-        <section style={{ padding: "var(--sp-20) var(--sp-8)", borderBottom: `1px solid ${BORD}`, background: SURF }}>
-          <div style={{ maxWidth: 1160, margin: "0 auto" }}>
-            <Reveal>
-              <p className="hig-caption2" style={{ fontWeight: 700, color: VIO, letterSpacing: "0.14em",
-                textTransform: "uppercase", fontFamily: MONO, marginBottom: "var(--sp-3)" }}>
-                Livraison &amp; impact
-              </p>
-              <h2 style={{ fontSize: "clamp(28px,4vw,48px)", fontWeight: 300,
-                letterSpacing: "-0.02em", color: INK, lineHeight: 1.1, margin: "0 0 var(--sp-8)" }}>
-                Métriques post-lancement.
-              </h2>
-            </Reveal>
-
-            <Reveal delay={40}>
-              <div className="cs-info-strip" style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)",
-                gap: "var(--sp-4)", marginBottom: "var(--sp-10)" }}>
-                {[
-                  { label: "SUS Score",          value: "51 → 84",        delta: "+33 pts",   color: FGRN },
-                  { label: "Complétion tâche",    value: "[XX]% → [XX]%",  delta: "+[XX] pts", color: VIO  },
-                  { label: "Temps / transaction", value: "[X]min → [X]min",delta: "−[XX]%",    color: VIO  },
-                  { label: "Tickets évitables",   value: "−[XX]%",         delta: "",          color: FGRN },
-                ].map((m, i) => (
-                  <motion.div key={i} className="mat-regular" whileHover={{ y: -3 }}
-                    transition={{ duration: 0.2, ease: SP }}
-                    style={{ padding: "var(--sp-5) var(--sp-6)", borderRadius: "var(--r-xl)",
-                      border: `1px solid rgba(0,0,0,0.06)`,
-                      boxShadow: "0 4px 16px rgba(0,0,0,0.04)" }}>
-                    <p className="hig-caption2" style={{ fontWeight: 700, color: INK3, letterSpacing: "0.12em",
-                      textTransform: "uppercase", fontFamily: MONO, margin: "0 0 var(--sp-2)" }}>{m.label}</p>
-                    <p className="hig-title3" style={{ fontWeight: 300, color: INK, margin: "0 0 var(--sp-1)" }}>{m.value}</p>
-                    {m.delta && (
-                      <p className="hig-caption2" style={{ fontWeight: 700, color: m.color, margin: 0 }}>{m.delta}</p>
-                    )}
-                  </motion.div>
-                ))}
-              </div>
-            </Reveal>
-
-            <Reveal delay={80}>
-              <div style={{ background: BG, border: `1px solid ${BORD}`, borderRadius: "var(--r-xl)",
-                padding: "var(--sp-8)" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-3)", marginBottom: "var(--sp-4)" }}>
-                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: VIO }} />
-                  <span className="hig-caption2" style={{ fontWeight: 700, color: VIO, letterSpacing: "0.12em",
-                    textTransform: "uppercase", fontFamily: MONO }}>Rétrospective</span>
-                </div>
-                <p className="hig-body" style={{ color: INK2, lineHeight: 1.75, margin: 0, maxWidth: 640 }}>
-                  J&apos;aurais embarqué des power users dès la phase recherche, pas uniquement en test.
-                  Les sessions finales ont révélé des raccourcis clavier attendus que je n&apos;avais pas mappés — un angle mort qu&apos;un entretien amont aurait corrigé en 20 minutes.
-                </p>
-              </div>
+              <FigJamBoard />
             </Reveal>
           </div>
         </section>
