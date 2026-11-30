@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { Badge, Button, Reveal, CaseBreadcrumb, ProcessFrise, CaseContactFooter } from "@/components/ui";
 import type { FrisePhase } from "@/components/ui";
-import { ArrowUpRight, ExternalLink, CheckCircle, Users, Lightbulb, Target, Shield, Database, ArrowLeft } from "lucide-react";
+import { ExternalLink, CheckCircle, Users, Lightbulb, Target, Shield, Database, ArrowLeft } from "lucide-react";
 import _C from "@/data/content.json";
 const C = _C.paynow;
 
@@ -138,70 +138,6 @@ function MacOSFrame({ children, url = "app.paynow.fr" }: { children: React.React
       </div>
       <div style={{ lineHeight:0 }}>{children}</div>
     </div>
-  );
-}
-
-/* ─── ScreenCapture ──────────────────────────────────────────────────────── */
-type Callout = { n:string; x:string; y:string; text:string; desc:string };
-function ScreenCapture({ title, src, callouts, href }: {
-  title:string; src:string; callouts:Callout[]; href:string;
-}) {
-  const [hov, setHov] = useState(false);
-  const slug = title.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"");
-  return (
-    <motion.div onHoverStart={()=>setHov(true)} onHoverEnd={()=>setHov(false)}
-      whileHover={{ y:-4 }} transition={{ duration:0.28, ease:SP }}>
-      <MacOSFrame url={`app.paynow.fr/${slug}`}>
-        <div style={{ position:"relative", lineHeight:0 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={src} alt={title} style={{ width:"100%", display:"block" }} />
-          {callouts.map(c=>(
-            <div key={c.n} style={{
-              position:"absolute", left:c.x, top:c.y, transform:"translate(-50%,-50%)",
-              width:22, height:22, borderRadius:"50%", background:VIO, border:"2px solid #fff",
-              color:"#fff", fontSize:10, fontWeight:800, display:"flex", alignItems:"center",
-              justifyContent:"center", boxShadow:`0 2px 8px ${VIO}55`,
-              fontFamily:MONO, pointerEvents:"none",
-              animation:"callout-pulse 2.5s ease-in-out infinite",
-            }}>{c.n}</div>
-          ))}
-          <AnimatePresence>
-            {hov && (
-              <motion.div key="ov" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
-                transition={{ duration:0.18 }}
-                style={{ position:"absolute", inset:0, background:"rgba(0,0,0,0.82)",
-                  display:"flex", flexDirection:"column", justifyContent:"flex-end", padding:20 }}>
-                <p className="hig-caption2" style={{ letterSpacing:"0.1em",
-                  color:"rgba(255,255,255,0.65)", marginBottom:6 }}>{title.toUpperCase()}</p>
-                <Link href={href} className="hig-subhead" style={{ fontWeight:500, color:"#FAFAFA",
-                  display:"inline-flex", alignItems:"center", gap:6, textDecoration:"none" }}>
-                  Ouvrir l&apos;écran <ArrowUpRight size={14} />
-                </Link>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </MacOSFrame>
-      <div style={{ padding:"var(--sp-4) var(--sp-2) 0" }}>
-        <div style={{ marginBottom:12 }}>
-          <span className="hig-caption1" style={{ fontWeight:700, color:VIO, letterSpacing:"0.1em",
-            textTransform:"uppercase", fontFamily:MONO }}>{title}</span>
-        </div>
-        <div className="sc-callouts" style={{ display:"grid", gridTemplateColumns:`repeat(${callouts.length},1fr)`, gap:10 }}>
-          {callouts.map(c=>(
-            <div key={c.n} style={{ display:"flex", gap:7, alignItems:"flex-start" }}>
-              <div style={{ width:16, height:16, borderRadius:"50%", background:VIO, flexShrink:0, marginTop:1,
-                display:"flex", alignItems:"center", justifyContent:"center",
-                color:"#fff", fontSize:8, fontWeight:800, fontFamily:MONO }}>{c.n}</div>
-              <div>
-                <p className="hig-caption1" style={{ fontWeight:600, color:INK, margin:"0 0 1px" }}>{c.text}</p>
-                <p className="hig-caption2" style={{ color:INK3, margin:0 }}>{c.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </motion.div>
   );
 }
 
@@ -361,155 +297,71 @@ const FOCUS_TABS=[
 ];
 
 function FocusDashboard() {
-  const [hov, setHov] = useState(false);
   return (
-    <div className="cs-two-col" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"var(--sp-6)" }}>
-      <div>
-        <p className="hig-body" style={{ color:INK2, marginBottom:"var(--sp-5)", lineHeight:1.6 }}>
-          Comprendre l&apos;état de son activité en moins de 30 secondes, sans cliquer. Une surface de pilotage opérationnel, pas une page décorative.
-        </p>
-        {[
-          { icon:<Target size={14}/>,                               t:"Visibilité des KPIs",               d:"Volume, taux d'acceptation, panier moyen, sans scroll." },
-          { icon:<Users size={14}/>,                                t:"Hiérarchisation de l'information",  d:"Le taux d'acceptation, premier indicateur cité, affiché en priorité." },
-          { icon:<Lightbulb size={14}/>,                            t:"Prise de décision améliorée",       d:"Badge d'alerte uniquement si des transactions nécessitent une action." },
-          { icon:<CheckCircle size={14} style={{color:FGRN}}/>,    t:"Lecture simplifiée",                d:"Courbe J-30 pour détecter une anomalie. Statuts agrégés." },
-        ].map((o,i)=>(
-          <div key={i} style={{ display:"flex", gap:10, marginBottom:"var(--sp-2)" }}>
-            <div style={{ color:VIO, flexShrink:0, marginTop:1 }}>{o.icon}</div>
-            <div>
-              <p className="hig-callout" style={{ fontWeight:500, color:INK, margin:"0 0 3px" }}>{o.t}</p>
-              <p className="hig-footnote" style={{ color:INK3, margin:0 }}>{o.d}</p>
-            </div>
+    <div>
+      <p className="hig-body" style={{ color:INK2, marginBottom:"var(--sp-5)", lineHeight:1.6 }}>
+        Comprendre l&apos;état de son activité en moins de 30 secondes, sans cliquer. Une surface de pilotage opérationnel, pas une page décorative.
+      </p>
+      {[
+        { icon:<Target size={14}/>,                               t:"Visibilité des KPIs",               d:"Volume, taux d'acceptation, panier moyen, sans scroll." },
+        { icon:<Users size={14}/>,                                t:"Hiérarchisation de l'information",  d:"Le taux d'acceptation, premier indicateur cité, affiché en priorité." },
+        { icon:<Lightbulb size={14}/>,                            t:"Prise de décision améliorée",       d:"Badge d'alerte uniquement si des transactions nécessitent une action." },
+        { icon:<CheckCircle size={14} style={{color:FGRN}}/>,    t:"Lecture simplifiée",                d:"Courbe J-30 pour détecter une anomalie. Statuts agrégés." },
+      ].map((o,i)=>(
+        <div key={i} style={{ display:"flex", gap:10, marginBottom:"var(--sp-2)" }}>
+          <div style={{ color:VIO, flexShrink:0, marginTop:1 }}>{o.icon}</div>
+          <div>
+            <p className="hig-callout" style={{ fontWeight:500, color:INK, margin:"0 0 3px" }}>{o.t}</p>
+            <p className="hig-footnote" style={{ color:INK3, margin:0 }}>{o.d}</p>
           </div>
-        ))}
-      </div>
-      <motion.div onHoverStart={()=>setHov(true)} onHoverEnd={()=>setHov(false)}
-        whileHover={{ y:-4 }} transition={{ duration:0.28, ease:SP }}
-        className="cs-desktop-preview">
-        <MacOSFrame url="app.paynow.fr/dashboard">
-          <div className="cs-iframe-wrap" style={{ position:"relative", overflow:"hidden", height:300 }}>
-            <iframe
-              src="/paynow/dashboard"
-              style={{ width:"222%", height:667, transform:"scale(0.45)", transformOrigin:"top left", border:"none", pointerEvents:"none" }}
-            />
-            <AnimatePresence>
-              {hov && (
-                <motion.div key="ov" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
-                  transition={{ duration:0.18 }}
-                  style={{ position:"absolute", inset:0, background:"rgba(0,0,0,0.82)",
-                    display:"flex", flexDirection:"column", justifyContent:"flex-end", padding:20 }}>
-                  <Link href="/paynow/dashboard" className="hig-subhead"
-                    style={{ fontWeight:500, color:"#FAFAFA", display:"inline-flex", alignItems:"center", gap:6, textDecoration:"none" }}>
-                    Ouvrir l&apos;écran <ArrowUpRight size={14} />
-                  </Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </MacOSFrame>
-      </motion.div>
+        </div>
+      ))}
     </div>
   );
 }
 
 function FocusParametres() {
-  const [hov, setHov] = useState(false);
   return (
-    <div className="cs-two-col" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"var(--sp-6)" }}>
-      <div>
-        <p className="hig-body" style={{ color:INK2, marginBottom:"var(--sp-5)", lineHeight:1.6 }}>
-          Chaque intitulé a été retraduit dans le langage des commerçants pour supprimer la charge cognitive et rendre le paramétrage autonome.
-        </p>
-        {[
-          { icon:<Shield size={14}/>,       t:"Langage commerçant",         d:"Zéro jargon bancaire : \"Raison sociale\" plutôt que \"Merchant entity name\"." },
-          { icon:<Target size={14}/>,       t:"Paramétrage autonome",       d:"Chaque section configurable sans passer par le support ou un intégrateur." },
-          { icon:<Database size={14}/>,     t:"Navigation contextuelle",    d:"Menu secondaire catégorisé : Entreprise, Clés API, Intégrations, Sécurité…" },
-        ].map((o,i)=>(
-          <div key={i} style={{ display:"flex", gap:10, marginBottom:"var(--sp-2)" }}>
-            <div style={{ color:VIO, flexShrink:0, marginTop:1 }}>{o.icon}</div>
-            <div>
-              <p className="hig-callout" style={{ fontWeight:500, color:INK, margin:"0 0 3px" }}>{o.t}</p>
-              <p className="hig-footnote" style={{ color:INK3, margin:0 }}>{o.d}</p>
-            </div>
+    <div>
+      <p className="hig-body" style={{ color:INK2, marginBottom:"var(--sp-5)", lineHeight:1.6 }}>
+        Chaque intitulé a été retraduit dans le langage des commerçants pour supprimer la charge cognitive et rendre le paramétrage autonome.
+      </p>
+      {[
+        { icon:<Shield size={14}/>,       t:"Langage commerçant",         d:"Zéro jargon bancaire : \"Raison sociale\" plutôt que \"Merchant entity name\"." },
+        { icon:<Target size={14}/>,       t:"Paramétrage autonome",       d:"Chaque section configurable sans passer par le support ou un intégrateur." },
+        { icon:<Database size={14}/>,     t:"Navigation contextuelle",    d:"Menu secondaire catégorisé : Entreprise, Clés API, Intégrations, Sécurité…" },
+      ].map((o,i)=>(
+        <div key={i} style={{ display:"flex", gap:10, marginBottom:"var(--sp-2)" }}>
+          <div style={{ color:VIO, flexShrink:0, marginTop:1 }}>{o.icon}</div>
+          <div>
+            <p className="hig-callout" style={{ fontWeight:500, color:INK, margin:"0 0 3px" }}>{o.t}</p>
+            <p className="hig-footnote" style={{ color:INK3, margin:0 }}>{o.d}</p>
           </div>
-        ))}
-      </div>
-      <motion.div onHoverStart={()=>setHov(true)} onHoverEnd={()=>setHov(false)}
-        whileHover={{ y:-4 }} transition={{ duration:0.28, ease:SP }}
-        className="cs-desktop-preview">
-        <MacOSFrame url="app.paynow.fr/parametres">
-          <div className="cs-iframe-wrap" style={{ position:"relative", overflow:"hidden", height:300 }}>
-            <iframe
-              src="/paynow/parametres"
-              style={{ width:"222%", height:667, transform:"scale(0.45)", transformOrigin:"top left", border:"none", pointerEvents:"none" }}
-            />
-            <AnimatePresence>
-              {hov && (
-                <motion.div key="ov" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
-                  transition={{ duration:0.18 }}
-                  style={{ position:"absolute", inset:0, background:"rgba(0,0,0,0.82)",
-                    display:"flex", flexDirection:"column", justifyContent:"flex-end", padding:20 }}>
-                  <Link href="/paynow/parametres" className="hig-subhead"
-                    style={{ fontWeight:500, color:"#FAFAFA", display:"inline-flex", alignItems:"center", gap:6, textDecoration:"none" }}>
-                    Ouvrir l&apos;écran <ArrowUpRight size={14} />
-                  </Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </MacOSFrame>
-      </motion.div>
+        </div>
+      ))}
     </div>
   );
 }
 
 function FocusPersonnalisation() {
-  const [hov, setHov] = useState(false);
   return (
-    <div className="cs-two-col" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"var(--sp-6)" }}>
-      <div>
-        <p className="hig-body" style={{ color:INK2, marginBottom:"var(--sp-5)", lineHeight:1.6 }}>
-          La personnalisation de la page de paiement permet à chaque établissement partenaire d&apos;adapter l&apos;interface à sa propre marque, tout en garantissant l&apos;accessibilité RGAA pour tous les utilisateurs.
-        </p>
-        {[
-          { icon:<CheckCircle size={14} style={{color:FGRN}}/>, t:"Ratios de contraste",     d:"Chaque couleur vérifiée en temps réel contre les exigences AA (4,5:1)." },
-          { icon:<Lightbulb size={14}/>,                        t:"Aperçu live obligatoire", d:"Sans preview, les tests montraient des abandons systématiques." },
-          { icon:<Shield size={14}/>,                           t:"Alternative accessible",  d:"Avertissement si la couleur ne passe pas le ratio RGAA." },
-        ].map((c,i)=>(
-          <div key={i} style={{ display:"flex", gap:10, marginBottom:"var(--sp-2)" }}>
-            <div style={{ color:VIO, flexShrink:0, marginTop:1 }}>{c.icon}</div>
-            <div>
-              <p className="hig-callout" style={{ fontWeight:500, color:INK, margin:"0 0 3px" }}>{c.t}</p>
-              <p className="hig-footnote" style={{ color:INK3, margin:0 }}>{c.d}</p>
-            </div>
+    <div>
+      <p className="hig-body" style={{ color:INK2, marginBottom:"var(--sp-5)", lineHeight:1.6 }}>
+        La personnalisation de la page de paiement permet à chaque établissement partenaire d&apos;adapter l&apos;interface à sa propre marque, tout en garantissant l&apos;accessibilité RGAA pour tous les utilisateurs.
+      </p>
+      {[
+        { icon:<CheckCircle size={14} style={{color:FGRN}}/>, t:"Ratios de contraste",     d:"Chaque couleur vérifiée en temps réel contre les exigences AA (4,5:1)." },
+        { icon:<Lightbulb size={14}/>,                        t:"Aperçu live obligatoire", d:"Sans preview, les tests montraient des abandons systématiques." },
+        { icon:<Shield size={14}/>,                           t:"Alternative accessible",  d:"Avertissement si la couleur ne passe pas le ratio RGAA." },
+      ].map((c,i)=>(
+        <div key={i} style={{ display:"flex", gap:10, marginBottom:"var(--sp-2)" }}>
+          <div style={{ color:VIO, flexShrink:0, marginTop:1 }}>{c.icon}</div>
+          <div>
+            <p className="hig-callout" style={{ fontWeight:500, color:INK, margin:"0 0 3px" }}>{c.t}</p>
+            <p className="hig-footnote" style={{ color:INK3, margin:0 }}>{c.d}</p>
           </div>
-        ))}
-      </div>
-      <motion.div onHoverStart={()=>setHov(true)} onHoverEnd={()=>setHov(false)}
-        whileHover={{ y:-4 }} transition={{ duration:0.28, ease:SP }}
-        className="cs-desktop-preview">
-        <MacOSFrame url="app.paynow.fr/personnalisation">
-          <div className="cs-iframe-wrap" style={{ position:"relative", overflow:"hidden", height:300 }}>
-            <iframe
-              src="/paynow/personnalisation/identite"
-              style={{ width:"222%", height:667, transform:"scale(0.45)", transformOrigin:"top left", border:"none", pointerEvents:"none" }}
-            />
-            <AnimatePresence>
-              {hov && (
-                <motion.div key="ov" initial={{ opacity:0 }} animate={{ opacity:1 }} exit={{ opacity:0 }}
-                  transition={{ duration:0.18 }}
-                  style={{ position:"absolute", inset:0, background:"rgba(0,0,0,0.82)",
-                    display:"flex", flexDirection:"column", justifyContent:"flex-end", padding:20 }}>
-                  <Link href="/paynow/personnalisation/identite" className="hig-subhead"
-                    style={{ fontWeight:500, color:"#FAFAFA", display:"inline-flex", alignItems:"center", gap:6, textDecoration:"none" }}>
-                    Ouvrir l&apos;écran <ArrowUpRight size={14} />
-                  </Link>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </MacOSFrame>
-      </motion.div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -647,25 +499,37 @@ export default function PayNowCaseStudy() {
                 className="cs-perspective-wrap"
                 style={{ transform:"perspective(1200px) rotateY(-4deg) rotateX(2deg)" }}>
                 <MacOSFrame url="app.paynow.fr/dashboard">
-                  <div className="cs-iframe-wrap" style={{ overflow:"hidden", height:350 }}>
-                    <iframe
-                      src="/paynow/dashboard"
-                      style={{ width:"222%", height:778, transform:"scale(0.45)", transformOrigin:"top left", border:"none", pointerEvents:"none" }}
-                    />
+                  <div style={{ overflow:"hidden", height:350, background:"linear-gradient(160deg,#0d0d14 0%,#1a1030 60%,#130d1f 100%)", display:"flex", flexDirection:"column", padding:"20px 24px", gap:14, boxSizing:"border-box" }}>
+                    <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                      <div style={{ width:32, height:32, borderRadius:8, background:VIO, opacity:0.9 }} />
+                      <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
+                        <div style={{ width:80, height:7, background:"rgba(255,255,255,0.15)", borderRadius:4 }} />
+                        <div style={{ width:50, height:5, background:"rgba(255,255,255,0.08)", borderRadius:3 }} />
+                      </div>
+                    </div>
+                    <div style={{ display:"flex", gap:10 }}>
+                      {[VIO,"#2d5bff","#00c48c","#ff6b35"].map((c,i)=>(
+                        <div key={i} style={{ flex:1, background:"rgba(255,255,255,0.05)", borderRadius:10, padding:"10px 14px", border:"1px solid rgba(255,255,255,0.08)" }}>
+                          <div style={{ width:"60%", height:5, background:"rgba(255,255,255,0.12)", borderRadius:3, marginBottom:8 }} />
+                          <div style={{ width:"40%", height:16, background:c, opacity:0.7, borderRadius:4 }} />
+                        </div>
+                      ))}
+                    </div>
+                    <div style={{ flex:1, background:"rgba(255,255,255,0.03)", borderRadius:10, border:"1px solid rgba(255,255,255,0.08)", padding:"12px 14px", overflow:"hidden" }}>
+                      <div style={{ width:60, height:5, background:"rgba(255,255,255,0.1)", borderRadius:3, marginBottom:10 }} />
+                      <svg width="100%" height={80} viewBox="0 0 400 80" preserveAspectRatio="none">
+                        <defs>
+                          <linearGradient id="pn-grd" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stopColor={VIO} stopOpacity={0.4} />
+                            <stop offset="100%" stopColor={VIO} stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <path d="M0,60 C60,45 100,30 160,20 C220,10 260,35 320,15 C360,5 390,25 400,20" fill="none" stroke={VIO} strokeWidth={2} strokeOpacity={0.8} />
+                        <path d="M0,60 C60,45 100,30 160,20 C220,10 260,35 320,15 C360,5 390,25 400,20 L400,80 L0,80 Z" fill="url(#pn-grd)" />
+                      </svg>
+                    </div>
                   </div>
                 </MacOSFrame>
-              </motion.div>
-              <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }}
-                transition={{ delay:1.1, duration:0.5 }}
-                style={{ display:"flex", justifyContent:"flex-end", marginTop:14 }}>
-                <Link href="/paynow/dashboard"
-                  style={{
-                    display:"inline-flex", alignItems:"center", gap:5,
-                    fontSize:13, color:INK2, textDecoration:"underline",
-                    textUnderlineOffset:3, textDecorationColor:"rgba(0,0,0,0.25)",
-                  }}>
-                  Visiter le site <ArrowUpRight size={13} strokeWidth={1.6} />
-                </Link>
               </motion.div>
             </motion.div>
           </div>
