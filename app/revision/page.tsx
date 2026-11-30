@@ -2,10 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
 import {
-  ArrowLeft, ArrowUpRight,
-  ChevronRight, Shield, Users, Target, Lightbulb, BarChart2, Bell,
+  ArrowUpRight,
+  Shield, Users, Target, Lightbulb, BarChart2, Bell,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -394,16 +393,6 @@ export default function RevisionPage() {
               gap:64, alignItems:"center" }}>
 
               <div>
-                <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }}
-                  transition={{ delay:0.05, duration:0.5 }}
-                  style={{ display:"flex", alignItems:"center", gap:6, marginBottom:"var(--sp-5)" }}>
-                  <Link href="/" className="hig-footnote" style={{ color:INK3, textDecoration:"none" }}>Accueil</Link>
-                  <ChevronRight size={11} style={{ color:INK3 }} />
-                  <Link href="/#work" className="hig-footnote" style={{ color:INK3, textDecoration:"none" }}>Projets</Link>
-                  <ChevronRight size={11} style={{ color:INK3 }} />
-                  <span className="hig-footnote" style={{ color:INK, fontWeight:600 }}>App Révision</span>
-                </motion.div>
-
                 <h1 style={{ fontSize:"clamp(40px,5.5vw,72px)", fontWeight:200,
                   lineHeight:1.0, letterSpacing:"-0.02em", color:INK, margin:"0 0 14px" }}>
                   {["App Révision", "tous niveaux."].map((w, i) => (
@@ -640,10 +629,6 @@ export default function RevisionPage() {
             display:"flex", alignItems:"center", justifyContent:"space-between",
             flexWrap:"wrap", gap:16 }}>
             <p style={{ fontSize:13, color:INK3, margin:0 }}>Projet académique · 2024</p>
-            <Link href="/" style={{ fontSize:13, color:INK2, textDecoration:"none",
-              display:"flex", alignItems:"center", gap:6 }}>
-              <ArrowLeft size={13} strokeWidth={1.5} /> Retour au portfolio
-            </Link>
             <p style={{ fontSize:13, color:INK3, margin:0 }}>iOS Design · React Native · Figma</p>
           </div>
         </footer>

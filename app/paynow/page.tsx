@@ -1,10 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
 import { Badge, Button, Reveal, CaseBreadcrumb, ProcessFrise, CaseContactFooter } from "@/components/ui";
 import type { FrisePhase } from "@/components/ui";
-import { ExternalLink, CheckCircle, Users, Lightbulb, Target, Shield, Database, ArrowLeft } from "lucide-react";
+import { ExternalLink, CheckCircle, Users, Lightbulb, Target, Shield, Database } from "lucide-react";
 import _C from "@/data/content.json";
 const C = _C.paynow;
 
@@ -428,30 +427,12 @@ export default function PayNowCaseStudy() {
       `}</style>
       <div style={{ paddingTop:56 }}>
 
-        {/* ── Bandeau retour portfolio ── */}
-        <div style={{ borderBottom:`1px solid ${BORD}`, background:SURF }}>
-          <div style={{ maxWidth:1160, margin:"0 auto", padding:"0 32px" }}>
-            <Link href="/" style={{
-              display:"inline-flex", alignItems:"center", gap:6,
-              padding:"10px 0", fontSize:13, fontWeight:500, color:INK3,
-              textDecoration:"none", transition:"color 150ms",
-            }}
-              onMouseEnter={e => (e.currentTarget.style.color = INK)}
-              onMouseLeave={e => (e.currentTarget.style.color = INK3)}
-            >
-              <ArrowLeft size={14} strokeWidth={2} />
-              Retour au portfolio
-            </Link>
-          </div>
-        </div>
-
         {/* ══ 1. HERO ══════════════════════════════════════════════════ */}
         <section style={{ padding:"var(--sp-20) var(--sp-8) 72px", borderBottom:`1px solid ${BORD}`,
             position:"relative", isolation:"isolate", overflow:"hidden", background:BG }}>
           <div style={{ maxWidth:1160, margin:"0 auto" }}>
           <div className="cs-hero-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:64, alignItems:"flex-start" }}>
             <div>
-              {C.hero.showBreadcrumb && <CaseBreadcrumb label="PayNow" />}
               {C.hero.showBadge && (
               <motion.div initial={{ opacity:0, y:8 }} animate={{ opacity:1, y:0 }}
                 transition={{ delay:0.08, duration:0.5 }} style={{ marginBottom:"var(--sp-4)" }}>

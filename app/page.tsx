@@ -1314,7 +1314,6 @@ export default function RibbonPage() {
 
   function handleTileClick(tile: Tile) {
     if (dragDistRef.current > 5) return;
-    if (isMobileRef.current) { setTileDlg(tile); return; }
     if (tile.kind === "contact" && tile.href) { window.location.href = tile.href; return; }
     if (tile.kind === "project" && tile.href) { navigateTo(tile.href); return; }
     if (tile.kind === "editorial" && tile.href?.startsWith("mailto")) { window.location.href = tile.href; return; }
