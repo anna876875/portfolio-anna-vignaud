@@ -1,21 +1,21 @@
 "use client";
 import { motion, AnimatePresence, type Transition, type TargetAndTransition } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getNavDir, type NavType } from "@/components/ui/navDir";
 
 type Variant = { initial: TargetAndTransition; animate: TargetAndTransition; transition: Transition };
 
-const VARIANTS: Record<NavType, Variant> = {
+const ENTRY: Record<NavType, Variant> = {
   "zoom-in": {
     initial:    { opacity: 0 },
     animate:    { opacity: 1 },
-    transition: { duration: 0.32, delay: 0.06 },
+    transition: { duration: 0.3, delay: 0.08 },
   },
   "zoom-out": {
-    initial:    { scale: 1.1, opacity: 0 },
-    animate:    { scale: 1, opacity: 1 },
-    transition: { duration: 0.54, ease: [0.76, 0, 0.24, 1] },
+    initial:    { scale: 1.5, opacity: 0 },
+    animate:    { scale: 1,   opacity: 1 },
+    transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
   },
   "right": {
     initial:    { x: "100vw" },
@@ -29,6 +29,13 @@ const VARIANTS: Record<NavType, Variant> = {
   },
 };
 
+const EXIT: Record<NavType, TargetAndTransition> = {
+  "zoom-in":  { opacity: 0, transition: { duration: 0.1 } },
+  "zoom-out": { scale: 0.88, opacity: 0, transition: { duration: 0.3, ease: "easeIn" } },
+  "right":    { opacity: 0, transition: { duration: 0.1 } },
+  "left":     { opacity: 0, transition: { duration: 0.1 } },
+};
+
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
@@ -39,14 +46,26 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 }
 
 function PageLayer({ children }: { children: React.ReactNode }) {
-  const [navType] = useState<NavType>(() => getNavDir());
-  const v = VARIANTS[navType] ?? VARIANTS["right"];
+  const [entryType] = useState<NavType>(() => getNavDir());
+  // Track the NEXT nav type to pick the right exit animation
+  const [exitAnim, setExitAnim] = useState<TargetAndTransition>(EXIT[entryType]);
+
+  useEffect(() => {
+    const h = (e: Event) => {
+      const next = (e as CustomEvent<NavType>).detail;
+      setExitAnim(EXIT[next] ?? EXIT["zoom-in"]);
+    };
+    window.addEventListener("pf-nav", h);
+    return () => window.removeEventListener("pf-nav", h);
+  }, []);
+
+  const v = ENTRY[entryType] ?? ENTRY["right"];
 
   return (
     <motion.div
       initial={v.initial}
       animate={v.animate}
-      exit={{ opacity: 0, transition: { duration: 0.14 } }}
+      exit={exitAnim}
       transition={v.transition}
       style={{
         position: "fixed",
