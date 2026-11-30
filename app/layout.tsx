@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { LanguageProvider } from "@/components/ui/LanguageContext";
 import { SiteHeader } from "@/components/ui/SiteHeader";
+import { BackCta } from "@/components/ui/BackCta";
 import "./globals.css";
 
 const inter = Inter({
@@ -37,6 +38,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col antialiased" style={{ backgroundColor: "#ffffff", color: "#000000", colorScheme: "light", overflow: "hidden" }}>
         <LanguageProvider>
           <SiteHeader />
+          <BackCta />
           <PageTransition>{children}</PageTransition>
         </LanguageProvider>
       </body>

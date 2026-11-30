@@ -6,8 +6,8 @@ import { setNavDir, type NavType } from "@/components/ui/navDir";
 const EMAIL = "vignaudanna87520@gmail.com";
 
 const L = {
-  fr: { work: "Work", about: "À propos", cta: "Contactez-moi ↗", back: "← Accueil" },
-  en: { work: "Work", about: "About",    cta: "Let's talk ↗",    back: "← Home"    },
+  fr: { work: "Work", about: "À propos", cta: "Contactez-moi ↗" },
+  en: { work: "Work", about: "About",    cta: "Let's talk ↗"    },
 };
 
 export function SiteHeader() {
@@ -39,21 +39,8 @@ export function SiteHeader() {
       borderBottom: "1px solid rgba(0,0,0,0.07)",
       boxSizing: "border-box",
     }}>
-      {/* Left : retour + logo */}
+      {/* Left : logo */}
       <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        {!isHome && (
-          <button
-            onClick={() => go("/", "zoom-out")}
-            style={{
-              background: "none", border: "none", cursor: "pointer",
-              fontFamily: "'Cabinet Grotesk', sans-serif", fontWeight: 700,
-              fontSize: 12, letterSpacing: "0.04em", color: "#5c5f66",
-              padding: "4px 0", lineHeight: 1,
-            }}
-          >
-            {labels.back}
-          </button>
-        )}
         <button
           onClick={() => go("/", isHome ? "right" : "zoom-out")}
           style={{
