@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { LanguageProvider } from "@/components/ui/LanguageContext";
+import { SiteHeader } from "@/components/ui/SiteHeader";
 import "./globals.css";
 
 const inter = Inter({
@@ -12,19 +13,19 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Anna V. · Product Designer UX/UI",
-  description: "Portfolio de Anna V., Product Designer diplômée d'un Master UX Design. Spécialisée en recherche utilisateur, design d'interface et développement frontend.",
+  title: "Anna · Vibe Coder",
+  description: "Portfolio d'Anna, vibe coder. Je crée des produits centrés sur l'utilisateur que les gens aiment utiliser.",
   colorScheme: "light",
   openGraph: {
-    title: "Anna V. · Product Designer UX/UI",
-    description: "Portfolio de Anna V., Product Designer diplômée d'un Master UX Design. Spécialisée en recherche utilisateur, design d'interface et développement frontend.",
+    title: "Anna · Vibe Coder",
+    description: "Portfolio d'Anna, vibe coder. UI/UX · React · Figma · 3D.",
     type: "website",
     locale: "fr_FR",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Anna V. · Product Designer UX/UI",
-    description: "Portfolio de Anna V., Product Designer diplômée d'un Master UX Design.",
+    title: "Anna · Vibe Coder",
+    description: "Portfolio d'Anna, vibe coder. UI/UX · React · Figma · 3D.",
   },
 };
 
@@ -33,7 +34,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" className={`h-full ${inter.variable}`} style={{ colorScheme: "light", backgroundColor: "#ffffff" }}>
-      <body className="min-h-full flex flex-col antialiased" style={{ backgroundColor: "#ffffff", color: "#000000", colorScheme: "light" }}><LanguageProvider><PageTransition>{children}</PageTransition></LanguageProvider></body>
+      <body className="min-h-full flex flex-col antialiased" style={{ backgroundColor: "#ffffff", color: "#000000", colorScheme: "light", overflow: "hidden" }}>
+        <LanguageProvider>
+          <SiteHeader />
+          <PageTransition>{children}</PageTransition>
+        </LanguageProvider>
+      </body>
     </html>
   );
 }

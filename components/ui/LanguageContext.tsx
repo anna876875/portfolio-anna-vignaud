@@ -14,7 +14,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
     if (typeof window === "undefined") return "fr";
     const saved = localStorage.getItem("pf-lang");
-    return VALID_LANGS.includes(saved as Lang) ? (saved as Lang) : "fr";
+    if (VALID_LANGS.includes(saved as Lang)) return saved as Lang;
+    const browser = navigator.language.slice(0, 2).toLowerCase();
+    return VALID_LANGS.includes(browser as Lang) ? (browser as Lang) : "fr";
   });
 
   const setLang = (l: Lang) => {

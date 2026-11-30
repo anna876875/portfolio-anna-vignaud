@@ -1,6 +1,5 @@
 import { ArrowRight, MessageSquare } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
-import { PortfolioHeader } from "@/components/ui/PortfolioHeader";
 import _C from "@/data/content.json";
 const CA = _C.about;
 
@@ -35,9 +34,6 @@ export default function AboutPage() {
       className="min-h-screen"
       style={{ fontFamily: "var(--font-inter, var(--font-sans))", color: "var(--color-label)" }}
     >
-
-      <PortfolioHeader />
-
 
       {/* ══════════════════════════════════════════════════════════
           HERO — Plein écran centré, style Apple keynote

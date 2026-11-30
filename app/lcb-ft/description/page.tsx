@@ -7,7 +7,6 @@ import {
   Users, FileText, Target, Lock, AlertTriangle,
 } from "lucide-react";
 import Link from "next/link";
-import { PortfolioHeader } from "@/components/ui/PortfolioHeader";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import _C from "@/data/content.json";
@@ -355,8 +354,7 @@ export default function LcbFtDescriptionPage() {
   return (
     <div style={{ fontFamily:"var(--font-inter, var(--font-sans))",
       backgroundColor:BG, color:INK, colorScheme:"light" }}>
-      <PortfolioHeader />
-      <div style={{ paddingTop:60 }}>
+      <div style={{ paddingTop:56 }}>
 
         {/* ── Bandeau retour portfolio ── */}
         <div style={{ borderBottom:`1px solid ${BORD}`, background:SURF }}>

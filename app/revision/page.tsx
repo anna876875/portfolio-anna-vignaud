@@ -7,7 +7,6 @@ import {
   ArrowLeft, ArrowUpRight,
   ChevronRight, Shield, Users, Target, Lightbulb, BarChart2, Bell,
 } from "lucide-react";
-import { PortfolioHeader } from "@/components/ui/PortfolioHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -382,8 +381,7 @@ export default function RevisionPage() {
   return (
     <div style={{ fontFamily:"var(--font-inter, var(--font-sans))",
       backgroundColor:BG, color:INK, colorScheme:"light" }}>
-      <PortfolioHeader />
-      <div style={{ paddingTop:60 }}>
+      <div style={{ paddingTop:56 }}>
 
         {/* ── HERO ─────────────────────────────────────────────────── */}
         <section ref={heroRef as React.RefObject<HTMLElement>}

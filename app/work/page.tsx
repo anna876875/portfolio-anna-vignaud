@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
 import { Reveal } from "@/components/ui/Reveal";
-import { PortfolioHeader } from "@/components/ui/PortfolioHeader";
 import _C from "@/data/content.json";
 const CW = _C.work;
 
@@ -69,9 +68,6 @@ export default function WorkPage() {
 
   return (
     <div style={{ fontFamily: "var(--font-inter, var(--font-sans))" }}>
-
-      <PortfolioHeader />
-
 
       {/* ══════════════════════════════════════════════════════
           HERO — Plein écran, fond noir

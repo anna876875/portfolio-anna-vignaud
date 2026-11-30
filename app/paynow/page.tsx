@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import { PortfolioHeader } from "@/components/ui/PortfolioHeader";
 import { Badge, Button, Reveal, CaseBreadcrumb, ProcessFrise, CaseContactFooter } from "@/components/ui";
 import type { FrisePhase } from "@/components/ui";
 import { ArrowUpRight, ExternalLink, CheckCircle, Users, Lightbulb, Target, Shield, Database, ArrowLeft } from "lucide-react";
@@ -575,8 +574,7 @@ export default function PayNowCaseStudy() {
           50%      { transform:translate(-50%,-50%) scale(1.18); }
         }
       `}</style>
-      <PortfolioHeader />
-      <div style={{ paddingTop:60 }}>
+      <div style={{ paddingTop:56 }}>
 
         {/* ── Bandeau retour portfolio ── */}
         <div style={{ borderBottom:`1px solid ${BORD}`, background:SURF }}>

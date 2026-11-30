@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, ExternalLink, ArrowLeft } from "lucide-react";
-import { PortfolioHeader } from "@/components/ui/PortfolioHeader";
 import { Badge, Button, Reveal, CaseBreadcrumb, ProcessFrise, CaseContactFooter } from "@/components/ui";
 import type { FrisePhase } from "@/components/ui";
 import Link from "next/link";
@@ -1002,8 +1001,7 @@ export default function OnboardingPage() {
   return (
     <div style={{ fontFamily: "var(--font-inter, var(--font-sans))",
       backgroundColor: BG, color: INK, colorScheme: "light" }}>
-      <PortfolioHeader />
-      <div style={{ paddingTop: 60 }}>
+      <div style={{ paddingTop: 56 }}>
 
         {/* ── Bandeau retour portfolio ── */}
         <div style={{ borderBottom: `1px solid ${BORD}`, background: SURF }}>
