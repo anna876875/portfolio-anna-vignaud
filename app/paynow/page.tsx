@@ -13,7 +13,7 @@ const BORD = "var(--color-sep-opaque)";
 const MONO = "var(--font-mono)";
 const VIO  = "#A259FF";
 const SP   = [0.22, 1, 0.36, 1] as const;
-const CAVEAT = "'Caveat', cursive";
+const HW   = "'Caveat', cursive";
 
 /* ── MacOS window frame ─────────────────────────────────────────────────── */
 function MacOSFrame({ children, url = "app.paynow.fr" }: { children: React.ReactNode; url?: string }) {
@@ -48,15 +48,15 @@ function MacOSFrame({ children, url = "app.paynow.fr" }: { children: React.React
 
 /* ═══════════════════════════════════════════════════════════════════════════
    FIGJAM BOARD
-   Layout : col gauche (post-its) | col centre (image frames) | col droite (post-its)
-   Largeur canvas : 1160px  •  Zones : 0–285 | 400–760 | 875–1160
+   Canvas 1400 × 1080 — centré dans la section
+   Zones : gauche 0–355 | gap 355–470 | frames 470–900 | gap 900–1050 | droite 1050–1400
 ═══════════════════════════════════════════════════════════════════════════ */
 
 function PostIt({
-  x, y, w = 282, h, color, rotate = 0, label, labelColor, fontSize = 15, children,
+  x, y, w = 295, h, color, rotate = 0, label, labelColor, size = 15, children,
 }: {
   x: number; y: number; w?: number; h: number; color: string;
-  rotate?: number; label?: string; labelColor?: string; fontSize?: number;
+  rotate?: number; label?: string; labelColor?: string; size?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -65,14 +65,16 @@ function PostIt({
       background: color, borderRadius: 2,
       padding: "13px 14px",
       transform: `rotate(${rotate}deg)`,
-      boxShadow: "3px 5px 16px rgba(0,0,0,0.11), 0 1px 3px rgba(0,0,0,0.07)",
-      fontFamily: CAVEAT, fontSize, lineHeight: 1.5,
-      color: "#2a2420", boxSizing: "border-box", overflow: "hidden",
+      transformOrigin: "center center",
+      boxShadow: "4px 6px 18px rgba(0,0,0,0.11), 0 1px 3px rgba(0,0,0,0.07)",
+      fontFamily: HW, fontSize: size, lineHeight: 1.5,
+      color: "#2a2420", boxSizing: "border-box",
+      whiteSpace: "pre-line",
     }}>
       {label && (
         <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.09em",
-          textTransform: "uppercase", color: labelColor ?? "rgba(0,0,0,0.35)",
-          marginBottom: 6, fontFamily: MONO }}>
+          textTransform: "uppercase", color: labelColor ?? "rgba(0,0,0,0.33)",
+          marginBottom: 7, fontFamily: MONO, whiteSpace: "normal" }}>
           {label}
         </div>
       )}
@@ -81,9 +83,7 @@ function PostIt({
   );
 }
 
-function ImageFrame({
-  x, y, w = 360, h = 210, label,
-}: {
+function ImageFrame({ x, y, w = 430, h = 275, label }: {
   x: number; y: number; w?: number; h?: number; label: string;
 }) {
   return (
@@ -91,64 +91,63 @@ function ImageFrame({
       position: "absolute", left: x, top: y, width: w, height: h,
       background: "#FAFAFA",
       border: "1.5px dashed rgba(162,89,255,0.4)",
-      borderRadius: 8,
+      borderRadius: 10,
       display: "flex", flexDirection: "column",
-      alignItems: "center", justifyContent: "center", gap: 10,
+      alignItems: "center", justifyContent: "center", gap: 12,
     }}>
       <div style={{
-        position: "absolute", top: -13, left: 14,
+        position: "absolute", top: -13, left: 16,
         background: VIO, color: "white", fontSize: 10, fontWeight: 700,
-        padding: "2px 11px", borderRadius: 20, fontFamily: MONO,
+        padding: "2px 12px", borderRadius: 20, fontFamily: MONO,
         letterSpacing: "0.08em", textTransform: "uppercase", whiteSpace: "nowrap",
       }}>
         {label}
       </div>
-      <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
-        <rect x="1" y="1" width="38" height="38" rx="5" stroke="#D0CCC8"
-          strokeWidth="1.5" strokeDasharray="4 3" />
-        <circle cx="14" cy="15" r="4.5" stroke="#D0CCC8" strokeWidth="1.5" />
-        <path d="M4 30 L12 21 L18 27 L24 21 L36 32"
-          stroke="#D0CCC8" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+        <rect x="1" y="1" width="50" height="50" rx="6"
+          stroke="#D8D4CF" strokeWidth="1.5" strokeDasharray="5 3" />
+        <circle cx="17" cy="19" r="6" stroke="#D8D4CF" strokeWidth="1.5" />
+        <path d="M4 40 L14 28 L23 36 L31 26 L48 42"
+          stroke="#D8D4CF" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span style={{ fontFamily: CAVEAT, fontSize: 14, color: "#B0ACA8" }}>
+      <span style={{ fontFamily: HW, fontSize: 16, color: "#B8B4AF" }}>
         glisser screenshot ici
       </span>
     </div>
   );
 }
 
-function BoardLabel({ x, y, rotate = 0, color = "rgba(0,0,0,0.25)", children }: {
-  x: number; y: number; rotate?: number; color?: string; children: React.ReactNode;
+function BoardLabel({ x, y, rotate = 0, children }: {
+  x: number; y: number; rotate?: number; children: React.ReactNode;
 }) {
   return (
     <div style={{
       position: "absolute", left: x, top: y,
-      fontFamily: CAVEAT, fontSize: 18, fontWeight: 700, color,
-      transform: `rotate(${rotate}deg)`, letterSpacing: "0.01em",
-      whiteSpace: "nowrap", userSelect: "none",
+      fontFamily: HW, fontSize: 19, fontWeight: 700,
+      color: "rgba(0,0,0,0.22)", transform: `rotate(${rotate}deg)`,
+      whiteSpace: "nowrap", userSelect: "none", letterSpacing: "0.01em",
     }}>
       {children}
     </div>
   );
 }
 
-/* SVG arrows — cubic bezier curves with handwritten arrowheads */
 function BoardArrows() {
   const s = "#8A827C";
-  const w = 2;
+  const lw = 2.2;
 
-  function head(x2: number, y2: number, dx: number, dy: number) {
-    const len = 10;
-    const angle = Math.atan2(dy, dx);
+  function head(x2: number, y2: number, fromX: number, fromY: number) {
+    const len = 11;
+    const angle = Math.atan2(y2 - fromY, x2 - fromX);
     const a1 = angle + 2.65;
     const a2 = angle - 2.65;
     return (
-      <g>
+      <>
         <line x1={x2} y1={y2} x2={x2 + len * Math.cos(a1)} y2={y2 + len * Math.sin(a1)}
-          stroke={s} strokeWidth={w} strokeLinecap="round" />
+          stroke={s} strokeWidth={lw} strokeLinecap="round" />
         <line x1={x2} y1={y2} x2={x2 + len * Math.cos(a2)} y2={y2 + len * Math.sin(a2)}
-          stroke={s} strokeWidth={w} strokeLinecap="round" />
-      </g>
+          stroke={s} strokeWidth={lw} strokeLinecap="round" />
+      </>
     );
   }
 
@@ -156,119 +155,112 @@ function BoardArrows() {
     <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%",
       pointerEvents: "none", overflow: "visible" }}>
 
-      {/* ── Gauche → Centre ── */}
-
+      {/* ── Gauche → Frames ── */}
       {/* Tension → Frame 1 */}
-      <path d="M 282 116 C 326 116 368 155 398 155"
-        stroke={s} strokeWidth={w} fill="none" strokeLinecap="round" />
-      {head(398, 155, 30, 0)}
+      <path d="M 310 114 C 372 114 435 178 468 182"
+        stroke={s} strokeWidth={lw} fill="none" strokeLinecap="round" />
+      {head(468, 182, 435, 178)}
 
-      {/* Insight → Frame 1 */}
-      <path d="M 283 290 C 328 290 370 215 398 212"
-        stroke={s} strokeWidth={w} fill="none" strokeLinecap="round" />
-      {head(398, 212, 28, -3)}
+      {/* Insight → Frame 1 bas */}
+      <path d="M 316 304 C 380 304 442 228 468 222"
+        stroke={s} strokeWidth={lw} fill="none" strokeLinecap="round" />
+      {head(468, 222, 442, 228)}
 
       {/* D1 → Frame 2 */}
-      <path d="M 282 505 C 328 505 368 440 398 437"
-        stroke={s} strokeWidth={w} fill="none" strokeLinecap="round" />
-      {head(398, 437, 30, -3)}
+      <path d="M 308 538 C 372 538 440 528 468 528"
+        stroke={s} strokeWidth={lw} fill="none" strokeLinecap="round" />
+      {head(468, 528, 440, 528)}
 
       {/* D2 → Frame 3 */}
-      <path d="M 283 703 C 328 703 368 710 398 710"
-        stroke={s} strokeWidth={w} fill="none" strokeLinecap="round" />
-      {head(398, 710, 30, 0)}
+      <path d="M 318 757 C 382 757 446 870 468 872"
+        stroke={s} strokeWidth={lw} fill="none" strokeLinecap="round" />
+      {head(468, 872, 446, 870)}
 
-      {/* ── Droite → Centre ── */}
-
+      {/* ── Droite → Frames ── */}
       {/* D3 → Frame 1 */}
-      <path d="M 875 140 C 830 140 790 158 762 158"
-        stroke={s} strokeWidth={w} fill="none" strokeLinecap="round" />
-      {head(762, 158, -32, 0)}
+      <path d="M 1052 128 C 990 128 940 178 902 182"
+        stroke={s} strokeWidth={lw} fill="none" strokeLinecap="round" />
+      {head(902, 182, 940, 178)}
 
       {/* Métriques → Frame 2 */}
-      <path d="M 878 408 C 834 408 795 435 762 435"
-        stroke={s} strokeWidth={w} fill="none" strokeLinecap="round" />
-      {head(762, 435, -33, 0)}
+      <path d="M 1050 422 C 990 422 940 518 902 522"
+        stroke={s} strokeWidth={lw} fill="none" strokeLinecap="round" />
+      {head(902, 522, 940, 518)}
 
       {/* Rétro → Frame 3 */}
-      <path d="M 875 730 C 830 730 793 715 762 712"
-        stroke={s} strokeWidth={w} fill="none" strokeLinecap="round" />
-      {head(762, 712, -31, -3)}
+      <path d="M 1052 737 C 990 737 940 870 902 872"
+        stroke={s} strokeWidth={lw} fill="none" strokeLinecap="round" />
+      {head(902, 872, 940, 870)}
 
     </svg>
   );
 }
 
-/* ── The board ──────────────────────────────────────────────────────────── */
+/* ── Board ──────────────────────────────────────────────────────────────── */
 function FigJamBoard() {
   return (
-    <div style={{ position: "relative", width: 1160, height: 920 }}>
+    <div style={{ position: "relative", width: 1400, height: 1090 }}>
       <BoardArrows />
 
-      {/* ══ COLONNE GAUCHE (x 0–285) ══════════════════════════════ */}
+      {/* ══ FRAMES CENTRÉES (x 470–900, w=430) ═══════════════════════════ */}
+      <ImageFrame x={470} y={50}  w={430} h={278} label="Interface v1 · avant refonte" />
+      <ImageFrame x={470} y={408} w={430} h={278} label="Dashboard redessiné · après" />
+      <ImageFrame x={470} y={766} w={430} h={278} label="Résultats & livrables" />
 
-      <BoardLabel x={2} y={8} rotate={-1}>Contexte & impasse —</BoardLabel>
+      {/* ══ COLONNE GAUCHE — dispersée ════════════════════════════════════ */}
 
-      {/* La tension */}
-      <PostIt x={0} y={32} h={168} color="#FFE566" rotate={-1.5}
+      <BoardLabel x={6}  y={8}   rotate={-1.2}>Contexte & impasse —</BoardLabel>
+
+      <PostIt x={8}  y={30}  h={165} color="#FFE566" rotate={-2.5}
         label="La tension" labelColor="#957200">
-        PayNow perdait des marchés face à Stripe et Adyen. Moderniser = risquer de casser les workflows des commerçants qui connaissaient l&apos;ancienne interface par cœur.
+        {"PayNow perdait des marchés face à Stripe et Adyen.\n\nModerniser = risquer de casser les workflows des commerçants qui connaissaient l'ancienne interface par cœur."}
       </PostIt>
 
-      {/* L'insight */}
-      <PostIt x={5} y={216} h={148} color="#B8F0A3" rotate={1.5}
+      <PostIt x={22} y={222} h={152} color="#B8F0A3" rotate={2.2}
         label="L'insight ✓" labelColor="#2A6016">
-        [XX]% des tickets = actions faisables en autonomie. La friction venait du vocabulaire, pas des features. « Merchant entity name » → personne ne comprenait.
+        {"[XX]% des tickets = actions faisables en autonomie.\n\nLa friction venait du vocabulaire, pas des features. « Merchant entity name » → personne ne comprenait."}
       </PostIt>
 
-      <BoardLabel x={2} y={388} rotate={0.8}>3 décisions —</BoardLabel>
+      <BoardLabel x={4}  y={420} rotate={1}>3 décisions —</BoardLabel>
 
-      {/* D1 */}
-      <PostIt x={0} y={408} h={195} color="#D8B4FE" rotate={-1.5}
+      <PostIt x={5}  y={440} h={200} color="#D8B4FE" rotate={-3}
         label="01 — UX / UI" labelColor="#6214C4">
-        Dashboard first, pas la liste transactions.{"\n\n"}✓ KPIs above-the-fold. 3/4 commerçants ouvraient pour « vérifier que tout va bien ».{"\n\n"}✕ Liste transactions en homepage.
+        {"Dashboard first, pas la liste transactions.\n\n✓ KPIs above-the-fold. 3/4 commerçants ouvraient pour « vérifier que tout va bien ».\n\n✕ Liste transactions en homepage."}
       </PostIt>
 
-      {/* D2 */}
-      <PostIt x={5} y={618} h={170} color="#FFE566" rotate={1.5}
+      <PostIt x={18} y={668} h={178} color="#FFE566" rotate={2.8}
         label="02 — Vibe Coding" labelColor="#957200">
-        Prototype React (Cursor) pour valider les filtres.{"\n\n"}✓ États vides + filtres testables en live.{"\n\n"}2j code = 2 semaines de spec économisées.
+        {"Prototype React (Cursor) pour valider les filtres.\n\n✓ États vides + filtres testables en live.\n\n2j code = 2 semaines de spec économisées."}
       </PostIt>
 
-      {/* ══ COLONNE CENTRE — FRAMES (x 400–760) ═══════════════════ */}
+      {/* ══ COLONNE DROITE — dispersée ════════════════════════════════════ */}
 
-      <ImageFrame x={400} y={45} w={360} h={215} label="Interface v1 · avant refonte" />
-      <ImageFrame x={400} y={322} w={360} h={215} label="Dashboard redessiné · après" />
-      <ImageFrame x={400} y={598} w={360} h={215} label="Résultats & livrables" />
+      <BoardLabel x={1058} y={8}  rotate={1.3}>Impact —</BoardLabel>
 
-      {/* ══ COLONNE DROITE (x 875–1160) ══════════════════════════= */}
-
-      <BoardLabel x={878} y={8} rotate={1} color="rgba(0,0,0,0.25)">Impact —</BoardLabel>
-
-      {/* D3 */}
-      <PostIt x={875} y={45} w={282} h={170} color="#FBB8D4" rotate={1}
+      <PostIt x={1055} y={35}  h={178} color="#FBB8D4" rotate={2.5}
         label="03 — Renoncement" labelColor="#86143E">
-        Analytiques avancées coupées pour tenir le délai.{"\n\n"}[XX]% des sessions = dashboard seulement. Gardé : J-30 + KPIs agrégés.
+        {"Analytiques avancées coupées pour tenir le délai.\n\n[XX]% des sessions = dashboard seulement.\n\nGardé : J-30 + KPIs agrégés."}
       </PostIt>
 
-      {/* Métriques cluster */}
-      <PostIt x={878} y={240} w={278} h={80} color="#B3E5FC" rotate={-1} fontSize={16}>
-        SUS Score — 51 → <strong>84</strong>  (+33 pts)
-      </PostIt>
-      <PostIt x={876} y={336} w={280} h={78} color="#B8F0A3" rotate={1.5} fontSize={16}>
-        Complétion tâche  [XX]% → <strong>[XX]%</strong>
-      </PostIt>
-      <PostIt x={880} y={430} w={276} h={78} color="#FFDCA8" rotate={-1} fontSize={16}>
-        Temps / transaction  −<strong>[XX]%</strong>
-      </PostIt>
-      <PostIt x={876} y={524} w={280} h={78} color="#FFE566" rotate={1} fontSize={16}>
-        Tickets évitables  −<strong>[XX]%</strong>
+      <PostIt x={1062} y={240} w={280} h={82} color="#B3E5FC" rotate={-1.8} size={16}>
+        {"SUS Score — 51 → 84  (+33 pts)"}
       </PostIt>
 
-      {/* Rétrospective */}
-      <PostIt x={875} y={618} w={282} h={212} color="#FFDCA8" rotate={-1.5}
+      <PostIt x={1055} y={340} w={284} h={80} color="#B8F0A3" rotate={2.2} size={16}>
+        {"Complétion tâche  [XX]% → [XX]%"}
+      </PostIt>
+
+      <PostIt x={1064} y={436} w={278} h={80} color="#FFDCA8" rotate={-1.2} size={16}>
+        {"Temps / transaction  −[XX]%"}
+      </PostIt>
+
+      <PostIt x={1058} y={530} w={282} h={80} color="#FFE566" rotate={1.8} size={16}>
+        {"Tickets évitables  −[XX]%"}
+      </PostIt>
+
+      <PostIt x={1053} y={630} w={292} h={218} color="#FFDCA8" rotate={-2}
         label="Rétrospective →" labelColor="#7A3800">
-        J&apos;aurais embarqué des power users dès la phase recherche, pas uniquement en test.{"\n\n"}Les sessions finales ont révélé des raccourcis clavier attendus que je n&apos;avais pas mappés — un entretien amont aurait corrigé ça en 20 min.
+        {"J'aurais embarqué des power users dès la phase recherche, pas uniquement en test.\n\nLes sessions finales ont révélé des raccourcis clavier attendus que je n'avais pas mappés — un entretien amont aurait corrigé ça en 20 min."}
       </PostIt>
 
     </div>
@@ -402,12 +394,14 @@ export default function PayNowCaseStudy() {
           borderBottom: `1px solid ${BORD}`,
           background: "#ffffff",
           overflowX: "auto",
-          padding: "48px 0 64px",
+          padding: "56px 0 72px",
         }}>
-          <div style={{ minWidth: 1160, padding: "0 var(--sp-8)" }}>
-            <Reveal>
-              <FigJamBoard />
-            </Reveal>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <div style={{ flexShrink: 0, padding: "0 24px" }}>
+              <Reveal>
+                <FigJamBoard />
+              </Reveal>
+            </div>
           </div>
         </section>
 
