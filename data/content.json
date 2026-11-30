@@ -359,17 +359,16 @@
   },
   "paynow": {
     "hero": {
-      "badge": "Prototyper sur Figma, développé par Claude",
-      "titleLine1": "Refonte du back-office PSP",
-      "titleLine2": "",
-      "accentLine": "Un back-office métier repensé de zéro.",
-      "subtitle": "PayNow est un prototype personnel qui simule la refonte d'un back-office de paiement B2B. Disponible en plusieurs langues, distribué en marque blanche auprès d'établissements bancaires fictifs, le logiciel couvre plusieurs dizaines d'écrans et de fonctionnalités. Il fonctionnait parfaitement, mais datait des années 2010.",
+      "badge": "Product Designer · Solo · 6 mois",
+      "titleLine1": "SUS 51 → 84",
+      "titleLine2": "Back-office PSP",
+      "subtitle": "Le back-office PayNow datait des années 2010 : vocabulaire bancaire, zéro self-service, aucune compatibilité mobile. Refonte en 6 mois — design system B2B, navigation repensée, déployé en marque blanche.",
       "tags": [
-        "Product Designer",
-        "User Research",
+        "Lead Product Designer",
         "Figma",
-        "Design System",
-        "WCAG AA / RGAA"
+        "Cursor",
+        "React",
+        "WCAG AA"
       ],
       "showBreadcrumb": true,
       "showBadge": true,
@@ -428,7 +427,7 @@
     },
     "footer": {
       "left": "Projet personnel · 2026",
-      "right": "Créé sur Figma, développé par Claude",
+      "right": "Figma · Cursor · React",
       "showDivider": true
     }
   },
