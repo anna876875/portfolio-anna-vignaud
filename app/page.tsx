@@ -1491,7 +1491,7 @@ function TileDialog({ tile, onClose }: { tile: Tile; onClose: () => void }) {
 }
 
 /* ──────────────────────────────────────────────
-   PROJECT MODAL  —  card entrance + content reveal
+   PROJECT MODAL  —  tile → modal shared-element
 ────────────────────────────────────────────── */
 function ProjectModal({ tile, fromRect, onClose }: {
   tile: Tile;
@@ -1513,13 +1513,19 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const ty = (window.innerHeight - H) / 2;
   const HERO_H = 200;
 
-  /* y offset: card enters from tile's vertical position, clamped */
-  const tileCY   = fromRect.top + fromRect.height / 2;
-  const modalCY  = ty + H / 2;
-  const initY    = Math.max(Math.min(tileCY - modalCY, 140), -140);
+  /*
+   * Non-uniform scale: card starts at EXACT tile dimensions then expands.
+   * Hero is always present in the layout → no zoom/dezoom phase switch.
+   * scaleX/scaleY are GPU-composited (no layout reflow).
+   */
+  const initScaleX = fromRect.width  / W;
+  const initScaleY = fromRect.height / H;
+  /* align top-left of visual card with tile top-left */
+  const deltaX = fromRect.left - tx - W * (1 - initScaleX) / 2;
+  const deltaY = fromRect.top  - ty - H * (1 - initScaleY) / 2;
 
-  const EASE: [number,number,number,number] = [0.33, 1, 0.68, 1];
-  const DUR = 0.42;
+  const EASE: [number,number,number,number] = [0.76, 0, 0.24, 1];
+  const DUR = 0.46;
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
@@ -1561,12 +1567,12 @@ function ProjectModal({ tile, fromRect, onClose }: {
         onClick={doClose}
       />
 
-      {/* ── Card — enters from tile Y position, no content zoom ── */}
+      {/* ── Card — exits tile, flies to center, content reveals after ── */}
       <motion.div
-        initial={{ y: initY, opacity: 0, scale: 0.96 }}
+        initial={{ scaleX: initScaleX, scaleY: initScaleY, x: deltaX, y: deltaY, borderRadius: 6 }}
         animate={isOut
-          ? { y: initY, opacity: 0, scale: 0.96 }
-          : { y: 0, opacity: 1, scale: 1 }
+          ? { scaleX: initScaleX, scaleY: initScaleY, x: deltaX, y: deltaY, borderRadius: 6 }
+          : { scaleX: 1, scaleY: 1, x: 0, y: 0, borderRadius: 20 }
         }
         transition={{ duration: DUR, ease: EASE }}
         onAnimationComplete={() => {
@@ -1576,10 +1582,9 @@ function ProjectModal({ tile, fromRect, onClose }: {
         style={{
           position: "fixed", left: tx, top: ty, width: W, height: H,
           background: "#fff", overflow: "hidden",
-          borderRadius: 20,
           boxShadow: "0 48px 96px rgba(0,0,0,0.28), 0 8px 24px rgba(0,0,0,0.10)",
           display: "flex", flexDirection: "column",
-          willChange: "transform, opacity",
+          willChange: "transform",
         }}
         onClick={e => e.stopPropagation()}
       >
