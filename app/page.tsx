@@ -155,14 +155,6 @@ const TILES: Tile[] = [
   { id:8,  kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null,       design:"toolcase" },
   { id:9,  kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null,       design:"medical"  },
   { id:10, kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null,       design:"planning" },
-  { id:11, kind:"about",     label:"ABOUT",      title:"Anna",       desc:"Vibe coder avec un esprit curieux",    href:null,           poster:"sticker",   bg:"#e8e9ed", fg:"#0d0d0d" },
-  { id:12, kind:"num",       label:"APPS BUILT", title:"50",         desc:"Applications développées",             href:null,           poster:"bignum",    bg:"#2d5bff", fg:"#fff", num:"50" },
-  { id:13, kind:"skill",     label:"SKILLS",     title:"UI/UX",      desc:"Figma · React · Claude · 3D",          href:null,           poster:"skills",    bg:"#0d0d0d", fg:"#fff" },
-  { id:14, kind:"contact",   label:"CONTACT",    title:"Let's talk", desc:"Tu veux être la suivante ?",           href:`mailto:${EMAIL}`, poster:"ticket", bg:"#f5e642", fg:"#0d0d0d" },
-  { id:15, kind:"editorial", label:"PROCESS",    title:"Process",    desc:"Think · Draw · Build · Ship",          href:null,           design:"process"    },
-  { id:16, kind:"editorial", label:"LOCATION",   title:"Toulouse",   desc:"Based in Toulouse, 2026",              href:null,           design:"location"   },
-  { id:17, kind:"editorial", label:"STATUS",     title:"Available",  desc:"Open for new projects",                href:`mailto:${EMAIL}`, design:"available" },
-  { id:18, kind:"editorial", label:"MANTRA",     title:"Design",     desc:"Le design est l'ambassadeur silencieux", href:null,          design:"quote"     },
 ];
 
 /* ──────────────────────────────────────────────
