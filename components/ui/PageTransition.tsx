@@ -6,34 +6,43 @@ import { getNavDir, type NavType } from "@/components/ui/navDir";
 
 type Variant = { initial: TargetAndTransition; animate: TargetAndTransition; transition: Transition };
 
+/* ─── Camera-pan easing (ease-in-out cubic) ─────────────────────────────── */
+const PAN: [number, number, number, number] = [0.76, 0, 0.24, 1];
+const DUR = 0.65;
+
 const ENTRY: Record<NavType, Variant> = {
-  "zoom-in": {
-    initial:    { opacity: 0 },
-    animate:    { opacity: 1 },
-    transition: { duration: 0.3, delay: 0.08 },
-  },
-  "zoom-out": {
-    initial:    { scale: 1.5, opacity: 0 },
-    animate:    { scale: 1,   opacity: 1 },
-    transition: { duration: 0.56, ease: [0.22, 1, 0.36, 1] },
-  },
+  /* Accueil → Projet : plan de travail glisse vers la droite */
   "right": {
     initial:    { x: "100vw" },
     animate:    { x: 0 },
-    transition: { duration: 0.48, ease: [0.76, 0, 0.24, 1] },
+    transition: { duration: DUR, ease: PAN },
   },
+  /* Projet → Accueil : plan de travail revient vers la gauche */
   "left": {
     initial:    { x: "-100vw" },
     animate:    { x: 0 },
-    transition: { duration: 0.48, ease: [0.76, 0, 0.24, 1] },
+    transition: { duration: DUR, ease: PAN },
+  },
+  /* Fallback léger pour autres navigations */
+  "zoom-in": {
+    initial:    { opacity: 0 },
+    animate:    { opacity: 1 },
+    transition: { duration: 0.28 },
+  },
+  "zoom-out": {
+    initial:    { opacity: 0 },
+    animate:    { opacity: 1 },
+    transition: { duration: 0.28 },
   },
 };
 
 const EXIT: Record<NavType, TargetAndTransition> = {
-  "zoom-in":  { opacity: 0, transition: { duration: 0.1 } },
-  "zoom-out": { scale: 0.88, opacity: 0, transition: { duration: 0.3, ease: "easeIn" } },
-  "right":    { opacity: 0, transition: { duration: 0.1 } },
-  "left":     { opacity: 0, transition: { duration: 0.1 } },
+  /* Sortie gauche quand la caméra pan vers la droite */
+  "right":    { x: "-100vw", transition: { duration: DUR, ease: PAN } },
+  /* Sortie droite quand la caméra revient vers la gauche */
+  "left":     { x: "100vw",  transition: { duration: DUR, ease: PAN } },
+  "zoom-in":  { opacity: 0,  transition: { duration: 0.15 } },
+  "zoom-out": { opacity: 0,  transition: { duration: 0.15 } },
 };
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
@@ -47,7 +56,6 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
 function PageLayer({ children }: { children: React.ReactNode }) {
   const [entryType] = useState<NavType>(() => getNavDir());
-  // Track the NEXT nav type to pick the right exit animation
   const [exitAnim, setExitAnim] = useState<TargetAndTransition>(EXIT[entryType]);
 
   useEffect(() => {
@@ -72,7 +80,7 @@ function PageLayer({ children }: { children: React.ReactNode }) {
         inset: 0,
         overflowY: "auto",
         overflowX: "hidden",
-        willChange: "transform, opacity",
+        willChange: "transform",
       }}
     >
       {children}

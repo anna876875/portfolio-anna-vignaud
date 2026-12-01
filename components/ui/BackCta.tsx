@@ -13,7 +13,7 @@ export function BackCta() {
   const label = lang === "en" ? "← Home" : "← Accueil";
 
   function goHome() {
-    setNavDir("zoom-out");
+    setNavDir("left");
     router.push("/");
   }
 

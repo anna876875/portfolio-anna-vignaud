@@ -84,29 +84,29 @@ const T: Record<"fr" | "en", PageStrings> = {
 };
 
 const TILE_TYPES: Record<number, { fr: string; en: string }> = {
-  1:  { fr: "Refonte back-office paiement B2B",         en: "B2B payment back-office redesign"    },
-  2:  { fr: "Refonte back-office paiement B2B",         en: "B2B payment back-office redesign"    },
-  3:  { fr: "Refonte back-office paiement B2B",         en: "B2B payment back-office redesign"    },
-  4:  { fr: "Redesign flow d'inscription SaaS",          en: "SaaS onboarding flow redesign"       },
-  5:  { fr: "Redesign flow d'inscription SaaS",          en: "SaaS onboarding flow redesign"       },
-  6:  { fr: "Redesign flow d'inscription SaaS",          en: "SaaS onboarding flow redesign"       },
-  7:  { fr: "App mobile d'apprentissage gamifiée",       en: "Gamified mobile learning app"        },
-  8:  { fr: "App mobile d'apprentissage gamifiée",       en: "Gamified mobile learning app"        },
-  9:  { fr: "App mobile d'apprentissage gamifiée",       en: "Gamified mobile learning app"        },
-  10: { fr: "App mobile d'apprentissage gamifiée",       en: "Gamified mobile learning app"        },
+  1:  { fr: "Refonte e-commerce · UX conversion",        en: "E-commerce redesign · UX conversion"  },
+  2:  { fr: "Logiciel conformité LCB-FT",                en: "LCB-FT compliance software"           },
+  3:  { fr: "Refonte back-office PSP",                   en: "PSP back-office redesign"             },
+  4:  { fr: "App mobile calendrier & planning",          en: "Mobile calendar & planning app"       },
+  5:  { fr: "Audit accessibilité RGAA · WCAG AA",        en: "RGAA accessibility audit · WCAG AA"   },
+  6:  { fr: "Site web · Lycée Don Bosco Marseille",      en: "Website · Lycée Don Bosco Marseille"  },
+  7:  { fr: "Identité de marque · Pennyjuce",            en: "Brand identity · Pennyjuce"           },
+  8:  { fr: "Design system & boîte à outils",            en: "Design system & toolkit"              },
+  9:  { fr: "App mobile santé & suivi médical",          en: "Health & medical tracking mobile app" },
+  10: { fr: "SaaS gestion de planning & équipes",        en: "Team scheduling SaaS"                 },
 };
 
 const TILE_DESCS: Record<number, { fr: string; en: string }> = {
-  1:  { fr: "Vue d'ensemble du dashboard B2B",        en: "B2B payment dashboard overview"     },
-  2:  { fr: "Suivi des transactions en temps réel",   en: "Real-time transaction tracking"     },
-  3:  { fr: "Alias de paiement personnalisés",         en: "Custom payment aliases"             },
-  4:  { fr: "Écran de bienvenue repensé",              en: "Redesigned welcome screen"          },
-  5:  { fr: "Flow d'inscription étape par étape",      en: "Step-by-step signup flow"           },
-  6:  { fr: "Formulaire de profil utilisateur",        en: "User profile form"                  },
-  7:  { fr: "Leçon interactive avec QCM",              en: "Interactive lesson with MCQ"        },
-  8:  { fr: "Classement & gamification",               en: "Leaderboard & gamification"         },
-  9:  { fr: "Détail de cours & progression",           en: "Course detail & progress"           },
-  10: { fr: "Profil & récompenses",                   en: "Profile & rewards"                  },
+  1:  { fr: "Site e-commerce mode & outdoor redessiné", en: "Fashion & outdoor e-commerce redesign" },
+  2:  { fr: "Remplacement logiciel NOTO — conformité",  en: "NOTO software replacement — compliance"},
+  3:  { fr: "Dashboard SUS 51 → 84 · PSP multi-marchés",en: "Dashboard SUS 51 → 84 · multi-merchant PSP" },
+  4:  { fr: "Calendrier AI + planning collaboratif",    en: "AI calendar + collaborative planning"  },
+  5:  { fr: "Audit RGAA 4.1 · Score 94/100 · WCAG AA", en: "RGAA 4.1 audit · Score 94/100 · WCAG AA" },
+  6:  { fr: "Site institutionnel et portail formations",en: "Institutional site and training portal" },
+  7:  { fr: "Branding & web — marque de jus de fruits", en: "Branding & web — fruit juice brand"    },
+  8:  { fr: "Kit composants + documentation design",    en: "Component kit + design documentation"  },
+  9:  { fr: "Suivi santé, téléconsultation & ordonnances", en: "Health tracking, telemedicine & prescriptions" },
+  10: { fr: "Gestion d'équipes, congés et plannings",   en: "Team, leave & schedule management"     },
   11: { fr: "Vibe coder avec un esprit curieux",       en: "Vibe coder with a curious mind"     },
   12: { fr: "Applications développées",               en: "Apps built"                         },
   13: { fr: "Figma · React · Claude · 3D",             en: "Figma · React · Claude · 3D"        },
@@ -136,6 +136,7 @@ interface Tile {
   desc: string;
   href: string | null;
   design?: string;
+  coverImage?: string;
   poster?: PosterKind;
   bg?: string;
   fg?: string;
@@ -144,16 +145,16 @@ interface Tile {
 }
 
 const TILES: Tile[] = [
-  { id:1,  kind:"project",   label:"PROJECT 01", title:"PayNow",     desc:"Vue d'ensemble du dashboard B2B",     href:"/paynow",      design:"pn-dash"    },
-  { id:2,  kind:"project",   label:"PROJECT 01", title:"PayNow",     desc:"Suivi des transactions en temps réel", href:"/paynow",      design:"pn-tx"      },
-  { id:3,  kind:"project",   label:"PROJECT 01", title:"PayNow",     desc:"Alias de paiement personnalisés",      href:"/paynow",      design:"pn-alias"   },
-  { id:4,  kind:"project",   label:"PROJECT 02", title:"Onboarding", desc:"Écran de bienvenue repensé",           href:"/onboarding",  design:"ob-welcome" },
-  { id:5,  kind:"project",   label:"PROJECT 02", title:"Onboarding", desc:"Flow d'inscription étape par étape",   href:"/onboarding",  design:"ob-flow"    },
-  { id:6,  kind:"project",   label:"PROJECT 02", title:"Onboarding", desc:"Formulaire de profil utilisateur",     href:"/onboarding",  design:"ob-form"    },
-  { id:7,  kind:"project",   label:"PROJECT 03", title:"Révision",   desc:"Leçon interactive avec QCM",           href:"/revision",    design:"rv-lesson"  },
-  { id:8,  kind:"project",   label:"PROJECT 03", title:"Révision",   desc:"Classement & gamification",            href:"/revision",    design:"rv-leader"  },
-  { id:9,  kind:"project",   label:"PROJECT 03", title:"Révision",   desc:"Détail de cours & progression",        href:"/revision",    design:"rv-course"  },
-  { id:10, kind:"project",   label:"PROJECT 03", title:"Révision",   desc:"Profil & récompenses",                 href:"/revision",    design:"rv-profile" },
+  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null,       coverImage:"/thumbnails/ecommerce.png" },
+  { id:2,  kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:"/lcb-ft",  design:"lcbft"   },
+  { id:3,  kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:"/paynow",  design:"paynow"  },
+  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier AI + planning collaboratif",    href:null,       coverImage:"/thumbnails/calendrier.png" },
+  { id:5,  kind:"project", label:"PROJECT 05", title:"RGAA",        desc:"Audit RGAA 4.1 · Score 94/100",            href:null,       design:"rgaa"    },
+  { id:6,  kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Site institutionnel et portail formations",href:null,       coverImage:"/thumbnails/donbosco.png" },
+  { id:7,  kind:"project", label:"PROJECT 07", title:"Pennyjuce",   desc:"Branding & web — marque de jus",           href:null,       coverImage:"/thumbnails/pennyjuce.png" },
+  { id:8,  kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null,       design:"toolcase" },
+  { id:9,  kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null,       design:"medical"  },
+  { id:10, kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null,       design:"planning" },
   { id:11, kind:"about",     label:"ABOUT",      title:"Anna",       desc:"Vibe coder avec un esprit curieux",    href:null,           poster:"sticker",   bg:"#e8e9ed", fg:"#0d0d0d" },
   { id:12, kind:"num",       label:"APPS BUILT", title:"50",         desc:"Applications développées",             href:null,           poster:"bignum",    bg:"#2d5bff", fg:"#fff", num:"50" },
   { id:13, kind:"skill",     label:"SKILLS",     title:"UI/UX",      desc:"Figma · React · Claude · 3D",          href:null,           poster:"skills",    bg:"#0d0d0d", fg:"#fff" },
@@ -820,7 +821,299 @@ function PSkills({ tile }: { tile: Tile }) {
   );
 }
 
+/* ═══════════════════════════════════════
+   IMAGE TILE  —  Figma PNG
+═══════════════════════════════════════ */
+function PImage({ tile }: { tile: Tile }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={tile.coverImage} alt={tile.title}
+      style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
+  );
+}
+
+/* ═══════════════════════════════════════
+   PAYNOW  —  orange warm fintech
+═══════════════════════════════════════ */
+function PPaynow() {
+  return (
+    <div style={{ background:"#f07d00", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+      boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
+      {/* left */}
+      <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
+        <div>
+          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
+            letterSpacing:"-0.03em", color:"#1a0a00", lineHeight:1, marginBottom:4 }}>Paynow</div>
+          <div style={{ width:24, height:1.5, background:"rgba(0,0,0,0.25)", marginBottom:6 }} />
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.08em",
+            textTransform:"uppercase", color:"rgba(0,0,0,0.45)", lineHeight:1.4 }}>Back-office<br/>PSP</div>
+        </div>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          color:"rgba(0,0,0,0.3)", textTransform:"uppercase" }}>UX Design</div>
+      </div>
+      {/* right — dark card mockup */}
+      <div style={{ flex:1, background:"rgba(0,0,0,0.18)", borderRadius:"8px 0 0 8px",
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:6, overflow:"hidden" }}>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          textTransform:"uppercase", color:"rgba(255,255,255,0.45)" }}>Revenus</div>
+        <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:20,
+          color:"#fff", letterSpacing:"-0.04em", lineHeight:1 }}>€ 48 240</div>
+        <div style={{ display:"flex", gap:2, marginTop:1 }}>
+          {[55,80,65,100,72,85,78,95].map((h,i)=>(
+            <div key={i} style={{ flex:1, height:h*0.3, maxHeight:30, borderRadius:"2px 2px 0 0", alignSelf:"flex-end",
+              background: i===7 ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.3)" }} />
+          ))}
+        </div>
+        <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:4, padding:"3px 7px",
+          display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, color:"rgba(255,255,255,0.6)" }}>SUS Score</span>
+          <span style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:10, color:"#fff" }}>84 / 100</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   LCB-FT  —  charcoal conformité
+═══════════════════════════════════════ */
+function PLcbft() {
+  const rows = [
+    { label:"Risque client",   score:"Faible",  c:"#4ade80" },
+    { label:"Due diligence",   score:"Validé",  c:"#4ade80" },
+    { label:"Gel des avoirs",  score:"Vérifié", c:"#f5e642" },
+  ];
+  return (
+    <div style={{ background:"#3a3a3a", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+      boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
+      <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
+        <div>
+          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
+            letterSpacing:"-0.02em", color:"#a259ff", lineHeight:1, marginBottom:4 }}>LCB-FT</div>
+          <div style={{ width:24, height:1.5, background:"rgba(162,89,255,0.4)", marginBottom:6 }} />
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
+            textTransform:"uppercase", color:"rgba(255,255,255,0.4)", lineHeight:1.4 }}>Compliance<br/>Logiciel</div>
+        </div>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Product Design</div>
+      </div>
+      <div style={{ flex:1, background:"rgba(0,0,0,0.25)", borderRadius:"8px 0 0 8px",
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          textTransform:"uppercase", color:"rgba(255,255,255,0.3)" }}>Contrôles</div>
+        {rows.map(r => (
+          <div key={r.label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
+            padding:"4px 6px", background:"rgba(255,255,255,0.04)", borderRadius:4,
+            border:"1px solid rgba(255,255,255,0.06)" }}>
+            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7,
+              color:"rgba(255,255,255,0.5)" }}>{r.label}</span>
+            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7,
+              color:r.c }}>{r.score}</span>
+          </div>
+        ))}
+        <div style={{ background:"rgba(162,89,255,0.15)", borderRadius:4, padding:"3px 6px",
+          display:"flex", justifyContent:"space-between" }}>
+          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(255,255,255,0.4)" }}>Score global</span>
+          <span style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:9, color:"#a259ff" }}>87 / 100</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   RGAA  —  dark charcoal accessibilité
+═══════════════════════════════════════ */
+function PRgaa() {
+  return (
+    <div style={{ background:"#2b2b2b", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+      boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
+      <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
+        <div>
+          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
+            letterSpacing:"-0.02em", color:"#fff", lineHeight:1, marginBottom:4 }}>RGAA</div>
+          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.2)", marginBottom:6 }} />
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.06em",
+            color:"rgba(255,255,255,0.4)", lineHeight:1.5 }}>Accessibility<br/>WCAG -</div>
+        </div>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Audit UX</div>
+      </div>
+      <div style={{ flex:1, background:"rgba(0,0,0,0.3)", borderRadius:"8px 0 0 8px",
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
+        <div style={{ display:"flex", gap:4 }}>
+          <div style={{ background:"#4ade80", borderRadius:4, padding:"3px 7px",
+            fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:8, color:"#000" }}>AA</div>
+          <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:4, padding:"3px 7px",
+            fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:8, color:"rgba(255,255,255,0.3)" }}>AAA</div>
+        </div>
+        <div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+            textTransform:"uppercase", color:"rgba(255,255,255,0.3)", marginBottom:3 }}>Score RGAA 4.1</div>
+          <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:100, height:4, overflow:"hidden" }}>
+            <div style={{ width:"94%", height:"100%", background:"#4ade80", borderRadius:100 }} />
+          </div>
+          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:14,
+            color:"#4ade80", letterSpacing:"-0.03em", marginTop:2 }}>94 / 100</div>
+        </div>
+        {[{ c:"#4ade80", l:"Contraste" },{ c:"#4ade80", l:"Navigation" },{ c:"#f5e642", l:"Formulaires" }].map(r => (
+          <div key={r.l} style={{ display:"flex", alignItems:"center", gap:5 }}>
+            <div style={{ width:5, height:5, borderRadius:"50%", background:r.c, flexShrink:0 }} />
+            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, color:"rgba(255,255,255,0.45)" }}>{r.l}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   TOOL-CASE  —  violet design system
+═══════════════════════════════════════ */
+function PToolcase() {
+  const tools = ["Figma","React","CSS","Motion","Claude","Tokens","Icons","Docs"];
+  return (
+    <div style={{ background:"#6600ff", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+      boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
+      <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
+        <div>
+          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
+            letterSpacing:"-0.03em", color:"#fff", lineHeight:1, marginBottom:4 }}>Tool-<br/>case</div>
+          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.3)", marginBottom:6 }} />
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
+            textTransform:"uppercase", color:"rgba(255,255,255,0.5)", lineHeight:1.4 }}>Design<br/>System</div>
+        </div>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          color:"rgba(255,255,255,0.3)", textTransform:"uppercase" }}>Kit · Docs</div>
+      </div>
+      <div style={{ flex:1, background:"rgba(0,0,0,0.2)", borderRadius:"8px 0 0 8px",
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          textTransform:"uppercase", color:"rgba(255,255,255,0.35)" }}>Stack</div>
+        <div style={{ display:"flex", flexWrap:"wrap", gap:3 }}>
+          {tools.map((t,i) => (
+            <span key={t} style={{
+              fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7,
+              padding:"2px 6px", borderRadius:4,
+              background: i===0 || i===4 ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)",
+              color: i===0 || i===4 ? "#fff" : "rgba(255,255,255,0.5)",
+              letterSpacing:"0.04em" }}>{t}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   MEDICAL APP  —  navy santé
+═══════════════════════════════════════ */
+function PMedical() {
+  return (
+    <div style={{ background:"#1e2d4a", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+      boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
+      <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
+        <div>
+          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
+            letterSpacing:"-0.03em", color:"#fff", lineHeight:1, marginBottom:4 }}>Medical<br/>app</div>
+          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.2)", marginBottom:6 }} />
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
+            textTransform:"uppercase", color:"rgba(255,255,255,0.4)", lineHeight:1.4 }}>Santé &<br/>Suivi</div>
+        </div>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Mobile App</div>
+      </div>
+      <div style={{ flex:1, background:"rgba(0,0,0,0.25)", borderRadius:"8px 0 0 8px",
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:5 }}>
+          <span style={{ fontSize:14 }}>❤️</span>
+          <div>
+            <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:16,
+              color:"#f87171", letterSpacing:"-0.03em", lineHeight:1 }}>72 <span style={{ fontSize:8, opacity:.6 }}>bpm</span></div>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6,
+              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em" }}>FRÉQUENCE</div>
+          </div>
+        </div>
+        <div style={{ background:"rgba(255,255,255,0.05)", borderRadius:4, padding:"5px 7px", border:"1px solid rgba(255,255,255,0.06)" }}>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(255,255,255,0.3)",
+            letterSpacing:"0.08em", marginBottom:3 }}>PROCHAIN RDV</div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:8, color:"rgba(255,255,255,0.75)" }}>Dr. Martin — Lun 9h</div>
+        </div>
+        <div style={{ background:"rgba(99,179,237,0.15)", borderRadius:100, height:3.5, overflow:"hidden" }}>
+          <div style={{ width:"62%", height:"100%", background:"#63b3ed", borderRadius:100 }} />
+        </div>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(255,255,255,0.3)" }}>
+          Objectif hebdo · 62%
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════
+   PLANNING  —  beige SaaS équipes
+═══════════════════════════════════════ */
+function PPlanning() {
+  const days = ["L","M","M","J","V"];
+  const slots = [
+    { d:0, label:"Design review",  c:"#a259ff" },
+    { d:1, label:"Sprint planning",c:"#f07d00" },
+    { d:3, label:"Rétro",          c:"#4ade80" },
+    { d:4, label:"Demo client",    c:"#2d5bff" },
+  ];
+  return (
+    <div style={{ background:"#f5ede2", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+      boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
+      <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
+        <div>
+          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
+            letterSpacing:"-0.03em", color:"#1a1a1a", lineHeight:1, marginBottom:4 }}>Planning</div>
+          <div style={{ width:24, height:1.5, background:"rgba(0,0,0,0.2)", marginBottom:6 }} />
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
+            textTransform:"uppercase", color:"rgba(0,0,0,0.4)", lineHeight:1.4 }}>Gestion<br/>équipes</div>
+        </div>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          color:"rgba(0,0,0,0.25)", textTransform:"uppercase" }}>SaaS · Web</div>
+      </div>
+      <div style={{ flex:1, background:"rgba(0,0,0,0.05)", borderRadius:"8px 0 0 8px",
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:4 }}>
+        <div style={{ display:"flex", justifyContent:"space-between" }}>
+          {days.map((d,i) => (
+            <div key={i} style={{ flex:1, textAlign:"center" }}>
+              <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:6.5,
+                color:"rgba(0,0,0,0.3)", letterSpacing:"0.06em", marginBottom:3 }}>{d}</div>
+              <div style={{ height:52, background:"rgba(0,0,0,0.04)", borderRadius:4, position:"relative",
+                border:"1px solid rgba(0,0,0,0.06)", margin:"0 1px" }}>
+                {slots.filter(s=>s.d===i).map(s => (
+                  <div key={s.label} style={{ position:"absolute", top:4, left:2, right:2,
+                    background:s.c, borderRadius:2, height:14,
+                    display:"flex", alignItems:"center", paddingLeft:3 }}>
+                    <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:5.5,
+                      color:"#fff", whiteSpace:"nowrap", overflow:"hidden" }}>{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display:"flex", gap:3, alignItems:"center" }}>
+          {[{ c:"#a259ff",n:"3" },{ c:"#f07d00",n:"5" },{ c:"#4ade80",n:"2" }].map(a=>(
+            <div key={a.c} style={{ display:"flex", alignItems:"center", gap:2 }}>
+              <div style={{ width:6, height:6, borderRadius:"50%", background:a.c }} />
+              <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.4)" }}>{a.n}</span>
+            </div>
+          ))}
+          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.3)",
+            marginLeft:"auto" }}>semaine en cours</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function TilePoster({ tile }: { tile: Tile }) {
+  /* ── images Figma ── */
+  if (tile.coverImage) return <PImage tile={tile} />;
   /* ── designed project thumbnails ── */
   if (tile.design) {
     switch (tile.design) {
@@ -834,6 +1127,12 @@ function TilePoster({ tile }: { tile: Tile }) {
       case "rv-leader":  return <PRvLeader />;
       case "rv-course":  return <PRvCourse />;
       case "rv-profile": return <PRvProfile />;
+      case "paynow":     return <PPaynow />;
+      case "lcbft":      return <PLcbft />;
+      case "rgaa":       return <PRgaa />;
+      case "toolcase":   return <PToolcase />;
+      case "medical":    return <PMedical />;
+      case "planning":   return <PPlanning />;
       case "process":    return <PProcess />;
       case "location":   return <PLocation />;
       case "available":  return <PAvailable />;
@@ -1307,9 +1606,8 @@ export default function RibbonPage() {
   }, [showWork, showAbout, tileDlg]);
 
   function navigateTo(href: string) {
-    setNavDir("zoom-in");
-    pendingRouteRef.current = href;
-    setSlideOut(true);
+    setNavDir("right");
+    router.push(href);
   }
 
   function handleTileClick(tile: Tile) {
@@ -1333,11 +1631,8 @@ export default function RibbonPage() {
         background: "radial-gradient(ellipse at 50% 46%,#fbfbfc 25%,#f1f2f5 65%,#e6e8ec 100%)",
         userSelect: "none",
         touchAction: "none",
-        transform: slideOut ? "scale(5)" : "scale(1)",
         opacity: slideOut ? 0 : 1,
-        transition: slideOut
-          ? "transform 0.52s cubic-bezier(0.3,0,0.8,1), opacity 0.32s ease-in 0.1s"
-          : "none",
+        transition: slideOut ? "opacity 0.15s ease-in" : "none",
         willChange: "transform, opacity",
       }}
       onPointerDown={onPointerDown}
