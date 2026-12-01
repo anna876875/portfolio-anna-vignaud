@@ -836,10 +836,10 @@ function PImage({ tile }: { tile: Tile }) {
    PAYNOW  —  orange warm fintech
 ═══════════════════════════════════════ */
 function PPaynow() {
+  const bars = [38,52,61,55,80,65,100,72,85,78,95,88];
   return (
     <div style={{ background:"#f07d00", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
-      {/* left */}
       <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
@@ -848,26 +848,53 @@ function PPaynow() {
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.08em",
             textTransform:"uppercase", color:"rgba(0,0,0,0.45)", lineHeight:1.4 }}>Back-office<br/>PSP</div>
         </div>
-        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          color:"rgba(0,0,0,0.3)", textTransform:"uppercase" }}>UX Design</div>
+        <div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(0,0,0,0.5)", marginBottom:3 }}>
+            SUS{" "}
+            <span style={{ fontWeight:700, color:"rgba(0,0,0,0.3)" }}>51</span>
+            {" → "}
+            <span style={{ fontWeight:700, color:"#1a0a00" }}>84</span>
+          </div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+            color:"rgba(0,0,0,0.3)", textTransform:"uppercase" }}>UX Design</div>
+        </div>
       </div>
-      {/* right — dark card mockup */}
       <div style={{ flex:1, background:"rgba(0,0,0,0.18)", borderRadius:"8px 0 0 8px",
-        padding:"9px 10px", display:"flex", flexDirection:"column", gap:6, overflow:"hidden" }}>
-        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          textTransform:"uppercase", color:"rgba(255,255,255,0.45)" }}>Revenus</div>
-        <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:20,
-          color:"#fff", letterSpacing:"-0.04em", lineHeight:1 }}>€ 48 240</div>
-        <div style={{ display:"flex", gap:2, marginTop:1 }}>
-          {[55,80,65,100,72,85,78,95].map((h,i)=>(
-            <div key={i} style={{ flex:1, height:h*0.3, maxHeight:30, borderRadius:"2px 2px 0 0", alignSelf:"flex-end",
-              background: i===7 ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.3)" }} />
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5, overflow:"hidden" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+          <div>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+              textTransform:"uppercase", color:"rgba(255,255,255,0.4)" }}>Revenus</div>
+            <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:17,
+              color:"#fff", letterSpacing:"-0.04em", lineHeight:1.1 }}>€ 48 240</div>
+          </div>
+          <div style={{ background:"rgba(74,222,128,0.2)", borderRadius:3, padding:"2px 5px" }}>
+            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:6.5, color:"#4ade80" }}>+12%</span>
+          </div>
+        </div>
+        <div style={{ display:"flex", gap:1.5, alignItems:"flex-end", height:22 }}>
+          {bars.map((h,i)=>(
+            <div key={i} style={{ flex:1, height:`${h*0.22}px`, borderRadius:"1.5px 1.5px 0 0",
+              background: i===bars.length-1 ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.28)" }} />
           ))}
         </div>
-        <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:4, padding:"3px 7px",
-          display:"flex", justifyContent:"space-between", alignItems:"center" }}>
-          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, color:"rgba(255,255,255,0.6)" }}>SUS Score</span>
-          <span style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:10, color:"#fff" }}>84 / 100</span>
+        <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:4, padding:"4px 7px",
+          display:"flex", justifyContent:"space-between", alignItems:"center",
+          border:"1px solid rgba(255,255,255,0.1)" }}>
+          <div>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5, color:"rgba(255,255,255,0.4)",
+              letterSpacing:"0.1em", textTransform:"uppercase" }}>SUS Score</div>
+            <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:11, color:"#fff",
+              letterSpacing:"-0.02em" }}>84 / 100</div>
+          </div>
+          <div style={{ display:"flex", flexDirection:"column", gap:2, alignItems:"flex-end" }}>
+            <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:100, width:36, height:2.5, overflow:"hidden" }}>
+              <div style={{ width:"84%", height:"100%", background:"#fff", borderRadius:100 }} />
+            </div>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5, color:"rgba(255,255,255,0.3)" }}>
+              1 724 transactions
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -879,43 +906,41 @@ function PPaynow() {
 ═══════════════════════════════════════ */
 function PLcbft() {
   const rows = [
-    { label:"Risque client",   score:"Faible",  c:"#4ade80" },
-    { label:"Due diligence",   score:"Validé",  c:"#4ade80" },
-    { label:"Gel des avoirs",  score:"Vérifié", c:"#f5e642" },
+    { label:"KYC client",      score:"Validé",   c:"#4ade80" },
+    { label:"Gel d'avoirs",    score:"Vérifié",  c:"#4ade80" },
+    { label:"KYB entreprise",  score:"En cours", c:"#f5e642" },
+    { label:"Sanctions PPE",   score:"Alerte",   c:"#f87171" },
   ];
   return (
-    <div style={{ background:"#3a3a3a", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+    <div style={{ background:"#2c2c3a", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
       <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
-            letterSpacing:"-0.02em", color:"#a259ff", lineHeight:1, marginBottom:4 }}>LCB-FT</div>
+            letterSpacing:"-0.02em", color:"#a259ff", lineHeight:1, marginBottom:2 }}>Prism</div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7,
+            color:"rgba(255,255,255,0.28)", marginBottom:5 }}>by LCB-FT</div>
           <div style={{ width:24, height:1.5, background:"rgba(162,89,255,0.4)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
-            textTransform:"uppercase", color:"rgba(255,255,255,0.4)", lineHeight:1.4 }}>Compliance<br/>Logiciel</div>
+            textTransform:"uppercase", color:"rgba(255,255,255,0.4)", lineHeight:1.4 }}>Compliance<br/>Software</div>
         </div>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
           color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Product Design</div>
       </div>
-      <div style={{ flex:1, background:"rgba(0,0,0,0.25)", borderRadius:"8px 0 0 8px",
-        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
+      <div style={{ flex:1, background:"rgba(0,0,0,0.3)", borderRadius:"8px 0 0 8px",
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:4 }}>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          textTransform:"uppercase", color:"rgba(255,255,255,0.3)" }}>Contrôles</div>
+          textTransform:"uppercase", color:"rgba(255,255,255,0.3)" }}>Contrôles actifs</div>
         {rows.map(r => (
           <div key={r.label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
-            padding:"4px 6px", background:"rgba(255,255,255,0.04)", borderRadius:4,
-            border:"1px solid rgba(255,255,255,0.06)" }}>
-            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7,
-              color:"rgba(255,255,255,0.5)" }}>{r.label}</span>
-            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7,
+            padding:"3px 6px", background:"rgba(255,255,255,0.03)", borderRadius:3,
+            border:"1px solid rgba(255,255,255,0.05)" }}>
+            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5,
+              color:"rgba(255,255,255,0.45)" }}>{r.label}</span>
+            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:6.5,
               color:r.c }}>{r.score}</span>
           </div>
         ))}
-        <div style={{ background:"rgba(162,89,255,0.15)", borderRadius:4, padding:"3px 6px",
-          display:"flex", justifyContent:"space-between" }}>
-          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(255,255,255,0.4)" }}>Score global</span>
-          <span style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:9, color:"#a259ff" }}>87 / 100</span>
-        </div>
       </div>
     </div>
   );
@@ -925,8 +950,13 @@ function PLcbft() {
    RGAA  —  dark charcoal accessibilité
 ═══════════════════════════════════════ */
 function PRgaa() {
+  const criteria = [
+    { code:"1.4.3", name:"Contraste",    ok:true  },
+    { code:"2.4.7", name:"Focus visible",ok:true  },
+    { code:"4.1.2", name:"Labels form.", ok:false },
+  ];
   return (
-    <div style={{ background:"#2b2b2b", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+    <div style={{ background:"#1a1a2e", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
       <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
@@ -934,32 +964,41 @@ function PRgaa() {
             letterSpacing:"-0.02em", color:"#fff", lineHeight:1, marginBottom:4 }}>RGAA</div>
           <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.2)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.06em",
-            color:"rgba(255,255,255,0.4)", lineHeight:1.5 }}>Accessibility<br/>WCAG -</div>
-        </div>
-        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Audit UX</div>
-      </div>
-      <div style={{ flex:1, background:"rgba(0,0,0,0.3)", borderRadius:"8px 0 0 8px",
-        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
-        <div style={{ display:"flex", gap:4 }}>
-          <div style={{ background:"#4ade80", borderRadius:4, padding:"3px 7px",
-            fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:8, color:"#000" }}>AA</div>
-          <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:4, padding:"3px 7px",
-            fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:8, color:"rgba(255,255,255,0.3)" }}>AAA</div>
+            color:"rgba(255,255,255,0.4)", lineHeight:1.5 }}>Audit<br/>WCAG 2.1</div>
         </div>
         <div>
-          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-            textTransform:"uppercase", color:"rgba(255,255,255,0.3)", marginBottom:3 }}>Score RGAA 4.1</div>
-          <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:100, height:4, overflow:"hidden" }}>
-            <div style={{ width:"94%", height:"100%", background:"#4ade80", borderRadius:100 }} />
+          <div style={{ display:"flex", gap:3, marginBottom:4 }}>
+            <span style={{ background:"#4ade80", borderRadius:3, padding:"2px 5px",
+              fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7.5, color:"#000" }}>AA</span>
+            <span style={{ background:"rgba(255,255,255,0.08)", borderRadius:3, padding:"2px 5px",
+              fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7.5, color:"rgba(255,255,255,0.25)" }}>AAA</span>
           </div>
-          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:14,
-            color:"#4ade80", letterSpacing:"-0.03em", marginTop:2 }}>94 / 100</div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+            color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Audit UX</div>
         </div>
-        {[{ c:"#4ade80", l:"Contraste" },{ c:"#4ade80", l:"Navigation" },{ c:"#f5e642", l:"Formulaires" }].map(r => (
-          <div key={r.l} style={{ display:"flex", alignItems:"center", gap:5 }}>
-            <div style={{ width:5, height:5, borderRadius:"50%", background:r.c, flexShrink:0 }} />
-            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, color:"rgba(255,255,255,0.45)" }}>{r.l}</span>
+      </div>
+      <div style={{ flex:1, background:"rgba(0,0,0,0.35)", borderRadius:"8px 0 0 8px",
+        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
+        <div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+            textTransform:"uppercase", color:"rgba(255,255,255,0.3)", marginBottom:4 }}>Score RGAA 4.1</div>
+          <div style={{ display:"flex", alignItems:"center", gap:5 }}>
+            <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:100, height:3.5, flex:1, overflow:"hidden" }}>
+              <div style={{ width:"94%", height:"100%", background:"#4ade80", borderRadius:100 }} />
+            </div>
+            <span style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:11,
+              color:"#4ade80", letterSpacing:"-0.02em" }}>94%</span>
+          </div>
+        </div>
+        {criteria.map(c => (
+          <div key={c.code} style={{ display:"flex", alignItems:"center", gap:4,
+            padding:"3px 5px", background:"rgba(255,255,255,0.03)", borderRadius:3 }}>
+            <div style={{ width:5, height:5, borderRadius:"50%", flexShrink:0,
+              background: c.ok ? "#4ade80" : "#f87171" }} />
+            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6,
+              color:"rgba(255,255,255,0.3)", letterSpacing:"0.05em" }}>{c.code}</span>
+            <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5,
+              color:"rgba(255,255,255,0.5)", flex:1 }}>{c.name}</span>
           </div>
         ))}
       </div>
@@ -971,9 +1010,9 @@ function PRgaa() {
    TOOL-CASE  —  violet design system
 ═══════════════════════════════════════ */
 function PToolcase() {
-  const tools = ["Figma","React","CSS","Motion","Claude","Tokens","Icons","Docs"];
+  const tokens = ["#5b00e8","#a259ff","#ffffff","#f07d00","#4ade80"];
   return (
-    <div style={{ background:"#6600ff", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+    <div style={{ background:"#5b00e8", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
       <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
@@ -983,22 +1022,45 @@ function PToolcase() {
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
             textTransform:"uppercase", color:"rgba(255,255,255,0.5)", lineHeight:1.4 }}>Design<br/>System</div>
         </div>
-        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          color:"rgba(255,255,255,0.3)", textTransform:"uppercase" }}>Kit · Docs</div>
+        <div>
+          <div style={{ display:"flex", gap:3, marginBottom:3, flexWrap:"wrap" }}>
+            {["Figma","React","Tokens"].map(t => (
+              <span key={t} style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:5.5,
+                padding:"1.5px 4px", borderRadius:3, background:"rgba(255,255,255,0.15)",
+                color:"rgba(255,255,255,0.7)", letterSpacing:"0.05em" }}>{t}</span>
+            ))}
+          </div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+            color:"rgba(255,255,255,0.3)", textTransform:"uppercase" }}>Kit · Docs</div>
+        </div>
       </div>
-      <div style={{ flex:1, background:"rgba(0,0,0,0.2)", borderRadius:"8px 0 0 8px",
+      <div style={{ flex:1, background:"rgba(0,0,0,0.22)", borderRadius:"8px 0 0 8px",
         padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          textTransform:"uppercase", color:"rgba(255,255,255,0.35)" }}>Stack</div>
-        <div style={{ display:"flex", flexWrap:"wrap", gap:3 }}>
-          {tools.map((t,i) => (
-            <span key={t} style={{
-              fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7,
-              padding:"2px 6px", borderRadius:4,
-              background: i===0 || i===4 ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)",
-              color: i===0 || i===4 ? "#fff" : "rgba(255,255,255,0.5)",
-              letterSpacing:"0.04em" }}>{t}</span>
+          textTransform:"uppercase", color:"rgba(255,255,255,0.3)" }}>Composants</div>
+        {/* Button preview */}
+        <div style={{ display:"flex", gap:4 }}>
+          <div style={{ background:"#fff", borderRadius:12, padding:"3.5px 8px",
+            fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7, color:"#5b00e8" }}>Primary</div>
+          <div style={{ background:"transparent", borderRadius:12, padding:"3px 7px",
+            border:"1px solid rgba(255,255,255,0.3)",
+            fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7, color:"rgba(255,255,255,0.65)" }}>Ghost</div>
+        </div>
+        {/* Input preview */}
+        <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:5, padding:"4px 7px",
+          border:"1px solid rgba(255,255,255,0.15)", display:"flex", alignItems:"center", gap:4 }}>
+          <div style={{ width:16, height:3, background:"rgba(255,255,255,0.15)", borderRadius:2 }} />
+          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(255,255,255,0.3)" }}>Placeholder…</span>
+        </div>
+        {/* Color tokens */}
+        <div style={{ display:"flex", gap:3, alignItems:"center" }}>
+          {tokens.map(c => (
+            <div key={c} style={{ width:10, height:10, borderRadius:3, background:c, flexShrink:0,
+              outline: c==="#ffffff" ? "1px solid rgba(255,255,255,0.2)" : "none",
+              outlineOffset:0 }} />
           ))}
+          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
+            color:"rgba(255,255,255,0.3)", marginLeft:1 }}>+18</span>
         </div>
       </div>
     </div>
@@ -1009,41 +1071,65 @@ function PToolcase() {
    MEDICAL APP  —  navy santé
 ═══════════════════════════════════════ */
 function PMedical() {
+  const ecg = [4,6,4,4,16,2,5,4,4,6,4,4,16,2,5,4];
   return (
-    <div style={{ background:"#1e2d4a", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+    <div style={{ background:"#162138", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
       <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
-            letterSpacing:"-0.03em", color:"#fff", lineHeight:1, marginBottom:4 }}>Medical<br/>app</div>
+            letterSpacing:"-0.03em", color:"#fff", lineHeight:1, marginBottom:4 }}>Medical<br/>App</div>
           <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.2)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
-            textTransform:"uppercase", color:"rgba(255,255,255,0.4)", lineHeight:1.4 }}>Santé &<br/>Suivi</div>
+            textTransform:"uppercase", color:"rgba(255,255,255,0.4)", lineHeight:1.4 }}>Santé &<br/>Suivi mobile</div>
         </div>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
           color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Mobile App</div>
       </div>
       <div style={{ flex:1, background:"rgba(0,0,0,0.25)", borderRadius:"8px 0 0 8px",
         padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
-        <div style={{ display:"flex", alignItems:"center", gap:5 }}>
-          <span style={{ fontSize:14 }}>❤️</span>
+        {/* Heart rate + mini ECG */}
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div>
-            <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:16,
-              color:"#f87171", letterSpacing:"-0.03em", lineHeight:1 }}>72 <span style={{ fontSize:8, opacity:.6 }}>bpm</span></div>
             <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6,
-              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em" }}>FRÉQUENCE</div>
+              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Fréquence</div>
+            <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:14,
+              color:"#f87171", letterSpacing:"-0.03em", lineHeight:1 }}>72{" "}
+              <span style={{ fontSize:7, opacity:.6 }}>bpm</span>
+            </div>
+          </div>
+          <svg width="40" height="16" viewBox="0 0 40 16" fill="none">
+            <polyline
+              points={ecg.map((v,i)=>`${i*2.5},${16-v}`).join(" ")}
+              stroke="#f87171" strokeWidth="1" strokeLinecap="round"
+              strokeLinejoin="round" fill="none" opacity="0.7" />
+          </svg>
+        </div>
+        {/* Stats row */}
+        <div style={{ display:"flex", gap:4 }}>
+          <div style={{ flex:1, background:"rgba(255,255,255,0.05)", borderRadius:4, padding:"3px 5px",
+            border:"1px solid rgba(255,255,255,0.05)" }}>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
+              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Pas</div>
+            <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:9, color:"#63b3ed" }}>8 240</div>
+          </div>
+          <div style={{ flex:1, background:"rgba(255,255,255,0.05)", borderRadius:4, padding:"3px 5px",
+            border:"1px solid rgba(255,255,255,0.05)" }}>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
+              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Sommeil</div>
+            <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:9, color:"#a78bfa" }}>7h12</div>
           </div>
         </div>
-        <div style={{ background:"rgba(255,255,255,0.05)", borderRadius:4, padding:"5px 7px", border:"1px solid rgba(255,255,255,0.06)" }}>
-          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(255,255,255,0.3)",
-            letterSpacing:"0.08em", marginBottom:3 }}>PROCHAIN RDV</div>
-          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:8, color:"rgba(255,255,255,0.75)" }}>Dr. Martin — Lun 9h</div>
-        </div>
-        <div style={{ background:"rgba(99,179,237,0.15)", borderRadius:100, height:3.5, overflow:"hidden" }}>
-          <div style={{ width:"62%", height:"100%", background:"#63b3ed", borderRadius:100 }} />
-        </div>
-        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(255,255,255,0.3)" }}>
-          Objectif hebdo · 62%
+        {/* Appointment */}
+        <div style={{ background:"rgba(255,255,255,0.05)", borderRadius:4, padding:"3.5px 6px",
+          display:"flex", alignItems:"center", gap:5 }}>
+          <div style={{ width:3, height:20, background:"#63b3ed", borderRadius:2, flexShrink:0 }} />
+          <div>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
+              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Prochain RDV</div>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7.5,
+              color:"rgba(255,255,255,0.75)" }}>Dr. Martin — Lun 9h</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1054,15 +1140,19 @@ function PMedical() {
    PLANNING  —  beige SaaS équipes
 ═══════════════════════════════════════ */
 function PPlanning() {
-  const days = ["L","M","M","J","V"];
-  const slots = [
-    { d:0, label:"Design review",  c:"#a259ff" },
-    { d:1, label:"Sprint planning",c:"#f07d00" },
-    { d:3, label:"Rétro",          c:"#4ade80" },
-    { d:4, label:"Demo client",    c:"#2d5bff" },
+  const days = [
+    { d:"L", n:"02" }, { d:"M", n:"03" }, { d:"M", n:"04" },
+    { d:"J", n:"05" }, { d:"V", n:"06" },
+  ];
+  const events = [
+    { col:0, label:"Revue DS",    c:"#a259ff", top:4,  h:13 },
+    { col:1, label:"Sprint",      c:"#f07d00", top:4,  h:13 },
+    { col:1, label:"1:1",         c:"#f07d00", top:20, h:10 },
+    { col:3, label:"Rétro",       c:"#4ade80", top:4,  h:13 },
+    { col:4, label:"Demo client", c:"#2d5bff", top:4,  h:16 },
   ];
   return (
-    <div style={{ background:"#f5ede2", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+    <div style={{ background:"#fdf6ee", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
       <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
@@ -1072,39 +1162,45 @@ function PPlanning() {
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
             textTransform:"uppercase", color:"rgba(0,0,0,0.4)", lineHeight:1.4 }}>Gestion<br/>équipes</div>
         </div>
-        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          color:"rgba(0,0,0,0.25)", textTransform:"uppercase" }}>SaaS · Web</div>
+        <div>
+          <div style={{ display:"flex", gap:5, marginBottom:4 }}>
+            {[{ c:"#a259ff",n:3 },{ c:"#f07d00",n:5 },{ c:"#4ade80",n:2 }].map(a=>(
+              <div key={a.c} style={{ display:"flex", alignItems:"center", gap:2 }}>
+                <div style={{ width:4, height:4, borderRadius:1, background:a.c }} />
+                <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.3)" }}>{a.n}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+            color:"rgba(0,0,0,0.25)", textTransform:"uppercase" }}>SaaS · Web</div>
+        </div>
       </div>
-      <div style={{ flex:1, background:"rgba(0,0,0,0.05)", borderRadius:"8px 0 0 8px",
-        padding:"9px 10px", display:"flex", flexDirection:"column", gap:4 }}>
-        <div style={{ display:"flex", justifyContent:"space-between" }}>
-          {days.map((d,i) => (
-            <div key={i} style={{ flex:1, textAlign:"center" }}>
-              <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:6.5,
-                color:"rgba(0,0,0,0.3)", letterSpacing:"0.06em", marginBottom:3 }}>{d}</div>
-              <div style={{ height:52, background:"rgba(0,0,0,0.04)", borderRadius:4, position:"relative",
-                border:"1px solid rgba(0,0,0,0.06)", margin:"0 1px" }}>
-                {slots.filter(s=>s.d===i).map(s => (
-                  <div key={s.label} style={{ position:"absolute", top:4, left:2, right:2,
-                    background:s.c, borderRadius:2, height:14,
-                    display:"flex", alignItems:"center", paddingLeft:3 }}>
-                    <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:5.5,
-                      color:"#fff", whiteSpace:"nowrap", overflow:"hidden" }}>{s.label}</span>
+      <div style={{ flex:1, background:"rgba(0,0,0,0.04)", borderRadius:"8px 0 0 8px",
+        padding:"7px 8px", display:"flex", flexDirection:"column", gap:4 }}>
+        <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
+          textTransform:"uppercase", color:"rgba(0,0,0,0.3)" }}>Semaine 48</div>
+        <div style={{ display:"flex", gap:2, flex:1 }}>
+          {days.map((day, i) => (
+            <div key={i} style={{ flex:1, display:"flex", flexDirection:"column", gap:1.5 }}>
+              <div style={{ textAlign:"center" }}>
+                <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:5.5,
+                  color:"rgba(0,0,0,0.35)", letterSpacing:"0.05em" }}>{day.d}</div>
+                <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
+                  color:"rgba(0,0,0,0.2)" }}>{day.n}</div>
+              </div>
+              <div style={{ flex:1, background:"rgba(0,0,0,0.04)", borderRadius:3, position:"relative",
+                border:"1px solid rgba(0,0,0,0.05)", minHeight:50 }}>
+                {events.filter(e=>e.col===i).map((e,j) => (
+                  <div key={j} style={{ position:"absolute", top:e.top, left:1, right:1,
+                    background:e.c, borderRadius:2, height:e.h,
+                    display:"flex", alignItems:"center", paddingLeft:2, overflow:"hidden" }}>
+                    <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:5,
+                      color:"#fff", whiteSpace:"nowrap" }}>{e.label}</span>
                   </div>
                 ))}
               </div>
             </div>
           ))}
-        </div>
-        <div style={{ display:"flex", gap:3, alignItems:"center" }}>
-          {[{ c:"#a259ff",n:"3" },{ c:"#f07d00",n:"5" },{ c:"#4ade80",n:"2" }].map(a=>(
-            <div key={a.c} style={{ display:"flex", alignItems:"center", gap:2 }}>
-              <div style={{ width:6, height:6, borderRadius:"50%", background:a.c }} />
-              <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.4)" }}>{a.n}</span>
-            </div>
-          ))}
-          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.3)",
-            marginLeft:"auto" }}>semaine en cours</span>
         </div>
       </div>
     </div>
