@@ -837,19 +837,19 @@ function PPaynow() {
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
             letterSpacing:"-0.03em", color:"#1a0a00", lineHeight:1, marginBottom:4 }}>Paynow</div>
-          <div style={{ width:24, height:1.5, background:"rgba(0,0,0,0.25)", marginBottom:6 }} />
+          <div style={{ width:24, height:1.5, background:"rgba(0,0,0,0.3)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.08em",
-            textTransform:"uppercase", color:"rgba(0,0,0,0.45)", lineHeight:1.4 }}>Back-office<br/>PSP</div>
+            textTransform:"uppercase", color:"rgba(0,0,0,0.6)", lineHeight:1.4 }}>Back-office<br/>PSP</div>
         </div>
         <div>
-          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(0,0,0,0.5)", marginBottom:3 }}>
+          <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(0,0,0,0.6)", marginBottom:3 }}>
             SUS{" "}
-            <span style={{ fontWeight:700, color:"rgba(0,0,0,0.3)" }}>51</span>
+            <span style={{ fontWeight:700, color:"rgba(0,0,0,0.5)" }}>51</span>
             {" → "}
             <span style={{ fontWeight:700, color:"#1a0a00" }}>84</span>
           </div>
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-            color:"rgba(0,0,0,0.3)", textTransform:"uppercase" }}>UX Design</div>
+            color:"rgba(0,0,0,0.55)", textTransform:"uppercase" }}>UX Design</div>
         </div>
       </div>
       <div style={{ flex:1, background:"rgba(0,0,0,0.18)", borderRadius:"8px 0 0 8px",
@@ -857,34 +857,34 @@ function PPaynow() {
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
           <div>
             <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-              textTransform:"uppercase", color:"rgba(255,255,255,0.4)" }}>Revenus</div>
+              textTransform:"uppercase", color:"rgba(255,255,255,0.6)" }}>Revenus</div>
             <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:17,
               color:"#fff", letterSpacing:"-0.04em", lineHeight:1.1 }}>€ 48 240</div>
           </div>
-          <div style={{ background:"rgba(74,222,128,0.2)", borderRadius:3, padding:"2px 5px" }}>
+          <div style={{ background:"rgba(74,222,128,0.25)", borderRadius:3, padding:"2px 5px" }}>
             <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:6.5, color:"#4ade80" }}>+12%</span>
           </div>
         </div>
         <div style={{ display:"flex", gap:1.5, alignItems:"flex-end", height:22 }}>
           {bars.map((h,i)=>(
             <div key={i} style={{ flex:1, height:`${h*0.22}px`, borderRadius:"1.5px 1.5px 0 0",
-              background: i===bars.length-1 ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.28)" }} />
+              background: i===bars.length-1 ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.35)" }} />
           ))}
         </div>
-        <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:4, padding:"4px 7px",
+        <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:4, padding:"4px 7px",
           display:"flex", justifyContent:"space-between", alignItems:"center",
-          border:"1px solid rgba(255,255,255,0.1)" }}>
+          border:"1px solid rgba(255,255,255,0.15)" }}>
           <div>
-            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5, color:"rgba(255,255,255,0.4)",
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5, color:"rgba(255,255,255,0.6)",
               letterSpacing:"0.1em", textTransform:"uppercase" }}>SUS Score</div>
             <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:11, color:"#fff",
               letterSpacing:"-0.02em" }}>84 / 100</div>
           </div>
           <div style={{ display:"flex", flexDirection:"column", gap:2, alignItems:"flex-end" }}>
-            <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:100, width:36, height:2.5, overflow:"hidden" }}>
+            <div style={{ background:"rgba(255,255,255,0.15)", borderRadius:100, width:36, height:2.5, overflow:"hidden" }}>
               <div style={{ width:"84%", height:"100%", background:"#fff", borderRadius:100 }} />
             </div>
-            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5, color:"rgba(255,255,255,0.3)" }}>
+            <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5, color:"rgba(255,255,255,0.55)" }}>
               1 724 transactions
             </div>
           </div>
@@ -912,24 +912,24 @@ function PLcbft() {
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
             letterSpacing:"-0.02em", color:"#a259ff", lineHeight:1, marginBottom:2 }}>Prism</div>
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7,
-            color:"rgba(255,255,255,0.28)", marginBottom:5 }}>by LCB-FT</div>
-          <div style={{ width:24, height:1.5, background:"rgba(162,89,255,0.4)", marginBottom:6 }} />
+            color:"rgba(255,255,255,0.5)", marginBottom:5 }}>by LCB-FT</div>
+          <div style={{ width:24, height:1.5, background:"rgba(162,89,255,0.5)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
-            textTransform:"uppercase", color:"rgba(255,255,255,0.4)", lineHeight:1.4 }}>Compliance<br/>Software</div>
+            textTransform:"uppercase", color:"rgba(255,255,255,0.6)", lineHeight:1.4 }}>Compliance<br/>Software</div>
         </div>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Product Design</div>
+          color:"rgba(255,255,255,0.5)", textTransform:"uppercase" }}>Product Design</div>
       </div>
       <div style={{ flex:1, background:"rgba(0,0,0,0.3)", borderRadius:"8px 0 0 8px",
         padding:"9px 10px", display:"flex", flexDirection:"column", gap:4 }}>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          textTransform:"uppercase", color:"rgba(255,255,255,0.3)" }}>Contrôles actifs</div>
+          textTransform:"uppercase", color:"rgba(255,255,255,0.55)" }}>Contrôles actifs</div>
         {rows.map(r => (
           <div key={r.label} style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
-            padding:"3px 6px", background:"rgba(255,255,255,0.03)", borderRadius:3,
-            border:"1px solid rgba(255,255,255,0.05)" }}>
+            padding:"3px 6px", background:"rgba(255,255,255,0.05)", borderRadius:3,
+            border:"1px solid rgba(255,255,255,0.08)" }}>
             <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5,
-              color:"rgba(255,255,255,0.45)" }}>{r.label}</span>
+              color:"rgba(255,255,255,0.65)" }}>{r.label}</span>
             <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:6.5,
               color:r.c }}>{r.score}</span>
           </div>
@@ -955,28 +955,28 @@ function PRgaa() {
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
             letterSpacing:"-0.02em", color:"#fff", lineHeight:1, marginBottom:4 }}>RGAA</div>
-          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.2)", marginBottom:6 }} />
+          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.35)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.06em",
-            color:"rgba(255,255,255,0.4)", lineHeight:1.5 }}>Audit<br/>WCAG 2.1</div>
+            color:"rgba(255,255,255,0.65)", lineHeight:1.5 }}>Audit<br/>WCAG 2.1</div>
         </div>
         <div>
           <div style={{ display:"flex", gap:3, marginBottom:4 }}>
             <span style={{ background:"#4ade80", borderRadius:3, padding:"2px 5px",
               fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7.5, color:"#000" }}>AA</span>
-            <span style={{ background:"rgba(255,255,255,0.08)", borderRadius:3, padding:"2px 5px",
-              fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7.5, color:"rgba(255,255,255,0.25)" }}>AAA</span>
+            <span style={{ background:"rgba(255,255,255,0.12)", borderRadius:3, padding:"2px 5px",
+              fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7.5, color:"rgba(255,255,255,0.5)" }}>AAA</span>
           </div>
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-            color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Audit UX</div>
+            color:"rgba(255,255,255,0.5)", textTransform:"uppercase" }}>Audit UX</div>
         </div>
       </div>
       <div style={{ flex:1, background:"rgba(0,0,0,0.35)", borderRadius:"8px 0 0 8px",
         padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
         <div>
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-            textTransform:"uppercase", color:"rgba(255,255,255,0.3)", marginBottom:4 }}>Score RGAA 4.1</div>
+            textTransform:"uppercase", color:"rgba(255,255,255,0.55)", marginBottom:4 }}>Score RGAA 4.1</div>
           <div style={{ display:"flex", alignItems:"center", gap:5 }}>
-            <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:100, height:3.5, flex:1, overflow:"hidden" }}>
+            <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:100, height:3.5, flex:1, overflow:"hidden" }}>
               <div style={{ width:"94%", height:"100%", background:"#4ade80", borderRadius:100 }} />
             </div>
             <span style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:11,
@@ -985,13 +985,13 @@ function PRgaa() {
         </div>
         {criteria.map(c => (
           <div key={c.code} style={{ display:"flex", alignItems:"center", gap:4,
-            padding:"3px 5px", background:"rgba(255,255,255,0.03)", borderRadius:3 }}>
+            padding:"3px 5px", background:"rgba(255,255,255,0.05)", borderRadius:3 }}>
             <div style={{ width:5, height:5, borderRadius:"50%", flexShrink:0,
               background: c.ok ? "#4ade80" : "#f87171" }} />
             <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6,
-              color:"rgba(255,255,255,0.3)", letterSpacing:"0.05em" }}>{c.code}</span>
+              color:"rgba(255,255,255,0.55)", letterSpacing:"0.05em" }}>{c.code}</span>
             <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5,
-              color:"rgba(255,255,255,0.5)", flex:1 }}>{c.name}</span>
+              color:"rgba(255,255,255,0.7)", flex:1 }}>{c.name}</span>
           </div>
         ))}
       </div>
@@ -1011,49 +1011,49 @@ function PToolcase() {
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
             letterSpacing:"-0.03em", color:"#fff", lineHeight:1, marginBottom:4 }}>Tool-<br/>case</div>
-          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.3)", marginBottom:6 }} />
+          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.4)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
-            textTransform:"uppercase", color:"rgba(255,255,255,0.5)", lineHeight:1.4 }}>Design<br/>System</div>
+            textTransform:"uppercase", color:"rgba(255,255,255,0.7)", lineHeight:1.4 }}>Design<br/>System</div>
         </div>
         <div>
           <div style={{ display:"flex", gap:3, marginBottom:3, flexWrap:"wrap" }}>
             {["Figma","React","Tokens"].map(t => (
               <span key={t} style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:5.5,
-                padding:"1.5px 4px", borderRadius:3, background:"rgba(255,255,255,0.15)",
-                color:"rgba(255,255,255,0.7)", letterSpacing:"0.05em" }}>{t}</span>
+                padding:"1.5px 4px", borderRadius:3, background:"rgba(255,255,255,0.2)",
+                color:"rgba(255,255,255,0.85)", letterSpacing:"0.05em" }}>{t}</span>
             ))}
           </div>
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-            color:"rgba(255,255,255,0.3)", textTransform:"uppercase" }}>Kit · Docs</div>
+            color:"rgba(255,255,255,0.55)", textTransform:"uppercase" }}>Kit · Docs</div>
         </div>
       </div>
       <div style={{ flex:1, background:"rgba(0,0,0,0.22)", borderRadius:"8px 0 0 8px",
         padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          textTransform:"uppercase", color:"rgba(255,255,255,0.3)" }}>Composants</div>
+          textTransform:"uppercase", color:"rgba(255,255,255,0.55)" }}>Composants</div>
         {/* Button preview */}
         <div style={{ display:"flex", gap:4 }}>
           <div style={{ background:"#fff", borderRadius:12, padding:"3.5px 8px",
             fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7, color:"#5b00e8" }}>Primary</div>
           <div style={{ background:"transparent", borderRadius:12, padding:"3px 7px",
-            border:"1px solid rgba(255,255,255,0.3)",
-            fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7, color:"rgba(255,255,255,0.65)" }}>Ghost</div>
+            border:"1px solid rgba(255,255,255,0.45)",
+            fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7, color:"rgba(255,255,255,0.8)" }}>Ghost</div>
         </div>
         {/* Input preview */}
-        <div style={{ background:"rgba(255,255,255,0.08)", borderRadius:5, padding:"4px 7px",
-          border:"1px solid rgba(255,255,255,0.15)", display:"flex", alignItems:"center", gap:4 }}>
-          <div style={{ width:16, height:3, background:"rgba(255,255,255,0.15)", borderRadius:2 }} />
-          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(255,255,255,0.3)" }}>Placeholder…</span>
+        <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:5, padding:"4px 7px",
+          border:"1px solid rgba(255,255,255,0.2)", display:"flex", alignItems:"center", gap:4 }}>
+          <div style={{ width:16, height:3, background:"rgba(255,255,255,0.2)", borderRadius:2 }} />
+          <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6.5, color:"rgba(255,255,255,0.5)" }}>Placeholder…</span>
         </div>
         {/* Color tokens */}
         <div style={{ display:"flex", gap:3, alignItems:"center" }}>
           {tokens.map(c => (
             <div key={c} style={{ width:10, height:10, borderRadius:3, background:c, flexShrink:0,
-              outline: c==="#ffffff" ? "1px solid rgba(255,255,255,0.2)" : "none",
+              outline: c==="#ffffff" ? "1px solid rgba(255,255,255,0.3)" : "none",
               outlineOffset:0 }} />
           ))}
           <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
-            color:"rgba(255,255,255,0.3)", marginLeft:1 }}>+18</span>
+            color:"rgba(255,255,255,0.55)", marginLeft:1 }}>+18</span>
         </div>
       </div>
     </div>
@@ -1072,12 +1072,12 @@ function PMedical() {
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
             letterSpacing:"-0.03em", color:"#fff", lineHeight:1, marginBottom:4 }}>Medical<br/>App</div>
-          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.2)", marginBottom:6 }} />
+          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.35)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
-            textTransform:"uppercase", color:"rgba(255,255,255,0.4)", lineHeight:1.4 }}>Santé &<br/>Suivi mobile</div>
+            textTransform:"uppercase", color:"rgba(255,255,255,0.65)", lineHeight:1.4 }}>Santé &<br/>Suivi mobile</div>
         </div>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          color:"rgba(255,255,255,0.2)", textTransform:"uppercase" }}>Mobile App</div>
+          color:"rgba(255,255,255,0.5)", textTransform:"uppercase" }}>Mobile App</div>
       </div>
       <div style={{ flex:1, background:"rgba(0,0,0,0.25)", borderRadius:"8px 0 0 8px",
         padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
@@ -1085,43 +1085,43 @@ function PMedical() {
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div>
             <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6,
-              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Fréquence</div>
+              color:"rgba(255,255,255,0.55)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Fréquence</div>
             <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:14,
               color:"#f87171", letterSpacing:"-0.03em", lineHeight:1 }}>72{" "}
-              <span style={{ fontSize:7, opacity:.6 }}>bpm</span>
+              <span style={{ fontSize:7, opacity:.75 }}>bpm</span>
             </div>
           </div>
           <svg width="40" height="16" viewBox="0 0 40 16" fill="none">
             <polyline
               points={ecg.map((v,i)=>`${i*2.5},${16-v}`).join(" ")}
               stroke="#f87171" strokeWidth="1" strokeLinecap="round"
-              strokeLinejoin="round" fill="none" opacity="0.7" />
+              strokeLinejoin="round" fill="none" opacity="0.85" />
           </svg>
         </div>
         {/* Stats row */}
         <div style={{ display:"flex", gap:4 }}>
-          <div style={{ flex:1, background:"rgba(255,255,255,0.05)", borderRadius:4, padding:"3px 5px",
-            border:"1px solid rgba(255,255,255,0.05)" }}>
+          <div style={{ flex:1, background:"rgba(255,255,255,0.07)", borderRadius:4, padding:"3px 5px",
+            border:"1px solid rgba(255,255,255,0.08)" }}>
             <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
-              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Pas</div>
+              color:"rgba(255,255,255,0.55)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Pas</div>
             <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:9, color:"#63b3ed" }}>8 240</div>
           </div>
-          <div style={{ flex:1, background:"rgba(255,255,255,0.05)", borderRadius:4, padding:"3px 5px",
-            border:"1px solid rgba(255,255,255,0.05)" }}>
+          <div style={{ flex:1, background:"rgba(255,255,255,0.07)", borderRadius:4, padding:"3px 5px",
+            border:"1px solid rgba(255,255,255,0.08)" }}>
             <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
-              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Sommeil</div>
+              color:"rgba(255,255,255,0.55)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Sommeil</div>
             <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:9, color:"#a78bfa" }}>7h12</div>
           </div>
         </div>
         {/* Appointment */}
-        <div style={{ background:"rgba(255,255,255,0.05)", borderRadius:4, padding:"3.5px 6px",
+        <div style={{ background:"rgba(255,255,255,0.07)", borderRadius:4, padding:"3.5px 6px",
           display:"flex", alignItems:"center", gap:5 }}>
           <div style={{ width:3, height:20, background:"#63b3ed", borderRadius:2, flexShrink:0 }} />
           <div>
             <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
-              color:"rgba(255,255,255,0.3)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Prochain RDV</div>
+              color:"rgba(255,255,255,0.55)", letterSpacing:"0.08em", textTransform:"uppercase" }}>Prochain RDV</div>
             <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7.5,
-              color:"rgba(255,255,255,0.75)" }}>Dr. Martin — Lun 9h</div>
+              color:"rgba(255,255,255,0.85)" }}>Dr. Martin — Lun 9h</div>
           </div>
         </div>
       </div>
@@ -1151,35 +1151,35 @@ function PPlanning() {
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
             letterSpacing:"-0.03em", color:"#1a1a1a", lineHeight:1, marginBottom:4 }}>Planning</div>
-          <div style={{ width:24, height:1.5, background:"rgba(0,0,0,0.2)", marginBottom:6 }} />
+          <div style={{ width:24, height:1.5, background:"rgba(0,0,0,0.3)", marginBottom:6 }} />
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7, letterSpacing:"0.07em",
-            textTransform:"uppercase", color:"rgba(0,0,0,0.4)", lineHeight:1.4 }}>Gestion<br/>équipes</div>
+            textTransform:"uppercase", color:"rgba(0,0,0,0.6)", lineHeight:1.4 }}>Gestion<br/>équipes</div>
         </div>
         <div>
           <div style={{ display:"flex", gap:5, marginBottom:4 }}>
             {[{ c:"#a259ff",n:3 },{ c:"#f07d00",n:5 },{ c:"#4ade80",n:2 }].map(a=>(
               <div key={a.c} style={{ display:"flex", alignItems:"center", gap:2 }}>
                 <div style={{ width:4, height:4, borderRadius:1, background:a.c }} />
-                <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.3)" }}>{a.n}</span>
+                <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.55)" }}>{a.n}</span>
               </div>
             ))}
           </div>
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-            color:"rgba(0,0,0,0.25)", textTransform:"uppercase" }}>SaaS · Web</div>
+            color:"rgba(0,0,0,0.5)", textTransform:"uppercase" }}>SaaS · Web</div>
         </div>
       </div>
-      <div style={{ flex:1, background:"rgba(0,0,0,0.04)", borderRadius:"8px 0 0 8px",
+      <div style={{ flex:1, background:"rgba(0,0,0,0.05)", borderRadius:"8px 0 0 8px",
         padding:"7px 8px", display:"flex", flexDirection:"column", gap:4 }}>
         <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          textTransform:"uppercase", color:"rgba(0,0,0,0.3)" }}>Semaine 48</div>
+          textTransform:"uppercase", color:"rgba(0,0,0,0.55)" }}>Semaine 48</div>
         <div style={{ display:"flex", gap:2, flex:1 }}>
           {days.map((day, i) => (
             <div key={i} style={{ flex:1, display:"flex", flexDirection:"column", gap:1.5 }}>
               <div style={{ textAlign:"center" }}>
                 <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:5.5,
-                  color:"rgba(0,0,0,0.35)", letterSpacing:"0.05em" }}>{day.d}</div>
+                  color:"rgba(0,0,0,0.55)", letterSpacing:"0.05em" }}>{day.d}</div>
                 <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:5.5,
-                  color:"rgba(0,0,0,0.2)" }}>{day.n}</div>
+                  color:"rgba(0,0,0,0.4)" }}>{day.n}</div>
               </div>
               <div style={{ flex:1, background:"rgba(0,0,0,0.04)", borderRadius:3, position:"relative",
                 border:"1px solid rgba(0,0,0,0.05)", minHeight:50 }}>
