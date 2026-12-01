@@ -119,11 +119,8 @@ const TILE_DESCS: Record<number, { fr: string; en: string }> = {
 
 /* ─── constants ─── */
 const EMAIL = "vignaudanna87520@gmail.com";
-const N = 18;
 const TW = 300, TH = 148, GAP = 8;
 const STEP = TH + GAP; // 156
-const R = Math.round((N * STEP) / (2 * Math.PI)); // ≈ 447
-const APER = 360 / N; // 20°
 
 type PosterKind = "sticker" | "bignum" | "ticket" | "skills" | "brand";
 type TileKind = "project" | "about" | "num" | "skill" | "contact" | "editorial";
@@ -156,6 +153,10 @@ const TILES: Tile[] = [
   { id:9,  kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null,       design:"medical"  },
   { id:10, kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null,       design:"planning" },
 ];
+
+const N = TILES.length;
+const R = Math.round((N * STEP) / (2 * Math.PI));
+const APER = 360 / N;
 
 /* ──────────────────────────────────────────────
    TILE COMPONENTS  (300 × 148 px landscape)
