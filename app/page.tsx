@@ -1491,7 +1491,7 @@ function TileDialog({ tile, onClose }: { tile: Tile; onClose: () => void }) {
 }
 
 /* ──────────────────────────────────────────────
-   PROJECT MODAL  —  morphic shared-element
+   PROJECT MODAL  —  card entrance + content reveal
 ────────────────────────────────────────────── */
 function ProjectModal({ tile, fromRect, onClose }: {
   tile: Tile;
@@ -1505,26 +1505,22 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const tType    = TILE_TYPES[tile.id]?.[tLang];
   const tags     = TILE_TAGS[tile.id] ?? [];
 
-  /* phase state machine: "in" → morph open, "open" → content visible, "out" → morph close */
   const [phase, setPhase] = useState<"in" | "open" | "out">("in");
 
   const W  = Math.min(window.innerWidth  * 0.9, 600);
   const H  = Math.min(window.innerHeight * 0.85, 620);
   const tx = (window.innerWidth  - W) / 2;
   const ty = (window.innerHeight - H) / 2;
+  const HERO_H = 200;
 
-  /* transform-only morph — scale+translate, zero layout reflow */
-  const initScale = fromRect.width / W;
-  const deltaX    = fromRect.left - tx - W * (1 - initScale) / 2;
-  const deltaY    = fromRect.top  - ty - H * (1 - initScale) / 2;
-  const initBR    = Math.round(6 / initScale);
+  /* y offset: card enters from tile's vertical position, clamped */
+  const tileCY   = fromRect.top + fromRect.height / 2;
+  const modalCY  = ty + H / 2;
+  const initY    = Math.max(Math.min(tileCY - modalCY, 140), -140);
 
-  const EASE: [number,number,number,number] = [0.76, 0, 0.24, 1];
-  const DUR = 0.52;
-  const HERO_H    = 200;
-  const heroScale = Math.min(W / TW, HERO_H / TH);
+  const EASE: [number,number,number,number] = [0.33, 1, 0.68, 1];
+  const DUR = 0.42;
 
-  /* escape key */
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (e.key === "Escape" && phase === "open") setPhase("out");
@@ -1539,7 +1535,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
   }
 
   function handleNavigate() {
-    onClose(); // immediate — skip close animation for page transition
+    onClose();
     if (!tile.href) return;
     if (tile.href.startsWith("mailto")) { window.location.href = tile.href; return; }
     setNavDir("right");
@@ -1555,22 +1551,22 @@ function ProjectModal({ tile, fromRect, onClose }: {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: isOut ? 0 : 1 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.28 }}
         style={{
           position: "absolute", inset: 0,
-          background: "rgba(0,0,0,0.72)",
-          backdropFilter: "blur(8px)",
-          WebkitBackdropFilter: "blur(8px)",
+          background: "rgba(0,0,0,0.65)",
+          backdropFilter: "blur(6px)",
+          WebkitBackdropFilter: "blur(6px)",
         }}
         onClick={doClose}
       />
 
-      {/* ── Morphing card — scale+translate only, GPU-composited ── */}
+      {/* ── Card — enters from tile Y position, no content zoom ── */}
       <motion.div
-        initial={{ x: deltaX, y: deltaY, scale: initScale, borderRadius: initBR }}
+        initial={{ y: initY, opacity: 0, scale: 0.96 }}
         animate={isOut
-          ? { x: deltaX, y: deltaY, scale: initScale, borderRadius: initBR }
-          : { x: 0, y: 0, scale: 1, borderRadius: 20 }
+          ? { y: initY, opacity: 0, scale: 0.96 }
+          : { y: 0, opacity: 1, scale: 1 }
         }
         transition={{ duration: DUR, ease: EASE }}
         onAnimationComplete={() => {
@@ -1580,125 +1576,122 @@ function ProjectModal({ tile, fromRect, onClose }: {
         style={{
           position: "fixed", left: tx, top: ty, width: W, height: H,
           background: "#fff", overflow: "hidden",
-          boxShadow: "0 40px 80px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.12)",
-          willChange: "transform",
+          borderRadius: 20,
+          boxShadow: "0 48px 96px rgba(0,0,0,0.28), 0 8px 24px rgba(0,0,0,0.10)",
+          display: "flex", flexDirection: "column",
+          willChange: "transform, opacity",
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* During morph: TilePoster fills the whole card */}
-        {!isOpen && (
-          <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-            <TilePoster tile={tile} />
-          </div>
-        )}
+        {/* ── Hero — always rendered, no scale transform ── */}
+        <div style={{
+          height: HERO_H, flexShrink: 0, overflow: "hidden",
+          position: "relative", background: "#f1f2f5",
+        }}>
+          {tile.coverImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={tile.coverImage}
+              alt={tile.title}
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+            />
+          ) : (
+            /* JSX tile: natural 300×148, centered — HTML vector stays crisp */
+            <div style={{
+              position: "absolute", top: "50%", left: "50%",
+              transform: "translate(-50%, -50%) scale(1.35)",
+              transformOrigin: "center center",
+              width: TW, height: TH, flexShrink: 0,
+            }}>
+              <TilePoster tile={tile} />
+            </div>
+          )}
+        </div>
 
-        {/* When open: hero + content layout */}
+        {/* ── Content — slides up after card settles ── */}
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-            style={{ display: "flex", flexDirection: "column", height: "100%" }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: "easeOut" }}
+            style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
           >
-            {/* Thumbnail hero — tile scaled up to fit header */}
-            <div style={{
-              height: HERO_H, flexShrink: 0, overflow: "hidden",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              background: "#f1f2f5",
-            }}>
-              <div style={{
-                width: TW, height: TH,
-                transform: `scale(${heroScale})`,
-                transformOrigin: "center center",
-                flexShrink: 0,
-              }}>
-                <TilePoster tile={tile} />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7 }}>
+                <span style={{
+                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
+                  fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+                }}>{tile.label}</span>
+                {tType && (
+                  <span style={{
+                    fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9,
+                    padding: "2px 8px", borderRadius: 100, background: "#f1f2f5", color: "#5c5f66",
+                  }}>{tType}</span>
+                )}
               </div>
+              <button
+                onClick={doClose}
+                style={{
+                  width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer",
+                  background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                }}
+              >✕</button>
             </div>
 
-            {/* Content */}
-            <div style={{
-              flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box",
-            }}>
-              {/* Top row: label + close */}
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
-                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7 }}>
-                  <span style={{
+            <h2 style={{
+              fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
+              fontSize: "clamp(22px,4vw,30px)", color: "#0d0d0d",
+              letterSpacing: "-0.03em", margin: "0 0 8px", lineHeight: 1.1,
+            }}>{tile.title}</h2>
+
+            <p style={{
+              fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14,
+              color: "#5c5f66", margin: "0 0 16px", lineHeight: 1.65,
+            }}>{desc}</p>
+
+            {tags.length > 0 && (
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
+                {tags.map(tag => (
+                  <span key={tag} style={{
                     fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-                    fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
-                  }}>{tile.label}</span>
-                  {tType && (
-                    <span style={{
-                      fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9,
-                      padding: "2px 8px", borderRadius: 100, background: "#f1f2f5", color: "#5c5f66",
-                    }}>{tType}</span>
-                  )}
-                </div>
-                <button
-                  onClick={doClose}
-                  style={{
-                    width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer",
-                    background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                  }}
-                >✕</button>
+                    fontSize: 11, padding: "4px 10px", borderRadius: 100,
+                    background: "#f1f2f5", color: "#0d0d0d",
+                  }}>{tag}</span>
+                ))}
               </div>
+            )}
 
-              {/* Title */}
-              <h2 style={{
-                fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
-                fontSize: "clamp(22px,4vw,30px)", color: "#0d0d0d",
-                letterSpacing: "-0.03em", margin: "0 0 8px", lineHeight: 1.1,
-              }}>{tile.title}</h2>
-
-              {/* Description */}
-              <p style={{
-                fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14,
-                color: "#5c5f66", margin: "0 0 16px", lineHeight: 1.65,
-              }}>{desc}</p>
-
-              {/* Tags */}
-              {tags.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
-                  {tags.map(tag => (
-                    <span key={tag} style={{
-                      fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-                      fontSize: 11, padding: "4px 10px", borderRadius: 100,
-                      background: "#f1f2f5", color: "#0d0d0d",
-                    }}>{tag}</span>
-                  ))}
-                </div>
-              )}
-
-              {/* CTA */}
-              {tile.href ? (
-                <button onClick={handleNavigate} style={{
-                  width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
-                  background: "#f5e642", color: "#0d0d0d", cursor: "pointer",
-                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14,
-                }}>
-                  {lang === "en" ? "Open project ↗" : "Ouvrir le projet ↗"}
-                </button>
-              ) : (
+            {tile.href ? (
+              <button onClick={handleNavigate} style={{
+                width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
+                background: "#f5e642", color: "#0d0d0d", cursor: "pointer",
+                fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14,
+              }}>
+                {lang === "en" ? "Open project ↗" : "Ouvrir le projet ↗"}
+              </button>
+            ) : (
+              <div style={{
+                display: "inline-flex", alignItems: "center", gap: 7,
+                padding: "7px 14px", borderRadius: 100, background: "#f1f2f5",
+              }}>
                 <div style={{
-                  display: "inline-flex", alignItems: "center", gap: 7,
-                  padding: "7px 14px", borderRadius: 100, background: "#f1f2f5",
+                  width: 7, height: 7, borderRadius: "50%", background: "#f07d00",
+                  boxShadow: "0 0 0 3px rgba(240,125,0,0.2)",
+                }} />
+                <span style={{
+                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11,
+                  color: "#5c5f66", letterSpacing: "0.08em", textTransform: "uppercase",
                 }}>
-                  <div style={{
-                    width: 7, height: 7, borderRadius: "50%", background: "#f07d00",
-                    boxShadow: "0 0 0 3px rgba(240,125,0,0.2)",
-                  }} />
-                  <span style={{
-                    fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11,
-                    color: "#5c5f66", letterSpacing: "0.08em", textTransform: "uppercase",
-                  }}>
-                    {lang === "en" ? "Coming soon" : "Bientôt disponible"}
-                  </span>
-                </div>
-              )}
-            </div>
+                  {lang === "en" ? "Coming soon" : "Bientôt disponible"}
+                </span>
+              </div>
+            )}
           </motion.div>
         )}
+
+        {/* Spacer during entrance (hero already visible, content pending) */}
+        {!isOpen && <div style={{ flex: 1 }} />}
       </motion.div>
     </div>
   );
