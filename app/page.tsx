@@ -1613,12 +1613,19 @@ function ProjectModal({ tile, fromRect, onClose }: {
           )}
         </div>
 
-        {/* ── Content — slides up after card settles ── */}
-        {isOpen && (
+        {/* ── Content — visible during open AND out so the card shows details while closing ── */}
+        {(isOpen || isOut) && (
           <motion.div
             initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.24, ease: "easeOut" }}
+            animate={{
+              opacity: isOut ? 0 : 1,
+              y:       isOut ? 6 : 0,
+            }}
+            transition={{
+              duration: isOut ? 0.28 : 0.24,
+              delay:    isOut ? 0.08 : 0,   /* small delay so content is visible at start of close */
+              ease:     isOut ? "easeIn" : "easeOut",
+            }}
             style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
@@ -1695,8 +1702,8 @@ function ProjectModal({ tile, fromRect, onClose }: {
           </motion.div>
         )}
 
-        {/* Spacer during entrance (hero already visible, content pending) */}
-        {!isOpen && <div style={{ flex: 1 }} />}
+        {/* Spacer only during entrance — not during close */}
+        {phase === "in" && <div style={{ flex: 1 }} />}
       </motion.div>
     </div>
   );
