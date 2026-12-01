@@ -1513,6 +1513,12 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const tx = (window.innerWidth  - W) / 2;
   const ty = (window.innerHeight - H) / 2;
 
+  /* transform-only morph — scale+translate, zero layout reflow */
+  const initScale = fromRect.width / W;
+  const deltaX    = fromRect.left - tx - W * (1 - initScale) / 2;
+  const deltaY    = fromRect.top  - ty - H * (1 - initScale) / 2;
+  const initBR    = Math.round(6 / initScale);
+
   const EASE: [number,number,number,number] = [0.76, 0, 0.24, 1];
   const DUR = 0.52;
   const HERO_H    = 200;
@@ -1552,19 +1558,19 @@ function ProjectModal({ tile, fromRect, onClose }: {
         transition={{ duration: 0.3 }}
         style={{
           position: "absolute", inset: 0,
-          background: "rgba(0,0,0,0.78)",
-          backdropFilter: "blur(18px)",
-          WebkitBackdropFilter: "blur(18px)",
+          background: "rgba(0,0,0,0.72)",
+          backdropFilter: "blur(8px)",
+          WebkitBackdropFilter: "blur(8px)",
         }}
         onClick={doClose}
       />
 
-      {/* ── Morphing card ── */}
+      {/* ── Morphing card — scale+translate only, GPU-composited ── */}
       <motion.div
-        initial={{ x: fromRect.left, y: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }}
+        initial={{ x: deltaX, y: deltaY, scale: initScale, borderRadius: initBR }}
         animate={isOut
-          ? { x: fromRect.left, y: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }
-          : { x: tx, y: ty, width: W, height: H, borderRadius: 20 }
+          ? { x: deltaX, y: deltaY, scale: initScale, borderRadius: initBR }
+          : { x: 0, y: 0, scale: 1, borderRadius: 20 }
         }
         transition={{ duration: DUR, ease: EASE }}
         onAnimationComplete={() => {
@@ -1572,7 +1578,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
           else if (phase === "in") setPhase("open");
         }}
         style={{
-          position: "fixed", left: 0, top: 0,
+          position: "fixed", left: tx, top: ty, width: W, height: H,
           background: "#fff", overflow: "hidden",
           boxShadow: "0 40px 80px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.12)",
           willChange: "transform",
