@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { setNavDir } from "@/components/ui/navDir";
 import { useLang } from "@/components/ui/LanguageContext";
 
@@ -140,6 +141,19 @@ interface Tile {
   word?: string;
   num?: string;
 }
+
+const TILE_TAGS: Record<number, string[]> = {
+  1:  ["Figma", "UX Research", "E-commerce", "Prototype"],
+  2:  ["Product Design", "Figma", "Compliance", "SaaS"],
+  3:  ["UX Design", "User Testing", "PSP", "Dashboard"],
+  4:  ["Mobile", "AI", "Figma", "Planning"],
+  5:  ["WCAG AA", "RGAA 4.1", "Audit", "Accessibilité"],
+  6:  ["Web", "Figma", "Institutionnel", "Responsive"],
+  7:  ["Branding", "Figma", "Web", "Identité"],
+  8:  ["Design System", "React", "Tokens", "Docs"],
+  9:  ["Mobile", "iOS", "Santé", "UX"],
+  10: ["SaaS", "Web App", "B2B", "Planning"],
+};
 
 const TILES: Tile[] = [
   { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null,       coverImage:"/thumbnails/ecommerce.png" },
@@ -1477,6 +1491,214 @@ function TileDialog({ tile, onClose }: { tile: Tile; onClose: () => void }) {
 }
 
 /* ──────────────────────────────────────────────
+   PROJECT MODAL  —  morphic shared-element
+────────────────────────────────────────────── */
+function ProjectModal({ tile, fromRect, onClose }: {
+  tile: Tile;
+  fromRect: DOMRect;
+  onClose: () => void;
+}) {
+  const { lang } = useLang();
+  const router   = useRouter();
+  const tLang    = lang === "en" ? "en" : "fr";
+  const desc     = TILE_DESCS[tile.id]?.[tLang] ?? tile.desc;
+  const tType    = TILE_TYPES[tile.id]?.[tLang];
+  const tags     = TILE_TAGS[tile.id] ?? [];
+
+  /* phase state machine: "in" → morph open, "open" → content visible, "out" → morph close */
+  const [phase, setPhase] = useState<"in" | "open" | "out">("in");
+
+  const W  = Math.min(window.innerWidth  * 0.9, 600);
+  const H  = Math.min(window.innerHeight * 0.85, 620);
+  const tx = (window.innerWidth  - W) / 2;
+  const ty = (window.innerHeight - H) / 2;
+
+  const EASE: [number,number,number,number] = [0.76, 0, 0.24, 1];
+  const DUR = 0.52;
+  const HERO_H    = 200;
+  const heroScale = Math.min(W / TW, HERO_H / TH);
+
+  /* escape key */
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && phase === "open") setPhase("out");
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [phase]);
+
+  function doClose() {
+    if (phase !== "open") return;
+    setPhase("out");
+  }
+
+  function handleNavigate() {
+    onClose(); // immediate — skip close animation for page transition
+    if (!tile.href) return;
+    if (tile.href.startsWith("mailto")) { window.location.href = tile.href; return; }
+    setNavDir("right");
+    router.push(tile.href);
+  }
+
+  const isOut  = phase === "out";
+  const isOpen = phase === "open";
+
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 3000 }}>
+      {/* ── Backdrop ── */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: isOut ? 0 : 1 }}
+        transition={{ duration: 0.3 }}
+        style={{
+          position: "absolute", inset: 0,
+          background: "rgba(0,0,0,0.78)",
+          backdropFilter: "blur(18px)",
+          WebkitBackdropFilter: "blur(18px)",
+        }}
+        onClick={doClose}
+      />
+
+      {/* ── Morphing card ── */}
+      <motion.div
+        initial={{ x: fromRect.left, y: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }}
+        animate={isOut
+          ? { x: fromRect.left, y: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }
+          : { x: tx, y: ty, width: W, height: H, borderRadius: 20 }
+        }
+        transition={{ duration: DUR, ease: EASE }}
+        onAnimationComplete={() => {
+          if (isOut) onClose();
+          else if (phase === "in") setPhase("open");
+        }}
+        style={{
+          position: "fixed", left: 0, top: 0,
+          background: "#fff", overflow: "hidden",
+          boxShadow: "0 40px 80px rgba(0,0,0,0.35), 0 8px 24px rgba(0,0,0,0.12)",
+          willChange: "transform",
+        }}
+        onClick={e => e.stopPropagation()}
+      >
+        {/* During morph: TilePoster fills the whole card */}
+        {!isOpen && (
+          <div style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+            <TilePoster tile={tile} />
+          </div>
+        )}
+
+        {/* When open: hero + content layout */}
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
+            style={{ display: "flex", flexDirection: "column", height: "100%" }}
+          >
+            {/* Thumbnail hero — tile scaled up to fit header */}
+            <div style={{
+              height: HERO_H, flexShrink: 0, overflow: "hidden",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              background: "#f1f2f5",
+            }}>
+              <div style={{
+                width: TW, height: TH,
+                transform: `scale(${heroScale})`,
+                transformOrigin: "center center",
+                flexShrink: 0,
+              }}>
+                <TilePoster tile={tile} />
+              </div>
+            </div>
+
+            {/* Content */}
+            <div style={{
+              flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box",
+            }}>
+              {/* Top row: label + close */}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7 }}>
+                  <span style={{
+                    fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
+                    fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+                  }}>{tile.label}</span>
+                  {tType && (
+                    <span style={{
+                      fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9,
+                      padding: "2px 8px", borderRadius: 100, background: "#f1f2f5", color: "#5c5f66",
+                    }}>{tType}</span>
+                  )}
+                </div>
+                <button
+                  onClick={doClose}
+                  style={{
+                    width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer",
+                    background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0,
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                  }}
+                >✕</button>
+              </div>
+
+              {/* Title */}
+              <h2 style={{
+                fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
+                fontSize: "clamp(22px,4vw,30px)", color: "#0d0d0d",
+                letterSpacing: "-0.03em", margin: "0 0 8px", lineHeight: 1.1,
+              }}>{tile.title}</h2>
+
+              {/* Description */}
+              <p style={{
+                fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14,
+                color: "#5c5f66", margin: "0 0 16px", lineHeight: 1.65,
+              }}>{desc}</p>
+
+              {/* Tags */}
+              {tags.length > 0 && (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
+                  {tags.map(tag => (
+                    <span key={tag} style={{
+                      fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
+                      fontSize: 11, padding: "4px 10px", borderRadius: 100,
+                      background: "#f1f2f5", color: "#0d0d0d",
+                    }}>{tag}</span>
+                  ))}
+                </div>
+              )}
+
+              {/* CTA */}
+              {tile.href ? (
+                <button onClick={handleNavigate} style={{
+                  width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
+                  background: "#f5e642", color: "#0d0d0d", cursor: "pointer",
+                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14,
+                }}>
+                  {lang === "en" ? "Open project ↗" : "Ouvrir le projet ↗"}
+                </button>
+              ) : (
+                <div style={{
+                  display: "inline-flex", alignItems: "center", gap: 7,
+                  padding: "7px 14px", borderRadius: 100, background: "#f1f2f5",
+                }}>
+                  <div style={{
+                    width: 7, height: 7, borderRadius: "50%", background: "#f07d00",
+                    boxShadow: "0 0 0 3px rgba(240,125,0,0.2)",
+                  }} />
+                  <span style={{
+                    fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11,
+                    color: "#5c5f66", letterSpacing: "0.08em", textTransform: "uppercase",
+                  }}>
+                    {lang === "en" ? "Coming soon" : "Bientôt disponible"}
+                  </span>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </motion.div>
+    </div>
+  );
+}
+
+/* ──────────────────────────────────────────────
    MAIN PAGE
 ────────────────────────────────────────────── */
 export default function RibbonPage() {
@@ -1485,6 +1707,10 @@ export default function RibbonPage() {
   const tLang = lang === "en" ? "en" : "fr";
   const t = T[tLang];
   const td = (id: number) => TILE_DESCS[id]?.[tLang] ?? "";
+
+  /* modal */
+  const frozenRef       = useRef(false);
+  const [activeModal, setActiveModal] = useState<{ tile: Tile; fromRect: DOMRect } | null>(null);
 
   /* animation via refs (no re-renders) */
   const ringRef         = useRef<HTMLDivElement>(null);
@@ -1567,7 +1793,7 @@ export default function RibbonPage() {
         : 0;
       lastTimeRef.current = now;
 
-      if (!isDragRef.current) {
+      if (!isDragRef.current && !frozenRef.current) {
         if (intro) {
           introAccum += dt;
           angleRef.current += introSpeed * dt;
@@ -1639,6 +1865,7 @@ export default function RibbonPage() {
   useEffect(() => {
     const h = (e: WheelEvent) => {
       e.preventDefault();
+      if (frozenRef.current) return;
       const kick = e.deltaY * 0.18;
       angleRef.current += kick;
       speedRef.current = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY * 0.45), 90);
@@ -1686,7 +1913,7 @@ export default function RibbonPage() {
   /* keyboard */
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (showWork || showAbout || tileDlg) return;
+      if (showWork || showAbout || tileDlg || activeModal) return;
       if (e.key === "ArrowUp")   { angleRef.current -= APER; e.preventDefault(); }
       if (e.key === "ArrowDown") { angleRef.current += APER; e.preventDefault(); }
     };
@@ -1699,12 +1926,30 @@ export default function RibbonPage() {
     router.push(href);
   }
 
+  function openModal(tile: Tile) {
+    const idx    = TILES.findIndex(t => t.id === tile.id);
+    const slotEl = slotRefs.current[idx];
+    if (!slotEl) return;
+    const rect = slotEl.getBoundingClientRect();
+    frozenRef.current     = true;
+    speedRef.current      = 0;
+    isHoverRef.current    = false;
+    hoveredIdRef.current  = null;
+    document.body.style.overflow = "hidden";
+    setHoveredTile(null);
+    setActiveModal({ tile, fromRect: rect });
+  }
+
+  function handleModalClose() {
+    frozenRef.current = false;
+    speedRef.current  = 7;
+    document.body.style.overflow = "";
+    setActiveModal(null);
+  }
+
   function handleTileClick(tile: Tile) {
     if (dragDistRef.current > 5) return;
-    if (tile.kind === "contact" && tile.href) { window.location.href = tile.href; return; }
-    if (tile.kind === "project" && tile.href) { navigateTo(tile.href); return; }
-    if (tile.kind === "editorial" && tile.href?.startsWith("mailto")) { window.location.href = tile.href; return; }
-    setShowAbout(true);
+    openModal(tile);
   }
 
   const frontTile = TILES[frontIdx] ?? TILES[0];
@@ -1839,10 +2084,7 @@ export default function RibbonPage() {
               fontSize: 16, color: "#5c5f66" }}>/{N}</span>
           </div>
           <button
-            onClick={() => {
-              if (frontTile.kind === "project" && frontTile.href) navigateTo(frontTile.href);
-              else setShowAbout(true);
-            }}
+            onClick={() => openModal(frontTile)}
             style={{ background: "none", border: "none", cursor: "pointer",
               textAlign: "right", padding: 0, display: "block", width: "100%" }}>
             <span style={{ fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
@@ -1903,7 +2145,7 @@ export default function RibbonPage() {
       </footer>
 
       {/* ── HOVER CARD ── */}
-      {hoveredTile && !mobile && (
+      {hoveredTile && !mobile && !activeModal && (
         <HoverCard tile={hoveredTile} x={mousePos.x} y={mousePos.y} />
       )}
 
@@ -1911,6 +2153,18 @@ export default function RibbonPage() {
       {showWork  && <WorkDialog  onClose={() => setShowWork(false)} />}
       {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
       {tileDlg   && <TileDialog  tile={tileDlg} onClose={() => setTileDlg(null)} />}
+
+      {/* ── PROJECT MODAL (morphic) ── */}
+      <AnimatePresence>
+        {activeModal && (
+          <ProjectModal
+            key={activeModal.tile.id}
+            tile={activeModal.tile}
+            fromRect={activeModal.fromRect}
+            onClose={handleModalClose}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
