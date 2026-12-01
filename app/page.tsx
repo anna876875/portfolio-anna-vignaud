@@ -1505,33 +1505,26 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const tType    = TILE_TYPES[tile.id]?.[tLang];
   const tags     = TILE_TAGS[tile.id] ?? [];
 
-  /*
-   * Single boolean drives everything — no phase state machine.
-   * No React re-render mid-animation → no visual cut.
-   */
-  const [closing, setClosing] = useState(false);
-
-  const W  = Math.min(window.innerWidth  * 0.9, 600);
-  const H  = Math.min(window.innerHeight * 0.85, 620);
-  const tx = (window.innerWidth  - W) / 2;
-  const ty = (window.innerHeight - H) / 2;
+  const W      = Math.min(window.innerWidth  - 32, 820);
+  const H      = Math.min(window.innerHeight - 64, 620);
+  const tl     = (window.innerWidth  - W) / 2;
+  const tt     = (window.innerHeight - H) / 2;
   const HERO_H = 200;
 
-  /* Uniform scale from tile-width/modal-width — card starts near tile size */
-  const initScale = fromRect.width / W;
-  const tileCX    = fromRect.left + fromRect.width  / 2;
-  const tileCY    = fromRect.top  + fromRect.height / 2;
-  const offsetX   = tileCX - (tx + W / 2);
-  const offsetY   = tileCY - (ty + H / 2);
-
-  const EASE: [number,number,number,number] = [0.76, 0, 0.24, 1];
-  const DUR  = 0.48;
+  /* Spring physics — open feels like floating, exit snaps back */
+  const SPRING      = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
+  const SPRING_EXIT = { type: "spring" as const, stiffness: 320, damping: 32, mass: 0.9 };
 
   useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") setClosing(true); };
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, []);
+  }, [onClose]);
 
   function handleNavigate() {
     onClose();
@@ -1542,40 +1535,62 @@ function ProjectModal({ tile, fromRect, onClose }: {
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 3000 }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto" }}>
       {/* ── Backdrop ── */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: closing ? 0 : 1 }}
-        transition={{ duration: 0.3 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
         style={{
-          position: "absolute", inset: 0,
-          background: "rgba(0,0,0,0.65)",
-          backdropFilter: "blur(6px)",
-          WebkitBackdropFilter: "blur(6px)",
+          position: "fixed", inset: 0,
+          background: "rgba(0,0,0,0.58)",
+          backdropFilter: "blur(4px)",
+          WebkitBackdropFilter: "blur(4px)",
         }}
-        onClick={() => setClosing(true)}
+        onClick={onClose}
       />
 
-      {/* ── Card ── */}
+      {/* ── Card — spring from exact tile rect to centered modal ── */}
       <motion.div
-        initial={{ x: offsetX, y: offsetY, scale: initScale, borderRadius: 6 }}
-        animate={closing
-          ? { x: offsetX, y: offsetY, scale: initScale, borderRadius: 6 }
-          : { x: 0, y: 0, scale: 1, borderRadius: 20 }
-        }
-        transition={{ duration: DUR, ease: EASE }}
-        onAnimationComplete={() => { if (closing) onClose(); }}
+        initial={{
+          top:          fromRect.top,
+          left:         fromRect.left,
+          width:        fromRect.width,
+          height:       fromRect.height,
+          borderRadius: 14,
+          opacity:      1,
+        }}
+        animate={{
+          top:          tt,
+          left:         tl,
+          width:        W,
+          height:       H,
+          borderRadius: 24,
+          opacity:      1,
+        }}
+        exit={{
+          top:          fromRect.top,
+          left:         fromRect.left,
+          width:        fromRect.width,
+          height:       fromRect.height,
+          borderRadius: 14,
+          opacity:      0.88,
+          transition:   SPRING_EXIT,
+        }}
+        transition={SPRING}
         style={{
-          position: "fixed", left: tx, top: ty, width: W, height: H,
-          background: "#fff", overflow: "hidden",
-          boxShadow: "0 48px 96px rgba(0,0,0,0.28), 0 8px 24px rgba(0,0,0,0.10)",
+          position: "fixed",
+          background: "#fff",
+          overflow: "hidden",
           display: "flex", flexDirection: "column",
-          willChange: "transform",
+          boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
+          border: "1px solid rgba(0,0,0,0.07)",
+          willChange: "top, left, width, height",
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Hero — toujours visible, pas de transform de scale */}
+        {/* Hero — overflow:hidden clips naturally as card grows */}
         <div style={{
           height: HERO_H, flexShrink: 0, overflow: "hidden",
           position: "relative", background: "#f1f2f5",
@@ -1596,17 +1611,12 @@ function ProjectModal({ tile, fromRect, onClose }: {
           )}
         </div>
 
-        {/* Contenu — toujours dans le DOM, fade in/out sans mount/unmount */}
+        {/* Content — fades in after spring opens, fades out first on exit */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{
-            opacity: closing ? 0 : 1,
-            y:       closing ? 8 : 0,
-          }}
-          transition={{
-            opacity:  { duration: closing ? 0.22 : 0.26, delay: closing ? 0 : DUR * 0.6, ease: closing ? "easeIn" : "easeOut" },
-            y:        { duration: closing ? 0.22 : 0.26, delay: closing ? 0 : DUR * 0.6, ease: closing ? "easeIn" : "easeOut" },
-          }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 6, transition: { duration: 0.14, ease: "easeIn" } }}
+          transition={{ delay: 0.2, duration: 0.25, ease: "easeOut" }}
           style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
@@ -1623,7 +1633,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
               )}
             </div>
             <button
-              onClick={() => setClosing(true)}
+              onClick={onClose}
               style={{
                 width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer",
                 background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0,
@@ -1929,9 +1939,6 @@ export default function RibbonPage() {
   }
 
   function handleModalClose() {
-    frozenRef.current = false;
-    speedRef.current  = 7;
-    document.body.style.overflow = "";
     setActiveModal(null);
   }
 
@@ -2143,7 +2150,10 @@ export default function RibbonPage() {
       {tileDlg   && <TileDialog  tile={tileDlg} onClose={() => setTileDlg(null)} />}
 
       {/* ── PROJECT MODAL (morphic) ── */}
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => {
+        frozenRef.current = false;
+        speedRef.current  = 7;
+      }}>
         {activeModal && (
           <ProjectModal
             key={activeModal.tile.id}
