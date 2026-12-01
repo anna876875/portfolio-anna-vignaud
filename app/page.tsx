@@ -821,7 +821,7 @@ function PImage({ tile }: { tile: Tile }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={tile.coverImage} alt={tile.title}
-      style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
+      style={{ width:"100%", height:"100%", objectFit:"fill", display:"block" }} />
   );
 }
 
