@@ -1505,7 +1505,11 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const tType    = TILE_TYPES[tile.id]?.[tLang];
   const tags     = TILE_TAGS[tile.id] ?? [];
 
-  const [phase, setPhase] = useState<"in" | "open" | "out">("in");
+  /*
+   * Single boolean drives everything — no phase state machine.
+   * No React re-render mid-animation → no visual cut.
+   */
+  const [closing, setClosing] = useState(false);
 
   const W  = Math.min(window.innerWidth  * 0.9, 600);
   const H  = Math.min(window.innerHeight * 0.85, 620);
@@ -1513,32 +1517,21 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const ty = (window.innerHeight - H) / 2;
   const HERO_H = 200;
 
-  /*
-   * Non-uniform scale: card starts at EXACT tile dimensions then expands.
-   * Hero is always present in the layout → no zoom/dezoom phase switch.
-   * scaleX/scaleY are GPU-composited (no layout reflow).
-   */
-  const initScaleX = fromRect.width  / W;
-  const initScaleY = fromRect.height / H;
-  /* align top-left of visual card with tile top-left */
-  const deltaX = fromRect.left - tx - W * (1 - initScaleX) / 2;
-  const deltaY = fromRect.top  - ty - H * (1 - initScaleY) / 2;
+  /* Uniform scale from tile-width/modal-width — card starts near tile size */
+  const initScale = fromRect.width / W;
+  const tileCX    = fromRect.left + fromRect.width  / 2;
+  const tileCY    = fromRect.top  + fromRect.height / 2;
+  const offsetX   = tileCX - (tx + W / 2);
+  const offsetY   = tileCY - (ty + H / 2);
 
   const EASE: [number,number,number,number] = [0.76, 0, 0.24, 1];
-  const DUR = 0.46;
+  const DUR  = 0.48;
 
   useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && phase === "open") setPhase("out");
-    };
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape") setClosing(true); };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [phase]);
-
-  function doClose() {
-    if (phase !== "open") return;
-    setPhase("out");
-  }
+  }, []);
 
   function handleNavigate() {
     onClose();
@@ -1548,37 +1541,31 @@ function ProjectModal({ tile, fromRect, onClose }: {
     router.push(tile.href);
   }
 
-  const isOut  = phase === "out";
-  const isOpen = phase === "open";
-
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 3000 }}>
       {/* ── Backdrop ── */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: isOut ? 0 : 1 }}
-        transition={{ duration: 0.28 }}
+        animate={{ opacity: closing ? 0 : 1 }}
+        transition={{ duration: 0.3 }}
         style={{
           position: "absolute", inset: 0,
           background: "rgba(0,0,0,0.65)",
           backdropFilter: "blur(6px)",
           WebkitBackdropFilter: "blur(6px)",
         }}
-        onClick={doClose}
+        onClick={() => setClosing(true)}
       />
 
-      {/* ── Card — exits tile, flies to center, content reveals after ── */}
+      {/* ── Card ── */}
       <motion.div
-        initial={{ scaleX: initScaleX, scaleY: initScaleY, x: deltaX, y: deltaY, borderRadius: 6 }}
-        animate={isOut
-          ? { scaleX: initScaleX, scaleY: initScaleY, x: deltaX, y: deltaY, borderRadius: 6 }
-          : { scaleX: 1, scaleY: 1, x: 0, y: 0, borderRadius: 20 }
+        initial={{ x: offsetX, y: offsetY, scale: initScale, borderRadius: 6 }}
+        animate={closing
+          ? { x: offsetX, y: offsetY, scale: initScale, borderRadius: 6 }
+          : { x: 0, y: 0, scale: 1, borderRadius: 20 }
         }
         transition={{ duration: DUR, ease: EASE }}
-        onAnimationComplete={() => {
-          if (isOut) onClose();
-          else if (phase === "in") setPhase("open");
-        }}
+        onAnimationComplete={() => { if (closing) onClose(); }}
         style={{
           position: "fixed", left: tx, top: ty, width: W, height: H,
           background: "#fff", overflow: "hidden",
@@ -1588,20 +1575,16 @@ function ProjectModal({ tile, fromRect, onClose }: {
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* ── Hero — always rendered, no scale transform ── */}
+        {/* Hero — toujours visible, pas de transform de scale */}
         <div style={{
           height: HERO_H, flexShrink: 0, overflow: "hidden",
           position: "relative", background: "#f1f2f5",
         }}>
           {tile.coverImage ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={tile.coverImage}
-              alt={tile.title}
-              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-            />
+            <img src={tile.coverImage} alt={tile.title}
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           ) : (
-            /* JSX tile: natural 300×148, centered — HTML vector stays crisp */
             <div style={{
               position: "absolute", top: "50%", left: "50%",
               transform: "translate(-50%, -50%) scale(1.35)",
@@ -1613,97 +1596,91 @@ function ProjectModal({ tile, fromRect, onClose }: {
           )}
         </div>
 
-        {/* ── Content — visible during open AND out so the card shows details while closing ── */}
-        {(isOpen || isOut) && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{
-              opacity: isOut ? 0 : 1,
-              y:       isOut ? 6 : 0,
-            }}
-            transition={{
-              duration: isOut ? 0.28 : 0.24,
-              delay:    isOut ? 0.08 : 0,   /* small delay so content is visible at start of close */
-              ease:     isOut ? "easeIn" : "easeOut",
-            }}
-            style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7 }}>
+        {/* Contenu — toujours dans le DOM, fade in/out sans mount/unmount */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{
+            opacity: closing ? 0 : 1,
+            y:       closing ? 8 : 0,
+          }}
+          transition={{
+            opacity:  { duration: closing ? 0.22 : 0.26, delay: closing ? 0 : DUR * 0.6, ease: closing ? "easeIn" : "easeOut" },
+            y:        { duration: closing ? 0.22 : 0.26, delay: closing ? 0 : DUR * 0.6, ease: closing ? "easeIn" : "easeOut" },
+          }}
+          style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7 }}>
+              <span style={{
+                fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
+                fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+              }}>{tile.label}</span>
+              {tType && (
                 <span style={{
-                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-                  fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
-                }}>{tile.label}</span>
-                {tType && (
-                  <span style={{
-                    fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9,
-                    padding: "2px 8px", borderRadius: 100, background: "#f1f2f5", color: "#5c5f66",
-                  }}>{tType}</span>
-                )}
-              </div>
-              <button
-                onClick={doClose}
-                style={{
-                  width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer",
-                  background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0,
-                  display: "flex", alignItems: "center", justifyContent: "center",
-                }}
-              >✕</button>
+                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9,
+                  padding: "2px 8px", borderRadius: 100, background: "#f1f2f5", color: "#5c5f66",
+                }}>{tType}</span>
+              )}
             </div>
+            <button
+              onClick={() => setClosing(true)}
+              style={{
+                width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer",
+                background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >✕</button>
+          </div>
 
-            <h2 style={{
-              fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
-              fontSize: "clamp(22px,4vw,30px)", color: "#0d0d0d",
-              letterSpacing: "-0.03em", margin: "0 0 8px", lineHeight: 1.1,
-            }}>{tile.title}</h2>
+          <h2 style={{
+            fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
+            fontSize: "clamp(22px,4vw,30px)", color: "#0d0d0d",
+            letterSpacing: "-0.03em", margin: "0 0 8px", lineHeight: 1.1,
+          }}>{tile.title}</h2>
 
-            <p style={{
-              fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14,
-              color: "#5c5f66", margin: "0 0 16px", lineHeight: 1.65,
-            }}>{desc}</p>
+          <p style={{
+            fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14,
+            color: "#5c5f66", margin: "0 0 16px", lineHeight: 1.65,
+          }}>{desc}</p>
 
-            {tags.length > 0 && (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
-                {tags.map(tag => (
-                  <span key={tag} style={{
-                    fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-                    fontSize: 11, padding: "4px 10px", borderRadius: 100,
-                    background: "#f1f2f5", color: "#0d0d0d",
-                  }}>{tag}</span>
-                ))}
-              </div>
-            )}
+          {tags.length > 0 && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
+              {tags.map(tag => (
+                <span key={tag} style={{
+                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
+                  fontSize: 11, padding: "4px 10px", borderRadius: 100,
+                  background: "#f1f2f5", color: "#0d0d0d",
+                }}>{tag}</span>
+              ))}
+            </div>
+          )}
 
-            {tile.href ? (
-              <button onClick={handleNavigate} style={{
-                width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
-                background: "#f5e642", color: "#0d0d0d", cursor: "pointer",
-                fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14,
-              }}>
-                {lang === "en" ? "Open project ↗" : "Ouvrir le projet ↗"}
-              </button>
-            ) : (
+          {tile.href ? (
+            <button onClick={handleNavigate} style={{
+              width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
+              background: "#f5e642", color: "#0d0d0d", cursor: "pointer",
+              fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14,
+            }}>
+              {lang === "en" ? "Open project ↗" : "Ouvrir le projet ↗"}
+            </button>
+          ) : (
+            <div style={{
+              display: "inline-flex", alignItems: "center", gap: 7,
+              padding: "7px 14px", borderRadius: 100, background: "#f1f2f5",
+            }}>
               <div style={{
-                display: "inline-flex", alignItems: "center", gap: 7,
-                padding: "7px 14px", borderRadius: 100, background: "#f1f2f5",
+                width: 7, height: 7, borderRadius: "50%", background: "#f07d00",
+                boxShadow: "0 0 0 3px rgba(240,125,0,0.2)",
+              }} />
+              <span style={{
+                fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11,
+                color: "#5c5f66", letterSpacing: "0.08em", textTransform: "uppercase",
               }}>
-                <div style={{
-                  width: 7, height: 7, borderRadius: "50%", background: "#f07d00",
-                  boxShadow: "0 0 0 3px rgba(240,125,0,0.2)",
-                }} />
-                <span style={{
-                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11,
-                  color: "#5c5f66", letterSpacing: "0.08em", textTransform: "uppercase",
-                }}>
-                  {lang === "en" ? "Coming soon" : "Bientôt disponible"}
-                </span>
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* Spacer only during entrance — not during close */}
-        {phase === "in" && <div style={{ flex: 1 }} />}
+                {lang === "en" ? "Coming soon" : "Bientôt disponible"}
+              </span>
+            </div>
+          )}
+        </motion.div>
       </motion.div>
     </div>
   );
