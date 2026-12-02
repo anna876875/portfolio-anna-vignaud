@@ -156,13 +156,13 @@ const TILE_TAGS: Record<number, string[]> = {
 };
 
 const TILES: Tile[] = [
-  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.png" },
+  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.svg" },
   { id:2,  kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:null, design:"lcbft"   },
   { id:3,  kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:null, design:"paynow"  },
-  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier AI + planning collaboratif",    href:null, coverImage:"/thumbnails/calendrier.png" },
+  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier AI + planning collaboratif",    href:null, coverImage:"/thumbnails/calendrier.svg" },
   { id:5,  kind:"project", label:"PROJECT 05", title:"RGAA",        desc:"Audit RGAA 4.1 · Score 94/100",            href:null, design:"rgaa"    },
-  { id:6,  kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Site institutionnel et portail formations",href:null, coverImage:"/thumbnails/donbosco.png" },
-  { id:7,  kind:"project", label:"PROJECT 07", title:"Pennyjuce",   desc:"Branding & web — marque de jus",           href:null, coverImage:"/thumbnails/pennyjuce.png" },
+  { id:6,  kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Site institutionnel et portail formations",href:null, coverImage:"/thumbnails/donbosco.svg" },
+  { id:7,  kind:"project", label:"PROJECT 07", title:"Pennyjuce",   desc:"Branding & web — marque de jus",           href:null, coverImage:"/thumbnails/pennyjuce.svg" },
   { id:8,  kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null, design:"toolcase" },
   { id:9,  kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null, design:"medical"  },
   { id:10, kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null, design:"planning" },
