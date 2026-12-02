@@ -1493,22 +1493,11 @@ function TileDialog({ tile, onClose }: { tile: Tile; onClose: () => void }) {
 /* ──────────────────────────────────────────────
    PROJECT MODAL  —  tile → modal shared-element
 ────────────────────────────────────────────── */
-function ProjectModal({ tile, slotEl, onClose }: {
-  tile:   Tile;
-  slotEl: HTMLElement;
+function ProjectModal({ tile, fromRect, onClose }: {
+  tile: Tile;
+  fromRect: DOMRect;
   onClose: () => void;
 }) {
-  /*
-   * Phase machine — 3 étapes de fermeture distinctes :
-   *   opening      → carte vole de la tuile vers le centre
-   *   open         → modal ouvert, contenu visible
-   *   closing-fly  → carte vole à plat vers la tuile (contenu s'efface)
-   *   closing-pivot→ carte pivote dans la perspective du ruban puis disparaît
-   */
-  type Phase = "opening" | "open" | "closing-fly" | "closing-pivot";
-  const [phase, setPhase] = useState<Phase>("opening");
-  const [rect,  setRect]  = useState<DOMRect>(() => slotEl.getBoundingClientRect());
-
   const { lang } = useLang();
   const router   = useRouter();
   const tLang    = lang === "en" ? "en" : "fr";
@@ -1522,32 +1511,24 @@ function ProjectModal({ tile, slotEl, onClose }: {
   const tt     = (window.innerHeight - H) / 2;
   const HERO_H = 200;
 
-  /* Scroll lock */
+  /* Displacement from modal center → tile center (used in exit keyframes) */
+  const tileOffX  = (fromRect.left + fromRect.width  / 2) - (tl + W / 2);
+  const tileOffY  = (fromRect.top  + fromRect.height / 2) - (tt + H / 2);
+  const tileScale = fromRect.width / W;
+
+  /* Spring for opening only */
+  const SPRING = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
+
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = ""; };
   }, []);
 
-  /* Escape key — no dep array: closure always captures latest phase/rect */
   useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") startClose(); };
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  });
-
-  function startClose() {
-    if (phase === "closing-fly" || phase === "closing-pivot") return;
-    /* Recapture position réelle de la tuile juste avant le retour */
-    setRect(slotEl.getBoundingClientRect());
-    setPhase("closing-fly");
-  }
-
-  /* Chaîne les phases via onAnimationComplete */
-  function onAnimDone() {
-    if (phase === "opening")       setPhase("open");
-    else if (phase === "closing-fly")   setPhase("closing-pivot");
-    else if (phase === "closing-pivot") onClose();
-  }
+  }, [onClose]);
 
   function handleNavigate() {
     onClose();
@@ -1557,52 +1538,67 @@ function ProjectModal({ tile, slotEl, onClose }: {
     router.push(tile.href);
   }
 
-  const isExpanded = phase === "opening" || phase === "open";
-
-  /* animate target selon la phase */
-  const cardAnimate =
-    isExpanded
-      ? { top: tt,        left: tl,        width: W,          height: H,          borderRadius: 24, rotateY: 0,  rotateZ: 0,   opacity: 1 }
-      : phase === "closing-fly"
-      ? { top: rect.top,  left: rect.left, width: rect.width, height: rect.height, borderRadius: 14, rotateY: 0,  rotateZ: 0,   opacity: 1 }
-      : { top: rect.top,  left: rect.left, width: rect.width, height: rect.height, borderRadius: 14, rotateY: 32, rotateZ: -10, opacity: 0 };
-
-  /* transition selon la phase */
-  const cardTransition =
-    isExpanded
-      ? { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 }
-      : phase === "closing-fly"
-      ? { type: "spring" as const, stiffness: 300, damping: 32, mass: 0.9 }
-      : {
-          rotateY: { duration: 0.32, ease: "easeInOut" as const },
-          rotateZ: { duration: 0.32, ease: "easeInOut" as const },
-          opacity:  { delay: 0.10, duration: 0.24, ease: "easeIn"  as const },
-          top: { duration: 0 }, left: { duration: 0 },
-          width: { duration: 0 }, height: { duration: 0 },
-        };
-
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto", perspective: "1800px", perspectiveOrigin: "50% 50%" }}>
-      {/* ── Backdrop ── */}
+      {/* ── Backdrop — stays visible through full exit so ribbon reveals gradually ── */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{ opacity: isExpanded ? 1 : 0 }}
-        transition={{ duration: isExpanded ? 0.22 : 0.72, ease: "easeOut" }}
-        style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.58)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" }}
-        onClick={startClose}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, transition: { duration: 0.78, ease: "easeIn" } }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+        style={{
+          position: "fixed", inset: 0,
+          background: "rgba(0,0,0,0.58)",
+          backdropFilter: "blur(4px)",
+          WebkitBackdropFilter: "blur(4px)",
+        }}
+        onClick={onClose}
       />
 
-      {/* ── Carte ── */}
+      {/* ── Card
+           Opening  : spring from tile (tilted) → modal flat
+           Closing  : phase 1 — pivot to ribbon angle (stay centered)
+                      phase 2 — fly tilted back to tile, fade out      ── */}
       <motion.div
         initial={{
-          top: rect.top, left: rect.left, width: rect.width, height: rect.height,
-          borderRadius: 14, rotateY: 32, rotateZ: -10, opacity: 0.95,
+          top:          fromRect.top,
+          left:         fromRect.left,
+          width:        fromRect.width,
+          height:       fromRect.height,
+          borderRadius: 14,
+          opacity:      0.95,
+          rotateY:      32,
+          rotateZ:      -10,
         }}
-        animate={cardAnimate}
-        transition={cardTransition}
-        onAnimationComplete={onAnimDone}
+        animate={{
+          top:          tt,
+          left:         tl,
+          width:        W,
+          height:       H,
+          borderRadius: 24,
+          opacity:      1,
+          rotateY:      0,
+          rotateZ:      0,
+        }}
+        exit={{
+          /* phase 1 → fly flat to tile, phase 2 → pivot into ribbon + fade */
+          rotateY: [0, 0, 32],
+          rotateZ: [0, 0, -10],
+          x:       [0, tileOffX, tileOffX],
+          y:       [0, tileOffY, tileOffY],
+          scale:   [1, tileScale, tileScale],
+          opacity: [1, 0.95, 0],
+          transition: {
+            duration: 0.72,
+            times:    [0, 0.60, 1],
+            ease:     "easeInOut",
+          },
+        }}
+        transition={SPRING}
         style={{
-          position: "fixed", background: "#fff", overflow: "hidden",
+          position: "fixed",
+          background: "#fff",
+          overflow: "hidden",
           display: "flex", flexDirection: "column",
           boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
           border: "1px solid rgba(0,0,0,0.07)",
@@ -1610,56 +1606,107 @@ function ProjectModal({ tile, slotEl, onClose }: {
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Hero */}
-        <div style={{ height: HERO_H, flexShrink: 0, overflow: "hidden", position: "relative", background: "#f1f2f5" }}>
+        {/* Hero — overflow:hidden clips naturally as card grows */}
+        <div style={{
+          height: HERO_H, flexShrink: 0, overflow: "hidden",
+          position: "relative", background: "#f1f2f5",
+        }}>
           {tile.coverImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={tile.coverImage} alt={tile.title}
               style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
           ) : (
-            <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%) scale(1.35)", transformOrigin: "center center", width: TW, height: TH, flexShrink: 0 }}>
+            <div style={{
+              position: "absolute", top: "50%", left: "50%",
+              transform: "translate(-50%, -50%) scale(1.35)",
+              transformOrigin: "center center",
+              width: TW, height: TH, flexShrink: 0,
+            }}>
               <TilePoster tile={tile} />
             </div>
           )}
         </div>
 
-        {/* Contenu — visible CSS uniquement quand phase === "open" */}
-        <div style={{
-          flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box",
-          opacity: phase === "open" ? 1 : 0,
-          transition: "opacity 0.22s ease-out",
-          pointerEvents: phase === "open" ? "auto" : "none",
-        }}>
+        {/* Content — fades in after spring opens, fades out first on exit */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, transition: { duration: 0.28, ease: "easeIn" } }}
+          transition={{ delay: 0.2, duration: 0.25, ease: "easeOut" }}
+          style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
+        >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7 }}>
-              <span style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66" }}>{tile.label}</span>
-              {tType && <span style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9, padding: "2px 8px", borderRadius: 100, background: "#f1f2f5", color: "#5c5f66" }}>{tType}</span>}
+              <span style={{
+                fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
+                fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+              }}>{tile.label}</span>
+              {tType && (
+                <span style={{
+                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9,
+                  padding: "2px 8px", borderRadius: 100, background: "#f1f2f5", color: "#5c5f66",
+                }}>{tType}</span>
+              )}
             </div>
-            <button onClick={startClose} style={{ width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer", background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>✕</button>
+            <button
+              onClick={onClose}
+              style={{
+                width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer",
+                background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >✕</button>
           </div>
 
-          <h2 style={{ fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: "clamp(22px,4vw,30px)", color: "#0d0d0d", letterSpacing: "-0.03em", margin: "0 0 8px", lineHeight: 1.1 }}>{tile.title}</h2>
-          <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14, color: "#5c5f66", margin: "0 0 16px", lineHeight: 1.65 }}>{desc}</p>
+          <h2 style={{
+            fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
+            fontSize: "clamp(22px,4vw,30px)", color: "#0d0d0d",
+            letterSpacing: "-0.03em", margin: "0 0 8px", lineHeight: 1.1,
+          }}>{tile.title}</h2>
+
+          <p style={{
+            fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14,
+            color: "#5c5f66", margin: "0 0 16px", lineHeight: 1.65,
+          }}>{desc}</p>
 
           {tags.length > 0 && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
-              {tags.map(tag => <span key={tag} style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11, padding: "4px 10px", borderRadius: 100, background: "#f1f2f5", color: "#0d0d0d" }}>{tag}</span>)}
+              {tags.map(tag => (
+                <span key={tag} style={{
+                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
+                  fontSize: 11, padding: "4px 10px", borderRadius: 100,
+                  background: "#f1f2f5", color: "#0d0d0d",
+                }}>{tag}</span>
+              ))}
             </div>
           )}
 
           {tile.href ? (
-            <button onClick={handleNavigate} style={{ width: "100%", padding: "13px 0", borderRadius: 12, border: "none", background: "#f5e642", color: "#0d0d0d", cursor: "pointer", fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14 }}>
+            <button onClick={handleNavigate} style={{
+              width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
+              background: "#f5e642", color: "#0d0d0d", cursor: "pointer",
+              fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14,
+            }}>
               {lang === "en" ? "Open project ↗" : "Ouvrir le projet ↗"}
             </button>
           ) : (
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 7, padding: "7px 14px", borderRadius: 100, background: "#f1f2f5" }}>
-              <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#f07d00", boxShadow: "0 0 0 3px rgba(240,125,0,0.2)" }} />
-              <span style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11, color: "#5c5f66", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+            <div style={{
+              display: "inline-flex", alignItems: "center", gap: 7,
+              padding: "7px 14px", borderRadius: 100, background: "#f1f2f5",
+            }}>
+              <div style={{
+                width: 7, height: 7, borderRadius: "50%", background: "#f07d00",
+                boxShadow: "0 0 0 3px rgba(240,125,0,0.2)",
+              }} />
+              <span style={{
+                fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11,
+                color: "#5c5f66", letterSpacing: "0.08em", textTransform: "uppercase",
+              }}>
                 {lang === "en" ? "Coming soon" : "Bientôt disponible"}
               </span>
             </div>
           )}
-        </div>
+        </motion.div>
       </motion.div>
     </div>
   );
@@ -1677,7 +1724,7 @@ export default function RibbonPage() {
 
   /* modal */
   const frozenRef       = useRef(false);
-  const [activeModal, setActiveModal] = useState<{ tile: Tile; slotEl: HTMLElement } | null>(null);
+  const [activeModal, setActiveModal] = useState<{ tile: Tile; fromRect: DOMRect } | null>(null);
 
   /* animation via refs (no re-renders) */
   const ringRef         = useRef<HTMLDivElement>(null);
@@ -1897,19 +1944,17 @@ export default function RibbonPage() {
     const idx    = TILES.findIndex(t => t.id === tile.id);
     const slotEl = slotRefs.current[idx];
     if (!slotEl) return;
+    const rect = slotEl.getBoundingClientRect();
     frozenRef.current     = true;
     speedRef.current      = 0;
     isHoverRef.current    = false;
     hoveredIdRef.current  = null;
     document.body.style.overflow = "hidden";
     setHoveredTile(null);
-    setActiveModal({ tile, slotEl });
+    setActiveModal({ tile, fromRect: rect });
   }
 
   function handleModalClose() {
-    frozenRef.current = false;
-    speedRef.current  = 7;
-    document.body.style.overflow = "";
     setActiveModal(null);
   }
 
@@ -2121,14 +2166,19 @@ export default function RibbonPage() {
       {tileDlg   && <TileDialog  tile={tileDlg} onClose={() => setTileDlg(null)} />}
 
       {/* ── PROJECT MODAL (morphic) ── */}
-      {activeModal && (
-        <ProjectModal
-          key={activeModal.tile.id}
-          tile={activeModal.tile}
-          slotEl={activeModal.slotEl}
-          onClose={handleModalClose}
-        />
-      )}
+      <AnimatePresence onExitComplete={() => {
+        frozenRef.current = false;
+        speedRef.current  = 7;
+      }}>
+        {activeModal && (
+          <ProjectModal
+            key={activeModal.tile.id}
+            tile={activeModal.tile}
+            fromRect={activeModal.fromRect}
+            onClose={handleModalClose}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
