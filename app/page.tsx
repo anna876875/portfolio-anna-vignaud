@@ -1357,10 +1357,10 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { tag: "Fonctionnalité clé", title: "Groupes avec planification et discussion intégrées", desc: "Chaque groupe dispose de sa propre vue calendrier et de son propre fil de discussion, avec une navigation fluide entre les deux.", accent: true },
       ],
       phases: [
-        { id: "01", label: "Conception", deliverables: "Flux de navigation · Architecture des groupes · Interactions planification et discussion" },
-        { id: "02", label: "Développement Vibe Coding", deliverables: "Développement IA-assisté · Itérations rapides · Tests en conditions réelles" },
-        { id: "03", label: "Fonctionnalités", deliverables: "Création de groupes · Ajout d'événements · Fil de discussion par groupe · Notifications" },
-        { id: "04", label: "Affinage UI", deliverables: "Interface sombre · Lisibilité du calendrier · Cohérence typographique" },
+        { id: "01", label: "Conception", deliverables: "Flux de navigation, architecture des groupes et interactions entre la planification et la discussion." },
+        { id: "02", label: "Développement Vibe Coding", deliverables: "Développement IA-assisté avec des itérations rapides et des tests en conditions réelles." },
+        { id: "03", label: "Fonctionnalités", deliverables: "Création de groupes, ajout d'événements, fil de discussion par groupe et notifications." },
+        { id: "04", label: "Affinage UI", deliverables: "Interface sombre, lisibilité du calendrier et cohérence typographique." },
       ],
       metrics: [
         { value: "1 app", label: "Calendrier + discussion réunis", color: "#16a34a" },
@@ -1379,10 +1379,10 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { tag: "Key feature", title: "Groups with built-in planning and discussion", desc: "Each group has its own calendar view and its own discussion thread, with fluid navigation between the two.", accent: true },
       ],
       phases: [
-        { id: "01", label: "Design", deliverables: "Navigation flow · Group architecture · Planning and discussion interaction model" },
-        { id: "02", label: "Vibe Coding build", deliverables: "AI-assisted development · Fast iteration cycles · Real-condition testing" },
-        { id: "03", label: "Features", deliverables: "Group creation · Event adding · Group discussion thread · Notifications" },
-        { id: "04", label: "UI polish", deliverables: "Dark interface · Calendar readability · Typographic consistency" },
+        { id: "01", label: "Design", deliverables: "Navigation flow, group architecture and interaction model for planning and discussion." },
+        { id: "02", label: "Vibe Coding build", deliverables: "AI-assisted development with fast iteration cycles and real-condition testing." },
+        { id: "03", label: "Features", deliverables: "Group creation, event adding, group discussion thread and notifications." },
+        { id: "04", label: "UI polish", deliverables: "Dark interface, calendar readability and typographic consistency." },
       ],
       metrics: [
         { value: "1 app", label: "Calendar + chat in one", color: "#16a34a" },
@@ -1451,10 +1451,10 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { tag: "Objectif", title: "Clarifier et attirer", desc: "Repenser l'arborescence pour séparer les publics et créer un espace d'accueil qui donne envie à de futurs élèves et à leurs familles de rejoindre l'établissement.", accent: true },
       ],
       phases: [
-        { id: "01", label: "Recherche UX", deliverables: "Entretiens utilisateurs · Analyse de l'arborescence existante · Identification des publics et de leurs parcours" },
-        { id: "02", label: "Nouvelle architecture", deliverables: "Restructuration de l'arborescence · Séparation des logiques d'usage · Card sorting avec l'équipe" },
-        { id: "03", label: "Redesign", deliverables: "Direction visuelle · Maquettes desktop et mobile · Composants adaptés à chaque public" },
-        { id: "04", label: "Livraison", deliverables: "Prototype final · Handoff · Documentation" },
+        { id: "01", label: "Recherche UX", deliverables: "Entretiens utilisateurs, analyse de l'arborescence existante et identification des publics et de leurs parcours." },
+        { id: "02", label: "Nouvelle architecture", deliverables: "Restructuration de l'arborescence, séparation des logiques d'usage et card sorting avec l'équipe." },
+        { id: "03", label: "Redesign", deliverables: "Direction visuelle, maquettes desktop et mobile et composants adaptés à chaque public." },
+        { id: "04", label: "Livraison", deliverables: "Prototype final, handoff et documentation." },
       ],
       metrics: [
         { value: "1 site", label: "→ 3 parcours distincts", color: "#16a34a" },
@@ -1473,10 +1473,10 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { tag: "Goal", title: "Clarify and attract", desc: "Rethink the sitemap to separate audiences and create a welcoming experience that makes future students and families want to join the school.", accent: true },
       ],
       phases: [
-        { id: "01", label: "UX research", deliverables: "User interviews · Existing sitemap analysis · Audience and flow identification" },
-        { id: "02", label: "New architecture", deliverables: "Sitemap restructure · Use-case separation · Card sorting with the team" },
-        { id: "03", label: "Redesign", deliverables: "Visual direction · Desktop and mobile mockups · Audience-specific components" },
-        { id: "04", label: "Delivery", deliverables: "Final prototype · Handoff · Documentation" },
+        { id: "01", label: "UX research", deliverables: "User interviews, existing sitemap analysis and audience and flow identification." },
+        { id: "02", label: "New architecture", deliverables: "Sitemap restructure, use-case separation and card sorting with the team." },
+        { id: "03", label: "Redesign", deliverables: "Visual direction, desktop and mobile mockups and audience-specific components." },
+        { id: "04", label: "Delivery", deliverables: "Final prototype, handoff and documentation." },
       ],
       metrics: [
         { value: "1 site", label: "→ 3 distinct flows", color: "#16a34a" },
@@ -1497,10 +1497,10 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { tag: "Objectif", title: "Fluidifier pour convertir", desc: "Simplifier l'offre, clarifier les étapes et aligner le design sur un objectif unique : que l'achat soit aussi simple et rapide que possible.", accent: true },
       ],
       phases: [
-        { id: "01", label: "Audit UX", deliverables: "Analyse du parcours d'achat existant · Identification des points de friction · Benchmark" },
-        { id: "02", label: "Refonte parcours", deliverables: "Restructuration de l'offre · Simplification du tunnel · Wireframes clés" },
-        { id: "03", label: "Design", deliverables: "Maquettes desktop et mobile · Mise en valeur des produits · Hiérarchie visuelle claire" },
-        { id: "04", label: "Livraison", deliverables: "Prototype final · Spécifications · Handoff" },
+        { id: "01", label: "Audit UX", deliverables: "Analyse du parcours d'achat existant, identification des points de friction et benchmark." },
+        { id: "02", label: "Refonte parcours", deliverables: "Restructuration de l'offre, simplification du tunnel et wireframes clés." },
+        { id: "03", label: "Design", deliverables: "Maquettes desktop et mobile, mise en valeur des produits et hiérarchie visuelle claire." },
+        { id: "04", label: "Livraison", deliverables: "Prototype final, spécifications et handoff." },
       ],
       metrics: [
         { value: "Clarté", label: "Offre lisible en quelques secondes", color: "#16a34a" },
@@ -1519,10 +1519,10 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { tag: "Goal", title: "Streamline to convert", desc: "Simplify the offer, clarify each step, and align the design around one goal: make the purchase as simple and fast as possible.", accent: true },
       ],
       phases: [
-        { id: "01", label: "UX audit", deliverables: "Existing purchase flow analysis · Friction point identification · Benchmark" },
-        { id: "02", label: "Flow redesign", deliverables: "Offer restructure · Checkout simplification · Key wireframes" },
-        { id: "03", label: "Design", deliverables: "Desktop and mobile mockups · Product showcase · Clear visual hierarchy" },
-        { id: "04", label: "Delivery", deliverables: "Final prototype · Specifications · Handoff" },
+        { id: "01", label: "UX audit", deliverables: "Existing purchase flow analysis, friction point identification and benchmark." },
+        { id: "02", label: "Flow redesign", deliverables: "Offer restructure, checkout simplification and key wireframes." },
+        { id: "03", label: "Design", deliverables: "Desktop and mobile mockups, product showcase and clear visual hierarchy." },
+        { id: "04", label: "Delivery", deliverables: "Final prototype, specifications and handoff." },
       ],
       metrics: [
         { value: "Clarity", label: "Offer readable in seconds", color: "#16a34a" },
@@ -1798,11 +1798,6 @@ function ProjectModal({ tile, fromRect, onClose }: {
     : { apercu: "Aperçu",   processus: "Processus", resultats: "Résultats" };
 
   useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, []);
-
-  useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
@@ -1835,12 +1830,6 @@ function ProjectModal({ tile, fromRect, onClose }: {
               background: issue.accent ? "#0d0d0d" : "#f7f7f8",
               border: issue.accent ? "none" : "1px solid #e8e9ed",
             }}>
-              <span style={{
-                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10,
-                letterSpacing: "0.1em", textTransform: "uppercase",
-                color: issue.accent ? "rgba(255,255,255,0.5)" : "#a0a3ab",
-                display: "block", marginBottom: 4,
-              }}>{issue.tag}</span>
               <p style={{
                 fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13,
                 color: issue.accent ? "#fff" : "#0d0d0d",
@@ -2015,15 +2004,14 @@ function ProjectModal({ tile, fromRect, onClose }: {
         {/* Hero — SVG : ratio exact 380/148, contain sans rognage
                    Poster : hauteur fixe 220px                       */}
         <div style={{
-          ...(tile.coverImage
-            ? { aspectRatio: "380 / 148", background: tile.coverBg ?? "#f1f2f5" }
-            : { height: HERO_H,           background: "#f1f2f5" }),
+          background: tile.coverBg ?? "#f1f2f5",
           flexShrink: 0, overflow: "hidden", position: "relative",
+          ...(tile.coverImage ? {} : { height: HERO_H }),
         }}>
           {tile.coverImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={tile.coverImage} alt={tile.title}
-              style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+              style={{ width: "100%", height: "auto", display: "block" }} />
           ) : (
             <div style={{
               position: "absolute", top: "50%", left: "50%",
@@ -2049,12 +2037,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
         </div>
 
         {/* Title row */}
-        <div style={{ padding: "16px 28px 0", flexShrink: 0 }}>
-          <span style={{
-            fontFamily: FONT_SANS, fontWeight: 700,
-            fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#a0a3ab",
-            display: "block", marginBottom: 2,
-          }}>{tile.label}</span>
+        <div style={{ padding: "20px 28px 0", flexShrink: 0 }}>
           <h2 style={{
             fontFamily: FONT_TITLE, fontWeight: 700,
             fontSize: "clamp(20px,3vw,28px)", color: "#0d0d0d",
