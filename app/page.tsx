@@ -1780,13 +1780,8 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const tags    = TILE_TAGS[tile.id] ?? [];
 
   const HEADER_H = 56;
-  const W      = Math.min(window.innerWidth  - 32, 1060);
-  const availH = window.innerHeight - HEADER_H;
-  const H      = Math.min(availH - 24, 820);
-  const tl     = (window.innerWidth  - W) / 2;
-  const tt     = HEADER_H + (availH - H) / 2;
-  const SPRING = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
-  const HERO_H = 220;
+  const W        = Math.min(window.innerWidth - 32, 1060);
+  const HERO_H   = 220;
   const FONT_SANS  = "'Cabinet Grotesk', 'Inter', sans-serif";
   const FONT_TITLE = "'Clash Display', 'Cabinet Grotesk', sans-serif";
 
@@ -1933,11 +1928,12 @@ function ProjectModal({ tile, fromRect, onClose }: {
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 3000 }}>
+      {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0, transition: { duration: 0.42, ease: "easeIn" } }}
+        exit={{ opacity: 0, transition: { duration: 0.3, ease: "easeIn" } }}
         transition={{ duration: 0.18, ease: "easeOut" }}
         style={{
           position: "fixed", inset: 0,
@@ -1948,85 +1944,76 @@ function ProjectModal({ tile, fromRect, onClose }: {
         onClick={onClose}
       />
 
-      <motion.div
-        initial={{
-          top:          fromRect.top,
-          left:         fromRect.left,
-          width:        fromRect.width,
-          height:       fromRect.height,
-          borderRadius: 14,
-          opacity:      0.9,
-        }}
-        animate={{
-          top:          tt,
-          left:         tl,
-          width:        W,
-          height:       H,
-          borderRadius: 24,
-          opacity:      1,
-        }}
-        exit={{
-          top:          fromRect.top,
-          left:         fromRect.left,
-          width:        fromRect.width,
-          height:       fromRect.height,
-          borderRadius: 14,
-          opacity:      0,
-          transition: {
-            top:          { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
-            left:         { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
-            width:        { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
-            height:       { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
-            borderRadius: { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
-            opacity:      { duration: 0.24, delay: 0.22, ease: "easeIn" },
-          },
-        }}
-        transition={SPRING}
+      {/* Couche de scroll — position fixed, commence sous le header */}
+      <div
         style={{
           position: "fixed",
-          background: "#fff",
-          overflow: "hidden",
-          boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
-          border: "1px solid rgba(0,0,0,0.07)",
-          willChange: "transform, top, left, width, height",
+          top: HEADER_H,
+          left: 0, right: 0, bottom: 0,
+          overflowY: "auto",
+          overflowX: "hidden",
+          padding: "12px 16px 32px",
+          boxSizing: "border-box",
         }}
-        onClick={e => e.stopPropagation()}
+        onClick={onClose}
       >
-        {/* Bouton fermer — toujours visible, flottant au-dessus du scroll */}
-        <button
-          onClick={onClose}
+        {/* Carte modale — hauteur auto, centrée */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 24, transition: { duration: 0.22, ease: "easeIn" } }}
+          transition={{ type: "spring", stiffness: 340, damping: 30, mass: 0.9 }}
           style={{
-            position: "absolute", top: 12, right: 12, zIndex: 30,
-            width: 32, height: 32, borderRadius: "50%", border: "none", cursor: "pointer",
-            background: "rgba(255,255,255,0.88)",
-            backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
-            color: "#0d0d0d", fontSize: 13,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
+            background: "#fff",
+            borderRadius: 24,
+            overflow: "hidden",
+            maxWidth: W,
+            margin: "0 auto",
+            position: "relative",
+            boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
+            border: "1px solid rgba(0,0,0,0.07)",
           }}
-        >✕</button>
-
-        {/* Scroll container — remplit tout le panneau */}
-        <div style={{ position: "absolute", inset: 0, overflowY: "auto", overflowX: "hidden" }}>
+          onClick={e => e.stopPropagation()}
+        >
+          {/* Bouton fermer */}
+          <button
+            onClick={onClose}
+            style={{
+              position: "absolute", top: 12, right: 12, zIndex: 30,
+              width: 32, height: 32, borderRadius: "50%", border: "none", cursor: "pointer",
+              background: "rgba(255,255,255,0.88)",
+              backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+              color: "#0d0d0d", fontSize: 13,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
+            }}
+          >✕</button>
 
           {/* Hero */}
           <div style={{
             background: tile.coverBg ?? "#f1f2f5",
-            overflow: "hidden", position: "relative",
+            overflow: "hidden",
             ...(tile.coverImage ? {} : { height: HERO_H }),
           }}>
             {tile.coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={tile.coverImage} alt={tile.title}
-                style={{ width: "100%", height: "auto", display: "block" }} />
+              <img
+                src={tile.coverImage}
+                alt={tile.title}
+                style={{ display: "block", maxWidth: "100%", width: "auto", height: "auto", margin: "0 auto" }}
+              />
             ) : (
               <div style={{
-                position: "absolute", top: "50%", left: "50%",
-                transform: "translate(-50%, -50%) scale(1.35)",
-                transformOrigin: "center center",
-                width: TW, height: TH,
+                height: HERO_H,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                overflow: "hidden",
               }}>
-                <TilePoster tile={tile} />
+                <div style={{
+                  transform: "scale(1.2)", transformOrigin: "center",
+                  width: TW, height: TH, flexShrink: 0,
+                }}>
+                  <TilePoster tile={tile} />
+                </div>
               </div>
             )}
           </div>
@@ -2040,11 +2027,10 @@ function ProjectModal({ tile, fromRect, onClose }: {
             }}>{tile.title}</h2>
           </div>
 
-          {/* Tab bar — sticky dans le scroll container */}
+          {/* Tab bar */}
           <div style={{
             display: "flex", padding: "12px 28px 0",
             borderBottom: "1px solid #e8e9ed",
-            position: "sticky", top: 0, zIndex: 10, background: "#fff",
           }}>
             {(["apercu", "processus", "resultats"] as TabId[]).map(t => (
               <button
@@ -2075,8 +2061,8 @@ function ProjectModal({ tile, fromRect, onClose }: {
             {tab === "resultats" && renderResultats()}
           </motion.div>
 
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }
