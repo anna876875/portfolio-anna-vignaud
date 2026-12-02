@@ -1539,7 +1539,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0, transition: { duration: 0.78, ease: "easeIn" } }}
+        exit={{ opacity: 0, transition: { duration: 0.56, ease: "easeIn" } }}
         transition={{ duration: 0.22, ease: "easeOut" }}
         style={{
           position: "fixed", inset: 0,
@@ -1576,20 +1576,28 @@ function ProjectModal({ tile, fromRect, onClose }: {
           rotateZ:      0,
         }}
         exit={{
-          /* phase 1 (0→62%) : rétrécit vers le slot — miroir de l'ouverture
-             phase 2 (62→100%) : pivote dans la perspective du ruban + fade */
-          top:          [tt,  fromRect.top,    fromRect.top],
-          left:         [tl,  fromRect.left,   fromRect.left],
-          width:        [W,   fromRect.width,  fromRect.width],
-          height:       [H,   fromRect.height, fromRect.height],
-          borderRadius: [24,  14,              14],
-          rotateY:      [0,   0,               32],
-          rotateZ:      [0,   0,               -10],
-          opacity:      [1,   1,               0],
+          /* Transitions par-propriété avec overlap :
+             layout (0→0.46s) ─────────────────────
+             rotation          (0.24s→0.58s) ───────
+             fade               (0.26s→0.54s) ──────
+             → pas de switch dur ; les 3 phases se chevauchent */
+          top:          fromRect.top,
+          left:         fromRect.left,
+          width:        fromRect.width,
+          height:       fromRect.height,
+          borderRadius: 14,
+          rotateY:      32,
+          rotateZ:      -10,
+          opacity:      0,
           transition: {
-            duration: 0.68,
-            times:    [0, 0.62, 1],
-            ease:     "easeInOut",
+            top:          { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
+            left:         { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
+            width:        { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
+            height:       { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
+            borderRadius: { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
+            rotateY:      { duration: 0.34, delay: 0.24, ease: "easeInOut" },
+            rotateZ:      { duration: 0.34, delay: 0.24, ease: "easeInOut" },
+            opacity:      { duration: 0.28, delay: 0.26, ease: "easeIn"    },
           },
         }}
         transition={SPRING}
