@@ -15,7 +15,7 @@ interface PageStrings {
   footerDrag: string; footerMobile: string;
   workTitle: string; aboutTitle: string; close: string;
   openEmail: string; openProject: string; mobileTitle: string;
-  workProjects: Array<{ num: string; title: string; desc: string; href: string }>;
+  workProjects: Array<{ num: string; title: string; desc: string }>;
   aboutBio: string; processLabel: string; processQuote: string; skillsLabel: string;
   statsRow: Array<{ n: string; l: string; c: string }>;
   curatedBy: string; skills: string[];
@@ -37,9 +37,9 @@ const T: Record<"fr" | "en", PageStrings> = {
     openEmail: "Ouvrir l'email ↗", openProject: "Ouvrir le projet ↗",
     mobileTitle: "Salut, je suis Anna.",
     workProjects: [
-      { num: "01", title: "PayNow",     desc: "Dashboard de paiement B2B complet",   href: "/paynow"     },
-      { num: "02", title: "Onboarding", desc: "Flow d'inscription repensé de A à Z", href: "/onboarding" },
-      { num: "03", title: "Révision",   desc: "App mobile d'apprentissage gamifiée", href: "/revision"   },
+      { num: "01", title: "PayNow",     desc: "Dashboard de paiement B2B complet"   },
+      { num: "02", title: "Onboarding", desc: "Flow d'inscription repensé de A à Z" },
+      { num: "03", title: "Révision",   desc: "App mobile d'apprentissage gamifiée" },
     ],
     aboutBio: "Salut, je suis Anna. Un vibe coder avec un esprit curieux. Je crée des produits centrés sur l'utilisateur que les gens aiment utiliser.",
     processLabel: "Process",
@@ -67,9 +67,9 @@ const T: Record<"fr" | "en", PageStrings> = {
     openEmail: "Open email ↗", openProject: "Open project ↗",
     mobileTitle: "Hey, I'm Anna.",
     workProjects: [
-      { num: "01", title: "PayNow",     desc: "Complete B2B payment dashboard",    href: "/paynow"     },
-      { num: "02", title: "Onboarding", desc: "Rethought signup flow from A to Z", href: "/onboarding" },
-      { num: "03", title: "Révision",   desc: "Gamified mobile learning app",      href: "/revision"   },
+      { num: "01", title: "PayNow",     desc: "Complete B2B payment dashboard"    },
+      { num: "02", title: "Onboarding", desc: "Rethought signup flow from A to Z" },
+      { num: "03", title: "Révision",   desc: "Gamified mobile learning app"      },
     ],
     aboutBio: "Hey, I'm Anna. A vibe coder with a curious mind. I create user-centered products that people love to use.",
     processLabel: "Process",
@@ -1832,9 +1832,8 @@ function WorkDialog({ onClose }: { onClose: () => void }) {
             background: "#f1f2f5", border: "none", cursor: "pointer", fontSize: 15 }}>✕</button>
         </div>
         {t.workProjects.map(p => (
-          <a key={p.num} href={p.href} style={{ display: "flex", alignItems: "center",
-            justifyContent: "space-between", padding: "16px 0",
-            borderBottom: "1px solid #e8e9ed", textDecoration: "none" }}>
+          <div key={p.num} style={{ display: "flex", alignItems: "center",
+            padding: "16px 0", borderBottom: "1px solid #e8e9ed" }}>
             <div>
               <span style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
                 fontSize: 10, letterSpacing: "0.12em", color: "#5c5f66", textTransform: "uppercase",
@@ -1844,8 +1843,7 @@ function WorkDialog({ onClose }: { onClose: () => void }) {
               <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 13,
                 color: "#5c5f66", margin: "2px 0 0" }}>{p.desc}</p>
             </div>
-            <span style={{ fontSize: 20, color: "#0d0d0d", flexShrink: 0, marginLeft: 16 }}>↗</span>
-          </a>
+          </div>
         ))}
         <button onClick={onClose} style={{ marginTop: 24, width: "100%", padding: 12,
           borderRadius: 10, border: "none", background: "#0d0d0d", color: "#fff",
@@ -2003,18 +2001,25 @@ function ProjectModal({ tile, fromRect, onClose }: {
   onClose: () => void;
 }) {
   const { lang } = useLang();
-  const router   = useRouter();
-  const tLang    = lang === "en" ? "en" : "fr";
-  const desc     = TILE_DESCS[tile.id]?.[tLang] ?? tile.desc;
-  const tType    = TILE_TYPES[tile.id]?.[tLang];
-  const tags     = TILE_TAGS[tile.id] ?? [];
+  const tLang = lang === "en" ? "en" : "fr";
+  const content = MODAL_CONTENT[tile.id]?.[tLang];
+  const tags    = TILE_TAGS[tile.id] ?? [];
 
-  const W      = Math.min(window.innerWidth  - 32, 820);
-  const H      = Math.min(window.innerHeight - 64, 620);
+  const W      = Math.min(window.innerWidth  - 32, 1060);
+  const H      = Math.min(window.innerHeight - 32, 820);
   const tl     = (window.innerWidth  - W) / 2;
   const tt     = (window.innerHeight - H) / 2;
-  /* Spring for opening only */
   const SPRING = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
+  const HERO_H = 220;
+  const FONT_SANS  = "'Cabinet Grotesk', 'Inter', sans-serif";
+  const FONT_TITLE = "'Clash Display', 'Cabinet Grotesk', sans-serif";
+
+  type TabId = "apercu" | "processus" | "resultats";
+  const [tab, setTab] = useState<TabId>("apercu");
+
+  const TAB_LABELS: Record<TabId, string> = lang === "en"
+    ? { apercu: "Overview", processus: "Process", resultats: "Results" }
+    : { apercu: "Aperçu",   processus: "Processus", resultats: "Résultats" };
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -2027,17 +2032,143 @@ function ProjectModal({ tile, fromRect, onClose }: {
     return () => window.removeEventListener("keydown", h);
   }, [onClose]);
 
-  function handleNavigate() {
-    onClose();
-    if (!tile.href) return;
-    if (tile.href.startsWith("mailto")) { window.location.href = tile.href; return; }
-    setNavDir("right");
-    router.push(tile.href);
+  function renderApercu() {
+    if (!content) return null;
+    return (
+      <div style={{ padding: "24px 28px 32px" }}>
+        <span style={{
+          display: "inline-block", fontFamily: FONT_SANS, fontWeight: 700,
+          fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase",
+          padding: "4px 12px", borderRadius: 100,
+          background: "#0d0d0d", color: "#fff", marginBottom: 20,
+        }}>{content.badge}</span>
+
+        <h3 style={{
+          fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#0d0d0d",
+          letterSpacing: "-0.02em", margin: "0 0 10px",
+        }}>{content.contextTitle}</h3>
+        <p style={{
+          fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66",
+          lineHeight: 1.65, margin: "0 0 24px",
+        }}>{content.contextBody}</p>
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 24 }}>
+          {content.issues.map((issue, i) => (
+            <div key={i} style={{
+              padding: "14px 16px", borderRadius: 12,
+              background: issue.accent ? "#0d0d0d" : "#f7f7f8",
+              border: issue.accent ? "none" : "1px solid #e8e9ed",
+            }}>
+              <span style={{
+                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10,
+                letterSpacing: "0.1em", textTransform: "uppercase",
+                color: issue.accent ? "rgba(255,255,255,0.5)" : "#a0a3ab",
+                display: "block", marginBottom: 4,
+              }}>{issue.tag}</span>
+              <p style={{
+                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13,
+                color: issue.accent ? "#fff" : "#0d0d0d",
+                margin: "0 0 4px", lineHeight: 1.3,
+              }}>{issue.title}</p>
+              <p style={{
+                fontFamily: FONT_SANS, fontSize: 12,
+                color: issue.accent ? "rgba(255,255,255,0.65)" : "#6b6f78",
+                margin: 0, lineHeight: 1.5,
+              }}>{issue.desc}</p>
+            </div>
+          ))}
+        </div>
+
+        {tags.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {tags.map(tag => (
+              <span key={tag} style={{
+                fontFamily: FONT_SANS, fontWeight: 700,
+                fontSize: 11, padding: "4px 10px", borderRadius: 100,
+                background: "#f1f2f5", color: "#0d0d0d",
+              }}>{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  function renderProcessus() {
+    if (!content) return null;
+    return (
+      <div style={{ padding: "24px 28px 32px" }}>
+        {content.phases.map((phase, i) => (
+          <div key={phase.id} style={{ display: "flex", gap: 16 }}>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 32, flexShrink: 0 }}>
+              <div style={{
+                width: 28, height: 28, borderRadius: "50%",
+                background: "#0d0d0d", color: "#fff",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10,
+                letterSpacing: "0.06em", flexShrink: 0,
+              }}>{phase.id}</div>
+              {i < content.phases.length - 1 && (
+                <div style={{ width: 1, flex: 1, minHeight: 20, background: "#e8e9ed", margin: "4px 0" }} />
+              )}
+            </div>
+            <div style={{ paddingBottom: i < content.phases.length - 1 ? 20 : 0 }}>
+              <p style={{
+                fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15,
+                color: "#0d0d0d", margin: "4px 0 4px", lineHeight: 1.2,
+              }}>{phase.label}</p>
+              <p style={{
+                fontFamily: FONT_SANS, fontSize: 13, color: "#5c5f66",
+                margin: 0, lineHeight: 1.55,
+              }}>{phase.deliverables}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  function renderResultats() {
+    if (!content) return null;
+    return (
+      <div style={{ padding: "24px 28px 32px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 20 }}>
+          {content.metrics.map((m, i) => (
+            <div key={i} style={{
+              padding: "18px 16px", borderRadius: 12,
+              background: "#f7f7f8", border: "1px solid #e8e9ed", textAlign: "center",
+            }}>
+              <p style={{
+                fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 28,
+                color: m.color ?? "#0d0d0d", margin: "0 0 4px", letterSpacing: "-0.03em",
+              }}>{m.value}</p>
+              <p style={{
+                fontFamily: FONT_SANS, fontSize: 11, color: "#6b6f78",
+                margin: 0, lineHeight: 1.4,
+              }}>{m.label}</p>
+            </div>
+          ))}
+        </div>
+
+        {content.retro && (
+          <div style={{ padding: "16px 20px", borderRadius: 12, background: "#f5e642" }}>
+            <p style={{
+              fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10,
+              letterSpacing: "0.12em", textTransform: "uppercase",
+              color: "#0d0d0d", margin: "0 0 6px",
+            }}>{lang === "en" ? "Retrospective" : "Rétrospective"}</p>
+            <p style={{
+              fontFamily: FONT_SANS, fontSize: 13, color: "#0d0d0d",
+              margin: 0, lineHeight: 1.6,
+            }}>{content.retro}</p>
+          </div>
+        )}
+      </div>
+    );
   }
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto", perspective: "1800px", perspectiveOrigin: "50% 50%" }}>
-      {/* ── Backdrop — stays visible through full exit so ribbon reveals gradually ── */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -2052,10 +2183,6 @@ function ProjectModal({ tile, fromRect, onClose }: {
         onClick={onClose}
       />
 
-      {/* ── Card
-           Opening  : spring from tile (tilted) → modal flat
-           Closing  : phase 1 — pivot to ribbon angle (stay centered)
-                      phase 2 — fly tilted back to tile, fade out      ── */}
       <motion.div
         initial={{
           top:          fromRect.top,
@@ -2078,11 +2205,6 @@ function ProjectModal({ tile, fromRect, onClose }: {
           rotateZ:      0,
         }}
         exit={{
-          /* Transitions par-propriété avec overlap :
-             layout (0→0.46s) ─────────────────────
-             rotation          (0.24s→0.58s) ───────
-             fade               (0.26s→0.54s) ──────
-             → pas de switch dur ; les 3 phases se chevauchent */
           top:          fromRect.top,
           left:         fromRect.left,
           width:        fromRect.width,
@@ -2114,12 +2236,9 @@ function ProjectModal({ tile, fromRect, onClose }: {
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Hero — ratio 380/148 pour les thumbnails, hauteur fixe pour les posterss */}
+        {/* Hero */}
         <div style={{
-          ...(tile.coverImage
-            ? { aspectRatio: "380 / 148", width: "100%" }
-            : { height: 200 }),
-          flexShrink: 0, overflow: "hidden",
+          height: HERO_H, flexShrink: 0, overflow: "hidden",
           position: "relative", background: "#f1f2f5",
         }}>
           {tile.coverImage ? (
@@ -2137,87 +2256,67 @@ function ProjectModal({ tile, fromRect, onClose }: {
               <TilePoster tile={tile} />
             </div>
           )}
+          <button
+            onClick={onClose}
+            style={{
+              position: "absolute", top: 12, right: 12, zIndex: 1,
+              width: 32, height: 32, borderRadius: "50%", border: "none", cursor: "pointer",
+              background: "rgba(255,255,255,0.88)",
+              backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+              color: "#0d0d0d", fontSize: 13,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
+            }}
+          >✕</button>
         </div>
 
-        {/* Content — fades in after spring opens, fades out first on exit */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, transition: { duration: 0.28, ease: "easeIn" } }}
-          transition={{ delay: 0.2, duration: 0.25, ease: "easeOut" }}
-          style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 7 }}>
-              <span style={{
-                fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-                fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
-              }}>{tile.label}</span>
-              {tType && (
-                <span style={{
-                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9,
-                  padding: "2px 8px", borderRadius: 100, background: "#f1f2f5", color: "#5c5f66",
-                }}>{tType}</span>
-              )}
-            </div>
-            <button
-              onClick={onClose}
-              style={{
-                width: 30, height: 30, borderRadius: "50%", border: "none", cursor: "pointer",
-                background: "#f1f2f5", color: "#0d0d0d", fontSize: 13, flexShrink: 0,
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-            >✕</button>
-          </div>
-
+        {/* Title row */}
+        <div style={{ padding: "16px 28px 0", flexShrink: 0 }}>
+          <span style={{
+            fontFamily: FONT_SANS, fontWeight: 700,
+            fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#a0a3ab",
+            display: "block", marginBottom: 2,
+          }}>{tile.label}</span>
           <h2 style={{
-            fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
-            fontSize: "clamp(22px,4vw,30px)", color: "#0d0d0d",
-            letterSpacing: "-0.03em", margin: "0 0 8px", lineHeight: 1.1,
+            fontFamily: FONT_TITLE, fontWeight: 700,
+            fontSize: "clamp(20px,3vw,28px)", color: "#0d0d0d",
+            letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1,
           }}>{tile.title}</h2>
+        </div>
 
-          <p style={{
-            fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14,
-            color: "#5c5f66", margin: "0 0 16px", lineHeight: 1.65,
-          }}>{desc}</p>
+        {/* Tab bar */}
+        <div style={{
+          display: "flex", padding: "12px 28px 0",
+          borderBottom: "1px solid #e8e9ed", flexShrink: 0,
+        }}>
+          {(["apercu", "processus", "resultats"] as TabId[]).map(t => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              style={{
+                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12,
+                letterSpacing: "0.04em", textTransform: "uppercase",
+                background: "none", border: "none", cursor: "pointer",
+                padding: "0 0 10px", marginRight: 24,
+                color: tab === t ? "#0d0d0d" : "#a0a3ab",
+                borderBottom: tab === t ? "2px solid #0d0d0d" : "2px solid transparent",
+                transition: "color 0.15s, border-color 0.15s",
+              }}
+            >{TAB_LABELS[t]}</button>
+          ))}
+        </div>
 
-          {tags.length > 0 && (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
-              {tags.map(tag => (
-                <span key={tag} style={{
-                  fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-                  fontSize: 11, padding: "4px 10px", borderRadius: 100,
-                  background: "#f1f2f5", color: "#0d0d0d",
-                }}>{tag}</span>
-              ))}
-            </div>
-          )}
-
-          {tile.href ? (
-            <button onClick={handleNavigate} style={{
-              width: "100%", padding: "13px 0", borderRadius: 12, border: "none",
-              background: "#f5e642", color: "#0d0d0d", cursor: "pointer",
-              fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14,
-            }}>
-              {lang === "en" ? "Open project ↗" : "Ouvrir le projet ↗"}
-            </button>
-          ) : (
-            <div style={{
-              display: "inline-flex", alignItems: "center", gap: 7,
-              padding: "7px 14px", borderRadius: 100, background: "#f1f2f5",
-            }}>
-              <div style={{
-                width: 7, height: 7, borderRadius: "50%", background: "#f07d00",
-                boxShadow: "0 0 0 3px rgba(240,125,0,0.2)",
-              }} />
-              <span style={{
-                fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11,
-                color: "#5c5f66", letterSpacing: "0.08em", textTransform: "uppercase",
-              }}>
-                {lang === "en" ? "Coming soon" : "Bientôt disponible"}
-              </span>
-            </div>
-          )}
+        {/* Tab content */}
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          style={{ flex: 1, overflowY: "auto" }}
+        >
+          {tab === "apercu"    && renderApercu()}
+          {tab === "processus" && renderProcessus()}
+          {tab === "resultats" && renderResultats()}
         </motion.div>
       </motion.div>
     </div>
