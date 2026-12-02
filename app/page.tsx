@@ -1535,13 +1535,13 @@ function ProjectModal({ tile, fromRect, onClose }: {
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto", perspective: "1800px", perspectiveOrigin: "50% 50%" }}>
       {/* ── Backdrop ── */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
+        transition={{ duration: 0.28, ease: "easeOut" }}
         style={{
           position: "fixed", inset: 0,
           background: "rgba(0,0,0,0.58)",
@@ -1551,7 +1551,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
         onClick={onClose}
       />
 
-      {/* ── Card — spring from exact tile rect to centered modal ── */}
+      {/* ── Card — spring from tile rect, pivots into 3D on close ── */}
       <motion.div
         initial={{
           top:          fromRect.top,
@@ -1559,7 +1559,9 @@ function ProjectModal({ tile, fromRect, onClose }: {
           width:        fromRect.width,
           height:       fromRect.height,
           borderRadius: 14,
-          opacity:      1,
+          opacity:      0.95,
+          rotateY:      26,
+          rotateZ:      -9,
         }}
         animate={{
           top:          tt,
@@ -1568,6 +1570,8 @@ function ProjectModal({ tile, fromRect, onClose }: {
           height:       H,
           borderRadius: 24,
           opacity:      1,
+          rotateY:      0,
+          rotateZ:      0,
         }}
         exit={{
           top:          fromRect.top,
@@ -1575,8 +1579,14 @@ function ProjectModal({ tile, fromRect, onClose }: {
           width:        fromRect.width,
           height:       fromRect.height,
           borderRadius: 14,
-          opacity:      0.88,
-          transition:   SPRING_EXIT,
+          opacity:      0,
+          rotateY:      26,
+          rotateZ:      -9,
+          transition: {
+            ...SPRING_EXIT,
+            /* opacity fades last — user sees the card pivot back into place first */
+            opacity: { delay: 0.30, duration: 0.20, ease: "easeIn" },
+          },
         }}
         transition={SPRING}
         style={{
@@ -1586,7 +1596,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
           display: "flex", flexDirection: "column",
           boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
           border: "1px solid rgba(0,0,0,0.07)",
-          willChange: "top, left, width, height",
+          willChange: "transform, top, left, width, height",
         }}
         onClick={e => e.stopPropagation()}
       >
