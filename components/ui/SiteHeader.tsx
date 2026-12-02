@@ -28,7 +28,7 @@ export function SiteHeader() {
       position: "fixed",
       inset: "0 0 auto 0",
       height: 56,
-      zIndex: 200,
+      zIndex: 4000,
       display: "flex",
       alignItems: "center",
       justifyContent: "space-between",
