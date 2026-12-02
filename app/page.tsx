@@ -1781,10 +1781,12 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const content = MODAL_CONTENT[tile.id]?.[tLang];
   const tags    = TILE_TAGS[tile.id] ?? [];
 
+  const HEADER_H = 56;
   const W      = Math.min(window.innerWidth  - 32, 1060);
-  const H      = Math.min(window.innerHeight - 32, 820);
+  const availH = window.innerHeight - HEADER_H;
+  const H      = Math.min(availH - 24, 820);
   const tl     = (window.innerWidth  - W) / 2;
-  const tt     = (window.innerHeight - H) / 2;
+  const tt     = HEADER_H + (availH - H) / 2;
   const SPRING = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
   const HERO_H = 220;
   const FONT_SANS  = "'Cabinet Grotesk', 'Inter', sans-serif";
@@ -1993,7 +1995,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
         style={{
           position: "fixed",
           background: "#fff",
-          overflow: "hidden",
+          overflow: "hidden auto",
           display: "flex", flexDirection: "column",
           boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
           border: "1px solid rgba(0,0,0,0.07)",
@@ -2049,6 +2051,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
         <div style={{
           display: "flex", padding: "12px 28px 0",
           borderBottom: "1px solid #e8e9ed", flexShrink: 0,
+          position: "sticky", top: 0, zIndex: 10, background: "#fff",
         }}>
           {(["apercu", "processus", "resultats"] as TabId[]).map(t => (
             <button
@@ -2073,7 +2076,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2, ease: "easeOut" }}
-          style={{ flex: 1, overflowY: "auto" }}
+          style={{ overflowY: "visible" }}
         >
           {tab === "apercu"    && renderApercu()}
           {tab === "processus" && renderProcessus()}
