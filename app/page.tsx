@@ -1198,6 +1198,16 @@ interface ModalSection {
   rightText?: string;
 }
 
+type ModalBlock =
+  | { type: "meta"; status: string; role: string; scope: string; duration: string; tools: string[] }
+  | { type: "section-header"; number: string; title: string }
+  | { type: "text"; body: string }
+  | { type: "metrics"; items: Array<{ value: string; label: string; color?: string }> }
+  | { type: "image"; imageSrc?: string; imageAlt: string; caption?: string }
+  | { type: "highlight"; text: string }
+  | { type: "image-text"; imageSrc?: string; imageAlt: string; leftText?: string; rightText?: string }
+  | { type: "microcopy"; label: string; text: string; note?: string };
+
 interface ProjectContent {
   badge: string;
   contextTitle: string;
@@ -1208,6 +1218,7 @@ interface ProjectContent {
   retro?: string;
   gallery?: GalleryItem[];
   sections?: ModalSection[];
+  blocks?: ModalBlock[];
 }
 
 const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> = {
@@ -1255,6 +1266,44 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
           leftText: "Score SUS 86/100 · Taux d'abandon -38 % · Temps checkout -45 %.",
         },
       ],
+      blocks: [
+        { type: "meta", status: "Projet fictif", role: "Product Designer (lead) · Recherche · Prototypage", scope: "Mobile Web · Desktop Checkout", duration: "14 semaines", tools: ["Figma", "Maze", "Hotjar", "React"] },
+        { type: "metrics", items: [
+          { value: "+17 pts", label: "Taux de complétion checkout", color: "#16a34a" },
+          { value: "−41 %", label: "Temps moyen de checkout", color: "#2563eb" },
+          { value: "−63 %", label: "Erreurs de saisie carte", color: "#a259ff" },
+        ]},
+        { type: "section-header", number: "01", title: "Challenge" },
+        { type: "text", body: "La marque D2C (vêtements outdoor, panier moyen 85 €) générait 73 % de son trafic sur mobile — mais seulement 24 % des achats y étaient finalisés (38 % sur desktop). L'écart de 14 points signalait un problème structurel dans l'expérience mobile, pas dans l'offre produit." },
+        { type: "highlight", text: "Hypothèse : les abandons surviennent entre l'ajout au panier et la confirmation de paiement. L'utilisateur veut acheter — l'interface l'en empêche." },
+        { type: "image", imageAlt: "Funnel d'abandon — visualisation des étapes critiques" },
+        { type: "text", body: "4 frictions identifiées via Hotjar et rejeux de session : (1) formulaire d'adresse long, non autocompété, affiché en un seul bloc ; (2) frais de livraison non visibles avant la dernière étape ; (3) champ carte sans retour d'erreur contextuel ; (4) panier non persisté entre sessions." },
+        { type: "section-header", number: "02", title: "Recherche" },
+        { type: "text", body: "Benchmark de 8 tunnels e-commerce (Sézane, Veja, Typology, Back Market, Vestiaire Collective, Jacquemus, Lemaire, Luisaviaroma). Les marques à forte conversion partagent 3 patterns communs : résumé panier collant, progressive disclosure des formulaires, réassurance contextuelle au bon moment." },
+        { type: "image-text", imageAlt: "Grille comparative des 8 tunnels — patterns clés", leftText: "Back Market & Typology : résumé sticky + 1 champ visible à la fois.", rightText: "Sézane : réassurance uniquement en footer — cognitivement invisible au moment critique." },
+        { type: "highlight", text: "Finding clé : le label du CTA prime sur sa position. « Continuer » génère +6 % de clics vs « Suivant » — même bouton, même emplacement." },
+        { type: "section-header", number: "03", title: "Décisions" },
+        { type: "text", body: "Arbitrage 1 — Tiroir panier vs. page dédiée : sur mobile, le tiroir couvre 80 % de l'écran et l'utilisateur perd le contexte produit. Retenu : tiroir latéral sur desktop ≥ 768 px, page checkout compacte sur mobile avec barre de progression." },
+        { type: "image-text", imageAlt: "Comparaison tiroir mobile vs. page checkout compacte", leftText: "Option tiroir : couvre 80 % de l'écran, perd le contexte produit.", rightText: "Option page : barre de progression + récapitulatif sticky = contrôle perçu." },
+        { type: "text", body: "Arbitrage 2 — Formulaire d'adresse : 3 blocs thématiques (Identité · Adresse · Contact) avec autocomplétion via l'API Adresse data.gouv.fr. Chaque bloc se plie après validation. Résultat Maze : temps de saisie −38 % sur 12 participants." },
+        { type: "microcopy", label: "Champ carte — état erreur", text: "Ce numéro ne correspond à aucune carte acceptée. Vérifiez les 16 chiffres ou essayez une autre carte.", note: "Bienveillant + actionnable. Remplace le message générique « Erreur de paiement »." },
+        { type: "text", body: "Arbitrage 3 — Réassurance contextuelle : les badges SSL/Visa/Mastercard en footer sont cognitivement invisibles. Solution retenue : bloc « Paiement sécurisé 3D Secure · Vos données ne sont jamais stockées » qui s'affiche en slide-down uniquement quand le focus active le champ numéro de carte." },
+        { type: "microcopy", label: "CTA — confirmation de commande", text: "Confirmer et payer 89,90 €", note: "Le montant exact dans le bouton élimine l'hésitation de dernière seconde." },
+        { type: "image", imageAlt: "Maquette checkout mobile — saisie carte avec réassurance contextuelle" },
+        { type: "section-header", number: "04", title: "Résultats" },
+        { type: "text", body: "Prototype testé sur Maze — 12 participants, acheteurs e-commerce mobiles réguliers (iOS Safari 9 participants, Android Chrome 3)." },
+        { type: "metrics", items: [
+          { value: "24 % → 41 %", label: "Taux de complétion checkout", color: "#16a34a" },
+          { value: "4 min 12 → 2 min 28", label: "Temps moyen de checkout", color: "#2563eb" },
+          { value: "−63 %", label: "Erreurs de saisie carte", color: "#a259ff" },
+          { value: "1 / 12", label: "Confusion navigation (vs 7/12 avant)", color: "#ea580c" },
+        ]},
+        { type: "highlight", text: "« Je savais exactement où j'en étais. D'habitude je ré-ouvre tout pour vérifier le récapitulatif. » — P7, 29 ans, testeur" },
+        { type: "image", imageAlt: "Dashboard Maze — taux de complétion et heatmaps de clic" },
+        { type: "section-header", number: "05", title: "Rétro" },
+        { type: "text", body: "Ce que j'aurais fait différemment : embarquer un responsable acquisition dès la phase de recherche pour aligner les KPIs checkout avec les campagnes GA4. Les abandons pré-panier (publicité → fiche produit) représentaient probablement autant de levier — hors périmètre ici." },
+        { type: "text", body: "Prochaines étapes si en production : A/B test Apple Pay / Google Pay en premier plan · Test de charge sur l'API autocomplétion d'adresse · Audit accessibilité champs carte (ARIA labels, ordre de focus clavier)." },
+      ] as ModalBlock[],
     },
     en: {
       badge: "UX/UI Designer · 4 months",
@@ -1299,6 +1348,44 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
           leftText: "SUS 86/100 · Abandonment -38% · Checkout time -45%.",
         },
       ],
+      blocks: [
+        { type: "meta", status: "Fictional project", role: "Product Designer (lead) · Research · Prototyping", scope: "Mobile Web · Desktop Checkout", duration: "14 weeks", tools: ["Figma", "Maze", "Hotjar", "React"] },
+        { type: "metrics", items: [
+          { value: "+17 pts", label: "Checkout completion rate", color: "#16a34a" },
+          { value: "−41%", label: "Average checkout time", color: "#2563eb" },
+          { value: "−63%", label: "Card input errors", color: "#a259ff" },
+        ]},
+        { type: "section-header", number: "01", title: "Challenge" },
+        { type: "text", body: "The D2C brand (outdoor apparel, average order €85) generated 73% of its traffic on mobile — but only 24% of purchases were completed there (38% on desktop). The 14-point gap signaled a structural problem in the mobile experience, not the product offer." },
+        { type: "highlight", text: "Hypothesis: drop-offs happen between add-to-cart and payment confirmation. The user wants to buy — the interface is stopping them." },
+        { type: "image", imageAlt: "Abandonment funnel — visualization of critical drop-off steps" },
+        { type: "text", body: "4 friction points identified via Hotjar session recordings: (1) long address form, no autocomplete, displayed as a single block; (2) delivery costs hidden until the last step; (3) card field with no contextual error feedback; (4) cart not persisted between sessions." },
+        { type: "section-header", number: "02", title: "Research" },
+        { type: "text", body: "Benchmarked 8 e-commerce checkout flows (Sézane, Veja, Typology, Back Market, Vestiaire Collective, Jacquemus, Lemaire, Luisaviaroma). High-conversion brands share 3 common patterns: sticky cart summary, progressive form disclosure, contextual reassurance at the exact moment of doubt." },
+        { type: "image-text", imageAlt: "Comparative grid of 8 checkout flows — key patterns", leftText: "Back Market & Typology: sticky cart summary + one field visible at a time.", rightText: "Sézane: reassurance in footer only — cognitively invisible at the critical moment." },
+        { type: "highlight", text: "Key finding: CTA label beats position. 'Continue' gets +6% more clicks than 'Next' — same button, same placement." },
+        { type: "section-header", number: "03", title: "Decisions" },
+        { type: "text", body: "Decision 1 — Cart drawer vs. dedicated page: on mobile, the drawer covers 80% of the screen and users lose product context. Retained: side drawer on desktop ≥ 768px, compact checkout page on mobile with progress bar." },
+        { type: "image-text", imageAlt: "Mobile drawer vs. compact checkout page comparison", leftText: "Drawer option: covers 80% of screen, loses product context.", rightText: "Page option: progress bar + sticky summary = perceived control." },
+        { type: "text", body: "Decision 2 — Address form: 3 thematic blocks (Identity · Address · Contact) with autocomplete via the government address API. Each block collapses after validation. Maze result: input time −38% across 12 participants." },
+        { type: "microcopy", label: "Card field — error state", text: "This number doesn't match any accepted card. Check the 16 digits or try a different card.", note: "Friendly + actionable. Replaces the generic 'Payment error' message." },
+        { type: "text", body: "Decision 3 — Contextual reassurance: SSL/Visa/Mastercard badges in footers are cognitively invisible. Retained solution: a 'Secure 3D payment · Your data is never stored' block that slides in only when focus activates the card number field." },
+        { type: "microcopy", label: "CTA — order confirmation", text: "Confirm and pay €89.90", note: "The exact amount in the button eliminates last-second hesitation." },
+        { type: "image", imageAlt: "Mobile checkout mockup — card input with contextual reassurance" },
+        { type: "section-header", number: "04", title: "Results" },
+        { type: "text", body: "Prototype tested on Maze — 12 participants, regular mobile e-commerce shoppers (iOS Safari 9 participants, Android Chrome 3)." },
+        { type: "metrics", items: [
+          { value: "24% → 41%", label: "Checkout completion rate", color: "#16a34a" },
+          { value: "4:12 → 2:28", label: "Average checkout time", color: "#2563eb" },
+          { value: "−63%", label: "Card input errors", color: "#a259ff" },
+          { value: "1/12", label: "Navigation confusion (vs 7/12 before)", color: "#ea580c" },
+        ]},
+        { type: "highlight", text: "\"I knew exactly where I was. Usually I re-open everything to check the summary.\" — P7, 29, test participant" },
+        { type: "image", imageAlt: "Maze dashboard — completion rates and click heatmaps" },
+        { type: "section-header", number: "05", title: "Retro" },
+        { type: "text", body: "What I'd do differently: bring in an acquisition manager from the research phase to align checkout KPIs with GA4 campaigns. Pre-cart drop-offs (ad → product page) likely represented just as much leverage — out of scope here." },
+        { type: "text", body: "Next steps if in production: A/B test Apple Pay / Google Pay in primary position · Load test on address autocomplete API latency · Accessibility audit of card fields (ARIA labels, keyboard focus order)." },
+      ] as ModalBlock[],
     },
   },
   2: {
@@ -2021,8 +2108,127 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
     return () => window.removeEventListener("keydown", h);
   }, [onClose]);
 
+  function renderBlock(block: ModalBlock, i: number) {
+    const serif = "'Instrument Serif', Georgia, serif";
+    switch (block.type) {
+
+      case "meta":
+        return (
+          <div key={i} style={{ display: "flex", flexWrap: "wrap", gap: "8px 24px", margin: "0 0 32px", padding: "14px 0", borderTop: "1px solid #e8e9ed", borderBottom: "1px solid #e8e9ed" }}>
+            {([
+              { l: lang === "en" ? "Status" : "Statut",    v: block.status },
+              { l: lang === "en" ? "Role" : "Rôle",        v: block.role },
+              { l: lang === "en" ? "Scope" : "Périmètre",  v: block.scope },
+              { l: lang === "en" ? "Duration" : "Durée",   v: block.duration },
+              { l: "Outils",                                v: block.tools.join(" · ") },
+            ] as { l: string; v: string }[]).map(({ l, v }) => (
+              <div key={l} style={{ minWidth: 100 }}>
+                <div style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9ca3af", marginBottom: 2 }}>{l}</div>
+                <div style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#0d0d0d", lineHeight: 1.4 }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        );
+
+      case "section-header":
+        return (
+          <div key={i} style={{ display: "flex", alignItems: "baseline", gap: 12, margin: "44px 0 14px" }}>
+            <span style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9ca3af" }}>{block.number}</span>
+            <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#0d0d0d", margin: 0, letterSpacing: "-0.025em", lineHeight: 1.1 }}>{block.title}</h3>
+          </div>
+        );
+
+      case "text":
+        return (
+          <p key={i} style={{ fontFamily: FONT_SANS, fontSize: 13.5, color: "#3c3f46", lineHeight: 1.78, margin: "0 0 18px" }}>
+            {block.body}
+          </p>
+        );
+
+      case "metrics":
+        return (
+          <div key={i} style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "20px 0 28px" }}>
+            {block.items.map((m, j) => (
+              <div key={j} style={{ flex: 1, minWidth: 110, background: "#f8f9fa", borderRadius: 8, padding: "13px 15px" }}>
+                <div style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 18, color: m.color ?? "#0d0d0d", lineHeight: 1.1, marginBottom: 4 }}>{m.value}</div>
+                <div style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#5c5f66", lineHeight: 1.4 }}>{m.label}</div>
+              </div>
+            ))}
+          </div>
+        );
+
+      case "image":
+        return (
+          <div key={i} style={{ margin: "20px 0 28px" }}>
+            <div style={{
+              width: "100%", minHeight: 190,
+              background: block.imageSrc ? "transparent" : "#e8e9ed",
+              borderRadius: 8, overflow: "hidden",
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              {block.imageSrc ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
+              ) : (
+                <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, color: "rgba(0,0,0,0.3)", padding: "0 20px", textAlign: "center" }}>{block.imageAlt}</span>
+              )}
+            </div>
+            {block.caption && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "6px 0 0" }}>{block.caption}</p>}
+          </div>
+        );
+
+      case "highlight":
+        return (
+          <div key={i} style={{ margin: "18px 0 22px", padding: "14px 18px", background: "#f8f9fa", borderLeft: "3px solid #0d0d0d", borderRadius: "0 6px 6px 0" }}>
+            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, lineHeight: 1.65, color: "#0d0d0d", margin: 0 }}>{block.text}</p>
+          </div>
+        );
+
+      case "image-text":
+        return (
+          <div key={i} style={{ display: "flex", gap: 20, alignItems: "flex-start", margin: "20px 0 28px" }}>
+            <div style={{ width: 118, flexShrink: 0 }}>
+              {block.leftText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 13, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{block.leftText}</p>}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{
+                width: "100%", minHeight: 190,
+                background: block.imageSrc ? "transparent" : "#e8e9ed",
+                borderRadius: 8, overflow: "hidden",
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}>
+                {block.imageSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
+                ) : (
+                  <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, color: "rgba(0,0,0,0.3)", padding: "0 16px", textAlign: "center" }}>{block.imageAlt}</span>
+                )}
+              </div>
+            </div>
+            <div style={{ width: 118, flexShrink: 0 }}>
+              {block.rightText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 13, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{block.rightText}</p>}
+            </div>
+          </div>
+        );
+
+      case "microcopy":
+        return (
+          <div key={i} style={{ margin: "14px 0 22px", background: "#fafafa", border: "1px solid #e8e9ed", borderRadius: 8, padding: "13px 16px" }}>
+            <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9ca3af", margin: "0 0 6px" }}>{block.label}</p>
+            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, color: "#0d0d0d", lineHeight: 1.55, margin: 0 }}>« {block.text} »</p>
+            {block.note && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "7px 0 0", lineHeight: 1.4 }}>{block.note}</p>}
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  }
+
   function renderContent() {
+    const blocks = content?.blocks;
     const sections = content?.sections ?? [];
+
     return (
       <div>
         {/* Hero pleine largeur */}
@@ -2055,68 +2261,61 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
           <h2 style={{
             fontFamily: FONT_TITLE, fontWeight: 700,
             fontSize: "clamp(22px, 3vw, 32px)", color: "#0d0d0d",
-            letterSpacing: "-0.03em", margin: "0 0 40px", lineHeight: 1.1,
+            letterSpacing: "-0.03em", margin: "0 0 24px", lineHeight: 1.1,
           }}>{tile.title}</h2>
 
-          {/* Sections : colonne texte gauche | image | colonne texte droite */}
-          {sections.map((section, i) => (
-            <div key={i} style={{
-              display: "flex", gap: 20, alignItems: "flex-start",
-              marginBottom: i < sections.length - 1 ? 60 : 0,
-            }}>
-              {/* Colonne gauche */}
-              <div style={{ width: 118, flexShrink: 0 }}>
-                {section.leftText && (
-                  <p style={{
-                    fontFamily: "'Instrument Serif', Georgia, serif",
-                    fontStyle: "italic", fontSize: 13, lineHeight: 1.65,
-                    color: "#5c5f66", margin: 0,
-                  }}>{section.leftText}</p>
-                )}
-              </div>
-
-              {/* Image / placeholder */}
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{
-                  width: "100%", minHeight: 190,
-                  background: section.imageSrc ? "transparent" : "#e8e9ed",
-                  borderRadius: 8, overflow: "hidden",
-                  display: "flex", alignItems: "center", justifyContent: "center",
+          {/* Mode 1 — Blocs éditoriaux (case study complet) */}
+          {blocks ? (
+            blocks.map((block, i) => renderBlock(block, i))
+          ) : (
+            /* Mode 2 — Sections 3 colonnes (autres projets) */
+            <>
+              {sections.map((section, i) => (
+                <div key={i} style={{
+                  display: "flex", gap: 20, alignItems: "flex-start",
+                  marginBottom: i < sections.length - 1 ? 60 : 0,
                 }}>
-                  {section.imageSrc ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={section.imageSrc}
-                      alt={section.imageAlt ?? ""}
-                      style={{ width: "100%", height: "auto", display: "block" }}
-                    />
-                  ) : (
-                    <span style={{
-                      fontFamily: "'Instrument Serif', Georgia, serif",
-                      fontStyle: "italic", fontSize: 15,
-                      color: "rgba(0,0,0,0.3)",
-                    }}>Photo du projet</span>
-                  )}
+                  <div style={{ width: 118, flexShrink: 0 }}>
+                    {section.leftText && (
+                      <p style={{
+                        fontFamily: "'Instrument Serif', Georgia, serif",
+                        fontStyle: "italic", fontSize: 13, lineHeight: 1.65,
+                        color: "#5c5f66", margin: 0,
+                      }}>{section.leftText}</p>
+                    )}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{
+                      width: "100%", minHeight: 190,
+                      background: section.imageSrc ? "transparent" : "#e8e9ed",
+                      borderRadius: 8, overflow: "hidden",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                    }}>
+                      {section.imageSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={section.imageSrc} alt={section.imageAlt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
+                      ) : (
+                        <span style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: "italic", fontSize: 15, color: "rgba(0,0,0,0.3)" }}>Photo du projet</span>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ width: 118, flexShrink: 0 }}>
+                    {section.rightText && (
+                      <p style={{
+                        fontFamily: "'Instrument Serif', Georgia, serif",
+                        fontStyle: "italic", fontSize: 13, lineHeight: 1.65,
+                        color: "#5c5f66", margin: 0,
+                      }}>{section.rightText}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              {/* Colonne droite */}
-              <div style={{ width: 118, flexShrink: 0 }}>
-                {section.rightText && (
-                  <p style={{
-                    fontFamily: "'Instrument Serif', Georgia, serif",
-                    fontStyle: "italic", fontSize: 13, lineHeight: 1.65,
-                    color: "#5c5f66", margin: 0,
-                  }}>{section.rightText}</p>
-                )}
-              </div>
-            </div>
-          ))}
-
-          {sections.length === 0 && (
-            <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#9ca3af", margin: 0 }}>
-              {lang === "en" ? "Case study coming soon." : "Case study à venir."}
-            </p>
+              ))}
+              {sections.length === 0 && (
+                <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#9ca3af", margin: 0 }}>
+                  {lang === "en" ? "Case study coming soon." : "Case study à venir."}
+                </p>
+              )}
+            </>
           )}
         </div>
       </div>
