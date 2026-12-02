@@ -135,6 +135,7 @@ interface Tile {
   href: string | null;
   design?: string;
   coverImage?: string;
+  coverBg?: string;
   poster?: PosterKind;
   bg?: string;
   fg?: string;
@@ -156,13 +157,13 @@ const TILE_TAGS: Record<number, string[]> = {
 };
 
 const TILES: Tile[] = [
-  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.svg" },
+  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.svg",  coverBg:"#7C8983" },
   { id:2,  kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:null, design:"lcbft"   },
   { id:3,  kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:null, design:"paynow"  },
-  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier AI + planning collaboratif",    href:null, coverImage:"/thumbnails/calendrier.svg" },
+  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier AI + planning collaboratif",    href:null, coverImage:"/thumbnails/calendrier.svg", coverBg:"#1E1E1E" },
   { id:5,  kind:"project", label:"PROJECT 05", title:"RGAA",        desc:"Audit RGAA 4.1 · Score 94/100",            href:null, design:"rgaa"    },
-  { id:6,  kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Site institutionnel et portail formations",href:null, coverImage:"/thumbnails/donbosco.svg" },
-  { id:7,  kind:"project", label:"PROJECT 07", title:"Pennyjuce",   desc:"Branding & web — marque de jus",           href:null, coverImage:"/thumbnails/pennyjuce.svg" },
+  { id:6,  kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Site institutionnel et portail formations",href:null, coverImage:"/thumbnails/donbosco.svg",   coverBg:"#DFBEF4" },
+  { id:7,  kind:"project", label:"PROJECT 07", title:"Pennyjuce",   desc:"Branding & web — marque de jus",           href:null, coverImage:"/thumbnails/pennyjuce.svg",  coverBg:"#ffffff" },
   { id:8,  kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null, design:"toolcase" },
   { id:9,  kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null, design:"medical"  },
   { id:10, kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null, design:"planning" },
@@ -833,9 +834,12 @@ function PSkills({ tile }: { tile: Tile }) {
 ═══════════════════════════════════════ */
 function PImage({ tile }: { tile: Tile }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={tile.coverImage} alt={tile.title}
-      style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition:"center top", display:"block" }} />
+    <div style={{ width:"100%", height:"100%", background: tile.coverBg ?? "#f1f2f5",
+      display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={tile.coverImage} alt={tile.title}
+        style={{ width:"100%", height:"100%", objectFit:"contain", display:"block" }} />
+    </div>
   );
 }
 
@@ -2236,16 +2240,18 @@ function ProjectModal({ tile, fromRect, onClose }: {
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Hero */}
+        {/* Hero — SVG : ratio exact 380/148, contain sans rognage
+                   Poster : hauteur fixe 220px                       */}
         <div style={{
-          height: HERO_H, flexShrink: 0, overflow: "hidden",
-          position: "relative", background: "#f1f2f5",
+          ...(tile.coverImage
+            ? { aspectRatio: "380 / 148", background: tile.coverBg ?? "#f1f2f5" }
+            : { height: HERO_H,           background: "#f1f2f5" }),
+          flexShrink: 0, overflow: "hidden", position: "relative",
         }}>
           {tile.coverImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={tile.coverImage} alt={tile.title}
-              style={{ width: "100%", height: "100%", objectFit: "cover",
-                objectPosition: "center top", display: "block" }} />
+              style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
           ) : (
             <div style={{
               position: "absolute", top: "50%", left: "50%",
