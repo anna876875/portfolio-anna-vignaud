@@ -8,22 +8,16 @@ import { useLang } from "@/components/ui/LanguageContext";
 
 /* ─── i18n ─── */
 interface PageStrings {
-  work: string; about: string; cta: string; openFor: string;
+  openFor: string;
   h1: string; h2: string; h3: string; h4: string; h5: string;
   subtext: string; stats: string; nowPassing: string;
   hoverProject: string; hoverContact: string; hoverMore: string;
-  footerDrag: string; footerMobile: string;
-  workTitle: string; aboutTitle: string; close: string;
-  openEmail: string; openProject: string; mobileTitle: string;
-  workProjects: Array<{ num: string; title: string; desc: string }>;
-  aboutBio: string; processLabel: string; processQuote: string; skillsLabel: string;
-  statsRow: Array<{ n: string; l: string; c: string }>;
-  curatedBy: string; skills: string[];
+  mobileTitle: string;
   availableLabel: string; quote: string; quoteAuthor: string;
 }
 const T: Record<"fr" | "en", PageStrings> = {
   fr: {
-    work: "Work", about: "À propos", cta: "Contactez-moi ↗", openFor: "OPEN FOR PROJECTS",
+    openFor: "OPEN FOR PROJECTS",
     h1: "Salut, je suis", h2: "Anna, une", h3: "avec", h4: "un esprit", h5: "curieux.",
     subtext: "Je crée des produits centrés sur l'utilisateur que les gens aiment utiliser. Chaque tuile sur le ruban est une partie de mon travail.",
     stats: "50 applis construites · 30 marques · 18 tuiles",
@@ -31,29 +25,13 @@ const T: Record<"fr" | "en", PageStrings> = {
     hoverProject: "Cliquer pour ouvrir le projet ↗",
     hoverContact: "Cliquer pour m'envoyer un e-mail ↗",
     hoverMore: "Cliquer pour en savoir plus",
-    footerDrag: "GLISSER pour tourner · SURVOLER pour jeter · CLIQUER pour ouvrir",
-    footerMobile: "SWIPE pour tourner · TOUCHER une tuile",
-    workTitle: "Work", aboutTitle: "À propos", close: "Fermer",
-    openEmail: "Ouvrir l'email ↗", openProject: "Ouvrir le projet ↗",
     mobileTitle: "Salut, je suis Anna.",
-    workProjects: [
-      { num: "01", title: "PayNow",     desc: "Dashboard de paiement B2B complet"   },
-      { num: "02", title: "Onboarding", desc: "Flow d'inscription repensé de A à Z" },
-      { num: "03", title: "Révision",   desc: "App mobile d'apprentissage gamifiée" },
-    ],
-    aboutBio: "Salut, je suis Anna. Un vibe coder avec un esprit curieux. Je crée des produits centrés sur l'utilisateur que les gens aiment utiliser.",
-    processLabel: "Process",
-    processQuote: "Parler, dessiner, construire, lancer. Ensuite, je le polisse jusqu'à ce que ça fasse du bien.",
-    skillsLabel: "Skills",
-    statsRow: [{ n: "50", l: "Applis", c: "#ff3b1f" }, { n: "30", l: "Marques", c: "#2d5bff" }],
-    curatedBy: "curated by anna",
-    skills: ["UI/UX", "Interaction", "Motion", "Prototypage", "Figma", "Framer", "Claude", "React", "3D"],
     availableLabel: "Disponible",
     quote: "Le design est l'ambassadeur silencieux d'une marque.",
     quoteAuthor: "— Anna",
   },
   en: {
-    work: "Work", about: "About", cta: "Let's talk ↗", openFor: "OPEN FOR PROJECTS",
+    openFor: "OPEN FOR PROJECTS",
     h1: "Hey, I'm", h2: "Anna, a", h3: "with", h4: "a curious", h5: "mind.",
     subtext: "I create user-centered products that people love to use. Each tile on the ribbon is a piece of my work.",
     stats: "50 apps built · 30 brands · 18 tiles",
@@ -61,23 +39,7 @@ const T: Record<"fr" | "en", PageStrings> = {
     hoverProject: "Click to open project ↗",
     hoverContact: "Click to send me an email ↗",
     hoverMore: "Click to learn more",
-    footerDrag: "DRAG to spin · HOVER to peek · CLICK to open",
-    footerMobile: "SWIPE to spin · TAP a tile",
-    workTitle: "Work", aboutTitle: "About", close: "Close",
-    openEmail: "Open email ↗", openProject: "Open project ↗",
     mobileTitle: "Hey, I'm Anna.",
-    workProjects: [
-      { num: "01", title: "PayNow",     desc: "Complete B2B payment dashboard"    },
-      { num: "02", title: "Onboarding", desc: "Rethought signup flow from A to Z" },
-      { num: "03", title: "Révision",   desc: "Gamified mobile learning app"      },
-    ],
-    aboutBio: "Hey, I'm Anna. A vibe coder with a curious mind. I create user-centered products that people love to use.",
-    processLabel: "Process",
-    processQuote: "Talk, draw, build, ship. Then I polish it until it feels right.",
-    skillsLabel: "Skills",
-    statsRow: [{ n: "50", l: "Apps", c: "#ff3b1f" }, { n: "30", l: "Brands", c: "#2d5bff" }],
-    curatedBy: "curated by anna",
-    skills: ["UI/UX", "Interaction", "Motion", "Prototyping", "Figma", "Framer", "Claude", "React", "3D"],
     availableLabel: "Available",
     quote: "Design is the silent ambassador of a brand.",
     quoteAuthor: "— Anna",
@@ -157,10 +119,10 @@ const TILE_TAGS: Record<number, string[]> = {
 };
 
 const TILES: Tile[] = [
-  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.svg",  coverBg:"#7C8983" },
+  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.png",  coverBg:"#7C8983" },
   { id:2,  kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:null, design:"lcbft"   },
   { id:3,  kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:null, design:"paynow"  },
-  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier connecté · groupes + discussion · Vibe Coding", href:null, coverImage:"/thumbnails/calendrier.svg", coverBg:"#1E1E1E" },
+  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier connecté · groupes + discussion · Vibe Coding", href:null, coverImage:"/thumbnails/calendrier.png", coverBg:"#1E1E1E" },
   { id:5,  kind:"project", label:"PROJECT 05", title:"RGAA",        desc:"Audit RGAA 4.1 · Score 94/100",            href:null, design:"rgaa"    },
   { id:6,  kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Refonte et nouvelle arborescence — Lycée Don Bosco Marseille", href:null, coverImage:"/thumbnails/donbosco.svg",   coverBg:"#DFBEF4" },
   { id:7,  kind:"project", label:"PROJECT 07", title:"Pennyjuce",   desc:"Refonte boutique orientée conversion",     href:null, coverImage:"/thumbnails/pennyjuce.svg",  coverBg:"#ffffff" },
@@ -1806,190 +1768,6 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
   );
 }
 
-/* ─── Work Dialog ─── */
-function WorkDialog({ onClose }: { onClose: () => void }) {
-  const { lang } = useLang();
-  const tLang = lang === "en" ? "en" : "fr";
-  const t = T[tLang];
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
-
-  return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 2000,
-      background: "rgba(0,0,0,0.52)", display: "flex", alignItems: "center", justifyContent: "center",
-      backdropFilter: "blur(4px)" }} onClick={onClose}>
-      <div style={{ background: "#fff", borderRadius: 20, padding: "28px 32px", maxWidth: 480, width: "90%",
-        maxHeight: "80vh", overflowY: "auto" }} onClick={e => e.stopPropagation()}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-          <h2 style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700, fontSize: 26,
-            color: "#0d0d0d", letterSpacing: "-0.03em", margin: 0 }}>{t.workTitle}</h2>
-          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: "50%",
-            background: "#f1f2f5", border: "none", cursor: "pointer", fontSize: 15 }}>✕</button>
-        </div>
-        {t.workProjects.map(p => (
-          <div key={p.num} style={{ display: "flex", alignItems: "center",
-            padding: "16px 0", borderBottom: "1px solid #e8e9ed" }}>
-            <div>
-              <span style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-                fontSize: 10, letterSpacing: "0.12em", color: "#5c5f66", textTransform: "uppercase",
-                display: "block", marginBottom: 2 }}>{p.num}</span>
-              <span style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-                fontSize: 18, color: "#0d0d0d", letterSpacing: "-0.02em" }}>{p.title}</span>
-              <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 13,
-                color: "#5c5f66", margin: "2px 0 0" }}>{p.desc}</p>
-            </div>
-          </div>
-        ))}
-        <button onClick={onClose} style={{ marginTop: 24, width: "100%", padding: 12,
-          borderRadius: 10, border: "none", background: "#0d0d0d", color: "#fff",
-          fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
-          {t.close}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ─── About Dialog ─── */
-function AboutDialog({ onClose }: { onClose: () => void }) {
-  const { lang } = useLang();
-  const tLang = lang === "en" ? "en" : "fr";
-  const t = T[tLang];
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
-
-  return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 2000,
-      background: "rgba(0,0,0,0.52)", display: "flex", alignItems: "center", justifyContent: "center",
-      backdropFilter: "blur(4px)" }} onClick={onClose}>
-      <div style={{ background: "#fff", borderRadius: 20, padding: "28px 32px", maxWidth: 440, width: "90%",
-        maxHeight: "82vh", overflowY: "auto" }} onClick={e => e.stopPropagation()}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-          <h2 style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700, fontSize: 26,
-            color: "#0d0d0d", letterSpacing: "-0.03em", margin: 0 }}>{t.aboutTitle}</h2>
-          <button onClick={onClose} style={{ width: 32, height: 32, borderRadius: "50%",
-            background: "#f1f2f5", border: "none", cursor: "pointer", fontSize: 15 }}>✕</button>
-        </div>
-        <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 15, color: "#0d0d0d",
-          lineHeight: 1.65, margin: "0 0 20px" }}>
-          {t.aboutBio}
-        </p>
-        <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 10,
-          letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66", margin: "0 0 6px" }}>
-          {t.processLabel}
-        </p>
-        <p style={{ fontFamily: "'Instrument Serif',serif", fontStyle: "italic", fontSize: 16,
-          color: "#0d0d0d", lineHeight: 1.5, margin: "0 0 20px" }}>
-          {t.processQuote}
-        </p>
-        <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 10,
-          letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66", margin: "0 0 8px" }}>
-          {t.skillsLabel}
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
-          {t.skills.map((s, i) => (
-            <span key={s} style={{ padding: "4px 10px", borderRadius: 100,
-              background: i % 3 === 1 ? "#f5e642" : "#f1f2f5",
-              fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 11, color: "#0d0d0d" }}>
-              {s}
-            </span>
-          ))}
-        </div>
-        <div style={{ display: "flex", gap: 32, marginBottom: 24 }}>
-          {t.statsRow.map(s => (
-            <div key={s.n} style={{ textAlign: "center" }}>
-              <div style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-                fontSize: 40, color: s.c, letterSpacing: "-0.04em", lineHeight: 1 }}>{s.n}</div>
-              <div style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 10, color: "#5c5f66",
-                textTransform: "uppercase", letterSpacing: "0.1em" }}>{s.l}</div>
-            </div>
-          ))}
-        </div>
-        <a href={`mailto:${EMAIL}`} style={{ display: "block", textAlign: "center",
-          fontFamily: "'Clash Display',sans-serif", fontWeight: 700, fontSize: 17,
-          color: "#ff3b1f", textDecoration: "none", margin: "0 0 6px" }}>
-          {EMAIL} ↗
-        </a>
-        <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 10, letterSpacing: "0.1em",
-          textTransform: "uppercase", color: "#5c5f66", textAlign: "center", margin: "0 0 20px" }}>
-          {t.curatedBy}
-        </p>
-        <button onClick={onClose} style={{ width: "100%", padding: 12, borderRadius: 10,
-          border: "none", background: "#0d0d0d", color: "#fff",
-          fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
-          {t.close}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Tile Detail Dialog (mobile) ─── */
-function TileDialog({ tile, onClose }: { tile: Tile; onClose: () => void }) {
-  const router = useRouter();
-  const { lang } = useLang();
-  const tLang = lang === "en" ? "en" : "fr";
-  const t = T[tLang];
-  const desc = TILE_DESCS[tile.id]?.[tLang] ?? tile.desc;
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
-
-  function handleOpen() {
-    onClose();
-    if (tile.href?.startsWith("mailto")) { window.location.href = tile.href; return; }
-    if (tile.href) router.push(tile.href);
-  }
-
-  return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 2000,
-      background: "rgba(0,0,0,0.52)", display: "flex", alignItems: "flex-end", justifyContent: "center",
-      backdropFilter: "blur(4px)" }} onClick={onClose}>
-      <div style={{ background: "#fff", borderRadius: "20px 20px 0 0", padding: "24px 24px 36px",
-        width: "100%", maxWidth: 480 }} onClick={e => e.stopPropagation()}>
-        <div style={{ width: 36, height: 4, borderRadius: 2, background: "#e8e9ed",
-          margin: "0 auto 20px" }} />
-        <div style={{ width: "100%", height: 110, borderRadius: 12, overflow: "hidden", marginBottom: 14,
-          border: "1px solid rgba(0,0,0,0.06)" }}>
-          <TilePoster tile={tile} />
-        </div>
-        <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-          fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66", margin: "0 0 3px" }}>
-          {tile.label}
-        </p>
-        <p style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-          fontSize: 22, color: "#0d0d0d", margin: "0 0 6px", letterSpacing: "-0.02em" }}>
-          {tile.title}
-        </p>
-        <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontSize: 14,
-          color: "#5c5f66", margin: "0 0 20px", lineHeight: 1.5 }}>
-          {desc}
-        </p>
-        {tile.href && (
-          <button onClick={handleOpen} style={{ width: "100%", padding: 14,
-            borderRadius: 12, border: "none", background: "#f5e642", color: "#0d0d0d",
-            fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 15, cursor: "pointer" }}>
-            {tile.kind === "contact" ? t.openEmail : t.openProject}
-          </button>
-        )}
-        <button onClick={onClose} style={{ marginTop: 10, width: "100%", padding: 12,
-          borderRadius: 12, border: "1px solid #e8e9ed", background: "transparent", color: "#0d0d0d",
-          fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 14, cursor: "pointer" }}>
-          {t.close}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 /* ──────────────────────────────────────────────
    PROJECT MODAL  —  tile → modal shared-element
 ────────────────────────────────────────────── */
@@ -2338,6 +2116,7 @@ export default function RibbonPage() {
   const [activeModal, setActiveModal] = useState<{ tile: Tile; fromRect: DOMRect } | null>(null);
 
   /* animation via refs (no re-renders) */
+  const tickRef         = useRef<((now: number) => void) | null>(null);
   const ringRef         = useRef<HTMLDivElement>(null);
   const slotRefs        = useRef<(HTMLDivElement | null)[]>([]);
   const angleRef        = useRef(0);
@@ -2363,9 +2142,6 @@ export default function RibbonPage() {
   const [frontIdx,    setFrontIdx]    = useState(0);
   const [hoveredTile, setHoveredTile] = useState<Tile | null>(null);
   const [mousePos,    setMousePos]    = useState({ x: 0, y: 0 });
-  const [showWork,    setShowWork]    = useState(false);
-  const [showAbout,   setShowAbout]   = useState(false);
-  const [tileDlg,     setTileDlg]    = useState<Tile | null>(null);
   const [isMobile,    setIsMobile]   = useState(false);
   const [slideOut,    setSlideOut]   = useState(false);
   const pendingRouteRef = useRef<string | null>(null);
@@ -2413,12 +2189,15 @@ export default function RibbonPage() {
     let introAccum = 0;
 
     function tick(now: number) {
+      /* stop completely while modal is open — restarted by onExitComplete */
+      if (frozenRef.current) return;
+
       const dt = lastTimeRef.current
         ? Math.min((now - lastTimeRef.current) / 1000, 0.05)
         : 0;
       lastTimeRef.current = now;
 
-      if (!isDragRef.current && !frozenRef.current) {
+      if (!isDragRef.current) {
         if (intro) {
           introAccum += dt;
           angleRef.current += introSpeed * dt;
@@ -2449,7 +2228,7 @@ export default function RibbonPage() {
         el.style.filter = `brightness(${(0.74 + (cosV + 1) / 2 * 0.26).toFixed(3)})`;
       });
 
-      /* front index (throttled to 10fps) */
+      /* front index (throttled to ~12fps) */
       if (now - lastFiRef.current > 80) {
         const fi = ((Math.round(angleRef.current / APER) % N) + N) % N;
         setFrontIdx(fi);
@@ -2472,6 +2251,7 @@ export default function RibbonPage() {
       rafRef.current = requestAnimationFrame(tick);
     }
 
+    tickRef.current = tick;
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
   }, []);
@@ -2538,18 +2318,13 @@ export default function RibbonPage() {
   /* keyboard */
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (showWork || showAbout || tileDlg || activeModal) return;
+      if (activeModal) return;
       if (e.key === "ArrowUp")   { angleRef.current -= APER; e.preventDefault(); }
       if (e.key === "ArrowDown") { angleRef.current += APER; e.preventDefault(); }
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [showWork, showAbout, tileDlg]);
-
-  function navigateTo(href: string) {
-    setNavDir("right");
-    router.push(href);
-  }
+  }, [activeModal]);
 
   function openModal(tile: Tile) {
     const idx    = TILES.findIndex(t => t.id === tile.id);
@@ -2604,8 +2379,8 @@ export default function RibbonPage() {
         width: TW + 32,
         height: TH * 3.2,
         borderRadius: "50%",
-        backdropFilter: "blur(36px) brightness(1.04) saturate(1.1)",
-        WebkitBackdropFilter: "blur(36px) brightness(1.04) saturate(1.1)",
+        backdropFilter: "blur(20px) brightness(1.03) saturate(1.1)",
+        WebkitBackdropFilter: "blur(20px) brightness(1.03) saturate(1.1)",
         background: "rgba(255,255,255,0.22)",
         border: "1px solid rgba(255,255,255,0.55)",
         pointerEvents: "none",
@@ -2788,14 +2563,12 @@ export default function RibbonPage() {
       )}
 
       {/* ── DIALOGS ── */}
-      {showWork  && <WorkDialog  onClose={() => setShowWork(false)} />}
-      {showAbout && <AboutDialog onClose={() => setShowAbout(false)} />}
-      {tileDlg   && <TileDialog  tile={tileDlg} onClose={() => setTileDlg(null)} />}
-
       {/* ── PROJECT MODAL (morphic) ── */}
       <AnimatePresence onExitComplete={() => {
-        frozenRef.current = false;
-        speedRef.current  = 7;
+        frozenRef.current   = false;
+        speedRef.current    = 7;
+        lastTimeRef.current = 0;
+        if (tickRef.current) rafRef.current = requestAnimationFrame(tickRef.current);
       }}>
         {activeModal && (
           <ProjectModal
