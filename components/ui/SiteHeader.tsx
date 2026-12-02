@@ -131,7 +131,7 @@ export function SiteHeader() {
             fontFamily: "var(--font-nova-title)", fontWeight: 800,
             fontSize: 14, letterSpacing: "-0.01em", color: "#1A1A1A",
             padding: "9px 20px",
-            background: "#00E676", borderRadius: 100,
+            background: "#9B1B30", borderRadius: 100,
             textDecoration: "none",
             transition: "opacity 0.18s ease, transform 0.18s ease",
             whiteSpace: "nowrap",

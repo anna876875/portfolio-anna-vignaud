@@ -890,7 +890,7 @@ function PLcbft() {
       <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
-            letterSpacing:"-0.02em", color:"#00E676", lineHeight:1, marginBottom:2 }}>Prism</div>
+            letterSpacing:"-0.02em", color:"#9B1B30", lineHeight:1, marginBottom:2 }}>Prism</div>
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7,
             color:"rgba(255,255,255,0.5)", marginBottom:5 }}>by LCB-FT</div>
           <div style={{ width:24, height:1.5, background:"rgba(162,89,255,0.5)", marginBottom:6 }} />
@@ -983,7 +983,7 @@ function PRgaa() {
    TOOL-CASE  —  violet design system
 ═══════════════════════════════════════ */
 function PToolcase() {
-  const tokens = ["#5b00e8","#00E676","#ffffff","#f07d00","#4ade80"];
+  const tokens = ["#5b00e8","#9B1B30","#ffffff","#f07d00","#4ade80"];
   return (
     <div style={{ background:"#5b00e8", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
@@ -1118,7 +1118,7 @@ function PPlanning() {
     { d:"J", n:"05" }, { d:"V", n:"06" },
   ];
   const events = [
-    { col:0, label:"Revue DS",    c:"#00E676", top:4,  h:13 },
+    { col:0, label:"Revue DS",    c:"#9B1B30", top:4,  h:13 },
     { col:1, label:"Sprint",      c:"#f07d00", top:4,  h:13 },
     { col:1, label:"1:1",         c:"#f07d00", top:20, h:10 },
     { col:3, label:"Rétro",       c:"#4ade80", top:4,  h:13 },
@@ -1137,7 +1137,7 @@ function PPlanning() {
         </div>
         <div>
           <div style={{ display:"flex", gap:5, marginBottom:4 }}>
-            {[{ c:"#00E676",n:3 },{ c:"#f07d00",n:5 },{ c:"#4ade80",n:2 }].map(a=>(
+            {[{ c:"#9B1B30",n:3 },{ c:"#f07d00",n:5 },{ c:"#4ade80",n:2 }].map(a=>(
               <div key={a.c} style={{ display:"flex", alignItems:"center", gap:2 }}>
                 <div style={{ width:4, height:4, borderRadius:1, background:a.c }} />
                 <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.55)" }}>{a.n}</span>
@@ -1241,9 +1241,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "05", label: "Test & livraison", deliverables: "Tests utilisateurs 5 sessions · Itérations · Handoff développeurs" },
       ],
       metrics: [
-        { value: "-38 %", label: "Taux d'abandon panier", color: "#00E676" },
-        { value: "-45 %", label: "Temps moyen checkout", color: "#00E676" },
-        { value: "86/100", label: "Score SUS final", color: "#00E676" },
+        { value: "-38 %", label: "Taux d'abandon panier", color: "#9B1B30" },
+        { value: "-45 %", label: "Temps moyen checkout", color: "#9B1B30" },
+        { value: "86/100", label: "Score SUS final", color: "#9B1B30" },
       ],
       retro: "J'aurais instrumenté les micro-interactions dès la phase de prototype plutôt que d'attendre les tests finaux. Les animations de transition entre étapes du checkout ont eu un impact inattendu sur le taux d'abandon — à tester plus tôt.",
       gallery: [
@@ -1269,9 +1269,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
       blocks: [
         { type: "meta", status: "Projet fictif", role: "Product Designer (lead) · Recherche · Prototypage", scope: "Mobile Web · Desktop Checkout", duration: "14 semaines", tools: ["Figma", "Maze", "Hotjar", "React"] },
         { type: "metrics", items: [
-          { value: "+17 pts", label: "Taux de complétion checkout", color: "#00E676" },
-          { value: "−41 %", label: "Temps moyen de checkout", color: "#00E676" },
-          { value: "−63 %", label: "Erreurs de saisie carte", color: "#00E676" },
+          { value: "+17 pts", label: "Taux de complétion checkout", color: "#9B1B30" },
+          { value: "−41 %", label: "Temps moyen de checkout", color: "#9B1B30" },
+          { value: "−63 %", label: "Erreurs de saisie carte", color: "#9B1B30" },
         ]},
         { type: "section-header", number: "01", title: "Challenge" },
         { type: "text", body: "La marque D2C (vêtements outdoor, panier moyen 85 €) générait 73 % de son trafic sur mobile — mais seulement 24 % des achats y étaient finalisés (38 % sur desktop). L'écart de 14 points signalait un problème structurel dans l'expérience mobile, pas dans l'offre produit." },
@@ -1293,9 +1293,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "section-header", number: "04", title: "Résultats" },
         { type: "text", body: "Prototype testé sur Maze — 12 participants, acheteurs e-commerce mobiles réguliers (iOS Safari 9 participants, Android Chrome 3)." },
         { type: "metrics", items: [
-          { value: "24 % → 41 %", label: "Taux de complétion checkout", color: "#00E676" },
-          { value: "4 min 12 → 2 min 28", label: "Temps moyen de checkout", color: "#00E676" },
-          { value: "−63 %", label: "Erreurs de saisie carte", color: "#00E676" },
+          { value: "24 % → 41 %", label: "Taux de complétion checkout", color: "#9B1B30" },
+          { value: "4 min 12 → 2 min 28", label: "Temps moyen de checkout", color: "#9B1B30" },
+          { value: "−63 %", label: "Erreurs de saisie carte", color: "#9B1B30" },
           { value: "1 / 12", label: "Confusion navigation (vs 7/12 avant)", color: "#FF2A00" },
         ]},
         { type: "highlight", text: "« Je savais exactement où j'en étais. D'habitude je ré-ouvre tout pour vérifier le récapitulatif. » — P7, 29 ans, testeur" },
@@ -1323,9 +1323,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "05", label: "Test & delivery", deliverables: "5 user test sessions · Iterations · Developer handoff" },
       ],
       metrics: [
-        { value: "-38%", label: "Cart abandonment rate", color: "#00E676" },
-        { value: "-45%", label: "Average checkout time", color: "#00E676" },
-        { value: "86/100", label: "Final SUS score", color: "#00E676" },
+        { value: "-38%", label: "Cart abandonment rate", color: "#9B1B30" },
+        { value: "-45%", label: "Average checkout time", color: "#9B1B30" },
+        { value: "86/100", label: "Final SUS score", color: "#9B1B30" },
       ],
       retro: "I would have instrumented micro-interactions during the prototype phase rather than waiting for final tests. Transition animations between checkout steps had an unexpected impact on abandonment — worth testing earlier.",
       gallery: [
@@ -1351,9 +1351,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
       blocks: [
         { type: "meta", status: "Fictional project", role: "Product Designer (lead) · Research · Prototyping", scope: "Mobile Web · Desktop Checkout", duration: "14 weeks", tools: ["Figma", "Maze", "Hotjar", "React"] },
         { type: "metrics", items: [
-          { value: "+17 pts", label: "Checkout completion rate", color: "#00E676" },
-          { value: "−41%", label: "Average checkout time", color: "#00E676" },
-          { value: "−63%", label: "Card input errors", color: "#00E676" },
+          { value: "+17 pts", label: "Checkout completion rate", color: "#9B1B30" },
+          { value: "−41%", label: "Average checkout time", color: "#9B1B30" },
+          { value: "−63%", label: "Card input errors", color: "#9B1B30" },
         ]},
         { type: "section-header", number: "01", title: "Challenge" },
         { type: "text", body: "The D2C brand (outdoor apparel, average order €85) generated 73% of its traffic on mobile — but only 24% of purchases were completed there (38% on desktop). The 14-point gap signaled a structural problem in the mobile experience, not the product offer." },
@@ -1375,9 +1375,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "section-header", number: "04", title: "Results" },
         { type: "text", body: "Prototype tested on Maze — 12 participants, regular mobile e-commerce shoppers (iOS Safari 9 participants, Android Chrome 3)." },
         { type: "metrics", items: [
-          { value: "24% → 41%", label: "Checkout completion rate", color: "#00E676" },
-          { value: "4:12 → 2:28", label: "Average checkout time", color: "#00E676" },
-          { value: "−63%", label: "Card input errors", color: "#00E676" },
+          { value: "24% → 41%", label: "Checkout completion rate", color: "#9B1B30" },
+          { value: "4:12 → 2:28", label: "Average checkout time", color: "#9B1B30" },
+          { value: "−63%", label: "Card input errors", color: "#9B1B30" },
           { value: "1/12", label: "Navigation confusion (vs 7/12 before)", color: "#FF2A00" },
         ]},
         { type: "highlight", text: "\"I knew exactly where I was. Usually I re-open everything to check the summary.\" — P7, 29, test participant" },
@@ -1406,9 +1406,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype", deliverables: "Dashboard alertes · Vue dossier · Audit trail · 6 vues principales" },
       ],
       metrics: [
-        { value: "-62 %", label: "Temps traitement alerte", color: "#00E676" },
-        { value: "100 %", label: "Alertes tracées auto", color: "#00E676" },
-        { value: "ACPR", label: "Conformité archivage 5 ans", color: "#00E676" },
+        { value: "-62 %", label: "Temps traitement alerte", color: "#9B1B30" },
+        { value: "100 %", label: "Alertes tracées auto", color: "#9B1B30" },
+        { value: "ACPR", label: "Conformité archivage 5 ans", color: "#9B1B30" },
       ],
       retro: "Le plus grand défi : designer pour des utilisateurs qui ne peuvent pas se permettre une erreur. Chaque état d'interface (alerte critique, dossier en attente, clôture confirmée) devait être sans ambiguïté. J'ai finalement ajouté un niveau de confirmation supplémentaire sur les clôtures définitives — testé et validé.",
       sections: [
@@ -1442,9 +1442,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype", deliverables: "Alert dashboard · Case view · Audit trail · 6 main views" },
       ],
       metrics: [
-        { value: "-62%", label: "Alert processing time", color: "#00E676" },
-        { value: "100%", label: "Auto-traced alerts", color: "#00E676" },
-        { value: "ACPR", label: "5-year archival compliance", color: "#00E676" },
+        { value: "-62%", label: "Alert processing time", color: "#9B1B30" },
+        { value: "100%", label: "Auto-traced alerts", color: "#9B1B30" },
+        { value: "ACPR", label: "5-year archival compliance", color: "#9B1B30" },
       ],
       retro: "The biggest challenge: designing for users who cannot afford a mistake. Every interface state (critical alert, pending case, confirmed closure) had to be unambiguous. I ultimately added an extra confirmation step on final closures — tested and validated.",
       sections: [
@@ -1480,9 +1480,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "05", label: "Livraison", deliverables: "Dashboard, transactions, liens de paiement, rapports, marque blanche et conformité WCAG AA." },
       ],
       metrics: [
-        { value: "+33 pts", label: "SUS 51 → 84", color: "#00E676" },
-        { value: "-XX %", label: "Tickets évitables", color: "#00E676" },
-        { value: "6 mois", label: "Déployé en marque blanche", color: "#00E676" },
+        { value: "+33 pts", label: "SUS 51 → 84", color: "#9B1B30" },
+        { value: "-XX %", label: "Tickets évitables", color: "#9B1B30" },
+        { value: "6 mois", label: "Déployé en marque blanche", color: "#9B1B30" },
       ],
       retro: "J'aurais embarqué des power users dès la phase de recherche, pas uniquement pour les tests. Les sessions finales ont révélé des raccourcis clavier attendus que je n'avais pas mappés. Un entretien amont aurait corrigé ça en vingt minutes.",
       sections: [
@@ -1516,9 +1516,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "05", label: "Delivery", deliverables: "Dashboard, transactions, payment links, reports, white label, and WCAG AA compliance." },
       ],
       metrics: [
-        { value: "+33 pts", label: "SUS 51 → 84", color: "#00E676" },
-        { value: "-XX%", label: "Avoidable tickets", color: "#00E676" },
-        { value: "6 months", label: "Deployed white label", color: "#00E676" },
+        { value: "+33 pts", label: "SUS 51 → 84", color: "#9B1B30" },
+        { value: "-XX%", label: "Avoidable tickets", color: "#9B1B30" },
+        { value: "6 months", label: "Deployed white label", color: "#9B1B30" },
       ],
       retro: "I would have involved power users from the research phase, not only during testing. Final sessions revealed expected keyboard shortcuts I hadn't mapped. One upfront interview would have fixed that in twenty minutes.",
       sections: [
@@ -1553,9 +1553,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Affinage UI", deliverables: "Interface sombre, lisibilité du calendrier et cohérence typographique." },
       ],
       metrics: [
-        { value: "1 app", label: "Calendrier + discussion réunis", color: "#00E676" },
-        { value: "Vibe Coding", label: "Développement IA-assisté", color: "#00E676" },
-        { value: "Groupes", label: "Coordination simplifiée", color: "#00E676" },
+        { value: "1 app", label: "Calendrier + discussion réunis", color: "#9B1B30" },
+        { value: "Vibe Coding", label: "Développement IA-assisté", color: "#9B1B30" },
+        { value: "Groupes", label: "Coordination simplifiée", color: "#9B1B30" },
       ],
       retro: "Vibe Coding change vraiment la façon de travailler sur un projet solo : les boucles d'itération sont beaucoup plus courtes, et on peut tester des idées d'interaction avant même d'avoir fini de les penser. Le vrai effort n'est pas technique — c'est de rester précis dans ce qu'on demande à l'IA pour ne pas dériver du problème initial.",
       sections: [
@@ -1584,9 +1584,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "UI polish", deliverables: "Dark interface, calendar readability and typographic consistency." },
       ],
       metrics: [
-        { value: "1 app", label: "Calendar + chat in one", color: "#00E676" },
-        { value: "Vibe Coding", label: "AI-assisted development", color: "#00E676" },
-        { value: "Groups", label: "Simplified coordination", color: "#00E676" },
+        { value: "1 app", label: "Calendar + chat in one", color: "#9B1B30" },
+        { value: "Vibe Coding", label: "AI-assisted development", color: "#9B1B30" },
+        { value: "Groups", label: "Simplified coordination", color: "#9B1B30" },
       ],
       retro: "Vibe Coding genuinely changes how you work on a solo project: iteration loops are much shorter, and you can test interaction ideas before you've even finished thinking them through. The real effort isn't technical — it's staying precise in what you ask the AI, so you don't drift from the original problem.",
       sections: [
@@ -1618,9 +1618,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Suivi", deliverables: "Plan de remédiation priorisé · Accompagnement équipe dev · Re-audit partiel à 30 jours" },
       ],
       metrics: [
-        { value: "94/100", label: "Score RGAA 4.1 final", color: "#00E676" },
-        { value: "127", label: "Critères testés", color: "#00E676" },
-        { value: "WCAG AA", label: "Conformité niveau atteint", color: "#00E676" },
+        { value: "94/100", label: "Score RGAA 4.1 final", color: "#9B1B30" },
+        { value: "127", label: "Critères testés", color: "#9B1B30" },
+        { value: "WCAG AA", label: "Conformité niveau atteint", color: "#9B1B30" },
       ],
       retro: "L'audit a révélé que 80 % des non-conformités venaient de 20 % des composants — les tableaux de données et les modales. Intervenir dès le design system aurait évité de remonter ces problèmes en production.",
       sections: [
@@ -1650,9 +1650,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Follow-up", deliverables: "Prioritized remediation plan · Dev team support · Partial re-audit at 30 days" },
       ],
       metrics: [
-        { value: "94/100", label: "Final RGAA 4.1 score", color: "#00E676" },
-        { value: "127", label: "Criteria tested", color: "#00E676" },
-        { value: "WCAG AA", label: "Compliance level achieved", color: "#00E676" },
+        { value: "94/100", label: "Final RGAA 4.1 score", color: "#9B1B30" },
+        { value: "127", label: "Criteria tested", color: "#9B1B30" },
+        { value: "WCAG AA", label: "Compliance level achieved", color: "#9B1B30" },
       ],
       retro: "The audit revealed that 80% of non-conformities came from 20% of components — data tables and modals. Addressing them in the design system would have prevented these issues from reaching production.",
       sections: [
@@ -1683,9 +1683,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Livraison", deliverables: "Prototype final, handoff et documentation." },
       ],
       metrics: [
-        { value: "1 site", label: "→ 3 parcours distincts", color: "#00E676" },
-        { value: "ENT + web", label: "Outils séparés et clairs", color: "#00E676" },
-        { value: "Attractivité", label: "Design orienté recrutement élèves", color: "#00E676" },
+        { value: "1 site", label: "→ 3 parcours distincts", color: "#9B1B30" },
+        { value: "ENT + web", label: "Outils séparés et clairs", color: "#9B1B30" },
+        { value: "Attractivité", label: "Design orienté recrutement élèves", color: "#9B1B30" },
       ],
       retro: "Le vrai défi n'était pas graphique — c'était l'architecture de l'information. Tant que l'arborescence mélangeait les publics, aucune amélioration visuelle n'aurait aidé. C'est en séparant d'abord les logiques d'usage qu'on a pu travailler sur un design qui parle vraiment à chaque visiteur.",
       sections: [
@@ -1714,9 +1714,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Delivery", deliverables: "Final prototype, handoff and documentation." },
       ],
       metrics: [
-        { value: "1 site", label: "→ 3 distinct flows", color: "#00E676" },
-        { value: "ENT + web", label: "Tools cleanly separated", color: "#00E676" },
-        { value: "Attractivité", label: "Design focused on enrollment", color: "#00E676" },
+        { value: "1 site", label: "→ 3 distinct flows", color: "#9B1B30" },
+        { value: "ENT + web", label: "Tools cleanly separated", color: "#9B1B30" },
+        { value: "Attractivité", label: "Design focused on enrollment", color: "#9B1B30" },
       ],
       retro: "The real challenge wasn't visual — it was the information architecture. As long as the sitemap was mixing audiences, no visual improvement would have helped. By separating the use cases first, we could build a design that actually speaks to each type of visitor.",
       sections: [
@@ -1747,9 +1747,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Livraison", deliverables: "Prototype final, spécifications et handoff." },
       ],
       metrics: [
-        { value: "Clarté", label: "Offre lisible en quelques secondes", color: "#00E676" },
-        { value: "Fluidité", label: "Tunnel d'achat simplifié", color: "#00E676" },
-        { value: "Conversion", label: "Objectif central du redesign", color: "#00E676" },
+        { value: "Clarté", label: "Offre lisible en quelques secondes", color: "#9B1B30" },
+        { value: "Fluidité", label: "Tunnel d'achat simplifié", color: "#9B1B30" },
+        { value: "Conversion", label: "Objectif central du redesign", color: "#9B1B30" },
       ],
       retro: "Sur un projet e-commerce, chaque décision de design se mesure à une question simple : est-ce que ça aide quelqu'un à acheter plus facilement ? Ce cadre aide à éviter les ornements inutiles et à rester concentré sur ce qui compte vraiment.",
       sections: [
@@ -1778,9 +1778,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Delivery", deliverables: "Final prototype, specifications and handoff." },
       ],
       metrics: [
-        { value: "Clarity", label: "Offer readable in seconds", color: "#00E676" },
-        { value: "Smooth", label: "Simplified checkout flow", color: "#00E676" },
-        { value: "Conversion", label: "Core redesign objective", color: "#00E676" },
+        { value: "Clarity", label: "Offer readable in seconds", color: "#9B1B30" },
+        { value: "Smooth", label: "Simplified checkout flow", color: "#9B1B30" },
+        { value: "Conversion", label: "Core redesign objective", color: "#9B1B30" },
       ],
       retro: "On an e-commerce project, every design decision comes down to one question: does this help someone buy more easily? That frame keeps you away from unnecessary ornaments and focused on what actually matters.",
       sections: [
@@ -1812,9 +1812,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Documentation", deliverables: "Storybook · Guides d'usage · Changelog · Processus de contribution" },
       ],
       metrics: [
-        { value: "80+", label: "Composants Figma", color: "#00E676" },
-        { value: "320", label: "Design tokens", color: "#00E676" },
-        { value: "-75 %", label: "Temps d'onboarding designer", color: "#00E676" },
+        { value: "80+", label: "Composants Figma", color: "#9B1B30" },
+        { value: "320", label: "Design tokens", color: "#9B1B30" },
+        { value: "-75 %", label: "Temps d'onboarding designer", color: "#9B1B30" },
       ],
       retro: "Le plus difficile n'était pas le build technique, mais faire adopter le système. J'ai créé un « Figma office hours » hebdomadaire pour répondre aux questions — ça a été le meilleur investissement du projet.",
       sections: [
@@ -1844,9 +1844,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Documentation", deliverables: "Storybook · Usage guides · Changelog · Contribution process" },
       ],
       metrics: [
-        { value: "80+", label: "Figma components", color: "#00E676" },
-        { value: "320", label: "Design tokens", color: "#00E676" },
-        { value: "-75%", label: "Designer onboarding time", color: "#00E676" },
+        { value: "80+", label: "Figma components", color: "#9B1B30" },
+        { value: "320", label: "Design tokens", color: "#9B1B30" },
+        { value: "-75%", label: "Designer onboarding time", color: "#9B1B30" },
       ],
       retro: "The hardest part wasn't the technical build, but getting the system adopted. I created weekly 'Figma office hours' to answer questions — that was the best investment of the project.",
       sections: [
@@ -1878,9 +1878,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype & tests", deliverables: "Prototype Figma 48 écrans · Tests 8 patients · 3 itérations · Handoff dev" },
       ],
       metrics: [
-        { value: "4→1", label: "Apps remplacées", color: "#00E676" },
-        { value: "92 %", label: "Taux complétion onboarding", color: "#00E676" },
-        { value: "NPS 71", label: "Score satisfaction", color: "#00E676" },
+        { value: "4→1", label: "Apps remplacées", color: "#9B1B30" },
+        { value: "92 %", label: "Taux complétion onboarding", color: "#9B1B30" },
+        { value: "NPS 71", label: "Score satisfaction", color: "#9B1B30" },
       ],
       retro: "La décision la plus difficile : limiter l'app aux patients chroniques uniquement pour le MVP, même si d'autres profils étaient intéressés. La spécialisation a rendu le produit 10× plus cohérent — et plus facile à tester.",
       sections: [
@@ -1910,9 +1910,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype & tests", deliverables: "48-screen Figma prototype · 8 patient tests · 3 iterations · Dev handoff" },
       ],
       metrics: [
-        { value: "4→1", label: "Apps replaced", color: "#00E676" },
-        { value: "92%", label: "Onboarding completion rate", color: "#00E676" },
-        { value: "NPS 71", label: "Satisfaction score", color: "#00E676" },
+        { value: "4→1", label: "Apps replaced", color: "#9B1B30" },
+        { value: "92%", label: "Onboarding completion rate", color: "#9B1B30" },
+        { value: "NPS 71", label: "Satisfaction score", color: "#9B1B30" },
       ],
       retro: "The hardest decision: limiting the app to chronic patients only for the MVP, even though other profiles were interested. The specialization made the product 10× more coherent — and easier to test.",
       sections: [
@@ -1944,9 +1944,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype & tests", deliverables: "Prototype 42 écrans · Tests 6 managers · Itérations · Handoff développeurs" },
       ],
       metrics: [
-        { value: "-70 %", label: "Temps de planification", color: "#00E676" },
-        { value: "0", label: "Conflit détecté trop tard", color: "#00E676" },
-        { value: "15 min", label: "Onboarding complet", color: "#00E676" },
+        { value: "-70 %", label: "Temps de planification", color: "#9B1B30" },
+        { value: "0", label: "Conflit détecté trop tard", color: "#9B1B30" },
+        { value: "15 min", label: "Onboarding complet", color: "#9B1B30" },
       ],
       retro: "Le tableau de planning dense était un défi d'information design : comment afficher 20 employés sur 7 jours avec toutes leurs contraintes sans surcharger ? La réponse : progressive disclosure — vue compacte par défaut, détail au survol.",
       sections: [
@@ -1976,9 +1976,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype & tests", deliverables: "42-screen prototype · 6 manager tests · Iterations · Developer handoff" },
       ],
       metrics: [
-        { value: "-70%", label: "Planning time", color: "#00E676" },
-        { value: "0", label: "Late-detected conflict", color: "#00E676" },
-        { value: "15 min", label: "Full onboarding", color: "#00E676" },
+        { value: "-70%", label: "Planning time", color: "#9B1B30" },
+        { value: "0", label: "Late-detected conflict", color: "#9B1B30" },
+        { value: "15 min", label: "Full onboarding", color: "#9B1B30" },
       ],
       retro: "The dense scheduling table was an information design challenge: how to show 20 employees over 7 days with all their constraints without overloading? The answer: progressive disclosure — compact view by default, detail on hover.",
       sections: [
@@ -2167,7 +2167,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
               ) : (
-                <span style={{ fontFamily: serif, fontSize: 18, color: "rgba(0,0,0,0.28)", padding: "0 20px", textAlign: "center" }}>{block.imageAlt}</span>
+                <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 18, color: "rgba(0,0,0,0.28)", padding: "0 20px", textAlign: "center" }}>{block.imageAlt}</span>
               )}
             </div>
             {block.caption && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "6px 0 0" }}>{block.caption}</p>}
@@ -2177,7 +2177,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
       case "highlight":
         return (
           <div key={i} style={{ margin: "18px 0 22px", padding: "14px 18px", background: "#F5F7FA", borderLeft: "3px solid #1A1A1A", borderRadius: "0 6px 6px 0" }}>
-            <p style={{ fontFamily: serif, fontSize: 20, lineHeight: 1.5, color: "#1A1A1A", margin: 0 }}>{block.text}</p>
+            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 20, lineHeight: 1.5, color: "#1A1A1A", margin: 0 }}>{block.text}</p>
           </div>
         );
 
@@ -2185,7 +2185,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         return (
           <div key={i} style={{ display: "flex", gap: 20, alignItems: "flex-start", margin: "20px 0 28px" }}>
             <div style={{ width: 118, flexShrink: 0 }}>
-              {block.leftText && <p style={{ fontFamily: serif, fontSize: 18, lineHeight: 1.5, color: "#5c5f66", margin: 0 }}>{block.leftText}</p>}
+              {block.leftText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: "#5c5f66", margin: 0 }}>{block.leftText}</p>}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{
@@ -2198,12 +2198,12 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
                 ) : (
-                  <span style={{ fontFamily: serif, fontSize: 18, color: "rgba(0,0,0,0.28)", padding: "0 16px", textAlign: "center" }}>{block.imageAlt}</span>
+                  <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 18, color: "rgba(0,0,0,0.28)", padding: "0 16px", textAlign: "center" }}>{block.imageAlt}</span>
                 )}
               </div>
             </div>
             <div style={{ width: 118, flexShrink: 0 }}>
-              {block.rightText && <p style={{ fontFamily: serif, fontSize: 18, lineHeight: 1.5, color: "#5c5f66", margin: 0 }}>{block.rightText}</p>}
+              {block.rightText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: "#5c5f66", margin: 0 }}>{block.rightText}</p>}
             </div>
           </div>
         );
@@ -2212,7 +2212,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         return (
           <div key={i} style={{ margin: "14px 0 22px", background: "#fafafa", border: "1px solid #e8e9ed", borderRadius: 8, padding: "13px 16px" }}>
             <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9ca3af", margin: "0 0 6px" }}>{block.label}</p>
-            <p style={{ fontFamily: serif, fontSize: 20, color: "#1A1A1A", lineHeight: 1.5, margin: 0 }}>« {block.text} »</p>
+            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 20, color: "#1A1A1A", lineHeight: 1.5, margin: 0 }}>« {block.text} »</p>
             {block.note && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "7px 0 0", lineHeight: 1.4 }}>{block.note}</p>}
           </div>
         );
@@ -2275,7 +2275,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
                   <div style={{ width: 118, flexShrink: 0 }}>
                     {section.leftText && (
                       <p style={{
-                        fontFamily: "var(--font-nova-accent)",
+                        fontFamily: "var(--font-nova-accent)", fontStyle: "italic",
                         fontSize: 18, lineHeight: 1.5,
                         color: "#5c5f66", margin: 0,
                       }}>{section.leftText}</p>
@@ -2299,7 +2299,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
                   <div style={{ width: 118, flexShrink: 0 }}>
                     {section.rightText && (
                       <p style={{
-                        fontFamily: "var(--font-nova-accent)",
+                        fontFamily: "var(--font-nova-accent)", fontStyle: "italic",
                         fontSize: 18, lineHeight: 1.5,
                         color: "#5c5f66", margin: 0,
                       }}>{section.rightText}</p>
