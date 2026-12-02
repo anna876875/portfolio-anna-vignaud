@@ -58,9 +58,3 @@ export type { NavBarProps, BackButtonProps } from "./NavBar";
 export { TabBar } from "./TabBar";
 export type { TabBarProps, TabItem } from "./TabBar";
 
-/* ── Case Study ── */
-export { CaseBreadcrumb } from "./CaseBreadcrumb";
-export { CaseContactFooter } from "./CaseContactFooter";
-export { DesktopOnlyModal } from "./DesktopOnlyModal";
-export { ProcessFrise } from "./ProcessFrise";
-export type { FrisePhase } from "./ProcessFrise";
