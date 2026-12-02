@@ -142,7 +142,7 @@ const APER = 360 / N;
 /* ── shared label overlay ── */
 function TileLabel({ label, title, light = true }: { label: string; title: string; light?: boolean }) {
   const fg = light ? "rgba(255,255,255,0.5)" : "rgba(0,0,0,0.38)";
-  const fgT = light ? "#fff" : "#0d0d0d";
+  const fgT = light ? "#fff" : "#1A1A1A";
   return (
     <div style={{ position:"absolute", bottom:0, left:0, right:0, padding:"7px 11px",
       background:"linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 100%)" }}>
@@ -285,10 +285,10 @@ function PObWelcome() {
         <div style={{ width:20, height:20, borderRadius:6,
           background:"linear-gradient(135deg,#007aff,#5856d6)", flexShrink:0 }} />
         <span style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:10,
-          color:"#0d0d0d", letterSpacing:"-0.02em" }}>Onboard</span>
+          color:"#1A1A1A", letterSpacing:"-0.02em" }}>Onboard</span>
       </div>
       <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:16,
-        color:"#0d0d0d", letterSpacing:"-0.03em", lineHeight:1.1, marginBottom:8 }}>
+        color:"#1A1A1A", letterSpacing:"-0.03em", lineHeight:1.1, marginBottom:8 }}>
         Crée ton<br/>compte
       </div>
       {/* inputs mock */}
@@ -363,7 +363,7 @@ function PObForm() {
           color:"#3fd13f", fontWeight:700, letterSpacing:"0.06em" }}>ÉTAPE 3 / 4</span>
       </div>
       <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:14,
-        color:"#0d0d0d", letterSpacing:"-0.03em", marginBottom:8 }}>Ton profil</div>
+        color:"#1A1A1A", letterSpacing:"-0.03em", marginBottom:8 }}>Ton profil</div>
       {/* avatar row */}
       <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
         <div style={{ width:30, height:30, borderRadius:"50%",
@@ -559,11 +559,11 @@ function PProcess() {
   const steps = [
     { n:"01", l:"THINK", c:"#2d5bff" },
     { n:"02", l:"DRAW",  c:"#8b5cf6" },
-    { n:"03", l:"BUILD", c:"#ff3b1f" },
+    { n:"03", l:"BUILD", c:"#FF2A00" },
     { n:"04", l:"SHIP",  c:"#3fd13f" },
   ];
   return (
-    <div style={{ background:"#0d0d0d", width:"100%", height:"100%", padding:"12px 14px",
+    <div style={{ background:"#1A1A1A", width:"100%", height:"100%", padding:"12px 14px",
       boxSizing:"border-box", position:"relative" }}>
       <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7,
         letterSpacing:"0.16em", textTransform:"uppercase", color:"rgba(255,255,255,0.3)",
@@ -596,10 +596,10 @@ function PLocation() {
         letterSpacing:"0.16em", textTransform:"uppercase", color:"rgba(0,0,0,0.35)",
         marginBottom:8 }}>Based in</div>
       <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:28,
-        color:"#0d0d0d", letterSpacing:"-0.05em", lineHeight:0.95, marginBottom:4 }}>
+        color:"#1A1A1A", letterSpacing:"-0.05em", lineHeight:0.95, marginBottom:4 }}>
         Toulouse
       </div>
-      <div style={{ fontFamily:"'Instrument Serif',serif", fontStyle:"italic", fontSize:14,
+      <div style={{ fontFamily:"var(--font-nova-accent)", fontStyle:"italic", fontSize:14,
         color:"rgba(0,0,0,0.45)", marginBottom:10 }}>France</div>
       <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7.5,
         color:"rgba(0,0,0,0.4)", letterSpacing:"0.04em" }}>43°36'N · 1°26'E · 2026</div>
@@ -641,8 +641,8 @@ function PQuote() {
       boxSizing:"border-box", position:"relative" }}>
       <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:14,
         color:"rgba(0,0,0,0.12)", lineHeight:1, marginBottom:5 }}>"</div>
-      <div style={{ fontFamily:"'Instrument Serif',serif", fontStyle:"italic",
-        fontSize:11.5, color:"#0d0d0d", lineHeight:1.45, marginBottom:8 }}>
+      <div style={{ fontFamily:"var(--font-nova-accent)", fontStyle:"italic",
+        fontSize:11.5, color:"#1A1A1A", lineHeight:1.45, marginBottom:8 }}>
         {t.quote}
       </div>
       <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontWeight:700, fontSize:7,
@@ -682,7 +682,7 @@ function PSticker({ tile }: { tile: Tile }) {
         background: "rgba(255,255,255,0.92)", border: "1.5px solid rgba(255,255,255,0.98)",
         borderRadius: 100, padding: "3px 10px",
         fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-        fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "#0d0d0d" }}>
+        fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "#1A1A1A" }}>
         {tile.label}
       </div>
       <div style={{ position: "absolute", bottom: 10, right: 12,
@@ -716,7 +716,7 @@ function PBrand({ tile }: { tile: Tile }) {
         {tile.label}
       </div>
       <div style={{ position: "absolute", bottom: 7, right: 10,
-        fontFamily: "'Instrument Serif',Georgia,serif", fontStyle: "italic",
+        fontFamily: "var(--font-nova-accent)", fontStyle: "italic",
         fontSize: 11, color: "#5c5f66" }}>
         {tile.title}
       </div>
@@ -747,11 +747,11 @@ function PTicket({ tile }: { tile: Tile }) {
   return (
     <div style={{ background: tile.bg, width: "100%", height: "100%", position: "relative",
       boxSizing: "border-box" }}>
-      <div style={{ position: "absolute", inset: 6, border: "1.5px dashed #0d0d0d", borderRadius: 6 }} />
+      <div style={{ position: "absolute", inset: 6, border: "1.5px dashed #1A1A1A", borderRadius: 6 }} />
       <div style={{ position: "absolute", inset: 0, padding: "14px 18px",
         display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
         <div style={{ fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
-          fontSize: 17, textTransform: "uppercase", letterSpacing: "-0.02em", color: "#0d0d0d" }}>
+          fontSize: 17, textTransform: "uppercase", letterSpacing: "-0.02em", color: "#1A1A1A" }}>
           {tile.title}
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
@@ -759,7 +759,7 @@ function PTicket({ tile }: { tile: Tile }) {
             fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#5c5f66" }}>
             No {String(tile.id).padStart(3, "0")}
           </span>
-          <span style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700, fontSize: 18, color: "#0d0d0d" }}>↗</span>
+          <span style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700, fontSize: 18, color: "#1A1A1A" }}>↗</span>
         </div>
       </div>
     </div>
@@ -782,7 +782,7 @@ function PSkills({ tile }: { tile: Tile }) {
             fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700, fontSize: 9,
             padding: "3px 8px", borderRadius: 100,
             background: i % 3 === 1 ? "#f5e642" : "rgba(255,255,255,0.1)",
-            color: i % 3 === 1 ? "#0d0d0d" : "rgba(255,255,255,0.85)",
+            color: i % 3 === 1 ? "#1A1A1A" : "rgba(255,255,255,0.85)",
             letterSpacing: "0.04em", textTransform: "uppercase",
           }}>{tag}</span>
         ))}
@@ -796,7 +796,7 @@ function PSkills({ tile }: { tile: Tile }) {
 ═══════════════════════════════════════ */
 function PImage({ tile }: { tile: Tile }) {
   return (
-    <div style={{ width:"100%", height:"100%", background: tile.coverBg ?? "#f1f2f5",
+    <div style={{ width:"100%", height:"100%", background: tile.coverBg ?? "#F5F7FA",
       display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={tile.coverImage} alt={tile.title}
@@ -890,7 +890,7 @@ function PLcbft() {
       <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
           <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
-            letterSpacing:"-0.02em", color:"#a259ff", lineHeight:1, marginBottom:2 }}>Prism</div>
+            letterSpacing:"-0.02em", color:"#00E676", lineHeight:1, marginBottom:2 }}>Prism</div>
           <div style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:7,
             color:"rgba(255,255,255,0.5)", marginBottom:5 }}>by LCB-FT</div>
           <div style={{ width:24, height:1.5, background:"rgba(162,89,255,0.5)", marginBottom:6 }} />
@@ -983,7 +983,7 @@ function PRgaa() {
    TOOL-CASE  —  violet design system
 ═══════════════════════════════════════ */
 function PToolcase() {
-  const tokens = ["#5b00e8","#a259ff","#ffffff","#f07d00","#4ade80"];
+  const tokens = ["#5b00e8","#00E676","#ffffff","#f07d00","#4ade80"];
   return (
     <div style={{ background:"#5b00e8", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
@@ -1118,7 +1118,7 @@ function PPlanning() {
     { d:"J", n:"05" }, { d:"V", n:"06" },
   ];
   const events = [
-    { col:0, label:"Revue DS",    c:"#a259ff", top:4,  h:13 },
+    { col:0, label:"Revue DS",    c:"#00E676", top:4,  h:13 },
     { col:1, label:"Sprint",      c:"#f07d00", top:4,  h:13 },
     { col:1, label:"1:1",         c:"#f07d00", top:20, h:10 },
     { col:3, label:"Rétro",       c:"#4ade80", top:4,  h:13 },
@@ -1137,7 +1137,7 @@ function PPlanning() {
         </div>
         <div>
           <div style={{ display:"flex", gap:5, marginBottom:4 }}>
-            {[{ c:"#a259ff",n:3 },{ c:"#f07d00",n:5 },{ c:"#4ade80",n:2 }].map(a=>(
+            {[{ c:"#00E676",n:3 },{ c:"#f07d00",n:5 },{ c:"#4ade80",n:2 }].map(a=>(
               <div key={a.c} style={{ display:"flex", alignItems:"center", gap:2 }}>
                 <div style={{ width:4, height:4, borderRadius:1, background:a.c }} />
                 <span style={{ fontFamily:"'Cabinet Grotesk',sans-serif", fontSize:6, color:"rgba(0,0,0,0.55)" }}>{a.n}</span>
@@ -1241,9 +1241,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "05", label: "Test & livraison", deliverables: "Tests utilisateurs 5 sessions · Itérations · Handoff développeurs" },
       ],
       metrics: [
-        { value: "-38 %", label: "Taux d'abandon panier", color: "#16a34a" },
-        { value: "-45 %", label: "Temps moyen checkout", color: "#2563eb" },
-        { value: "86/100", label: "Score SUS final", color: "#a259ff" },
+        { value: "-38 %", label: "Taux d'abandon panier", color: "#00E676" },
+        { value: "-45 %", label: "Temps moyen checkout", color: "#00E676" },
+        { value: "86/100", label: "Score SUS final", color: "#00E676" },
       ],
       retro: "J'aurais instrumenté les micro-interactions dès la phase de prototype plutôt que d'attendre les tests finaux. Les animations de transition entre étapes du checkout ont eu un impact inattendu sur le taux d'abandon — à tester plus tôt.",
       gallery: [
@@ -1269,9 +1269,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
       blocks: [
         { type: "meta", status: "Projet fictif", role: "Product Designer (lead) · Recherche · Prototypage", scope: "Mobile Web · Desktop Checkout", duration: "14 semaines", tools: ["Figma", "Maze", "Hotjar", "React"] },
         { type: "metrics", items: [
-          { value: "+17 pts", label: "Taux de complétion checkout", color: "#16a34a" },
-          { value: "−41 %", label: "Temps moyen de checkout", color: "#2563eb" },
-          { value: "−63 %", label: "Erreurs de saisie carte", color: "#a259ff" },
+          { value: "+17 pts", label: "Taux de complétion checkout", color: "#00E676" },
+          { value: "−41 %", label: "Temps moyen de checkout", color: "#00E676" },
+          { value: "−63 %", label: "Erreurs de saisie carte", color: "#00E676" },
         ]},
         { type: "section-header", number: "01", title: "Challenge" },
         { type: "text", body: "La marque D2C (vêtements outdoor, panier moyen 85 €) générait 73 % de son trafic sur mobile — mais seulement 24 % des achats y étaient finalisés (38 % sur desktop). L'écart de 14 points signalait un problème structurel dans l'expérience mobile, pas dans l'offre produit." },
@@ -1293,10 +1293,10 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "section-header", number: "04", title: "Résultats" },
         { type: "text", body: "Prototype testé sur Maze — 12 participants, acheteurs e-commerce mobiles réguliers (iOS Safari 9 participants, Android Chrome 3)." },
         { type: "metrics", items: [
-          { value: "24 % → 41 %", label: "Taux de complétion checkout", color: "#16a34a" },
-          { value: "4 min 12 → 2 min 28", label: "Temps moyen de checkout", color: "#2563eb" },
-          { value: "−63 %", label: "Erreurs de saisie carte", color: "#a259ff" },
-          { value: "1 / 12", label: "Confusion navigation (vs 7/12 avant)", color: "#ea580c" },
+          { value: "24 % → 41 %", label: "Taux de complétion checkout", color: "#00E676" },
+          { value: "4 min 12 → 2 min 28", label: "Temps moyen de checkout", color: "#00E676" },
+          { value: "−63 %", label: "Erreurs de saisie carte", color: "#00E676" },
+          { value: "1 / 12", label: "Confusion navigation (vs 7/12 avant)", color: "#FF2A00" },
         ]},
         { type: "highlight", text: "« Je savais exactement où j'en étais. D'habitude je ré-ouvre tout pour vérifier le récapitulatif. » — P7, 29 ans, testeur" },
         { type: "image", imageAlt: "Dashboard Maze — taux de complétion et heatmaps de clic" },
@@ -1323,9 +1323,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "05", label: "Test & delivery", deliverables: "5 user test sessions · Iterations · Developer handoff" },
       ],
       metrics: [
-        { value: "-38%", label: "Cart abandonment rate", color: "#16a34a" },
-        { value: "-45%", label: "Average checkout time", color: "#2563eb" },
-        { value: "86/100", label: "Final SUS score", color: "#a259ff" },
+        { value: "-38%", label: "Cart abandonment rate", color: "#00E676" },
+        { value: "-45%", label: "Average checkout time", color: "#00E676" },
+        { value: "86/100", label: "Final SUS score", color: "#00E676" },
       ],
       retro: "I would have instrumented micro-interactions during the prototype phase rather than waiting for final tests. Transition animations between checkout steps had an unexpected impact on abandonment — worth testing earlier.",
       gallery: [
@@ -1351,9 +1351,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
       blocks: [
         { type: "meta", status: "Fictional project", role: "Product Designer (lead) · Research · Prototyping", scope: "Mobile Web · Desktop Checkout", duration: "14 weeks", tools: ["Figma", "Maze", "Hotjar", "React"] },
         { type: "metrics", items: [
-          { value: "+17 pts", label: "Checkout completion rate", color: "#16a34a" },
-          { value: "−41%", label: "Average checkout time", color: "#2563eb" },
-          { value: "−63%", label: "Card input errors", color: "#a259ff" },
+          { value: "+17 pts", label: "Checkout completion rate", color: "#00E676" },
+          { value: "−41%", label: "Average checkout time", color: "#00E676" },
+          { value: "−63%", label: "Card input errors", color: "#00E676" },
         ]},
         { type: "section-header", number: "01", title: "Challenge" },
         { type: "text", body: "The D2C brand (outdoor apparel, average order €85) generated 73% of its traffic on mobile — but only 24% of purchases were completed there (38% on desktop). The 14-point gap signaled a structural problem in the mobile experience, not the product offer." },
@@ -1375,10 +1375,10 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "section-header", number: "04", title: "Results" },
         { type: "text", body: "Prototype tested on Maze — 12 participants, regular mobile e-commerce shoppers (iOS Safari 9 participants, Android Chrome 3)." },
         { type: "metrics", items: [
-          { value: "24% → 41%", label: "Checkout completion rate", color: "#16a34a" },
-          { value: "4:12 → 2:28", label: "Average checkout time", color: "#2563eb" },
-          { value: "−63%", label: "Card input errors", color: "#a259ff" },
-          { value: "1/12", label: "Navigation confusion (vs 7/12 before)", color: "#ea580c" },
+          { value: "24% → 41%", label: "Checkout completion rate", color: "#00E676" },
+          { value: "4:12 → 2:28", label: "Average checkout time", color: "#00E676" },
+          { value: "−63%", label: "Card input errors", color: "#00E676" },
+          { value: "1/12", label: "Navigation confusion (vs 7/12 before)", color: "#FF2A00" },
         ]},
         { type: "highlight", text: "\"I knew exactly where I was. Usually I re-open everything to check the summary.\" — P7, 29, test participant" },
         { type: "image", imageAlt: "Maze dashboard — completion rates and click heatmaps" },
@@ -1406,9 +1406,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype", deliverables: "Dashboard alertes · Vue dossier · Audit trail · 6 vues principales" },
       ],
       metrics: [
-        { value: "-62 %", label: "Temps traitement alerte", color: "#16a34a" },
-        { value: "100 %", label: "Alertes tracées auto", color: "#2563eb" },
-        { value: "ACPR", label: "Conformité archivage 5 ans", color: "#a259ff" },
+        { value: "-62 %", label: "Temps traitement alerte", color: "#00E676" },
+        { value: "100 %", label: "Alertes tracées auto", color: "#00E676" },
+        { value: "ACPR", label: "Conformité archivage 5 ans", color: "#00E676" },
       ],
       retro: "Le plus grand défi : designer pour des utilisateurs qui ne peuvent pas se permettre une erreur. Chaque état d'interface (alerte critique, dossier en attente, clôture confirmée) devait être sans ambiguïté. J'ai finalement ajouté un niveau de confirmation supplémentaire sur les clôtures définitives — testé et validé.",
       sections: [
@@ -1442,9 +1442,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype", deliverables: "Alert dashboard · Case view · Audit trail · 6 main views" },
       ],
       metrics: [
-        { value: "-62%", label: "Alert processing time", color: "#16a34a" },
-        { value: "100%", label: "Auto-traced alerts", color: "#2563eb" },
-        { value: "ACPR", label: "5-year archival compliance", color: "#a259ff" },
+        { value: "-62%", label: "Alert processing time", color: "#00E676" },
+        { value: "100%", label: "Auto-traced alerts", color: "#00E676" },
+        { value: "ACPR", label: "5-year archival compliance", color: "#00E676" },
       ],
       retro: "The biggest challenge: designing for users who cannot afford a mistake. Every interface state (critical alert, pending case, confirmed closure) had to be unambiguous. I ultimately added an extra confirmation step on final closures — tested and validated.",
       sections: [
@@ -1480,9 +1480,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "05", label: "Livraison", deliverables: "Dashboard, transactions, liens de paiement, rapports, marque blanche et conformité WCAG AA." },
       ],
       metrics: [
-        { value: "+33 pts", label: "SUS 51 → 84", color: "#16a34a" },
-        { value: "-XX %", label: "Tickets évitables", color: "#2563eb" },
-        { value: "6 mois", label: "Déployé en marque blanche", color: "#a259ff" },
+        { value: "+33 pts", label: "SUS 51 → 84", color: "#00E676" },
+        { value: "-XX %", label: "Tickets évitables", color: "#00E676" },
+        { value: "6 mois", label: "Déployé en marque blanche", color: "#00E676" },
       ],
       retro: "J'aurais embarqué des power users dès la phase de recherche, pas uniquement pour les tests. Les sessions finales ont révélé des raccourcis clavier attendus que je n'avais pas mappés. Un entretien amont aurait corrigé ça en vingt minutes.",
       sections: [
@@ -1516,9 +1516,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "05", label: "Delivery", deliverables: "Dashboard, transactions, payment links, reports, white label, and WCAG AA compliance." },
       ],
       metrics: [
-        { value: "+33 pts", label: "SUS 51 → 84", color: "#16a34a" },
-        { value: "-XX%", label: "Avoidable tickets", color: "#2563eb" },
-        { value: "6 months", label: "Deployed white label", color: "#a259ff" },
+        { value: "+33 pts", label: "SUS 51 → 84", color: "#00E676" },
+        { value: "-XX%", label: "Avoidable tickets", color: "#00E676" },
+        { value: "6 months", label: "Deployed white label", color: "#00E676" },
       ],
       retro: "I would have involved power users from the research phase, not only during testing. Final sessions revealed expected keyboard shortcuts I hadn't mapped. One upfront interview would have fixed that in twenty minutes.",
       sections: [
@@ -1553,9 +1553,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Affinage UI", deliverables: "Interface sombre, lisibilité du calendrier et cohérence typographique." },
       ],
       metrics: [
-        { value: "1 app", label: "Calendrier + discussion réunis", color: "#16a34a" },
-        { value: "Vibe Coding", label: "Développement IA-assisté", color: "#2563eb" },
-        { value: "Groupes", label: "Coordination simplifiée", color: "#a259ff" },
+        { value: "1 app", label: "Calendrier + discussion réunis", color: "#00E676" },
+        { value: "Vibe Coding", label: "Développement IA-assisté", color: "#00E676" },
+        { value: "Groupes", label: "Coordination simplifiée", color: "#00E676" },
       ],
       retro: "Vibe Coding change vraiment la façon de travailler sur un projet solo : les boucles d'itération sont beaucoup plus courtes, et on peut tester des idées d'interaction avant même d'avoir fini de les penser. Le vrai effort n'est pas technique — c'est de rester précis dans ce qu'on demande à l'IA pour ne pas dériver du problème initial.",
       sections: [
@@ -1584,9 +1584,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "UI polish", deliverables: "Dark interface, calendar readability and typographic consistency." },
       ],
       metrics: [
-        { value: "1 app", label: "Calendar + chat in one", color: "#16a34a" },
-        { value: "Vibe Coding", label: "AI-assisted development", color: "#2563eb" },
-        { value: "Groups", label: "Simplified coordination", color: "#a259ff" },
+        { value: "1 app", label: "Calendar + chat in one", color: "#00E676" },
+        { value: "Vibe Coding", label: "AI-assisted development", color: "#00E676" },
+        { value: "Groups", label: "Simplified coordination", color: "#00E676" },
       ],
       retro: "Vibe Coding genuinely changes how you work on a solo project: iteration loops are much shorter, and you can test interaction ideas before you've even finished thinking them through. The real effort isn't technical — it's staying precise in what you ask the AI, so you don't drift from the original problem.",
       sections: [
@@ -1618,9 +1618,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Suivi", deliverables: "Plan de remédiation priorisé · Accompagnement équipe dev · Re-audit partiel à 30 jours" },
       ],
       metrics: [
-        { value: "94/100", label: "Score RGAA 4.1 final", color: "#16a34a" },
-        { value: "127", label: "Critères testés", color: "#2563eb" },
-        { value: "WCAG AA", label: "Conformité niveau atteint", color: "#a259ff" },
+        { value: "94/100", label: "Score RGAA 4.1 final", color: "#00E676" },
+        { value: "127", label: "Critères testés", color: "#00E676" },
+        { value: "WCAG AA", label: "Conformité niveau atteint", color: "#00E676" },
       ],
       retro: "L'audit a révélé que 80 % des non-conformités venaient de 20 % des composants — les tableaux de données et les modales. Intervenir dès le design system aurait évité de remonter ces problèmes en production.",
       sections: [
@@ -1650,9 +1650,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Follow-up", deliverables: "Prioritized remediation plan · Dev team support · Partial re-audit at 30 days" },
       ],
       metrics: [
-        { value: "94/100", label: "Final RGAA 4.1 score", color: "#16a34a" },
-        { value: "127", label: "Criteria tested", color: "#2563eb" },
-        { value: "WCAG AA", label: "Compliance level achieved", color: "#a259ff" },
+        { value: "94/100", label: "Final RGAA 4.1 score", color: "#00E676" },
+        { value: "127", label: "Criteria tested", color: "#00E676" },
+        { value: "WCAG AA", label: "Compliance level achieved", color: "#00E676" },
       ],
       retro: "The audit revealed that 80% of non-conformities came from 20% of components — data tables and modals. Addressing them in the design system would have prevented these issues from reaching production.",
       sections: [
@@ -1683,9 +1683,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Livraison", deliverables: "Prototype final, handoff et documentation." },
       ],
       metrics: [
-        { value: "1 site", label: "→ 3 parcours distincts", color: "#16a34a" },
-        { value: "ENT + web", label: "Outils séparés et clairs", color: "#2563eb" },
-        { value: "Attractivité", label: "Design orienté recrutement élèves", color: "#a259ff" },
+        { value: "1 site", label: "→ 3 parcours distincts", color: "#00E676" },
+        { value: "ENT + web", label: "Outils séparés et clairs", color: "#00E676" },
+        { value: "Attractivité", label: "Design orienté recrutement élèves", color: "#00E676" },
       ],
       retro: "Le vrai défi n'était pas graphique — c'était l'architecture de l'information. Tant que l'arborescence mélangeait les publics, aucune amélioration visuelle n'aurait aidé. C'est en séparant d'abord les logiques d'usage qu'on a pu travailler sur un design qui parle vraiment à chaque visiteur.",
       sections: [
@@ -1714,9 +1714,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Delivery", deliverables: "Final prototype, handoff and documentation." },
       ],
       metrics: [
-        { value: "1 site", label: "→ 3 distinct flows", color: "#16a34a" },
-        { value: "ENT + web", label: "Tools cleanly separated", color: "#2563eb" },
-        { value: "Attractivité", label: "Design focused on enrollment", color: "#a259ff" },
+        { value: "1 site", label: "→ 3 distinct flows", color: "#00E676" },
+        { value: "ENT + web", label: "Tools cleanly separated", color: "#00E676" },
+        { value: "Attractivité", label: "Design focused on enrollment", color: "#00E676" },
       ],
       retro: "The real challenge wasn't visual — it was the information architecture. As long as the sitemap was mixing audiences, no visual improvement would have helped. By separating the use cases first, we could build a design that actually speaks to each type of visitor.",
       sections: [
@@ -1747,9 +1747,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Livraison", deliverables: "Prototype final, spécifications et handoff." },
       ],
       metrics: [
-        { value: "Clarté", label: "Offre lisible en quelques secondes", color: "#16a34a" },
-        { value: "Fluidité", label: "Tunnel d'achat simplifié", color: "#2563eb" },
-        { value: "Conversion", label: "Objectif central du redesign", color: "#a259ff" },
+        { value: "Clarté", label: "Offre lisible en quelques secondes", color: "#00E676" },
+        { value: "Fluidité", label: "Tunnel d'achat simplifié", color: "#00E676" },
+        { value: "Conversion", label: "Objectif central du redesign", color: "#00E676" },
       ],
       retro: "Sur un projet e-commerce, chaque décision de design se mesure à une question simple : est-ce que ça aide quelqu'un à acheter plus facilement ? Ce cadre aide à éviter les ornements inutiles et à rester concentré sur ce qui compte vraiment.",
       sections: [
@@ -1778,9 +1778,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Delivery", deliverables: "Final prototype, specifications and handoff." },
       ],
       metrics: [
-        { value: "Clarity", label: "Offer readable in seconds", color: "#16a34a" },
-        { value: "Smooth", label: "Simplified checkout flow", color: "#2563eb" },
-        { value: "Conversion", label: "Core redesign objective", color: "#a259ff" },
+        { value: "Clarity", label: "Offer readable in seconds", color: "#00E676" },
+        { value: "Smooth", label: "Simplified checkout flow", color: "#00E676" },
+        { value: "Conversion", label: "Core redesign objective", color: "#00E676" },
       ],
       retro: "On an e-commerce project, every design decision comes down to one question: does this help someone buy more easily? That frame keeps you away from unnecessary ornaments and focused on what actually matters.",
       sections: [
@@ -1812,9 +1812,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Documentation", deliverables: "Storybook · Guides d'usage · Changelog · Processus de contribution" },
       ],
       metrics: [
-        { value: "80+", label: "Composants Figma", color: "#16a34a" },
-        { value: "320", label: "Design tokens", color: "#2563eb" },
-        { value: "-75 %", label: "Temps d'onboarding designer", color: "#a259ff" },
+        { value: "80+", label: "Composants Figma", color: "#00E676" },
+        { value: "320", label: "Design tokens", color: "#00E676" },
+        { value: "-75 %", label: "Temps d'onboarding designer", color: "#00E676" },
       ],
       retro: "Le plus difficile n'était pas le build technique, mais faire adopter le système. J'ai créé un « Figma office hours » hebdomadaire pour répondre aux questions — ça a été le meilleur investissement du projet.",
       sections: [
@@ -1844,9 +1844,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Documentation", deliverables: "Storybook · Usage guides · Changelog · Contribution process" },
       ],
       metrics: [
-        { value: "80+", label: "Figma components", color: "#16a34a" },
-        { value: "320", label: "Design tokens", color: "#2563eb" },
-        { value: "-75%", label: "Designer onboarding time", color: "#a259ff" },
+        { value: "80+", label: "Figma components", color: "#00E676" },
+        { value: "320", label: "Design tokens", color: "#00E676" },
+        { value: "-75%", label: "Designer onboarding time", color: "#00E676" },
       ],
       retro: "The hardest part wasn't the technical build, but getting the system adopted. I created weekly 'Figma office hours' to answer questions — that was the best investment of the project.",
       sections: [
@@ -1878,9 +1878,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype & tests", deliverables: "Prototype Figma 48 écrans · Tests 8 patients · 3 itérations · Handoff dev" },
       ],
       metrics: [
-        { value: "4→1", label: "Apps remplacées", color: "#16a34a" },
-        { value: "92 %", label: "Taux complétion onboarding", color: "#2563eb" },
-        { value: "NPS 71", label: "Score satisfaction", color: "#a259ff" },
+        { value: "4→1", label: "Apps remplacées", color: "#00E676" },
+        { value: "92 %", label: "Taux complétion onboarding", color: "#00E676" },
+        { value: "NPS 71", label: "Score satisfaction", color: "#00E676" },
       ],
       retro: "La décision la plus difficile : limiter l'app aux patients chroniques uniquement pour le MVP, même si d'autres profils étaient intéressés. La spécialisation a rendu le produit 10× plus cohérent — et plus facile à tester.",
       sections: [
@@ -1910,9 +1910,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype & tests", deliverables: "48-screen Figma prototype · 8 patient tests · 3 iterations · Dev handoff" },
       ],
       metrics: [
-        { value: "4→1", label: "Apps replaced", color: "#16a34a" },
-        { value: "92%", label: "Onboarding completion rate", color: "#2563eb" },
-        { value: "NPS 71", label: "Satisfaction score", color: "#a259ff" },
+        { value: "4→1", label: "Apps replaced", color: "#00E676" },
+        { value: "92%", label: "Onboarding completion rate", color: "#00E676" },
+        { value: "NPS 71", label: "Satisfaction score", color: "#00E676" },
       ],
       retro: "The hardest decision: limiting the app to chronic patients only for the MVP, even though other profiles were interested. The specialization made the product 10× more coherent — and easier to test.",
       sections: [
@@ -1944,9 +1944,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype & tests", deliverables: "Prototype 42 écrans · Tests 6 managers · Itérations · Handoff développeurs" },
       ],
       metrics: [
-        { value: "-70 %", label: "Temps de planification", color: "#16a34a" },
-        { value: "0", label: "Conflit détecté trop tard", color: "#2563eb" },
-        { value: "15 min", label: "Onboarding complet", color: "#a259ff" },
+        { value: "-70 %", label: "Temps de planification", color: "#00E676" },
+        { value: "0", label: "Conflit détecté trop tard", color: "#00E676" },
+        { value: "15 min", label: "Onboarding complet", color: "#00E676" },
       ],
       retro: "Le tableau de planning dense était un défi d'information design : comment afficher 20 employés sur 7 jours avec toutes leurs contraintes sans surcharger ? La réponse : progressive disclosure — vue compacte par défaut, détail au survol.",
       sections: [
@@ -1976,9 +1976,9 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { id: "04", label: "Prototype & tests", deliverables: "42-screen prototype · 6 manager tests · Iterations · Developer handoff" },
       ],
       metrics: [
-        { value: "-70%", label: "Planning time", color: "#16a34a" },
-        { value: "0", label: "Late-detected conflict", color: "#2563eb" },
-        { value: "15 min", label: "Full onboarding", color: "#a259ff" },
+        { value: "-70%", label: "Planning time", color: "#00E676" },
+        { value: "0", label: "Late-detected conflict", color: "#00E676" },
+        { value: "15 min", label: "Full onboarding", color: "#00E676" },
       ],
       retro: "The dense scheduling table was an information design challenge: how to show 20 employees over 7 days with all their constraints without overloading? The answer: progressive disclosure — compact view by default, detail on hover.",
       sections: [
@@ -2061,13 +2061,13 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
         {tileType && (
           <span style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
             fontSize: 9, padding: "2px 7px", borderRadius: 100,
-            background: "#f1f2f5", color: "#5c5f66", letterSpacing: "0.02em" }}>
+            background: "#F5F7FA", color: "#5c5f66", letterSpacing: "0.02em" }}>
             {tileType}
           </span>
         )}
       </div>
       <p style={{ fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
-        fontSize: 20, color: "#0d0d0d", margin: "0 0 4px", letterSpacing: "-0.02em" }}>
+        fontSize: 20, color: "#1A1A1A", margin: "0 0 4px", letterSpacing: "-0.02em" }}>
         {tile.title}
       </p>
       <p style={{ fontFamily: "'Cabinet Grotesk',sans-serif",
@@ -2075,7 +2075,7 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
         {desc}
       </p>
       <span style={{ display: "inline-block", fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
-        fontSize: 12, padding: "5px 12px", borderRadius: 100, background: "#f5e642", color: "#0d0d0d" }}>
+        fontSize: 12, padding: "5px 12px", borderRadius: 100, background: "#f5e642", color: "#1A1A1A" }}>
         {tile.kind === "contact" ? t.hoverContact
           : tile.kind === "project" ? t.hoverProject
           : t.hoverMore}
@@ -2099,8 +2099,8 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
   const HEADER_H = 56;
   const W        = Math.min(window.innerWidth - 32, 1060);
   const HERO_H   = 220;
-  const FONT_SANS  = "'Cabinet Grotesk', 'Inter', sans-serif";
-  const FONT_TITLE = "'Clash Display', 'Cabinet Grotesk', sans-serif";
+  const FONT_SANS  = "var(--font-nova-title)";
+  const FONT_TITLE = "var(--font-nova-title)";
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -2109,7 +2109,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
   }, [onClose]);
 
   function renderBlock(block: ModalBlock, i: number) {
-    const serif = "'Instrument Serif', Georgia, serif";
+    const serif = "var(--font-nova-accent)";
     switch (block.type) {
 
       case "meta":
@@ -2124,7 +2124,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
             ] as { l: string; v: string }[]).map(({ l, v }) => (
               <div key={l} style={{ minWidth: 100 }}>
                 <div style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9ca3af", marginBottom: 2 }}>{l}</div>
-                <div style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#0d0d0d", lineHeight: 1.4 }}>{v}</div>
+                <div style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#1A1A1A", lineHeight: 1.4 }}>{v}</div>
               </div>
             ))}
           </div>
@@ -2146,8 +2146,8 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         return (
           <div key={i} style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "20px 0 28px" }}>
             {block.items.map((m, j) => (
-              <div key={j} style={{ flex: 1, minWidth: 110, background: "#f8f9fa", borderRadius: 8, padding: "13px 15px" }}>
-                <div style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 18, color: m.color ?? "#0d0d0d", lineHeight: 1.1, marginBottom: 4 }}>{m.value}</div>
+              <div key={j} style={{ flex: 1, minWidth: 110, background: "#F5F7FA", borderRadius: 8, padding: "13px 15px" }}>
+                <div style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 18, color: m.color ?? "#1A1A1A", lineHeight: 1.1, marginBottom: 4 }}>{m.value}</div>
                 <div style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#5c5f66", lineHeight: 1.4 }}>{m.label}</div>
               </div>
             ))}
@@ -2167,7 +2167,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
               ) : (
-                <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, color: "rgba(0,0,0,0.3)", padding: "0 20px", textAlign: "center" }}>{block.imageAlt}</span>
+                <span style={{ fontFamily: serif, fontSize: 18, color: "rgba(0,0,0,0.28)", padding: "0 20px", textAlign: "center" }}>{block.imageAlt}</span>
               )}
             </div>
             {block.caption && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "6px 0 0" }}>{block.caption}</p>}
@@ -2176,8 +2176,8 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
 
       case "highlight":
         return (
-          <div key={i} style={{ margin: "18px 0 22px", padding: "14px 18px", background: "#f8f9fa", borderLeft: "3px solid #0d0d0d", borderRadius: "0 6px 6px 0" }}>
-            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, lineHeight: 1.65, color: "#0d0d0d", margin: 0 }}>{block.text}</p>
+          <div key={i} style={{ margin: "18px 0 22px", padding: "14px 18px", background: "#F5F7FA", borderLeft: "3px solid #1A1A1A", borderRadius: "0 6px 6px 0" }}>
+            <p style={{ fontFamily: serif, fontSize: 20, lineHeight: 1.5, color: "#1A1A1A", margin: 0 }}>{block.text}</p>
           </div>
         );
 
@@ -2185,7 +2185,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         return (
           <div key={i} style={{ display: "flex", gap: 20, alignItems: "flex-start", margin: "20px 0 28px" }}>
             <div style={{ width: 118, flexShrink: 0 }}>
-              {block.leftText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 13, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{block.leftText}</p>}
+              {block.leftText && <p style={{ fontFamily: serif, fontSize: 18, lineHeight: 1.5, color: "#5c5f66", margin: 0 }}>{block.leftText}</p>}
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{
@@ -2198,12 +2198,12 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
                 ) : (
-                  <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, color: "rgba(0,0,0,0.3)", padding: "0 16px", textAlign: "center" }}>{block.imageAlt}</span>
+                  <span style={{ fontFamily: serif, fontSize: 18, color: "rgba(0,0,0,0.28)", padding: "0 16px", textAlign: "center" }}>{block.imageAlt}</span>
                 )}
               </div>
             </div>
             <div style={{ width: 118, flexShrink: 0 }}>
-              {block.rightText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 13, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{block.rightText}</p>}
+              {block.rightText && <p style={{ fontFamily: serif, fontSize: 18, lineHeight: 1.5, color: "#5c5f66", margin: 0 }}>{block.rightText}</p>}
             </div>
           </div>
         );
@@ -2212,7 +2212,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         return (
           <div key={i} style={{ margin: "14px 0 22px", background: "#fafafa", border: "1px solid #e8e9ed", borderRadius: 8, padding: "13px 16px" }}>
             <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9ca3af", margin: "0 0 6px" }}>{block.label}</p>
-            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 14, color: "#0d0d0d", lineHeight: 1.55, margin: 0 }}>« {block.text} »</p>
+            <p style={{ fontFamily: serif, fontSize: 20, color: "#1A1A1A", lineHeight: 1.5, margin: 0 }}>« {block.text} »</p>
             {block.note && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "7px 0 0", lineHeight: 1.4 }}>{block.note}</p>}
           </div>
         );
@@ -2257,7 +2257,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
           {/* Titre */}
           <h2 style={{
             fontFamily: FONT_TITLE, fontWeight: 700,
-            fontSize: "clamp(22px, 3vw, 32px)", color: "#0d0d0d",
+            fontSize: "clamp(22px, 3vw, 32px)", color: "#1A1A1A",
             letterSpacing: "-0.03em", margin: "0 0 24px", lineHeight: 1.1,
           }}>{tile.title}</h2>
 
@@ -2275,8 +2275,8 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
                   <div style={{ width: 118, flexShrink: 0 }}>
                     {section.leftText && (
                       <p style={{
-                        fontFamily: "'Instrument Serif', Georgia, serif",
-                        fontStyle: "italic", fontSize: 13, lineHeight: 1.65,
+                        fontFamily: "var(--font-nova-accent)",
+                        fontSize: 18, lineHeight: 1.5,
                         color: "#5c5f66", margin: 0,
                       }}>{section.leftText}</p>
                     )}
@@ -2292,15 +2292,15 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={section.imageSrc} alt={section.imageAlt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
                       ) : (
-                        <span style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: "italic", fontSize: 15, color: "rgba(0,0,0,0.3)" }}>Photo du projet</span>
+                        <span style={{ fontFamily: "var(--font-nova-accent)", fontSize: 18, color: "rgba(0,0,0,0.28)" }}>Photo du projet</span>
                       )}
                     </div>
                   </div>
                   <div style={{ width: 118, flexShrink: 0 }}>
                     {section.rightText && (
                       <p style={{
-                        fontFamily: "'Instrument Serif', Georgia, serif",
-                        fontStyle: "italic", fontSize: 13, lineHeight: 1.65,
+                        fontFamily: "var(--font-nova-accent)",
+                        fontSize: 18, lineHeight: 1.5,
                         color: "#5c5f66", margin: 0,
                       }}>{section.rightText}</p>
                     )}
@@ -2377,7 +2377,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
             style={{
               position: "absolute", top: 14, right: 14, zIndex: 10,
               width: 34, height: 34, borderRadius: "50%",
-              background: "#0d0d0d", color: "#fff",
+              background: "#1A1A1A", color: "#fff",
               border: "none", cursor: "pointer", fontSize: 12,
               display: "flex", alignItems: "center", justifyContent: "center",
               boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
@@ -2653,7 +2653,7 @@ export default function RibbonPage() {
     <div
       style={{
         position: "fixed", inset: 0, overflow: "hidden",
-        background: "radial-gradient(ellipse at 50% 46%,#fbfbfc 25%,#f1f2f5 65%,#e6e8ec 100%)",
+        background: "radial-gradient(ellipse at 50% 46%,#fbfbfc 25%,#F5F7FA 65%,#e6e8ec 100%)",
         userSelect: "none",
         touchAction: activeModal ? "auto" : "none",
         opacity: slideOut ? 0 : 1,
@@ -2712,7 +2712,7 @@ export default function RibbonPage() {
                   WebkitBackfaceVisibility: "visible" as React.CSSProperties["WebkitBackfaceVisibility"],
                   borderRadius: 6,
                   overflow: "hidden",
-                  outline: hoveredTile?.id === tile.id ? "3px solid #0d0d0d" : "none",
+                  outline: hoveredTile?.id === tile.id ? "3px solid #1A1A1A" : "none",
                   outlineOffset: 2,
                   willChange: "filter",
                 }}
@@ -2749,11 +2749,11 @@ export default function RibbonPage() {
           </div>
           <h1 style={{ fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif",
             fontWeight: 600, lineHeight: 0.98, letterSpacing: "-0.04em",
-            fontSize: "clamp(34px,3.5vw,58px)", color: "#0d0d0d", margin: "0 0 14px" }}>
+            fontSize: "clamp(34px,3.5vw,58px)", color: "#1A1A1A", margin: "0 0 14px" }}>
             {t.h1}<br />
             {t.h2}{" "}
-            <span style={{ fontFamily: "'Instrument Serif',serif", fontStyle: "italic",
-              color: "#ff3b1f", fontWeight: 400, fontSize: "0.95em" }}>
+            <span style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic",
+              color: "#FF2A00", fontWeight: 400, fontSize: "0.95em" }}>
               vibe coder
             </span>
             {" "}{t.h3}<br />
@@ -2783,7 +2783,7 @@ export default function RibbonPage() {
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "flex-end",
             gap: 2, marginBottom: 8 }}>
             <span style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-              fontSize: "clamp(64px,7vw,112px)", color: "#0d0d0d", lineHeight: 1,
+              fontSize: "clamp(64px,7vw,112px)", color: "#1A1A1A", lineHeight: 1,
               letterSpacing: "-0.06em" }}>
               {String(frontIdx + 1).padStart(2, "0")}
             </span>
@@ -2795,7 +2795,7 @@ export default function RibbonPage() {
             style={{ background: "none", border: "none", cursor: "pointer",
               textAlign: "right", padding: 0, display: "block", width: "100%" }}>
             <span style={{ fontFamily: "'Clash Display','Cabinet Grotesk',sans-serif", fontWeight: 700,
-              fontSize: 16, color: "#0d0d0d", letterSpacing: "-0.02em" }}>
+              fontSize: 16, color: "#1A1A1A", letterSpacing: "-0.02em" }}>
               {frontTile.title} ↗
             </span>
             <br />
@@ -2811,11 +2811,11 @@ export default function RibbonPage() {
         <div style={{ position: "absolute", top: 60, left: 20, right: 20, zIndex: 20 }}>
           <h1 style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 600,
             fontSize: "clamp(28px,8.4vw,36px)", letterSpacing: "-0.04em", lineHeight: 1,
-            color: "#0d0d0d", margin: "0 0 4px" }}>
+            color: "#1A1A1A", margin: "0 0 4px" }}>
             {t.mobileTitle}
           </h1>
-          <p style={{ fontFamily: "'Instrument Serif',serif", fontStyle: "italic",
-            fontSize: 15, color: "#ff3b1f", margin: 0 }}>vibe coder</p>
+          <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic",
+            fontSize: 15, color: "#FF2A00", margin: 0 }}>vibe coder</p>
         </div>
       )}
 
@@ -2825,14 +2825,14 @@ export default function RibbonPage() {
           textAlign: "center", zIndex: 20 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 2 }}>
             <span style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-              fontSize: 48, color: "#0d0d0d", letterSpacing: "-0.06em" }}>
+              fontSize: 48, color: "#1A1A1A", letterSpacing: "-0.06em" }}>
               {String(frontIdx + 1).padStart(2, "0")}
             </span>
             <span style={{ fontFamily: "'Cabinet Grotesk',sans-serif", fontWeight: 700,
               fontSize: 14, color: "#5c5f66" }}>/{N}</span>
           </div>
           <p style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-            fontSize: 14, color: "#0d0d0d", margin: "2px 0 0", letterSpacing: "-0.01em" }}>
+            fontSize: 14, color: "#1A1A1A", margin: "2px 0 0", letterSpacing: "-0.01em" }}>
             {frontTile.title}
           </p>
         </div>

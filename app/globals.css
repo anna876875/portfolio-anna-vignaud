@@ -1,5 +1,5 @@
 @import url("https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=cabinet-grotesk@400,500,700,900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700;800;900&family=Pinyon+Script&display=swap");
 @import "tailwindcss";
 
 @keyframes hoverCardIn {
@@ -178,6 +178,26 @@
   --color-danger:      var(--color-red);
   --color-info:        var(--color-teal);
 
+  /* ── NOVA — Direction Artistique ──
+     High-contrast, zéro bleu. Émeraude électrique comme accent primaire,
+     Vermillion comme accent secondaire. Geist pour les titres,
+     Pinyon Script pour les annotations manuscrites. */
+  --nova-emerald:    #00E676;
+  --nova-vermillion: #FF2A00;
+  --nova-charcoal:   #1A1A1A;
+  --nova-silver:     #F5F7FA;
+
+  --font-nova-title:  'Geist', 'Space Grotesk', system-ui, sans-serif;
+  --font-nova-accent: 'Pinyon Script', 'Dancing Script', cursive;
+
+  /* Remplacer le bleu système par l'émeraude dans toute l'UI */
+  --color-blue:        #00E676;
+  --color-indigo:      #1A1A1A;
+  --color-purple:      #1A1A1A;
+  --color-teal:        #00C853;
+  --color-cyan:        #00E676;
+  --color-accent:      #00E676;
+
   /* ── Tinted Button Backgrounds ──
      Pre-computed because color-mix in arbitrary Tailwind values is fragile. */
   --color-accent-tint-rest:  color-mix(in srgb, var(--color-accent) 12%, transparent);
@@ -350,17 +370,17 @@ body {
   overflow-x: hidden;
 }
 
-/* Apple-style focus ring — keyboard nav only, not on mouse click */
+/* Focus ring — NOVA émeraude */
 :focus-visible {
-  outline: 2px solid var(--color-blue);
+  outline: 2px solid var(--nova-emerald);
   outline-offset: 2px;
   border-radius: var(--r-sm);
 }
 
-/* Branded selection highlight */
+/* Selection highlight — NOVA émeraude */
 ::selection {
-  background-color: color-mix(in srgb, var(--color-blue) 25%, transparent);
-  color: var(--color-label);
+  background-color: color-mix(in srgb, var(--nova-emerald) 28%, transparent);
+  color: var(--nova-charcoal);
 }
 
 
