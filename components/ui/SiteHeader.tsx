@@ -12,7 +12,7 @@ const L = {
 
 function AccessibilityIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <circle cx="12" cy="3" r="2.5" />
       <path d="M15.5 7.5h-7a1 1 0 0 0 0 2H11v3.6l-2.76 4.83a1 1 0 1 0 1.74.99L12.5 15l2.52 3.92a1 1 0 1 0 1.74-.99L14 13.1V9.5h1.5a1 1 0 0 0 0-2z" />
     </svg>
@@ -38,40 +38,19 @@ export function SiteHeader() {
       inset: "0 0 auto 0",
       height: 56,
       zIndex: 4000,
-      display: "flex",
+      display: "grid",
+      gridTemplateColumns: "1fr auto 1fr",
       alignItems: "center",
-      justifyContent: "space-between",
-      padding: "0 28px",
+      padding: "0 24px",
       background: "rgba(251,251,252,0.88)",
       backdropFilter: "blur(18px) saturate(180%)",
       WebkitBackdropFilter: "blur(18px) saturate(180%)",
       borderBottom: "1px solid rgba(0,0,0,0.07)",
       boxSizing: "border-box",
     }}>
-      {/* Left : logo */}
-      <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-        <button
-          onClick={() => go("/", isHome ? "right" : "zoom-out")}
-          style={{
-            background: "none", border: "none", cursor: "pointer",
-            fontFamily: "'Clash Display', sans-serif", fontWeight: 700,
-            fontSize: 20, letterSpacing: "-0.04em", color: "#0d0d0d",
-            padding: 0, lineHeight: 1,
-          }}
-        >
-          A<span style={{ color: "#ff3b1f" }}>.</span>
-        </button>
-      </div>
 
-      {/* Right : nav + sélecteur langue + CTA */}
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        {/* Nav links desktop */}
-        <div style={{ display: "flex", gap: 24 }}>
-          <NavLink label={labels.home}  onClick={() => go("/", "zoom-out")} active={pathname === "/"} />
-          <NavLink label={labels.about} onClick={() => go("/about")}        active={pathname === "/about"} />
-        </div>
-
-        {/* CTA Accessibilité */}
+      {/* Zone gauche — CTA Accessibilité */}
+      <div style={{ display: "flex", alignItems: "center" }}>
         <button
           onClick={() => go("/accessibilite")}
           aria-label={labels.a11y}
@@ -80,7 +59,7 @@ export function SiteHeader() {
             display: "flex", alignItems: "center", gap: 6,
             fontFamily: "'Cabinet Grotesk', sans-serif", fontWeight: 700,
             fontSize: 11, letterSpacing: "0.04em", color: "#0d0d0d",
-            padding: "5px 11px 5px 9px",
+            padding: "5px 12px 5px 10px",
             background: "rgba(0,0,0,0.055)", borderRadius: 20,
             border: "none", cursor: "pointer",
             transition: "background 0.18s ease",
@@ -92,10 +71,35 @@ export function SiteHeader() {
           <AccessibilityIcon />
           {labels.a11y}
         </button>
+      </div>
+
+      {/* Zone centre — Logo */}
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <button
+          onClick={() => go("/", isHome ? "right" : "zoom-out")}
+          style={{
+            background: "none", border: "none", cursor: "pointer",
+            fontFamily: "'Clash Display', sans-serif", fontWeight: 700,
+            fontSize: 22, letterSpacing: "-0.04em", color: "#0d0d0d",
+            padding: 0, lineHeight: 1,
+          }}
+        >
+          A<span style={{ color: "#ff3b1f" }}>.</span>
+        </button>
+      </div>
+
+      {/* Zone droite — nav + langue + CTA */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 18 }}>
+
+        {/* Nav links */}
+        <div style={{ display: "flex", gap: 20 }}>
+          <NavLink label={labels.home}  onClick={() => go("/", "zoom-out")} active={pathname === "/"} />
+          <NavLink label={labels.about} onClick={() => go("/about")}        active={pathname === "/about"} />
+        </div>
 
         {/* Sélecteur FR | EN */}
         <div style={{
-          display: "flex", alignItems: "center", gap: 0,
+          display: "flex", alignItems: "center",
           background: "rgba(0,0,0,0.055)", borderRadius: 20,
           padding: "2px 3px",
         }}>
@@ -120,20 +124,21 @@ export function SiteHeader() {
           ))}
         </div>
 
-        {/* CTA email */}
+        {/* CTA Contactez-moi */}
         <a
           href={`mailto:${EMAIL}`}
           style={{
-            fontFamily: "'Cabinet Grotesk', sans-serif", fontWeight: 700,
-            fontSize: 12, letterSpacing: "0.04em", color: "#0d0d0d",
-            padding: "6px 14px",
-            background: "rgba(0,0,0,0.055)", borderRadius: 20,
+            fontFamily: "'Cabinet Grotesk', sans-serif", fontWeight: 800,
+            fontSize: 14, letterSpacing: "-0.01em", color: "#fff",
+            padding: "9px 20px",
+            background: "#0d0d0d", borderRadius: 100,
             textDecoration: "none",
-            transition: "background 0.18s ease",
+            transition: "opacity 0.18s ease, transform 0.18s ease",
             whiteSpace: "nowrap",
+            display: "inline-block",
           }}
-          onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,0,0,0.1)")}
-          onMouseLeave={e => (e.currentTarget.style.background = "rgba(0,0,0,0.055)")}
+          onMouseEnter={e => { e.currentTarget.style.opacity = "0.82"; e.currentTarget.style.transform = "scale(0.97)"; }}
+          onMouseLeave={e => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.transform = "scale(1)"; }}
         >
           {labels.cta}
         </a>
@@ -149,7 +154,7 @@ function NavLink({ label, onClick, active }: { label: string; onClick: () => voi
       style={{
         background: "none", border: "none", cursor: "pointer",
         fontFamily: "'Cabinet Grotesk', sans-serif", fontWeight: 700,
-        fontSize: 12, letterSpacing: "0.04em",
+        fontSize: 12, letterSpacing: "0.03em",
         color: active ? "#0d0d0d" : "#8a8d94",
         padding: "4px 0",
         textDecoration: active ? "underline" : "none",
