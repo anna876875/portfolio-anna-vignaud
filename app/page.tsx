@@ -2602,6 +2602,22 @@ export default function RibbonPage() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
+      {/* ── FROSTED GLASS OVAL — behind the wheel ── */}
+      <div style={{
+        position: "absolute",
+        left: "50%", top: mobile ? "53%" : "50%",
+        transform: "translate(-50%, -50%)",
+        width: TW + 32,
+        height: TH * 3.2,
+        borderRadius: "50%",
+        backdropFilter: "blur(36px) brightness(1.04) saturate(1.1)",
+        WebkitBackdropFilter: "blur(36px) brightness(1.04) saturate(1.1)",
+        background: "rgba(255,255,255,0.22)",
+        border: "1px solid rgba(255,255,255,0.55)",
+        pointerEvents: "none",
+        zIndex: 9,
+      }} />
+
       {/* ── 3D SCENE ── */}
       <div style={{
         position: "absolute",
