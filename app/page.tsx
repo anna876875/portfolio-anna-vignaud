@@ -1187,6 +1187,10 @@ type ProjectIssue = { tag: string; title: string; desc: string; accent?: boolean
 type ProjectPhase = { id: string; label: string; deliverables: string };
 type ProjectMetric = { value: string; label: string; color?: string };
 
+type GalleryItemImage  = { type: "image";  src?: string; alt?: string; width?: string; caption?: string };
+type GalleryItemPostit = { type: "postit"; text: string; bg?: string; textColor?: string; size?: "sm" | "md" | "lg"; arrow?: "none" | "right" | "left" | "down" | "up"; rotation?: number };
+type GalleryItem       = GalleryItemImage | GalleryItemPostit;
+
 interface ProjectContent {
   badge: string;
   contextTitle: string;
@@ -1195,6 +1199,7 @@ interface ProjectContent {
   phases: ProjectPhase[];
   metrics: ProjectMetric[];
   retro?: string;
+  gallery?: GalleryItem[];
 }
 
 const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> = {
@@ -1222,6 +1227,13 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "86/100", label: "Score SUS final", color: "#a259ff" },
       ],
       retro: "J'aurais instrumenté les micro-interactions dès la phase de prototype plutôt que d'attendre les tests finaux. Les animations de transition entre étapes du checkout ont eu un impact inattendu sur le taux d'abandon — à tester plus tôt.",
+      gallery: [
+        { type: "image",  src: "", alt: "Wireframes · Navigation & filtres produits", width: "55%" },
+        { type: "postit", text: "72 % d'abandon panier → objectif < 40 %", bg: "#fef9c3", size: "md", arrow: "left", rotation: -2 },
+        { type: "image",  src: "", alt: "Checkout mobile · 3 étapes optimisées", width: "100%" },
+        { type: "postit", text: "Test A/B · 5 sessions utilisateurs · 3 itérations", bg: "#dbeafe", size: "sm", rotation: 1 },
+        { type: "postit", text: "SUS 61 → 86 ✓", bg: "#dcfce7", size: "sm", rotation: -1 },
+      ],
     },
     en: {
       badge: "UX/UI Designer · 4 months",
@@ -1246,6 +1258,13 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "86/100", label: "Final SUS score", color: "#a259ff" },
       ],
       retro: "I would have instrumented micro-interactions during the prototype phase rather than waiting for final tests. Transition animations between checkout steps had an unexpected impact on abandonment — worth testing earlier.",
+      gallery: [
+        { type: "image",  src: "", alt: "Wireframes · Navigation & product filters", width: "55%" },
+        { type: "postit", text: "72% cart abandonment → goal: drop below 40%", bg: "#fef9c3", size: "md", arrow: "left", rotation: -2 },
+        { type: "image",  src: "", alt: "Mobile checkout · 3 optimized steps", width: "100%" },
+        { type: "postit", text: "A/B test · 5 user sessions · 3 iterations", bg: "#dbeafe", size: "sm", rotation: 1 },
+        { type: "postit", text: "SUS 61 → 86 ✓", bg: "#dcfce7", size: "sm", rotation: -1 },
+      ],
     },
   },
   2: {
@@ -1852,6 +1871,77 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
             lineHeight: 1.7, margin: "0 0 32px",
           }}>{content.contextBody}</p>
 
+          {/* Galerie — captures d'écran + post-its */}
+          {content.gallery && content.gallery.length > 0 && (
+            <div style={{ marginBottom: 32, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "flex-start" }}>
+              {content.gallery.map((item, i) => {
+                if (item.type === "image") {
+                  return (
+                    <div key={i} style={{ width: item.width ?? "100%", flexShrink: 0 }}>
+                      <div style={{
+                        width: "100%", minHeight: 180,
+                        background: item.src ? "transparent" : "#f4f5f7",
+                        borderRadius: 8,
+                        border: item.src ? "none" : "2px dashed #d1d5db",
+                        overflow: "hidden",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                      }}>
+                        {item.src ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={item.src} alt={item.alt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
+                        ) : (
+                          <div style={{ textAlign: "center", padding: "28px 16px" }}>
+                            <div style={{ fontSize: 22, marginBottom: 6, opacity: 0.2 }}>⬜</div>
+                            <span style={{ fontFamily: FONT_SANS, fontSize: 10, color: "#9ca3af", letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                              {item.alt ?? "Capture d'écran"}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      {item.caption && (
+                        <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "5px 0 0", letterSpacing: "0.02em" }}>
+                          {item.caption}
+                        </p>
+                      )}
+                    </div>
+                  );
+                }
+                if (item.type === "postit") {
+                  const sizeMap: Record<string, number> = { sm: 148, md: 186, lg: 226 };
+                  const sz = sizeMap[item.size ?? "md"];
+                  const arrowChar: Record<string, string> = { right: "→", left: "←", down: "↓", up: "↑" };
+                  return (
+                    <div key={i} style={{
+                      width: sz, minHeight: sz,
+                      background: item.bg ?? "#fef9c3",
+                      borderRadius: 2,
+                      padding: "14px 14px 10px",
+                      boxShadow: "2px 3px 10px rgba(0,0,0,0.11), inset 0 1px 0 rgba(255,255,255,0.55)",
+                      transform: `rotate(${item.rotation ?? 0}deg)`,
+                      flexShrink: 0,
+                      display: "flex", flexDirection: "column", justifyContent: "space-between",
+                    }}>
+                      <p style={{
+                        fontFamily: "'Instrument Serif', Georgia, serif",
+                        fontStyle: "italic",
+                        fontSize: 13.5, lineHeight: 1.5,
+                        color: item.textColor ?? "#1a1a1a",
+                        margin: 0, flex: 1,
+                      }}>{item.text}</p>
+                      {item.arrow && item.arrow !== "none" && (
+                        <div style={{ marginTop: 8, opacity: 0.45, fontSize: 20, lineHeight: 1,
+                          textAlign: item.arrow === "right" ? "right" : "left" }}>
+                          {arrowChar[item.arrow] ?? "→"}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+                return null;
+              })}
+            </div>
+          )}
+
           {/* Problèmes — texte brut, pas de cartes */}
           {content.issues.map((issue, i) => (
             <div key={i} style={{ marginBottom: 24 }}>
@@ -1961,8 +2051,9 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
           exit={{ opacity: 0, y: 24, transition: { duration: 0.22, ease: "easeIn" } }}
           transition={{ type: "spring", stiffness: 340, damping: 30, mass: 0.9 }}
           style={{
+            position: "relative",
             background: "#fff",
-            borderRadius: 24,
+            borderRadius: 14,
             maxWidth: W,
             width: "100%",
             maxHeight: "calc(100vh - 80px)",
@@ -1974,11 +2065,23 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
           }}
           onClick={e => e.stopPropagation()}
         >
-          {/* En-tête fixe : titre + fermer */}
+          {/* Bouton fermer — cercle collé au coin supérieur droit */}
+          <button
+            onClick={onClose}
+            style={{
+              position: "absolute", top: 14, right: 14, zIndex: 10,
+              width: 34, height: 34, borderRadius: "50%",
+              background: "#0d0d0d", color: "#fff",
+              border: "none", cursor: "pointer", fontSize: 12,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+            }}
+          >✕</button>
+
+          {/* En-tête fixe : titre */}
           <div style={{
             flexShrink: 0,
-            display: "flex", alignItems: "center", justifyContent: "space-between",
-            padding: "20px 20px 16px 28px",
+            padding: "22px 62px 16px 28px",
             borderBottom: "1px solid #e8e9ed",
           }}>
             <h2 style={{
@@ -1986,15 +2089,6 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
               fontSize: "clamp(20px,3vw,28px)", color: "#0d0d0d",
               letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1,
             }}>{tile.title}</h2>
-            <button
-              onClick={onClose}
-              style={{
-                width: 32, height: 32, borderRadius: "50%", border: "none", cursor: "pointer",
-                background: "rgba(0,0,0,0.055)", flexShrink: 0,
-                color: "#0d0d0d", fontSize: 13,
-                display: "flex", alignItems: "center", justifyContent: "center",
-              }}
-            >✕</button>
           </div>
 
           {/* Zone scrollable — flex:1 + min-height:0 = la clé du scroll */}
