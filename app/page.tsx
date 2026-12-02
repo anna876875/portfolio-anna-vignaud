@@ -1995,93 +1995,97 @@ function ProjectModal({ tile, fromRect, onClose }: {
         style={{
           position: "fixed",
           background: "#fff",
-          overflow: "hidden auto",
-          display: "flex", flexDirection: "column",
+          overflow: "hidden",
           boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
           border: "1px solid rgba(0,0,0,0.07)",
           willChange: "transform, top, left, width, height",
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Hero — SVG : ratio exact 380/148, contain sans rognage
-                   Poster : hauteur fixe 220px                       */}
-        <div style={{
-          background: tile.coverBg ?? "#f1f2f5",
-          flexShrink: 0, overflow: "hidden", position: "relative",
-          ...(tile.coverImage ? {} : { height: HERO_H }),
-        }}>
-          {tile.coverImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={tile.coverImage} alt={tile.title}
-              style={{ width: "100%", height: "auto", display: "block" }} />
-          ) : (
-            <div style={{
-              position: "absolute", top: "50%", left: "50%",
-              transform: "translate(-50%, -50%) scale(1.35)",
-              transformOrigin: "center center",
-              width: TW, height: TH, flexShrink: 0,
-            }}>
-              <TilePoster tile={tile} />
-            </div>
-          )}
-          <button
-            onClick={onClose}
-            style={{
-              position: "absolute", top: 12, right: 12, zIndex: 1,
-              width: 32, height: 32, borderRadius: "50%", border: "none", cursor: "pointer",
-              background: "rgba(255,255,255,0.88)",
-              backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
-              color: "#0d0d0d", fontSize: 13,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
-            }}
-          >✕</button>
-        </div>
+        {/* Bouton fermer — toujours visible, flottant au-dessus du scroll */}
+        <button
+          onClick={onClose}
+          style={{
+            position: "absolute", top: 12, right: 12, zIndex: 30,
+            width: 32, height: 32, borderRadius: "50%", border: "none", cursor: "pointer",
+            background: "rgba(255,255,255,0.88)",
+            backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+            color: "#0d0d0d", fontSize: 13,
+            display: "flex", alignItems: "center", justifyContent: "center",
+            boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
+          }}
+        >✕</button>
 
-        {/* Title row */}
-        <div style={{ padding: "20px 28px 0", flexShrink: 0 }}>
-          <h2 style={{
-            fontFamily: FONT_TITLE, fontWeight: 700,
-            fontSize: "clamp(20px,3vw,28px)", color: "#0d0d0d",
-            letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1,
-          }}>{tile.title}</h2>
-        </div>
+        {/* Scroll container — remplit tout le panneau */}
+        <div style={{ position: "absolute", inset: 0, overflowY: "auto", overflowX: "hidden" }}>
 
-        {/* Tab bar */}
-        <div style={{
-          display: "flex", padding: "12px 28px 0",
-          borderBottom: "1px solid #e8e9ed", flexShrink: 0,
-          position: "sticky", top: 0, zIndex: 10, background: "#fff",
-        }}>
-          {(["apercu", "processus", "resultats"] as TabId[]).map(t => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              style={{
-                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12,
-                letterSpacing: "0.04em", textTransform: "uppercase",
-                background: "none", border: "none", cursor: "pointer",
-                padding: "0 0 10px", marginRight: 24,
-                color: tab === t ? "#0d0d0d" : "#a0a3ab",
-                borderBottom: tab === t ? "2px solid #0d0d0d" : "2px solid transparent",
-                transition: "color 0.15s, border-color 0.15s",
-              }}
-            >{TAB_LABELS[t]}</button>
-          ))}
-        </div>
+          {/* Hero */}
+          <div style={{
+            background: tile.coverBg ?? "#f1f2f5",
+            overflow: "hidden", position: "relative",
+            ...(tile.coverImage ? {} : { height: HERO_H }),
+          }}>
+            {tile.coverImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={tile.coverImage} alt={tile.title}
+                style={{ width: "100%", height: "auto", display: "block" }} />
+            ) : (
+              <div style={{
+                position: "absolute", top: "50%", left: "50%",
+                transform: "translate(-50%, -50%) scale(1.35)",
+                transformOrigin: "center center",
+                width: TW, height: TH,
+              }}>
+                <TilePoster tile={tile} />
+              </div>
+            )}
+          </div>
 
-        {/* Tab content */}
-        <motion.div
-          key={tab}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          style={{ overflowY: "visible" }}
-        >
-          {tab === "apercu"    && renderApercu()}
-          {tab === "processus" && renderProcessus()}
-          {tab === "resultats" && renderResultats()}
-        </motion.div>
+          {/* Title row */}
+          <div style={{ padding: "20px 28px 0" }}>
+            <h2 style={{
+              fontFamily: FONT_TITLE, fontWeight: 700,
+              fontSize: "clamp(20px,3vw,28px)", color: "#0d0d0d",
+              letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1,
+            }}>{tile.title}</h2>
+          </div>
+
+          {/* Tab bar — sticky dans le scroll container */}
+          <div style={{
+            display: "flex", padding: "12px 28px 0",
+            borderBottom: "1px solid #e8e9ed",
+            position: "sticky", top: 0, zIndex: 10, background: "#fff",
+          }}>
+            {(["apercu", "processus", "resultats"] as TabId[]).map(t => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                style={{
+                  fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12,
+                  letterSpacing: "0.04em", textTransform: "uppercase",
+                  background: "none", border: "none", cursor: "pointer",
+                  padding: "0 0 10px", marginRight: 24,
+                  color: tab === t ? "#0d0d0d" : "#a0a3ab",
+                  borderBottom: tab === t ? "2px solid #0d0d0d" : "2px solid transparent",
+                  transition: "color 0.15s, border-color 0.15s",
+                }}
+              >{TAB_LABELS[t]}</button>
+            ))}
+          </div>
+
+          {/* Tab content */}
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+          >
+            {tab === "apercu"    && renderApercu()}
+            {tab === "processus" && renderProcessus()}
+            {tab === "resultats" && renderResultats()}
+          </motion.div>
+
+        </div>
       </motion.div>
     </div>
   );
