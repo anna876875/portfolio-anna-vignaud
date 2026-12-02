@@ -1769,7 +1769,7 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
 /* ──────────────────────────────────────────────
    PROJECT MODAL  —  tile → modal shared-element
 ────────────────────────────────────────────── */
-function ProjectModal({ tile, fromRect, onClose }: {
+function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
   tile: Tile;
   fromRect: DOMRect;
   onClose: () => void;
@@ -1785,144 +1785,140 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const FONT_SANS  = "'Cabinet Grotesk', 'Inter', sans-serif";
   const FONT_TITLE = "'Clash Display', 'Cabinet Grotesk', sans-serif";
 
-  type TabId = "apercu" | "processus" | "resultats";
-  const [tab, setTab] = useState<TabId>("apercu");
-
-  const TAB_LABELS: Record<TabId, string> = lang === "en"
-    ? { apercu: "Overview", processus: "Process", resultats: "Results" }
-    : { apercu: "Aperçu",   processus: "Processus", resultats: "Résultats" };
-
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [onClose]);
 
-  function renderApercu() {
-    if (!content) return null;
+  function renderContent() {
+    if (!content) {
+      return (
+        <div style={{ padding: "32px 28px 48px" }}>
+          <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66", margin: 0 }}>
+            {lang === "en" ? "Case study coming soon." : "Case study à venir."}
+          </p>
+        </div>
+      );
+    }
     return (
-      <div style={{ padding: "24px 28px 32px" }}>
-        <span style={{
-          display: "inline-block", fontFamily: FONT_SANS, fontWeight: 700,
-          fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase",
-          padding: "4px 12px", borderRadius: 100,
-          background: "#0d0d0d", color: "#fff", marginBottom: 20,
-        }}>{content.badge}</span>
-
-        <h3 style={{
-          fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#0d0d0d",
-          letterSpacing: "-0.02em", margin: "0 0 10px",
-        }}>{content.contextTitle}</h3>
-        <p style={{
-          fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66",
-          lineHeight: 1.65, margin: "0 0 24px",
-        }}>{content.contextBody}</p>
-
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 24 }}>
-          {content.issues.map((issue, i) => (
-            <div key={i} style={{
-              padding: "14px 16px", borderRadius: 12,
-              background: issue.accent ? "#0d0d0d" : "#f7f7f8",
-              border: issue.accent ? "none" : "1px solid #e8e9ed",
+      <div>
+        {/* Hero */}
+        <div style={{ background: tile.coverBg ?? "#f1f2f5", overflow: "hidden" }}>
+          {tile.coverImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={tile.coverImage}
+              alt={tile.title}
+              style={{ display: "block", width: "100%", height: "auto" }}
+            />
+          ) : (
+            <div style={{
+              height: HERO_H,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              overflow: "hidden",
             }}>
+              <div style={{
+                transform: "scale(1.2)", transformOrigin: "center",
+                width: TW, height: TH, flexShrink: 0,
+              }}>
+                <TilePoster tile={tile} />
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Corps du case study — flux vertical continu */}
+        <div style={{ padding: "28px 28px 48px" }}>
+
+          {/* Badge rôle */}
+          <span style={{
+            display: "inline-block", fontFamily: FONT_SANS, fontWeight: 700,
+            fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase",
+            padding: "4px 12px", borderRadius: 100,
+            background: "#0d0d0d", color: "#fff", marginBottom: 20,
+          }}>{content.badge}</span>
+
+          {/* Titre du cas */}
+          <h3 style={{
+            fontFamily: FONT_TITLE, fontWeight: 700,
+            fontSize: "clamp(18px,2.6vw,24px)", color: "#0d0d0d",
+            letterSpacing: "-0.02em", margin: "0 0 14px", lineHeight: 1.2,
+          }}>{content.contextTitle}</h3>
+
+          {/* Contexte */}
+          <p style={{
+            fontFamily: FONT_SANS, fontSize: 15, color: "#3c3f46",
+            lineHeight: 1.7, margin: "0 0 32px",
+          }}>{content.contextBody}</p>
+
+          {/* Problèmes — texte brut, pas de cartes */}
+          {content.issues.map((issue, i) => (
+            <div key={i} style={{ marginBottom: 24 }}>
               <p style={{
-                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13,
-                color: issue.accent ? "#fff" : "#0d0d0d",
-                margin: "0 0 4px", lineHeight: 1.3,
+                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 15,
+                color: "#0d0d0d", margin: "0 0 5px", lineHeight: 1.3,
               }}>{issue.title}</p>
               <p style={{
-                fontFamily: FONT_SANS, fontSize: 12,
-                color: issue.accent ? "rgba(255,255,255,0.65)" : "#6b6f78",
-                margin: 0, lineHeight: 1.5,
+                fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66",
+                margin: 0, lineHeight: 1.65,
               }}>{issue.desc}</p>
             </div>
           ))}
-        </div>
 
-        {tags.length > 0 && (
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {tags.map(tag => (
-              <span key={tag} style={{
-                fontFamily: FONT_SANS, fontWeight: 700,
-                fontSize: 11, padding: "4px 10px", borderRadius: 100,
-                background: "#f1f2f5", color: "#0d0d0d",
-              }}>{tag}</span>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
+          <div style={{ height: 1, background: "#e8e9ed", margin: "28px 0" }} />
 
-  function renderProcessus() {
-    if (!content) return null;
-    return (
-      <div style={{ padding: "24px 28px 32px" }}>
-        {content.phases.map((phase, i) => (
-          <div key={phase.id} style={{ display: "flex", gap: 16 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 32, flexShrink: 0 }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: "50%",
-                background: "#0d0d0d", color: "#fff",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10,
-                letterSpacing: "0.06em", flexShrink: 0,
-              }}>{phase.id}</div>
-              {i < content.phases.length - 1 && (
-                <div style={{ width: 1, flex: 1, minHeight: 20, background: "#e8e9ed", margin: "4px 0" }} />
-              )}
-            </div>
-            <div style={{ paddingBottom: i < content.phases.length - 1 ? 20 : 0 }}>
+          {/* Phases — numérotées, texte brut */}
+          {content.phases.map((phase, i) => (
+            <div key={phase.id} style={{ marginBottom: i < content.phases.length - 1 ? 22 : 0 }}>
               <p style={{
-                fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15,
-                color: "#0d0d0d", margin: "4px 0 4px", lineHeight: 1.2,
-              }}>{phase.label}</p>
+                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 15,
+                color: "#0d0d0d", margin: "0 0 5px",
+              }}>{phase.id}. {phase.label}</p>
               <p style={{
-                fontFamily: FONT_SANS, fontSize: 13, color: "#5c5f66",
-                margin: 0, lineHeight: 1.55,
+                fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66",
+                margin: 0, lineHeight: 1.65,
               }}>{phase.deliverables}</p>
             </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  function renderResultats() {
-    if (!content) return null;
-    return (
-      <div style={{ padding: "24px 28px 32px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 20 }}>
-          {content.metrics.map((m, i) => (
-            <div key={i} style={{
-              padding: "18px 16px", borderRadius: 12,
-              background: "#f7f7f8", border: "1px solid #e8e9ed", textAlign: "center",
-            }}>
-              <p style={{
-                fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 28,
-                color: m.color ?? "#0d0d0d", margin: "0 0 4px", letterSpacing: "-0.03em",
-              }}>{m.value}</p>
-              <p style={{
-                fontFamily: FONT_SANS, fontSize: 11, color: "#6b6f78",
-                margin: 0, lineHeight: 1.4,
-              }}>{m.label}</p>
-            </div>
           ))}
-        </div>
 
-        {content.retro && (
-          <div style={{ padding: "16px 20px", borderRadius: 12, background: "#f5e642" }}>
-            <p style={{
-              fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10,
-              letterSpacing: "0.12em", textTransform: "uppercase",
-              color: "#0d0d0d", margin: "0 0 6px",
-            }}>{lang === "en" ? "Retrospective" : "Rétrospective"}</p>
-            <p style={{
-              fontFamily: FONT_SANS, fontSize: 13, color: "#0d0d0d",
-              margin: 0, lineHeight: 1.6,
-            }}>{content.retro}</p>
-          </div>
-        )}
+          <div style={{ height: 1, background: "#e8e9ed", margin: "28px 0" }} />
+
+          {/* Métriques — inline, pas de grille */}
+          {content.metrics.map((m, i) => (
+            <p key={i} style={{
+              fontFamily: FONT_SANS, fontSize: 15, color: "#0d0d0d",
+              margin: "0 0 10px", lineHeight: 1.5,
+            }}>
+              <span style={{ fontWeight: 700, color: m.color ?? "#0d0d0d" }}>{m.value}</span>
+              <span style={{ color: "#5c5f66" }}>{" — "}{m.label}</span>
+            </p>
+          ))}
+
+          {/* Rétrospective — paragraphe, pas de carte jaune */}
+          {content.retro && (
+            <>
+              <div style={{ height: 1, background: "#e8e9ed", margin: "28px 0" }} />
+              <p style={{
+                fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66",
+                margin: 0, lineHeight: 1.7, fontStyle: "italic",
+              }}>{content.retro}</p>
+            </>
+          )}
+
+          {/* Tags */}
+          {tags.length > 0 && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 32 }}>
+              {tags.map(tag => (
+                <span key={tag} style={{
+                  fontFamily: FONT_SANS, fontWeight: 700,
+                  fontSize: 11, padding: "4px 10px", borderRadius: 100,
+                  background: "#f1f2f5", color: "#0d0d0d",
+                }}>{tag}</span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -1944,20 +1940,21 @@ function ProjectModal({ tile, fromRect, onClose }: {
         onClick={onClose}
       />
 
-      {/* Couche de scroll — position fixed, commence sous le header */}
+      {/* Couche de centrage — position fixed sous le header */}
       <div
         style={{
           position: "fixed",
           top: HEADER_H,
           left: 0, right: 0, bottom: 0,
-          overflowY: "auto",
-          overflowX: "hidden",
-          padding: "12px 16px 32px",
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "center",
+          padding: "12px 16px",
           boxSizing: "border-box",
         }}
         onClick={onClose}
       >
-        {/* Carte modale — hauteur auto, centrée */}
+        {/* Carte modale : flex column + max-height statique → le scroll interne fonctionne */}
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
@@ -1966,101 +1963,44 @@ function ProjectModal({ tile, fromRect, onClose }: {
           style={{
             background: "#fff",
             borderRadius: 24,
-            overflow: "hidden",
             maxWidth: W,
-            margin: "0 auto",
-            position: "relative",
+            width: "100%",
+            maxHeight: "calc(100vh - 80px)",
+            display: "flex",
+            flexDirection: "column",
+            overflow: "hidden",
             boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
             border: "1px solid rgba(0,0,0,0.07)",
           }}
           onClick={e => e.stopPropagation()}
         >
-          {/* Bouton fermer */}
-          <button
-            onClick={onClose}
-            style={{
-              position: "absolute", top: 12, right: 12, zIndex: 30,
-              width: 32, height: 32, borderRadius: "50%", border: "none", cursor: "pointer",
-              background: "rgba(255,255,255,0.88)",
-              backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
-              color: "#0d0d0d", fontSize: 13,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              boxShadow: "0 1px 4px rgba(0,0,0,0.12)",
-            }}
-          >✕</button>
-
-          {/* Hero */}
+          {/* En-tête fixe : titre + fermer */}
           <div style={{
-            background: tile.coverBg ?? "#f1f2f5",
-            overflow: "hidden",
-            ...(tile.coverImage ? {} : { height: HERO_H }),
+            flexShrink: 0,
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+            padding: "20px 20px 16px 28px",
+            borderBottom: "1px solid #e8e9ed",
           }}>
-            {tile.coverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={tile.coverImage}
-                alt={tile.title}
-                style={{ display: "block", maxWidth: "100%", width: "auto", height: "auto", margin: "0 auto" }}
-              />
-            ) : (
-              <div style={{
-                height: HERO_H,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                overflow: "hidden",
-              }}>
-                <div style={{
-                  transform: "scale(1.2)", transformOrigin: "center",
-                  width: TW, height: TH, flexShrink: 0,
-                }}>
-                  <TilePoster tile={tile} />
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Title row */}
-          <div style={{ padding: "20px 28px 0" }}>
             <h2 style={{
               fontFamily: FONT_TITLE, fontWeight: 700,
               fontSize: "clamp(20px,3vw,28px)", color: "#0d0d0d",
               letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1,
             }}>{tile.title}</h2>
+            <button
+              onClick={onClose}
+              style={{
+                width: 32, height: 32, borderRadius: "50%", border: "none", cursor: "pointer",
+                background: "rgba(0,0,0,0.055)", flexShrink: 0,
+                color: "#0d0d0d", fontSize: 13,
+                display: "flex", alignItems: "center", justifyContent: "center",
+              }}
+            >✕</button>
           </div>
 
-          {/* Tab bar */}
-          <div style={{
-            display: "flex", padding: "12px 28px 0",
-            borderBottom: "1px solid #e8e9ed",
-          }}>
-            {(["apercu", "processus", "resultats"] as TabId[]).map(t => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                style={{
-                  fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12,
-                  letterSpacing: "0.04em", textTransform: "uppercase",
-                  background: "none", border: "none", cursor: "pointer",
-                  padding: "0 0 10px", marginRight: 24,
-                  color: tab === t ? "#0d0d0d" : "#a0a3ab",
-                  borderBottom: tab === t ? "2px solid #0d0d0d" : "2px solid transparent",
-                  transition: "color 0.15s, border-color 0.15s",
-                }}
-              >{TAB_LABELS[t]}</button>
-            ))}
+          {/* Zone scrollable — flex:1 + min-height:0 = la clé du scroll */}
+          <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden" }}>
+            {renderContent()}
           </div>
-
-          {/* Tab content */}
-          <motion.div
-            key={tab}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-          >
-            {tab === "apercu"    && renderApercu()}
-            {tab === "processus" && renderProcessus()}
-            {tab === "resultats" && renderResultats()}
-          </motion.div>
-
         </motion.div>
       </div>
     </div>
