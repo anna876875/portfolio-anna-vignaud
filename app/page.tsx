@@ -1511,9 +1511,13 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const tt     = (window.innerHeight - H) / 2;
   const HERO_H = 200;
 
-  /* Spring physics — open feels like floating, exit snaps back */
-  const SPRING      = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
-  const SPRING_EXIT = { type: "spring" as const, stiffness: 320, damping: 32, mass: 0.9 };
+  /* Displacement from modal center → tile center (used in exit keyframes) */
+  const tileOffX  = (fromRect.left + fromRect.width  / 2) - (tl + W / 2);
+  const tileOffY  = (fromRect.top  + fromRect.height / 2) - (tt + H / 2);
+  const tileScale = fromRect.width / W;
+
+  /* Spring for opening only */
+  const SPRING = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -1536,12 +1540,12 @@ function ProjectModal({ tile, fromRect, onClose }: {
 
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto", perspective: "1800px", perspectiveOrigin: "50% 50%" }}>
-      {/* ── Backdrop ── */}
+      {/* ── Backdrop — stays visible through full exit so ribbon reveals gradually ── */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.28, ease: "easeOut" }}
+        exit={{ opacity: 0, transition: { duration: 0.78, ease: "easeIn" } }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
         style={{
           position: "fixed", inset: 0,
           background: "rgba(0,0,0,0.58)",
@@ -1551,7 +1555,10 @@ function ProjectModal({ tile, fromRect, onClose }: {
         onClick={onClose}
       />
 
-      {/* ── Card — spring from tile rect, pivots into 3D on close ── */}
+      {/* ── Card
+           Opening  : spring from tile (tilted) → modal flat
+           Closing  : phase 1 — pivot to ribbon angle (stay centered)
+                      phase 2 — fly tilted back to tile, fade out      ── */}
       <motion.div
         initial={{
           top:          fromRect.top,
@@ -1560,8 +1567,8 @@ function ProjectModal({ tile, fromRect, onClose }: {
           height:       fromRect.height,
           borderRadius: 14,
           opacity:      0.95,
-          rotateY:      26,
-          rotateZ:      -9,
+          rotateY:      32,
+          rotateZ:      -10,
         }}
         animate={{
           top:          tt,
@@ -1574,18 +1581,17 @@ function ProjectModal({ tile, fromRect, onClose }: {
           rotateZ:      0,
         }}
         exit={{
-          top:          fromRect.top,
-          left:         fromRect.left,
-          width:        fromRect.width,
-          height:       fromRect.height,
-          borderRadius: 14,
-          opacity:      0,
-          rotateY:      26,
-          rotateZ:      -9,
+          /* phase 1 → pivot (card stays centered), phase 2 → fly to tile */
+          rotateY: [0, 32, 32],
+          rotateZ: [0, -10, -10],
+          x:       [0, 0, tileOffX],
+          y:       [0, 0, tileOffY],
+          scale:   [1, 1, tileScale],
+          opacity: [1, 1, 0],
           transition: {
-            ...SPRING_EXIT,
-            /* opacity fades last — user sees the card pivot back into place first */
-            opacity: { delay: 0.30, duration: 0.20, ease: "easeIn" },
+            duration: 0.78,
+            times:    [0, 0.42, 1],
+            ease:     "easeInOut",
           },
         }}
         transition={SPRING}
@@ -1625,7 +1631,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 6, transition: { duration: 0.14, ease: "easeIn" } }}
+          exit={{ opacity: 0, transition: { delay: 0.30, duration: 0.20, ease: "easeIn" } }}
           transition={{ delay: 0.2, duration: 0.25, ease: "easeOut" }}
           style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
         >
