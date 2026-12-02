@@ -156,16 +156,16 @@ const TILE_TAGS: Record<number, string[]> = {
 };
 
 const TILES: Tile[] = [
-  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null,       coverImage:"/thumbnails/ecommerce.png" },
-  { id:2,  kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:"/lcb-ft",  design:"lcbft"   },
-  { id:3,  kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:"/paynow",  design:"paynow"  },
-  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier AI + planning collaboratif",    href:null,       coverImage:"/thumbnails/calendrier.png" },
-  { id:5,  kind:"project", label:"PROJECT 05", title:"RGAA",        desc:"Audit RGAA 4.1 · Score 94/100",            href:null,       design:"rgaa"    },
-  { id:6,  kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Site institutionnel et portail formations",href:null,       coverImage:"/thumbnails/donbosco.png" },
-  { id:7,  kind:"project", label:"PROJECT 07", title:"Pennyjuce",   desc:"Branding & web — marque de jus",           href:null,       coverImage:"/thumbnails/pennyjuce.png" },
-  { id:8,  kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null,       design:"toolcase" },
-  { id:9,  kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null,       design:"medical"  },
-  { id:10, kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null,       design:"planning" },
+  { id:1,  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.png" },
+  { id:2,  kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:null, design:"lcbft"   },
+  { id:3,  kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:null, design:"paynow"  },
+  { id:4,  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier AI + planning collaboratif",    href:null, coverImage:"/thumbnails/calendrier.png" },
+  { id:5,  kind:"project", label:"PROJECT 05", title:"RGAA",        desc:"Audit RGAA 4.1 · Score 94/100",            href:null, design:"rgaa"    },
+  { id:6,  kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Site institutionnel et portail formations",href:null, coverImage:"/thumbnails/donbosco.png" },
+  { id:7,  kind:"project", label:"PROJECT 07", title:"Pennyjuce",   desc:"Branding & web — marque de jus",           href:null, coverImage:"/thumbnails/pennyjuce.png" },
+  { id:8,  kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null, design:"toolcase" },
+  { id:9,  kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null, design:"medical"  },
+  { id:10, kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null, design:"planning" },
 ];
 
 const N = TILES.length;
@@ -835,7 +835,7 @@ function PImage({ tile }: { tile: Tile }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={tile.coverImage} alt={tile.title}
-      style={{ width:"100%", height:"100%", objectFit:"fill", display:"block" }} />
+      style={{ width:"100%", height:"100%", objectFit:"cover", objectPosition:"center top", display:"block" }} />
   );
 }
 
@@ -1214,6 +1214,510 @@ function PPlanning() {
   );
 }
 
+/* ──────────────────────────────────────────────
+   MODAL CONTENT — structured case study data
+────────────────────────────────────────────── */
+type ProjectIssue = { tag: string; title: string; desc: string; accent?: boolean };
+type ProjectPhase = { id: string; label: string; deliverables: string };
+type ProjectMetric = { value: string; label: string; color?: string };
+
+interface ProjectContent {
+  badge: string;
+  contextTitle: string;
+  contextBody: string;
+  issues: ProjectIssue[];
+  phases: ProjectPhase[];
+  metrics: ProjectMetric[];
+  retro?: string;
+}
+
+const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> = {
+  1: {
+    fr: {
+      badge: "UX/UI Designer · 4 mois",
+      contextTitle: "Un site mode & outdoor vieilli",
+      contextBody: "Boutique e-commerce avec un taux d'abandon panier de 72 % et une navigation produit fragmentée. Les pages mobiles n'étaient pas optimisées, réduisant drastiquement les conversions sur smartphone.",
+      issues: [
+        { tag: "Problème 1", title: "Taux d'abandon panier 72 %", desc: "Un parcours d'achat trop long, trop de frictions entre la fiche produit et la confirmation de commande." },
+        { tag: "Problème 2", title: "Navigation produits fragmentée", desc: "Filtres incohérents, catégories mal nommées, impossibilité de comparer deux articles rapidement." },
+        { tag: "Problème 3", title: "Expérience mobile inutilisable", desc: "60 % du trafic sur mobile, mais le site n'était pas adapté : boutons trop petits, images lentes, checkout non optimisé." },
+        { tag: "Objectif", title: "Moderniser sans perdre les habitués", desc: "Retravailler le parcours d'achat pour réduire les frictions tout en conservant les repères des utilisateurs existants.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Recherche", deliverables: "Sessions utilisateurs · Heatmaps · Funnel analytics · Benchmark ASOS / Zalando" },
+        { id: "02", label: "Audit UX", deliverables: "Cartographie des frictions · Inventaire composants · Analyse parcours mobile" },
+        { id: "03", label: "Idéation", deliverables: "Wireframes checkout · Navigation restructurée · Système de filtres unifié" },
+        { id: "04", label: "Design", deliverables: "Design system e-commerce · 32 écrans desktop & mobile · Micro-interactions" },
+        { id: "05", label: "Test & livraison", deliverables: "Tests utilisateurs 5 sessions · Itérations · Handoff développeurs" },
+      ],
+      metrics: [
+        { value: "-38 %", label: "Taux d'abandon panier", color: "#16a34a" },
+        { value: "-45 %", label: "Temps moyen checkout", color: "#2563eb" },
+        { value: "86/100", label: "Score SUS final", color: "#a259ff" },
+      ],
+      retro: "J'aurais instrumenté les micro-interactions dès la phase de prototype plutôt que d'attendre les tests finaux. Les animations de transition entre étapes du checkout ont eu un impact inattendu sur le taux d'abandon — à tester plus tôt.",
+    },
+    en: {
+      badge: "UX/UI Designer · 4 months",
+      contextTitle: "An outdated fashion & outdoor store",
+      contextBody: "An e-commerce site with a 72% cart abandonment rate and fragmented product navigation. Mobile pages were not optimized, drastically reducing smartphone conversions.",
+      issues: [
+        { tag: "Issue 1", title: "72% cart abandonment rate", desc: "A checkout flow that was too long with too much friction between the product page and order confirmation." },
+        { tag: "Issue 2", title: "Fragmented product navigation", desc: "Inconsistent filters, poorly named categories, no way to quickly compare two items." },
+        { tag: "Issue 3", title: "Unusable mobile experience", desc: "60% of traffic on mobile, but the site wasn't adapted: small buttons, slow images, unoptimized checkout." },
+        { tag: "Goal", title: "Modernize without losing loyal users", desc: "Rework the purchase flow to reduce friction while keeping familiar reference points for existing users.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Research", deliverables: "User sessions · Heatmaps · Funnel analytics · ASOS / Zalando benchmark" },
+        { id: "02", label: "UX Audit", deliverables: "Friction mapping · Component inventory · Mobile flow analysis" },
+        { id: "03", label: "Ideation", deliverables: "Checkout wireframes · Restructured navigation · Unified filter system" },
+        { id: "04", label: "Design", deliverables: "E-commerce design system · 32 desktop & mobile screens · Micro-interactions" },
+        { id: "05", label: "Test & delivery", deliverables: "5 user test sessions · Iterations · Developer handoff" },
+      ],
+      metrics: [
+        { value: "-38%", label: "Cart abandonment rate", color: "#16a34a" },
+        { value: "-45%", label: "Average checkout time", color: "#2563eb" },
+        { value: "86/100", label: "Final SUS score", color: "#a259ff" },
+      ],
+      retro: "I would have instrumented micro-interactions during the prototype phase rather than waiting for final tests. Transition animations between checkout steps had an unexpected impact on abandonment — worth testing earlier.",
+    },
+  },
+  2: {
+    fr: {
+      badge: "Prototype Figma · Développé par Claude",
+      contextTitle: "Rigueur réglementaire, clarté opérationnelle",
+      contextBody: "Les équipes compliance traitaient les alertes LCB-FT via des tableurs Excel, sans priorisation, sans audit trail automatique, sans vue unifiée des risques. L'enjeu : concevoir un outil qui accélère le traitement tout en garantissant une conformité irréprochable face aux exigences ACPR et TRACFIN.",
+      issues: [
+        { tag: "Problème 1", title: "Processus manuels chronophages", desc: "Les alertes étaient traitées dans des tableurs Excel sans priorisation par risque. Une alerte critique pouvait rester plusieurs heures sans traitement." },
+        { tag: "Problème 2", title: "Aucun audit trail automatique", desc: "Chaque décision était documentée manuellement dans des fichiers Word séparés. Non conforme aux exigences ACPR d'archivage 5 ans." },
+        { tag: "Problème 3", title: "Données de risque fragmentées", desc: "Les signaux de risque provenaient de 4 sources (core banking, SWIFT, transactions, listes PEP). Aucune vue consolidée pour les analystes." },
+        { tag: "Objectif", title: "Centraliser, prioriser, tracer", desc: "Concevoir un outil unique qui priorise les alertes par criticité, trace chaque décision et consolide toutes les sources de risque.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Recherche", deliverables: "Interviews analystes compliance · Benchmark NICE Actimize / Featurespace · Mapping réglementaire ACPR" },
+        { id: "02", label: "Architecture", deliverables: "Flux de traitement alertes · Modèle de données · Hiérarchie information" },
+        { id: "03", label: "Design system", deliverables: "Tokens couleur risque · Composants tableau de bord · States alertes (critique / élevé / modéré)" },
+        { id: "04", label: "Prototype", deliverables: "Dashboard alertes · Vue dossier · Audit trail · 6 vues principales" },
+      ],
+      metrics: [
+        { value: "-62 %", label: "Temps traitement alerte", color: "#16a34a" },
+        { value: "100 %", label: "Alertes tracées auto", color: "#2563eb" },
+        { value: "ACPR", label: "Conformité archivage 5 ans", color: "#a259ff" },
+      ],
+      retro: "Le plus grand défi : designer pour des utilisateurs qui ne peuvent pas se permettre une erreur. Chaque état d'interface (alerte critique, dossier en attente, clôture confirmée) devait être sans ambiguïté. J'ai finalement ajouté un niveau de confirmation supplémentaire sur les clôtures définitives — testé et validé.",
+    },
+    en: {
+      badge: "Figma Prototype · Built with Claude",
+      contextTitle: "Regulatory rigor, operational clarity",
+      contextBody: "Compliance teams were handling AML alerts via Excel spreadsheets, with no risk prioritization, no automatic audit trail, and no unified risk view. The challenge: design a tool that speeds up processing while guaranteeing compliance with ACPR and TRACFIN requirements.",
+      issues: [
+        { tag: "Issue 1", title: "Time-consuming manual processes", desc: "Alerts were processed in Excel spreadsheets without risk-based prioritization. A critical alert could go untreated for hours." },
+        { tag: "Issue 2", title: "No automatic audit trail", desc: "Every decision was manually documented in separate Word files. Non-compliant with ACPR's 5-year archival requirements." },
+        { tag: "Issue 3", title: "Fragmented risk data", desc: "Risk signals came from 4 sources (core banking, SWIFT, transactions, PEP lists). No consolidated view for analysts." },
+        { tag: "Goal", title: "Centralize, prioritize, trace", desc: "Design a single tool that prioritizes alerts by criticality, traces every decision, and consolidates all risk sources.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Research", deliverables: "Compliance analyst interviews · NICE Actimize / Featurespace benchmark · ACPR regulatory mapping" },
+        { id: "02", label: "Architecture", deliverables: "Alert processing flow · Data model · Information hierarchy" },
+        { id: "03", label: "Design system", deliverables: "Risk color tokens · Dashboard components · Alert states (critical / high / moderate)" },
+        { id: "04", label: "Prototype", deliverables: "Alert dashboard · Case view · Audit trail · 6 main views" },
+      ],
+      metrics: [
+        { value: "-62%", label: "Alert processing time", color: "#16a34a" },
+        { value: "100%", label: "Auto-traced alerts", color: "#2563eb" },
+        { value: "ACPR", label: "5-year archival compliance", color: "#a259ff" },
+      ],
+      retro: "The biggest challenge: designing for users who cannot afford a mistake. Every interface state (critical alert, pending case, confirmed closure) had to be unambiguous. I ultimately added an extra confirmation step on final closures — tested and validated.",
+    },
+  },
+  3: {
+    fr: {
+      badge: "Lead Product Designer · Solo · 6 mois",
+      contextTitle: "Un logiciel desktop vieilli et complexe",
+      contextBody: "Ce back-office permet de retrouver et suivre des transactions en ligne ou physiques, et donne accès à toutes les pages de paiement du commerçant. Il datait des années 2010 : vocabulaire bancaire opaque, zéro self-service, aucune compatibilité mobile. Face à Stripe et Adyen, PayNow perdait des marchés.",
+      issues: [
+        { tag: "Problème 1", title: "Interface vieillie et peu attractive", desc: "Visuellement daté, sans cohérence UI, incapable de rivaliser avec Stripe ou Adyen sur l'expérience." },
+        { tag: "Problème 2", title: "Trop technique pour ses utilisateurs", desc: "Vocabulaire et parcours qui ne correspondaient pas aux modèles mentaux des commerçants. « Merchant entity name » — personne ne comprenait." },
+        { tag: "Problème 3", title: "Obsolète face aux concurrents", desc: "Les concurrents proposaient des interfaces modernes, simples, self-service. PayNow perdait des deals à cause de l'UX seule." },
+        { tag: "Objectif", title: "Moderniser sans perdre la valeur métier", desc: "Refondre l'expérience pour tous les profils commerçants, sans sacrifier les fonctionnalités power users.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Découverte", deliverables: "Interviews commerçants & équipe support · Analyse tickets · SUS baseline (score 51)" },
+        { id: "02", label: "Définition", deliverables: "Personas · User journeys · Mapping frictions · Brief redesign" },
+        { id: "03", label: "Prototype vibe-code", deliverables: "Prototype React (Cursor) · Filtres transactions · États vides · Tests live" },
+        { id: "04", label: "Design system", deliverables: "Design system B2B · Tokens · Composants dashboard · États d'erreur" },
+        { id: "05", label: "Livraison", deliverables: "Dashboard · Transactions · Liens de paiement · Rapports · Marque blanche · WCAG AA" },
+      ],
+      metrics: [
+        { value: "+33 pts", label: "SUS 51 → 84", color: "#16a34a" },
+        { value: "-XX %", label: "Tickets évitables", color: "#2563eb" },
+        { value: "6 mois", label: "Déployé en marque blanche", color: "#a259ff" },
+      ],
+      retro: "J'aurais embarqué des power users dès la phase recherche, pas uniquement en test. Les sessions finales ont révélé des raccourcis clavier attendus que je n'avais pas mappés — un entretien amont aurait corrigé ça en 20 minutes.",
+    },
+    en: {
+      badge: "Lead Product Designer · Solo · 6 months",
+      contextTitle: "An outdated, complex desktop tool",
+      contextBody: "This back-office allows merchants to track online and physical transactions and access all payment pages. It dated from the 2010s: opaque banking vocabulary, zero self-service, no mobile support. Against Stripe and Adyen, PayNow was losing deals.",
+      issues: [
+        { tag: "Issue 1", title: "Outdated, unattractive interface", desc: "Visually dated, no UI consistency, unable to compete with Stripe or Adyen on experience." },
+        { tag: "Issue 2", title: "Too technical for its users", desc: "Language and flows that didn't match merchants' mental models. 'Merchant entity name' — nobody understood it." },
+        { tag: "Issue 3", title: "Obsolete against competitors", desc: "Competitors offered modern, simple, self-service interfaces. PayNow was losing deals because of UX alone." },
+        { tag: "Goal", title: "Modernize without losing business value", desc: "Redesign the experience for all merchant profiles without sacrificing power-user features.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Discovery", deliverables: "Merchant & support team interviews · Ticket analysis · SUS baseline (score 51)" },
+        { id: "02", label: "Definition", deliverables: "Personas · User journeys · Friction mapping · Redesign brief" },
+        { id: "03", label: "Vibe-code prototype", deliverables: "React prototype (Cursor) · Transaction filters · Empty states · Live tests" },
+        { id: "04", label: "Design system", deliverables: "B2B design system · Tokens · Dashboard components · Error states" },
+        { id: "05", label: "Delivery", deliverables: "Dashboard · Transactions · Payment links · Reports · White label · WCAG AA" },
+      ],
+      metrics: [
+        { value: "+33 pts", label: "SUS 51 → 84", color: "#16a34a" },
+        { value: "-XX%", label: "Avoidable tickets", color: "#2563eb" },
+        { value: "6 months", label: "Deployed white label", color: "#a259ff" },
+      ],
+      retro: "I would have involved power users from the research phase, not only during testing. Final sessions revealed expected keyboard shortcuts I hadn't mapped — one upfront interview would have fixed that in 20 minutes.",
+    },
+  },
+  4: {
+    fr: {
+      badge: "Product Designer · Mobile · 3 mois",
+      contextTitle: "La planification d'équipe éparpillée entre 5 outils",
+      contextBody: "Équipes dispersées entre emails, Notion, Slack et Google Calendar. Résultat : réunions manquées, deadlines floues et dépendances invisibles. L'objectif était de concevoir un calendrier collaboratif avec suggestions AI pour anticiper les conflits avant qu'ils surviennent.",
+      issues: [
+        { tag: "Problème 1", title: "Visibilité collective absente", desc: "Impossible de voir en un coup d'œil qui fait quoi cette semaine. L'information était éclatée entre 4-5 outils." },
+        { tag: "Problème 2", title: "Surcharge cognitive des managers", desc: "Les managers passaient 2h/semaine à réconcilier agendas et disponibilités. Aucun outil ne parlait aux autres." },
+        { tag: "Problème 3", title: "Dépendances mal gérées", desc: "Les tâches avec dépendances n'étaient pas visibles sur le calendrier, créant des blocages de dernière minute." },
+        { tag: "Objectif", title: "Un calendrier qui anticipe", desc: "Centraliser la planification avec une couche AI qui détecte les conflits et suggère des créneaux optimaux.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Recherche", deliverables: "Interviews 8 managers · Benchmark Notion / Linear / Cal.com · Analyse points de friction" },
+        { id: "02", label: "Architecture", deliverables: "Flux navigation · Modèle événement-tâche · Logique de dépendances" },
+        { id: "03", label: "Design", deliverables: "Vue semaine · Vue équipe · Fiche tâche · Suggestions AI · Résolution conflits" },
+        { id: "04", label: "Prototype", deliverables: "Prototype Figma interactif · 4 flows principaux · Tests utilisateurs 6 sessions" },
+      ],
+      metrics: [
+        { value: "15 min", label: "Setup équipe complet", color: "#16a34a" },
+        { value: "1 outil", label: "vs 5 outils avant", color: "#2563eb" },
+        { value: "85 %", label: "Conflits détectés à l'avance", color: "#a259ff" },
+      ],
+      retro: "La fonctionnalité AI était perçue comme « magique » par certains utilisateurs et « intrusive » par d'autres. La clé : laisser le choix d'accepter ou refuser les suggestions sans rendre le refus pénalisant. Un principe que j'appliquerai à tout futur produit avec AI embarquée.",
+    },
+    en: {
+      badge: "Product Designer · Mobile · 3 months",
+      contextTitle: "Team planning scattered across 5 tools",
+      contextBody: "Teams scattered across emails, Notion, Slack and Google Calendar. Result: missed meetings, blurry deadlines and invisible dependencies. The goal was to design a collaborative calendar with AI suggestions to anticipate conflicts before they happen.",
+      issues: [
+        { tag: "Issue 1", title: "No team-wide visibility", desc: "Impossible to see at a glance who's doing what this week. Information was scattered across 4-5 tools." },
+        { tag: "Issue 2", title: "Manager cognitive overload", desc: "Managers spent 2h/week reconciling calendars and availabilities. No tool talked to the others." },
+        { tag: "Issue 3", title: "Poorly managed dependencies", desc: "Tasks with dependencies weren't visible on the calendar, creating last-minute blockers." },
+        { tag: "Goal", title: "A calendar that anticipates", desc: "Centralize planning with an AI layer that detects conflicts and suggests optimal time slots.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Research", deliverables: "8 manager interviews · Notion / Linear / Cal.com benchmark · Friction point analysis" },
+        { id: "02", label: "Architecture", deliverables: "Navigation flow · Event-task model · Dependency logic" },
+        { id: "03", label: "Design", deliverables: "Week view · Team view · Task card · AI suggestions · Conflict resolution" },
+        { id: "04", label: "Prototype", deliverables: "Interactive Figma prototype · 4 main flows · 6 user test sessions" },
+      ],
+      metrics: [
+        { value: "15 min", label: "Full team setup", color: "#16a34a" },
+        { value: "1 tool", label: "vs 5 tools before", color: "#2563eb" },
+        { value: "85%", label: "Conflicts detected early", color: "#a259ff" },
+      ],
+      retro: "The AI feature was seen as 'magical' by some users and 'intrusive' by others. The key: let users choose to accept or reject suggestions without penalizing refusal. A principle I'll apply to any future product with embedded AI.",
+    },
+  },
+  5: {
+    fr: {
+      badge: "UX Researcher · Audit accessibilité · 2 mois",
+      contextTitle: "Application RH avec de nombreuses non-conformités",
+      contextBody: "Une application web de gestion RH utilisée par 300 personnes présentait de nombreuses non-conformités WCAG AA. L'audit a couvert 127 critères RGAA 4.1 sur l'ensemble des 14 vues principales, avec tests sur NVDA, VoiceOver et navigation clavier.",
+      issues: [
+        { tag: "Constat 1", title: "Composants non accessibles au clavier", desc: "Modales, dropdowns et tableaux de données impossibles à naviguer sans souris. Focus non visible sur 60 % des éléments interactifs." },
+        { tag: "Constat 2", title: "Contrastes insuffisants", desc: "Ratio de contraste < 3:1 sur 23 % des textes. Boutons CTAs primaires illisibles en plein soleil ou pour les utilisateurs malvoyants." },
+        { tag: "Constat 3", title: "Structure sémantique absente", desc: "Aucune hiérarchie de titres cohérente. Les lecteurs d'écran annonçaient les pages sans structure intelligible." },
+        { tag: "Objectif", title: "Atteindre la conformité RGAA 4.1 niveau AA", desc: "Prioriser les 42 critères bloquants et produire un plan de remédiation détaillé avec exemples de code.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Inventaire", deliverables: "14 vues cartographiées · 127 critères RGAA 4.1 · Grille d'évaluation personnalisée" },
+        { id: "02", label: "Tests techniques", deliverables: "NVDA + Firefox · VoiceOver + Safari · Navigation clavier intégrale · Zoom 200 %" },
+        { id: "03", label: "Rapport", deliverables: "Score 94/100 · 42 critères bloquants · 31 améliorations recommandées · Exemples code" },
+        { id: "04", label: "Suivi", deliverables: "Plan de remédiation priorisé · Accompagnement équipe dev · Re-audit partiel à 30 jours" },
+      ],
+      metrics: [
+        { value: "94/100", label: "Score RGAA 4.1 final", color: "#16a34a" },
+        { value: "127", label: "Critères testés", color: "#2563eb" },
+        { value: "WCAG AA", label: "Conformité niveau atteint", color: "#a259ff" },
+      ],
+      retro: "L'audit a révélé que 80 % des non-conformités venaient de 20 % des composants — les tableaux de données et les modales. Intervenir dès le design system aurait évité de remonter ces problèmes en production.",
+    },
+    en: {
+      badge: "UX Researcher · Accessibility Audit · 2 months",
+      contextTitle: "HR app with numerous non-conformities",
+      contextBody: "A web-based HR management app used by 300 people had numerous WCAG AA non-conformities. The audit covered 127 RGAA 4.1 criteria across 14 main views, with tests on NVDA, VoiceOver and keyboard navigation.",
+      issues: [
+        { tag: "Finding 1", title: "Components not keyboard accessible", desc: "Modals, dropdowns and data tables impossible to navigate without a mouse. Focus not visible on 60% of interactive elements." },
+        { tag: "Finding 2", title: "Insufficient color contrast", desc: "Contrast ratio < 3:1 on 23% of text. Primary CTA buttons unreadable in bright sunlight or for visually impaired users." },
+        { tag: "Finding 3", title: "Absent semantic structure", desc: "No consistent heading hierarchy. Screen readers announced pages with no intelligible structure." },
+        { tag: "Goal", title: "Achieve RGAA 4.1 Level AA compliance", desc: "Prioritize 42 blocking criteria and produce a detailed remediation plan with code examples.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Inventory", deliverables: "14 views mapped · 127 RGAA 4.1 criteria · Custom evaluation grid" },
+        { id: "02", label: "Technical tests", deliverables: "NVDA + Firefox · VoiceOver + Safari · Full keyboard navigation · 200% zoom" },
+        { id: "03", label: "Report", deliverables: "Score 94/100 · 42 blocking criteria · 31 recommendations · Code examples" },
+        { id: "04", label: "Follow-up", deliverables: "Prioritized remediation plan · Dev team support · Partial re-audit at 30 days" },
+      ],
+      metrics: [
+        { value: "94/100", label: "Final RGAA 4.1 score", color: "#16a34a" },
+        { value: "127", label: "Criteria tested", color: "#2563eb" },
+        { value: "WCAG AA", label: "Compliance level achieved", color: "#a259ff" },
+      ],
+      retro: "The audit revealed that 80% of non-conformities came from 20% of components — data tables and modals. Addressing them in the design system would have prevented these issues from reaching production.",
+    },
+  },
+  6: {
+    fr: {
+      badge: "Web Designer · Webflow · 2 mois",
+      contextTitle: "Un site institutionnel daté et difficile à maintenir",
+      contextBody: "Le Lycée Don Bosco de Marseille disposait d'un site des années 2010 : navigation confuse pour les parents, contenu non structuré, mobile inutilisable. L'objectif était de refondre la présence digitale avec un CMS accessible pour l'équipe administrative.",
+      issues: [
+        { tag: "Problème 1", title: "Navigation incompréhensible", desc: "7 niveaux de sous-menus, termes internes non traduits pour le public, impossible à trouver les informations d'inscription." },
+        { tag: "Problème 2", title: "Contenu non structuré", desc: "Pages avec des blocs de textes denses, aucune hiérarchie visuelle, photos sans contexte. Taux de rebond > 75 %." },
+        { tag: "Problème 3", title: "Zéro autonomie éditoriale", desc: "Chaque mise à jour nécessitait un prestataire externe. L'équipe administrative ne pouvait pas modifier le site elle-même." },
+        { tag: "Objectif", title: "Refondre et rendre autonome", desc: "Site Webflow responsive avec CMS simple : l'équipe met à jour les actualités et formations sans coder.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Audit & arborescence", deliverables: "Audit UX existant · Tests avec parents · Nouvelle arborescence · Card sorting" },
+        { id: "02", label: "Design", deliverables: "Maquettes desktop & mobile · Design system institutionnel · Accessibilité WCAG AA" },
+        { id: "03", label: "Développement Webflow", deliverables: "Build Webflow · CMS collections · Responsive breakpoints · Formulaires" },
+        { id: "04", label: "Formation & livraison", deliverables: "Formation équipe administrative · Documentation CMS · Mise en ligne" },
+      ],
+      metrics: [
+        { value: "×3", label: "Trafic mobile", color: "#16a34a" },
+        { value: "-60 %", label: "Taux de rebond", color: "#2563eb" },
+        { value: "+40 %", label: "Inscriptions aux formations", color: "#a259ff" },
+      ],
+      retro: "Le plus grand défi était humain : convaincre une équipe administrative peu habituée au digital que Webflow CMS était à leur portée. Les 2 heures de formation et le guide pas-à-pas ont été les livrables les plus précieux du projet.",
+    },
+    en: {
+      badge: "Web Designer · Webflow · 2 months",
+      contextTitle: "An outdated institutional site hard to maintain",
+      contextBody: "Lycée Don Bosco in Marseille had a 2010s website: confusing navigation for parents, unstructured content, unusable on mobile. The goal was to redesign the digital presence with a CMS accessible to the admin team.",
+      issues: [
+        { tag: "Issue 1", title: "Incomprehensible navigation", desc: "7 levels of sub-menus, internal jargon not translated for the public, impossible to find enrollment information." },
+        { tag: "Issue 2", title: "Unstructured content", desc: "Pages with dense text blocks, no visual hierarchy, photos without context. Bounce rate > 75%." },
+        { tag: "Issue 3", title: "Zero editorial autonomy", desc: "Every update required an external contractor. The admin team couldn't update the site themselves." },
+        { tag: "Goal", title: "Redesign and empower", desc: "Responsive Webflow site with a simple CMS: the team updates news and programs without coding.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Audit & sitemap", deliverables: "Existing UX audit · Tests with parents · New sitemap · Card sorting" },
+        { id: "02", label: "Design", deliverables: "Desktop & mobile mockups · Institutional design system · WCAG AA accessibility" },
+        { id: "03", label: "Webflow build", deliverables: "Webflow build · CMS collections · Responsive breakpoints · Forms" },
+        { id: "04", label: "Training & delivery", deliverables: "Admin team training · CMS documentation · Go live" },
+      ],
+      metrics: [
+        { value: "×3", label: "Mobile traffic", color: "#16a34a" },
+        { value: "-60%", label: "Bounce rate", color: "#2563eb" },
+        { value: "+40%", label: "Training enrollments", color: "#a259ff" },
+      ],
+      retro: "The biggest challenge was human: convincing an admin team unused to digital that Webflow CMS was within their reach. The 2-hour training and step-by-step guide were the most valuable deliverables of the project.",
+    },
+  },
+  7: {
+    fr: {
+      badge: "Brand Designer · Web Designer · 3 mois",
+      contextTitle: "Une nouvelle marque de jus sans identité",
+      contextBody: "Pennyjuce est une marque de jus de fruits premium lancée en 2024. Au départ : zéro identité visuelle, positionnement flou entre artisanal et premium. La mission était de créer l'univers de marque complet, du logo au site web, en passant par le packaging.",
+      issues: [
+        { tag: "Défi 1", title: "Positionnement à définir", desc: "Artisanal ? Premium ? Local ? Healthy ? La marque ne savait pas encore comment se différencier sur un marché saturé de jus de fruits." },
+        { tag: "Défi 2", title: "Zéro actif de marque existant", desc: "Partir de zéro : pas de logo, pas de charte, pas de typographie, pas de palette. Tout était à créer." },
+        { tag: "Défi 3", title: "Budget limité, impact maximum", desc: "Petit budget = pas de photoshoot professionnel. L'identité devait fonctionner avec des illustrations et des aplats de couleur." },
+        { tag: "Objectif", title: "Une marque reconnaissable et premium", desc: "Créer une identité cohérente, mémorable et adaptable : packaging, digital, réseaux sociaux.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Stratégie & moodboard", deliverables: "Analyse concurrents · Positionnement · Territoire visuel · 3 directions créatives" },
+        { id: "02", label: "Logo & identité", deliverables: "Logo principal + variantes · Palette · Typographie · Règles d'usage" },
+        { id: "03", label: "Design système", deliverables: "Charte graphique 48 pages · Templates réseaux · Mockups packaging" },
+        { id: "04", label: "Site web", deliverables: "Site Webflow responsive · 6 pages · Animations · Formulaire commande" },
+      ],
+      metrics: [
+        { value: "48 p.", label: "Charte graphique", color: "#16a34a" },
+        { value: "3", label: "Variantes logo livrées", color: "#2563eb" },
+        { value: "6", label: "Pages site web", color: "#a259ff" },
+      ],
+      retro: "Le moodboard initial était trop « neutre » — blanc, minimaliste, peu différenciant. C'est en poussant vers l'orange vif et les illustrations géométriques que la marque a vraiment pris vie. Leçon : ne jamais commencer par le safe.",
+    },
+    en: {
+      badge: "Brand Designer · Web Designer · 3 months",
+      contextTitle: "A new juice brand with no identity",
+      contextBody: "Pennyjuce is a premium fruit juice brand launched in 2024. Starting from scratch: no visual identity, vague positioning between artisanal and premium. The mission was to create the complete brand universe, from logo to website, including packaging.",
+      issues: [
+        { tag: "Challenge 1", title: "Positioning to define", desc: "Artisanal? Premium? Local? Healthy? The brand didn't yet know how to differentiate in a saturated juice market." },
+        { tag: "Challenge 2", title: "Zero existing brand assets", desc: "Starting from scratch: no logo, no brand guide, no typography, no palette. Everything to create." },
+        { tag: "Challenge 3", title: "Limited budget, maximum impact", desc: "Small budget = no professional photoshoot. The identity had to work with illustrations and flat colors." },
+        { tag: "Goal", title: "A recognizable premium brand", desc: "Create a cohesive, memorable and adaptable identity: packaging, digital, social media.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Strategy & moodboard", deliverables: "Competitor analysis · Positioning · Visual territory · 3 creative directions" },
+        { id: "02", label: "Logo & identity", deliverables: "Primary logo + variants · Palette · Typography · Usage rules" },
+        { id: "03", label: "Design system", deliverables: "48-page brand guide · Social templates · Packaging mockups" },
+        { id: "04", label: "Website", deliverables: "Responsive Webflow site · 6 pages · Animations · Order form" },
+      ],
+      metrics: [
+        { value: "48 p.", label: "Brand guide", color: "#16a34a" },
+        { value: "3", label: "Logo variants delivered", color: "#2563eb" },
+        { value: "6", label: "Website pages", color: "#a259ff" },
+      ],
+      retro: "The initial moodboard was too 'neutral' — white, minimalist, undifferentiated. It was by pushing toward bright orange and geometric illustrations that the brand truly came alive. Lesson: never start with the safe option.",
+    },
+  },
+  8: {
+    fr: {
+      badge: "Design Lead · En continu",
+      contextTitle: "Une équipe sans système commun",
+      contextBody: "Une équipe produit de 6 designers travaillant sur 3 produits différents sans design system partagé. Résultat : composants dupliqués, tokens non synchronisés, documentation inexistante. Tool-case est le kit de composants et la documentation design que j'ai mis en place.",
+      issues: [
+        { tag: "Problème 1", title: "Composants dupliqués partout", desc: "Chaque designer avait sa propre version du bouton primaire. 6 designers = 6 variantes non cohérentes entre elles." },
+        { tag: "Problème 2", title: "Tokens non synchronisés", desc: "Les couleurs et espacements étaient définis localement dans chaque fichier. Une mise à jour de couleur prenait 3 jours au lieu de 3 minutes." },
+        { tag: "Problème 3", title: "Documentation absente", desc: "Aucun onboarding pour les nouveaux designers. Chaque sprint commençait par 2h de mise à niveau sur les conventions de l'équipe." },
+        { tag: "Objectif", title: "Un système unique, maintenu, documenté", desc: "Kit Figma partagé avec tokens variables, bibliothèque de composants et Storybook pour le handoff dev.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Inventaire", deliverables: "Audit 3 produits · Catalogue composants · Identification doublons · Priorisation" },
+        { id: "02", label: "Tokenisation", deliverables: "320 tokens · 8 catégories · Variables Figma · Dark mode ready" },
+        { id: "03", label: "Build Figma", deliverables: "80+ composants · Variants & properties · Auto-layout · States complets" },
+        { id: "04", label: "Documentation", deliverables: "Storybook · Guides d'usage · Changelog · Processus de contribution" },
+      ],
+      metrics: [
+        { value: "80+", label: "Composants Figma", color: "#16a34a" },
+        { value: "320", label: "Design tokens", color: "#2563eb" },
+        { value: "-75 %", label: "Temps d'onboarding designer", color: "#a259ff" },
+      ],
+      retro: "Le plus difficile n'était pas le build technique, mais faire adopter le système. J'ai créé un « Figma office hours » hebdomadaire pour répondre aux questions — ça a été le meilleur investissement du projet.",
+    },
+    en: {
+      badge: "Design Lead · Ongoing",
+      contextTitle: "A team with no shared system",
+      contextBody: "A product team of 6 designers working on 3 different products with no shared design system. Result: duplicated components, out-of-sync tokens, no documentation. Tool-case is the component kit and design documentation I put in place.",
+      issues: [
+        { tag: "Issue 1", title: "Duplicated components everywhere", desc: "Every designer had their own version of the primary button. 6 designers = 6 non-consistent variants." },
+        { tag: "Issue 2", title: "Out-of-sync tokens", desc: "Colors and spacing were defined locally in each file. A color update took 3 days instead of 3 minutes." },
+        { tag: "Issue 3", title: "No documentation", desc: "No onboarding for new designers. Every sprint started with 2h of catch-up on team conventions." },
+        { tag: "Goal", title: "One unified, maintained, documented system", desc: "Shared Figma kit with variable tokens, component library and Storybook for dev handoff.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Inventory", deliverables: "3-product audit · Component catalog · Duplicate identification · Prioritization" },
+        { id: "02", label: "Tokenization", deliverables: "320 tokens · 8 categories · Figma variables · Dark mode ready" },
+        { id: "03", label: "Figma build", deliverables: "80+ components · Variants & properties · Auto-layout · Complete states" },
+        { id: "04", label: "Documentation", deliverables: "Storybook · Usage guides · Changelog · Contribution process" },
+      ],
+      metrics: [
+        { value: "80+", label: "Figma components", color: "#16a34a" },
+        { value: "320", label: "Design tokens", color: "#2563eb" },
+        { value: "-75%", label: "Designer onboarding time", color: "#a259ff" },
+      ],
+      retro: "The hardest part wasn't the technical build, but getting the system adopted. I created weekly 'Figma office hours' to answer questions — that was the best investment of the project.",
+    },
+  },
+  9: {
+    fr: {
+      badge: "Product Designer · iOS · 5 mois",
+      contextTitle: "4 applications, zéro hub centralisé",
+      contextBody: "Les patients atteints de maladies chroniques jonglaient entre 4 applications différentes : carnet de santé, téléconsultation, ordonnances et prise de rendez-vous. L'objectif était de concevoir un hub santé unifié couvrant l'intégralité du parcours patient.",
+      issues: [
+        { tag: "Problème 1", title: "Données de santé fragmentées", desc: "Résultats d'analyses dans une app, historique ordonnances dans une autre, rendez-vous dans une troisième. Aucune vue d'ensemble pour le patient ou le médecin." },
+        { tag: "Problème 2", title: "Téléconsultation isolée", desc: "La consultation vidéo existait mais sans accès à l'historique ni aux ordonnances lors de l'appel. Les médecins demandaient les mêmes informations à chaque fois." },
+        { tag: "Problème 3", title: "Ordonnances impossibles à retrouver", desc: "Les ordonnances étaient envoyées par email, perdues dans les boîtes mail ou imprimées puis perdues. Renouvellements manuels systématiques." },
+        { tag: "Objectif", title: "Un hub santé unifié", desc: "Une app iOS unique qui centralise dossier médical, téléconsultation, ordonnances et prise de RDV.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Recherche patients", deliverables: "Interviews 12 patients chroniques · 4 médecins généralistes · Cartographie expérience actuelle" },
+        { id: "02", label: "Architecture", deliverables: "4 zones principales : Santé · Consultation · Ordonnances · RDV · Tab bar iOS" },
+        { id: "03", label: "Design iOS HIG", deliverables: "Composants natifs iOS · SF Pro · Touch targets 44pt · States complets · Dark mode" },
+        { id: "04", label: "Prototype & tests", deliverables: "Prototype Figma 48 écrans · Tests 8 patients · 3 itérations · Handoff dev" },
+      ],
+      metrics: [
+        { value: "4→1", label: "Apps remplacées", color: "#16a34a" },
+        { value: "92 %", label: "Taux complétion onboarding", color: "#2563eb" },
+        { value: "NPS 71", label: "Score satisfaction", color: "#a259ff" },
+      ],
+      retro: "La décision la plus difficile : limiter l'app aux patients chroniques uniquement pour le MVP, même si d'autres profils étaient intéressés. La spécialisation a rendu le produit 10× plus cohérent — et plus facile à tester.",
+    },
+    en: {
+      badge: "Product Designer · iOS · 5 months",
+      contextTitle: "4 apps, zero centralized hub",
+      contextBody: "Chronically ill patients juggled 4 different apps: health record, telemedicine, prescriptions and appointment booking. The goal was to design a unified health hub covering the entire patient journey.",
+      issues: [
+        { tag: "Issue 1", title: "Fragmented health data", desc: "Test results in one app, prescription history in another, appointments in a third. No overview for the patient or doctor." },
+        { tag: "Issue 2", title: "Isolated telemedicine", desc: "Video consultation existed but without access to history or prescriptions during the call. Doctors asked the same questions every time." },
+        { tag: "Issue 3", title: "Prescriptions impossible to find", desc: "Prescriptions were sent by email, lost in inboxes or printed then lost. Manual renewals every time." },
+        { tag: "Goal", title: "A unified health hub", desc: "A single iOS app centralizing medical record, telemedicine, prescriptions and appointment booking.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Patient research", deliverables: "12 chronic patient interviews · 4 GPs · Current experience mapping" },
+        { id: "02", label: "Architecture", deliverables: "4 main zones: Health · Consultation · Prescriptions · Appointments · iOS tab bar" },
+        { id: "03", label: "iOS HIG design", deliverables: "Native iOS components · SF Pro · 44pt touch targets · Complete states · Dark mode" },
+        { id: "04", label: "Prototype & tests", deliverables: "48-screen Figma prototype · 8 patient tests · 3 iterations · Dev handoff" },
+      ],
+      metrics: [
+        { value: "4→1", label: "Apps replaced", color: "#16a34a" },
+        { value: "92%", label: "Onboarding completion rate", color: "#2563eb" },
+        { value: "NPS 71", label: "Satisfaction score", color: "#a259ff" },
+      ],
+      retro: "The hardest decision: limiting the app to chronic patients only for the MVP, even though other profiles were interested. The specialization made the product 10× more coherent — and easier to test.",
+    },
+  },
+  10: {
+    fr: {
+      badge: "Product Designer · SaaS B2B · 4 mois",
+      contextTitle: "Des PME encore sur Excel pour gérer les plannings",
+      contextBody: "Des PME de 50 à 200 employés géraient les plannings sur Excel : erreurs de doublons, conflits de congés non détectés, charge administrative importante. L'objectif était de concevoir un SaaS intuitif qui remplace Excel sans courbe d'apprentissage.",
+      issues: [
+        { tag: "Problème 1", title: "Excel inadapté à la complexité", desc: "Les fichiers Excel de planning se retrouvaient corrompus, dupliqués, en version multiple. Les conflits n'étaient détectés qu'après coup." },
+        { tag: "Problème 2", title: "Validation congés en cascade", desc: "Les demandes de congés transitaient par email → manager → RH → paye. 5 jours minimum avant confirmation. Source de frustration pour tous." },
+        { tag: "Problème 3", title: "Zéro visibilité temps réel", desc: "Impossible de savoir qui était disponible à un instant T. Les affectations de projets se faisaient à l'aveugle." },
+        { tag: "Objectif", title: "Le SaaS que Excel n'a jamais été", desc: "Planning temps réel, validation congés automatisée, vue équipe et gestion des absences en un seul outil.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Recherche", deliverables: "Interviews 10 managers RH · Benchmark Deputy / Factorial / Lucca · Mapping flux validation" },
+        { id: "02", label: "Architecture", deliverables: "Flux onboarding · Modèle data équipe-poste-planning · Permissions par rôle" },
+        { id: "03", label: "Design system B2B", deliverables: "Composants data-dense · Calendrier hebdo/mensuel · Formulaires RH · États vides" },
+        { id: "04", label: "Prototype & tests", deliverables: "Prototype 42 écrans · Tests 6 managers · Itérations · Handoff développeurs" },
+      ],
+      metrics: [
+        { value: "-70 %", label: "Temps de planification", color: "#16a34a" },
+        { value: "0", label: "Conflit détecté trop tard", color: "#2563eb" },
+        { value: "15 min", label: "Onboarding complet", color: "#a259ff" },
+      ],
+      retro: "Le tableau de planning dense était un défi d'information design : comment afficher 20 employés sur 7 jours avec toutes leurs contraintes sans surcharger ? La réponse : progressive disclosure — vue compacte par défaut, détail au survol.",
+    },
+    en: {
+      badge: "Product Designer · B2B SaaS · 4 months",
+      contextTitle: "SMBs still using Excel for scheduling",
+      contextBody: "SMBs with 50 to 200 employees were managing schedules on Excel: duplicate errors, undetected leave conflicts, heavy admin load. The goal was to design an intuitive SaaS that replaces Excel without a learning curve.",
+      issues: [
+        { tag: "Issue 1", title: "Excel unfit for complexity", desc: "Scheduling Excel files ended up corrupted, duplicated, in multiple versions. Conflicts were only detected after the fact." },
+        { tag: "Issue 2", title: "Cascading leave approval", desc: "Leave requests went by email → manager → HR → payroll. 5 days minimum before confirmation. Source of frustration for everyone." },
+        { tag: "Issue 3", title: "Zero real-time visibility", desc: "Impossible to know who was available at any given time. Project assignments were made blind." },
+        { tag: "Goal", title: "The SaaS Excel never was", desc: "Real-time scheduling, automated leave approval, team view and absence management in one tool.", accent: true },
+      ],
+      phases: [
+        { id: "01", label: "Research", deliverables: "10 HR manager interviews · Deputy / Factorial / Lucca benchmark · Approval flow mapping" },
+        { id: "02", label: "Architecture", deliverables: "Onboarding flow · Team-position-schedule data model · Role-based permissions" },
+        { id: "03", label: "B2B design system", deliverables: "Data-dense components · Weekly/monthly calendar · HR forms · Empty states" },
+        { id: "04", label: "Prototype & tests", deliverables: "42-screen prototype · 6 manager tests · Iterations · Developer handoff" },
+      ],
+      metrics: [
+        { value: "-70%", label: "Planning time", color: "#16a34a" },
+        { value: "0", label: "Late-detected conflict", color: "#2563eb" },
+        { value: "15 min", label: "Full onboarding", color: "#a259ff" },
+      ],
+      retro: "The dense scheduling table was an information design challenge: how to show 20 employees over 7 days with all their constraints without overloading? The answer: progressive disclosure — compact view by default, detail on hover.",
+    },
+  },
+};
+
 function TilePoster({ tile }: { tile: Tile }) {
   /* ── images Figma ── */
   if (tile.coverImage) return <PImage tile={tile} />;
@@ -1509,8 +2013,6 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const H      = Math.min(window.innerHeight - 64, 620);
   const tl     = (window.innerWidth  - W) / 2;
   const tt     = (window.innerHeight - H) / 2;
-  const HERO_H = 200;
-
   /* Spring for opening only */
   const SPRING = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
 
@@ -1612,15 +2114,19 @@ function ProjectModal({ tile, fromRect, onClose }: {
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Hero — overflow:hidden clips naturally as card grows */}
+        {/* Hero — ratio 380/148 pour les thumbnails, hauteur fixe pour les posterss */}
         <div style={{
-          height: HERO_H, flexShrink: 0, overflow: "hidden",
+          ...(tile.coverImage
+            ? { aspectRatio: "380 / 148", width: "100%" }
+            : { height: 200 }),
+          flexShrink: 0, overflow: "hidden",
           position: "relative", background: "#f1f2f5",
         }}>
           {tile.coverImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={tile.coverImage} alt={tile.title}
-              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              style={{ width: "100%", height: "100%", objectFit: "cover",
+                objectPosition: "center top", display: "block" }} />
           ) : (
             <div style={{
               position: "absolute", top: "50%", left: "50%",
