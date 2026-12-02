@@ -1998,7 +1998,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
           </div>
 
           {/* Zone scrollable — flex:1 + min-height:0 = la clé du scroll */}
-          <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden" }}>
+          <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
             {renderContent()}
           </div>
         </motion.div>
@@ -2175,8 +2175,8 @@ export default function RibbonPage() {
   /* wheel — spin the ring */
   useEffect(() => {
     const h = (e: WheelEvent) => {
-      e.preventDefault();
       if (frozenRef.current) return;
+      e.preventDefault();
       const kick = e.deltaY * 0.18;
       angleRef.current += kick;
       speedRef.current = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY * 0.45), 90);
@@ -2187,6 +2187,7 @@ export default function RibbonPage() {
 
   /* pointer drag */
   const onPointerDown = useCallback((e: React.PointerEvent) => {
+    if (frozenRef.current) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
     isDragRef.current     = true;
     dragStartYRef.current = e.clientY;
@@ -2267,7 +2268,7 @@ export default function RibbonPage() {
         position: "fixed", inset: 0, overflow: "hidden",
         background: "radial-gradient(ellipse at 50% 46%,#fbfbfc 25%,#f1f2f5 65%,#e6e8ec 100%)",
         userSelect: "none",
-        touchAction: "none",
+        touchAction: activeModal ? "auto" : "none",
         opacity: slideOut ? 0 : 1,
         transition: slideOut ? "opacity 0.15s ease-in" : "none",
         willChange: "transform, opacity",
