@@ -1935,12 +1935,12 @@ function ProjectModal({ tile, fromRect, onClose }: {
   }
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto", perspective: "1800px", perspectiveOrigin: "50% 50%" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 3000, pointerEvents: "auto" }}>
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0, transition: { duration: 0.56, ease: "easeIn" } }}
-        transition={{ duration: 0.22, ease: "easeOut" }}
+        exit={{ opacity: 0, transition: { duration: 0.42, ease: "easeIn" } }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
         style={{
           position: "fixed", inset: 0,
           background: "rgba(0,0,0,0.58)",
@@ -1957,9 +1957,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
           width:        fromRect.width,
           height:       fromRect.height,
           borderRadius: 14,
-          opacity:      0.95,
-          rotateY:      32,
-          rotateZ:      -10,
+          opacity:      0.9,
         }}
         animate={{
           top:          tt,
@@ -1968,8 +1966,6 @@ function ProjectModal({ tile, fromRect, onClose }: {
           height:       H,
           borderRadius: 24,
           opacity:      1,
-          rotateY:      0,
-          rotateZ:      0,
         }}
         exit={{
           top:          fromRect.top,
@@ -1977,18 +1973,14 @@ function ProjectModal({ tile, fromRect, onClose }: {
           width:        fromRect.width,
           height:       fromRect.height,
           borderRadius: 14,
-          rotateY:      32,
-          rotateZ:      -10,
           opacity:      0,
           transition: {
-            top:          { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
-            left:         { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
-            width:        { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
-            height:       { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
-            borderRadius: { duration: 0.46, ease: [0.4, 0, 0.2, 1] },
-            rotateY:      { duration: 0.34, delay: 0.24, ease: "easeInOut" },
-            rotateZ:      { duration: 0.34, delay: 0.24, ease: "easeInOut" },
-            opacity:      { duration: 0.28, delay: 0.26, ease: "easeIn"    },
+            top:          { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
+            left:         { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
+            width:        { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
+            height:       { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
+            borderRadius: { duration: 0.42, ease: [0.4, 0, 0.2, 1] },
+            opacity:      { duration: 0.24, delay: 0.22, ease: "easeIn" },
           },
         }}
         transition={SPRING}
