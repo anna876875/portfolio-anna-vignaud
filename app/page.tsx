@@ -1581,16 +1581,16 @@ function ProjectModal({ tile, fromRect, onClose }: {
           rotateZ:      0,
         }}
         exit={{
-          /* phase 1 → pivot (card stays centered), phase 2 → fly to tile */
-          rotateY: [0, 32, 32],
-          rotateZ: [0, -10, -10],
-          x:       [0, 0, tileOffX],
-          y:       [0, 0, tileOffY],
-          scale:   [1, 1, tileScale],
-          opacity: [1, 1, 0],
+          /* phase 1 → fly flat to tile, phase 2 → pivot into ribbon + fade */
+          rotateY: [0, 0, 32],
+          rotateZ: [0, 0, -10],
+          x:       [0, tileOffX, tileOffX],
+          y:       [0, tileOffY, tileOffY],
+          scale:   [1, tileScale, tileScale],
+          opacity: [1, 0.95, 0],
           transition: {
-            duration: 0.78,
-            times:    [0, 0.42, 1],
+            duration: 0.72,
+            times:    [0, 0.60, 1],
             ease:     "easeInOut",
           },
         }}
@@ -1631,7 +1631,7 @@ function ProjectModal({ tile, fromRect, onClose }: {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, transition: { delay: 0.30, duration: 0.20, ease: "easeIn" } }}
+          exit={{ opacity: 0, transition: { duration: 0.28, ease: "easeIn" } }}
           transition={{ delay: 0.2, duration: 0.25, ease: "easeOut" }}
           style={{ flex: 1, overflowY: "auto", padding: "20px 24px 28px", boxSizing: "border-box" }}
         >
