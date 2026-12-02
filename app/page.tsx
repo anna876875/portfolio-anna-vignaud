@@ -1511,11 +1511,6 @@ function ProjectModal({ tile, fromRect, onClose }: {
   const tt     = (window.innerHeight - H) / 2;
   const HERO_H = 200;
 
-  /* Displacement from modal center → tile center (used in exit keyframes) */
-  const tileOffX  = (fromRect.left + fromRect.width  / 2) - (tl + W / 2);
-  const tileOffY  = (fromRect.top  + fromRect.height / 2) - (tt + H / 2);
-  const tileScale = fromRect.width / W;
-
   /* Spring for opening only */
   const SPRING = { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 };
 
@@ -1581,16 +1576,19 @@ function ProjectModal({ tile, fromRect, onClose }: {
           rotateZ:      0,
         }}
         exit={{
-          /* phase 1 → fly flat to tile, phase 2 → pivot into ribbon + fade */
-          rotateY: [0, 0, 32],
-          rotateZ: [0, 0, -10],
-          x:       [0, tileOffX, tileOffX],
-          y:       [0, tileOffY, tileOffY],
-          scale:   [1, tileScale, tileScale],
-          opacity: [1, 0.95, 0],
+          /* phase 1 (0→62%) : rétrécit vers le slot — miroir de l'ouverture
+             phase 2 (62→100%) : pivote dans la perspective du ruban + fade */
+          top:          [tt,  fromRect.top,    fromRect.top],
+          left:         [tl,  fromRect.left,   fromRect.left],
+          width:        [W,   fromRect.width,  fromRect.width],
+          height:       [H,   fromRect.height, fromRect.height],
+          borderRadius: [24,  14,              14],
+          rotateY:      [0,   0,               32],
+          rotateZ:      [0,   0,               -10],
+          opacity:      [1,   1,               0],
           transition: {
-            duration: 0.72,
-            times:    [0, 0.60, 1],
+            duration: 0.68,
+            times:    [0, 0.62, 1],
             ease:     "easeInOut",
           },
         }}
