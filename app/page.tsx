@@ -1570,13 +1570,13 @@ function ProjectModal({ tile, slotEl, onClose }: {
   /* transition selon la phase */
   const cardTransition =
     isExpanded
-      ? { duration: 0.46, ease: [0.16, 1, 0.3, 1] as [number,number,number,number] }
+      ? { type: "spring" as const, stiffness: 260, damping: 28, mass: 0.9 }
       : phase === "closing-fly"
-      ? { duration: 0.40, ease: [0.22, 1, 0.36, 1] as [number,number,number,number] }
+      ? { type: "spring" as const, stiffness: 300, damping: 32, mass: 0.9 }
       : {
           rotateY: { duration: 0.32, ease: "easeInOut" as const },
           rotateZ: { duration: 0.32, ease: "easeInOut" as const },
-          opacity: { delay: 0.10, duration: 0.24, ease: "easeIn" as const },
+          opacity:  { delay: 0.10, duration: 0.24, ease: "easeIn"  as const },
           top: { duration: 0 }, left: { duration: 0 },
           width: { duration: 0 }, height: { duration: 0 },
         };
