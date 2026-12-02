@@ -1191,6 +1191,13 @@ type GalleryItemImage  = { type: "image";  src?: string; alt?: string; width?: s
 type GalleryItemPostit = { type: "postit"; text: string; bg?: string; textColor?: string; size?: "sm" | "md" | "lg"; arrow?: "none" | "right" | "left" | "down" | "up"; rotation?: number };
 type GalleryItem       = GalleryItemImage | GalleryItemPostit;
 
+interface ModalSection {
+  imageSrc?: string;
+  imageAlt?: string;
+  leftText?: string;
+  rightText?: string;
+}
+
 interface ProjectContent {
   badge: string;
   contextTitle: string;
@@ -1200,6 +1207,7 @@ interface ProjectContent {
   metrics: ProjectMetric[];
   retro?: string;
   gallery?: GalleryItem[];
+  sections?: ModalSection[];
 }
 
 const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> = {
@@ -1234,6 +1242,19 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "postit", text: "Test A/B · 5 sessions utilisateurs · 3 itérations", bg: "#dbeafe", size: "sm", rotation: 1 },
         { type: "postit", text: "SUS 61 → 86 ✓", bg: "#dcfce7", size: "sm", rotation: -1 },
       ],
+      sections: [
+        {
+          leftText: "Taux d'abandon panier 72 %. Navigation produit fragmentée, checkout trop long.",
+          rightText: "60 % du trafic sur mobile — boutons sous-dimensionnés, images lentes.",
+        },
+        {
+          leftText: "Wireframes checkout · Navigation restructurée · Filtres unifiés.",
+          rightText: "Design system · 32 écrans desktop & mobile · Micro-interactions.",
+        },
+        {
+          leftText: "Score SUS 86/100 · Taux d'abandon -38 % · Temps checkout -45 %.",
+        },
+      ],
     },
     en: {
       badge: "UX/UI Designer · 4 months",
@@ -1265,6 +1286,19 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "postit", text: "A/B test · 5 user sessions · 3 iterations", bg: "#dbeafe", size: "sm", rotation: 1 },
         { type: "postit", text: "SUS 61 → 86 ✓", bg: "#dcfce7", size: "sm", rotation: -1 },
       ],
+      sections: [
+        {
+          leftText: "72% cart abandonment rate. Fragmented navigation, checkout too long.",
+          rightText: "60% mobile traffic — small buttons, slow images, unoptimized checkout.",
+        },
+        {
+          leftText: "Checkout wireframes · Restructured navigation · Unified filter system.",
+          rightText: "Design system · 32 desktop & mobile screens · Micro-interactions.",
+        },
+        {
+          leftText: "SUS 86/100 · Abandonment -38% · Checkout time -45%.",
+        },
+      ],
     },
   },
   2: {
@@ -1290,6 +1324,19 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "ACPR", label: "Conformité archivage 5 ans", color: "#a259ff" },
       ],
       retro: "Le plus grand défi : designer pour des utilisateurs qui ne peuvent pas se permettre une erreur. Chaque état d'interface (alerte critique, dossier en attente, clôture confirmée) devait être sans ambiguïté. J'ai finalement ajouté un niveau de confirmation supplémentaire sur les clôtures définitives — testé et validé.",
+      sections: [
+        {
+          leftText: "Alertes traitées sur Excel sans priorisation. Non conforme aux exigences ACPR.",
+          rightText: "4 sources de risque fragmentées. Aucune vue consolidée pour les analystes.",
+        },
+        {
+          leftText: "Dashboard alertes · Vue dossier · Audit trail complet.",
+          rightText: "Tokens couleur risque · 6 vues principales · Conformité archivage 5 ans.",
+        },
+        {
+          leftText: "Temps de traitement -62 % · Alertes tracées 100 % · Score conformité ACPR.",
+        },
+      ],
     },
     en: {
       badge: "Figma Prototype · Built with Claude",
@@ -1313,6 +1360,19 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "ACPR", label: "5-year archival compliance", color: "#a259ff" },
       ],
       retro: "The biggest challenge: designing for users who cannot afford a mistake. Every interface state (critical alert, pending case, confirmed closure) had to be unambiguous. I ultimately added an extra confirmation step on final closures — tested and validated.",
+      sections: [
+        {
+          leftText: "Alerts processed in Excel with no prioritization. Non-compliant with ACPR requirements.",
+          rightText: "4 fragmented risk sources. No consolidated view for analysts.",
+        },
+        {
+          leftText: "Alert dashboard · Case view · Full audit trail.",
+          rightText: "Risk color tokens · 6 main views · 5-year archiving compliance.",
+        },
+        {
+          leftText: "Processing time -62% · 100% alerts traced · ACPR compliance score.",
+        },
+      ],
     },
   },
   3: {
@@ -1338,6 +1398,19 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "6 mois", label: "Déployé en marque blanche", color: "#a259ff" },
       ],
       retro: "J'aurais embarqué des power users dès la phase de recherche, pas uniquement pour les tests. Les sessions finales ont révélé des raccourcis clavier attendus que je n'avais pas mappés. Un entretien amont aurait corrigé ça en vingt minutes.",
+      sections: [
+        {
+          leftText: "Interface datée. Vocabulaire bancaire opaque : 'merchant entity name', 'settlement batch'.",
+          rightText: "SUS baseline mesuré à 51/100 auprès de 8 commerçants.",
+        },
+        {
+          leftText: "Prototype React · Cursor · Testé sur 5 commerçants réels.",
+          rightText: "Design system B2B from scratch · Dashboard, transactions, rapports.",
+        },
+        {
+          leftText: "SUS 51 → 84 · +33 points · Déployé en marque blanche en 6 mois.",
+        },
+      ],
     },
     en: {
       badge: "Lead Product Designer · B2B · 6 months",
@@ -1361,6 +1434,19 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "6 months", label: "Deployed white label", color: "#a259ff" },
       ],
       retro: "I would have involved power users from the research phase, not only during testing. Final sessions revealed expected keyboard shortcuts I hadn't mapped. One upfront interview would have fixed that in twenty minutes.",
+      sections: [
+        {
+          leftText: "Outdated interface. Opaque banking jargon: 'merchant entity name', 'settlement batch'.",
+          rightText: "SUS baseline measured at 51/100 with 8 merchants.",
+        },
+        {
+          leftText: "React prototype · Cursor · Tested with 5 real merchants.",
+          rightText: "B2B design system from scratch · Dashboard, transactions, reports.",
+        },
+        {
+          leftText: "SUS 51 → 84 · +33 points · Deployed as white-label in 6 months.",
+        },
+      ],
     },
   },
   4: {
@@ -1385,6 +1471,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "Groupes", label: "Coordination simplifiée", color: "#a259ff" },
       ],
       retro: "Vibe Coding change vraiment la façon de travailler sur un projet solo : les boucles d'itération sont beaucoup plus courtes, et on peut tester des idées d'interaction avant même d'avoir fini de les penser. Le vrai effort n'est pas technique — c'est de rester précis dans ce qu'on demande à l'IA pour ne pas dériver du problème initial.",
+      sections: [
+        {
+          leftText: "Jongler entre calendrier et messagerie pour confirmer une date — frictions inutiles.",
+          rightText: "Chaque groupe dispose de sa vue calendrier et de son fil de discussion intégré.",
+        },
+        {
+          leftText: "Développé en Vibe Coding · Itérations rapides · Tests en conditions réelles dès J+1.",
+        },
+      ],
     },
     en: {
       badge: "Vibe Coding · Web application",
@@ -1407,6 +1502,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "Groups", label: "Simplified coordination", color: "#a259ff" },
       ],
       retro: "Vibe Coding genuinely changes how you work on a solo project: iteration loops are much shorter, and you can test interaction ideas before you've even finished thinking them through. The real effort isn't technical — it's staying precise in what you ask the AI, so you don't drift from the original problem.",
+      sections: [
+        {
+          leftText: "Juggling calendar and messaging to confirm a date — unnecessary friction.",
+          rightText: "Each group has its own calendar view and integrated discussion thread.",
+        },
+        {
+          leftText: "Built with Vibe Coding · Fast iterations · Real-world testing from day 1.",
+        },
+      ],
     },
   },
   5: {
@@ -1432,6 +1536,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "WCAG AA", label: "Conformité niveau atteint", color: "#a259ff" },
       ],
       retro: "L'audit a révélé que 80 % des non-conformités venaient de 20 % des composants — les tableaux de données et les modales. Intervenir dès le design system aurait évité de remonter ces problèmes en production.",
+      sections: [
+        {
+          leftText: "127 critères testés sur 14 vues. NVDA, VoiceOver, navigation clavier.",
+          rightText: "Focus non visible sur 60 % des éléments. Ratio contraste < 3:1 sur 23 % des textes.",
+        },
+        {
+          leftText: "Score 94/100 · 42 critères bloquants · Plan de remédiation priorisé.",
+        },
+      ],
     },
     en: {
       badge: "UX Researcher · Accessibility Audit · 2 months",
@@ -1455,6 +1568,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "WCAG AA", label: "Compliance level achieved", color: "#a259ff" },
       ],
       retro: "The audit revealed that 80% of non-conformities came from 20% of components — data tables and modals. Addressing them in the design system would have prevented these issues from reaching production.",
+      sections: [
+        {
+          leftText: "127 criteria tested across 14 views. NVDA, VoiceOver, keyboard navigation.",
+          rightText: "Focus not visible on 60% of elements. Contrast ratio < 3:1 on 23% of text.",
+        },
+        {
+          leftText: "Score 94/100 · 42 blocking criteria · Prioritized remediation plan.",
+        },
+      ],
     },
   },
   6: {
@@ -1479,6 +1601,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "Attractivité", label: "Design orienté recrutement élèves", color: "#a259ff" },
       ],
       retro: "Le vrai défi n'était pas graphique — c'était l'architecture de l'information. Tant que l'arborescence mélangeait les publics, aucune amélioration visuelle n'aurait aidé. C'est en séparant d'abord les logiques d'usage qu'on a pu travailler sur un design qui parle vraiment à chaque visiteur.",
+      sections: [
+        {
+          leftText: "Parents, élèves, professeurs, ENT — tout mélangé sur une même interface sans séparation.",
+          rightText: "Calendrier scolaire et inscriptions noyés dans une navigation trop profonde.",
+        },
+        {
+          leftText: "Card sorting · Nouvelle arborescence · 3 parcours séparés pour chaque public.",
+        },
+      ],
     },
     en: {
       badge: "Web Designer · UX Research",
@@ -1501,6 +1632,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "Attractivité", label: "Design focused on enrollment", color: "#a259ff" },
       ],
       retro: "The real challenge wasn't visual — it was the information architecture. As long as the sitemap was mixing audiences, no visual improvement would have helped. By separating the use cases first, we could build a design that actually speaks to each type of visitor.",
+      sections: [
+        {
+          leftText: "Parents, students, teachers, LMS — all mixed in one interface with no separation.",
+          rightText: "School calendar and registration buried in overly deep navigation.",
+        },
+        {
+          leftText: "Card sorting · New sitemap · 3 separate user journeys per audience.",
+        },
+      ],
     },
   },
   7: {
@@ -1525,6 +1665,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "Conversion", label: "Objectif central du redesign", color: "#a259ff" },
       ],
       retro: "Sur un projet e-commerce, chaque décision de design se mesure à une question simple : est-ce que ça aide quelqu'un à acheter plus facilement ? Ce cadre aide à éviter les ornements inutiles et à rester concentré sur ce qui compte vraiment.",
+      sections: [
+        {
+          leftText: "L'offre était difficile à lire rapidement. Hiérarchie de l'information peu claire.",
+          rightText: "Trop d'étapes entre la découverte produit et la finalisation de commande.",
+        },
+        {
+          leftText: "Restructuration de l'offre · Tunnel simplifié · Maquettes desktop et mobile.",
+        },
+      ],
     },
     en: {
       badge: "UX/UI Designer · Shop redesign",
@@ -1547,6 +1696,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "Conversion", label: "Core redesign objective", color: "#a259ff" },
       ],
       retro: "On an e-commerce project, every design decision comes down to one question: does this help someone buy more easily? That frame keeps you away from unnecessary ornaments and focused on what actually matters.",
+      sections: [
+        {
+          leftText: "The offer was hard to scan quickly. Information hierarchy didn't guide users to purchase.",
+          rightText: "Too many steps between product discovery and order completion.",
+        },
+        {
+          leftText: "Offer restructuring · Simplified funnel · Desktop and mobile mockups.",
+        },
+      ],
     },
   },
   8: {
@@ -1572,6 +1730,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "-75 %", label: "Temps d'onboarding designer", color: "#a259ff" },
       ],
       retro: "Le plus difficile n'était pas le build technique, mais faire adopter le système. J'ai créé un « Figma office hours » hebdomadaire pour répondre aux questions — ça a été le meilleur investissement du projet.",
+      sections: [
+        {
+          leftText: "6 designers · 3 produits · 0 système commun. Mise à jour couleur : 3 jours au lieu de 3 minutes.",
+          rightText: "Aucun onboarding · 2h de mise à niveau à chaque sprint.",
+        },
+        {
+          leftText: "80+ composants · 320 tokens · Variables Figma · Dark mode · Storybook.",
+        },
+      ],
     },
     en: {
       badge: "Design Lead · Ongoing",
@@ -1595,6 +1762,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "-75%", label: "Designer onboarding time", color: "#a259ff" },
       ],
       retro: "The hardest part wasn't the technical build, but getting the system adopted. I created weekly 'Figma office hours' to answer questions — that was the best investment of the project.",
+      sections: [
+        {
+          leftText: "6 designers · 3 products · 0 shared system. Color update: 3 days instead of 3 minutes.",
+          rightText: "No onboarding · 2h of catch-up per sprint.",
+        },
+        {
+          leftText: "80+ components · 320 tokens · Figma variables · Dark mode · Storybook.",
+        },
+      ],
     },
   },
   9: {
@@ -1620,6 +1796,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "NPS 71", label: "Score satisfaction", color: "#a259ff" },
       ],
       retro: "La décision la plus difficile : limiter l'app aux patients chroniques uniquement pour le MVP, même si d'autres profils étaient intéressés. La spécialisation a rendu le produit 10× plus cohérent — et plus facile à tester.",
+      sections: [
+        {
+          leftText: "4 applications distinctes pour un seul parcours patient. Ordonnances perdues par email.",
+          rightText: "Consultation vidéo sans accès à l'historique. Renouvellements manuels systématiques.",
+        },
+        {
+          leftText: "48 écrans Figma · 8 patients chroniques testés · 3 itérations · NPS 71.",
+        },
+      ],
     },
     en: {
       badge: "Product Designer · iOS · 5 months",
@@ -1643,6 +1828,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "NPS 71", label: "Satisfaction score", color: "#a259ff" },
       ],
       retro: "The hardest decision: limiting the app to chronic patients only for the MVP, even though other profiles were interested. The specialization made the product 10× more coherent — and easier to test.",
+      sections: [
+        {
+          leftText: "4 separate apps for a single patient journey. Prescriptions lost over email.",
+          rightText: "Video consultation with no access to medical history. Manual renewals every time.",
+        },
+        {
+          leftText: "48 Figma screens · 8 chronic patients tested · 3 iterations · NPS 71.",
+        },
+      ],
     },
   },
   10: {
@@ -1668,6 +1862,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "15 min", label: "Onboarding complet", color: "#a259ff" },
       ],
       retro: "Le tableau de planning dense était un défi d'information design : comment afficher 20 employés sur 7 jours avec toutes leurs contraintes sans surcharger ? La réponse : progressive disclosure — vue compacte par défaut, détail au survol.",
+      sections: [
+        {
+          leftText: "Fichiers Excel corrompus, conflits non détectés, 5 jours minimum pour valider un congé.",
+          rightText: "Impossible de savoir qui était disponible à un instant T. Affectations à l'aveugle.",
+        },
+        {
+          leftText: "Temps de planification -70 % · 0 conflit détecté tard · Onboarding 15 min.",
+        },
+      ],
     },
     en: {
       badge: "Product Designer · B2B SaaS · 4 months",
@@ -1691,6 +1894,15 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { value: "15 min", label: "Full onboarding", color: "#a259ff" },
       ],
       retro: "The dense scheduling table was an information design challenge: how to show 20 employees over 7 days with all their constraints without overloading? The answer: progressive disclosure — compact view by default, detail on hover.",
+      sections: [
+        {
+          leftText: "Corrupted Excel files, undetected conflicts, 5+ days minimum to approve leave.",
+          rightText: "No way to see who was available at any given time. Blind assignments.",
+        },
+        {
+          leftText: "Planning time -70% · 0 late-detected conflicts · Onboarding in 15 min.",
+        },
+      ],
     },
   },
 };
@@ -1796,7 +2008,6 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
   const { lang } = useLang();
   const tLang = lang === "en" ? "en" : "fr";
   const content = MODAL_CONTENT[tile.id]?.[tLang];
-  const tags    = TILE_TAGS[tile.id] ?? [];
 
   const HEADER_H = 56;
   const W        = Math.min(window.innerWidth - 32, 1060);
@@ -1811,202 +2022,101 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
   }, [onClose]);
 
   function renderContent() {
-    if (!content) {
-      return (
-        <div style={{ padding: "32px 28px 48px" }}>
-          <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66", margin: 0 }}>
-            {lang === "en" ? "Case study coming soon." : "Case study à venir."}
-          </p>
-        </div>
-      );
-    }
+    const sections = content?.sections ?? [];
     return (
       <div>
-        {/* Hero */}
-        <div style={{ background: tile.coverBg ?? "#f1f2f5", overflow: "hidden" }}>
+        {/* Hero pleine largeur */}
+        <div style={{
+          background: tile.coverBg ?? "#e8e9ed",
+          height: HERO_H, overflow: "hidden",
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}>
           {tile.coverImage ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={tile.coverImage}
               alt={tile.title}
-              style={{ display: "block", width: "100%", height: "auto" }}
+              style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
             />
           ) : (
             <div style={{
-              height: HERO_H,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              overflow: "hidden",
+              transform: "scale(1.2)", transformOrigin: "center",
+              width: TW, height: TH, flexShrink: 0,
             }}>
-              <div style={{
-                transform: "scale(1.2)", transformOrigin: "center",
-                width: TW, height: TH, flexShrink: 0,
-              }}>
-                <TilePoster tile={tile} />
-              </div>
+              <TilePoster tile={tile} />
             </div>
           )}
         </div>
 
-        {/* Corps du case study — flux vertical continu */}
-        <div style={{ padding: "28px 28px 48px" }}>
+        {/* Zone de contenu */}
+        <div style={{ padding: "32px 28px 64px" }}>
 
-          {/* Badge rôle */}
-          <span style={{
-            display: "inline-block", fontFamily: FONT_SANS, fontWeight: 700,
-            fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase",
-            padding: "4px 12px", borderRadius: 100,
-            background: "#0d0d0d", color: "#fff", marginBottom: 20,
-          }}>{content.badge}</span>
-
-          {/* Titre du cas */}
-          <h3 style={{
+          {/* Titre */}
+          <h2 style={{
             fontFamily: FONT_TITLE, fontWeight: 700,
-            fontSize: "clamp(18px,2.6vw,24px)", color: "#0d0d0d",
-            letterSpacing: "-0.02em", margin: "0 0 14px", lineHeight: 1.2,
-          }}>{content.contextTitle}</h3>
+            fontSize: "clamp(22px, 3vw, 32px)", color: "#0d0d0d",
+            letterSpacing: "-0.03em", margin: "0 0 40px", lineHeight: 1.1,
+          }}>{tile.title}</h2>
 
-          {/* Contexte */}
-          <p style={{
-            fontFamily: FONT_SANS, fontSize: 15, color: "#3c3f46",
-            lineHeight: 1.7, margin: "0 0 32px",
-          }}>{content.contextBody}</p>
-
-          {/* Galerie — captures d'écran + post-its */}
-          {content.gallery && content.gallery.length > 0 && (
-            <div style={{ marginBottom: 32, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "flex-start" }}>
-              {content.gallery.map((item, i) => {
-                if (item.type === "image") {
-                  return (
-                    <div key={i} style={{ width: item.width ?? "100%", flexShrink: 0 }}>
-                      <div style={{
-                        width: "100%", minHeight: 180,
-                        background: item.src ? "transparent" : "#f4f5f7",
-                        borderRadius: 8,
-                        border: item.src ? "none" : "2px dashed #d1d5db",
-                        overflow: "hidden",
-                        display: "flex", alignItems: "center", justifyContent: "center",
-                      }}>
-                        {item.src ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={item.src} alt={item.alt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
-                        ) : (
-                          <div style={{ textAlign: "center", padding: "28px 16px" }}>
-                            <div style={{ fontSize: 22, marginBottom: 6, opacity: 0.2 }}>⬜</div>
-                            <span style={{ fontFamily: FONT_SANS, fontSize: 10, color: "#9ca3af", letterSpacing: "0.1em", textTransform: "uppercase" }}>
-                              {item.alt ?? "Capture d'écran"}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      {item.caption && (
-                        <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "5px 0 0", letterSpacing: "0.02em" }}>
-                          {item.caption}
-                        </p>
-                      )}
-                    </div>
-                  );
-                }
-                if (item.type === "postit") {
-                  const sizeMap: Record<string, number> = { sm: 148, md: 186, lg: 226 };
-                  const sz = sizeMap[item.size ?? "md"];
-                  const arrowChar: Record<string, string> = { right: "→", left: "←", down: "↓", up: "↑" };
-                  return (
-                    <div key={i} style={{
-                      width: sz, minHeight: sz,
-                      background: item.bg ?? "#fef9c3",
-                      borderRadius: 2,
-                      padding: "14px 14px 10px",
-                      boxShadow: "2px 3px 10px rgba(0,0,0,0.11), inset 0 1px 0 rgba(255,255,255,0.55)",
-                      transform: `rotate(${item.rotation ?? 0}deg)`,
-                      flexShrink: 0,
-                      display: "flex", flexDirection: "column", justifyContent: "space-between",
-                    }}>
-                      <p style={{
-                        fontFamily: "'Instrument Serif', Georgia, serif",
-                        fontStyle: "italic",
-                        fontSize: 13.5, lineHeight: 1.5,
-                        color: item.textColor ?? "#1a1a1a",
-                        margin: 0, flex: 1,
-                      }}>{item.text}</p>
-                      {item.arrow && item.arrow !== "none" && (
-                        <div style={{ marginTop: 8, opacity: 0.45, fontSize: 20, lineHeight: 1,
-                          textAlign: item.arrow === "right" ? "right" : "left" }}>
-                          {arrowChar[item.arrow] ?? "→"}
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-                return null;
-              })}
-            </div>
-          )}
-
-          {/* Problèmes — texte brut, pas de cartes */}
-          {content.issues.map((issue, i) => (
-            <div key={i} style={{ marginBottom: 24 }}>
-              <p style={{
-                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 15,
-                color: "#0d0d0d", margin: "0 0 5px", lineHeight: 1.3,
-              }}>{issue.title}</p>
-              <p style={{
-                fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66",
-                margin: 0, lineHeight: 1.65,
-              }}>{issue.desc}</p>
-            </div>
-          ))}
-
-          <div style={{ height: 1, background: "#e8e9ed", margin: "28px 0" }} />
-
-          {/* Phases — numérotées, texte brut */}
-          {content.phases.map((phase, i) => (
-            <div key={phase.id} style={{ marginBottom: i < content.phases.length - 1 ? 22 : 0 }}>
-              <p style={{
-                fontFamily: FONT_SANS, fontWeight: 700, fontSize: 15,
-                color: "#0d0d0d", margin: "0 0 5px",
-              }}>{phase.id}. {phase.label}</p>
-              <p style={{
-                fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66",
-                margin: 0, lineHeight: 1.65,
-              }}>{phase.deliverables}</p>
-            </div>
-          ))}
-
-          <div style={{ height: 1, background: "#e8e9ed", margin: "28px 0" }} />
-
-          {/* Métriques — inline, pas de grille */}
-          {content.metrics.map((m, i) => (
-            <p key={i} style={{
-              fontFamily: FONT_SANS, fontSize: 15, color: "#0d0d0d",
-              margin: "0 0 10px", lineHeight: 1.5,
+          {/* Sections : colonne texte gauche | image | colonne texte droite */}
+          {sections.map((section, i) => (
+            <div key={i} style={{
+              display: "flex", gap: 20, alignItems: "flex-start",
+              marginBottom: i < sections.length - 1 ? 60 : 0,
             }}>
-              <span style={{ fontWeight: 700, color: m.color ?? "#0d0d0d" }}>{m.value}</span>
-              <span style={{ color: "#5c5f66" }}>{" — "}{m.label}</span>
-            </p>
+              {/* Colonne gauche */}
+              <div style={{ width: 118, flexShrink: 0 }}>
+                {section.leftText && (
+                  <p style={{
+                    fontFamily: "'Instrument Serif', Georgia, serif",
+                    fontStyle: "italic", fontSize: 13, lineHeight: 1.65,
+                    color: "#5c5f66", margin: 0,
+                  }}>{section.leftText}</p>
+                )}
+              </div>
+
+              {/* Image / placeholder */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{
+                  width: "100%", minHeight: 190,
+                  background: section.imageSrc ? "transparent" : "#e8e9ed",
+                  borderRadius: 8, overflow: "hidden",
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                }}>
+                  {section.imageSrc ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={section.imageSrc}
+                      alt={section.imageAlt ?? ""}
+                      style={{ width: "100%", height: "auto", display: "block" }}
+                    />
+                  ) : (
+                    <span style={{
+                      fontFamily: "'Instrument Serif', Georgia, serif",
+                      fontStyle: "italic", fontSize: 15,
+                      color: "rgba(0,0,0,0.3)",
+                    }}>Photo du projet</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Colonne droite */}
+              <div style={{ width: 118, flexShrink: 0 }}>
+                {section.rightText && (
+                  <p style={{
+                    fontFamily: "'Instrument Serif', Georgia, serif",
+                    fontStyle: "italic", fontSize: 13, lineHeight: 1.65,
+                    color: "#5c5f66", margin: 0,
+                  }}>{section.rightText}</p>
+                )}
+              </div>
+            </div>
           ))}
 
-          {/* Rétrospective — paragraphe, pas de carte jaune */}
-          {content.retro && (
-            <>
-              <div style={{ height: 1, background: "#e8e9ed", margin: "28px 0" }} />
-              <p style={{
-                fontFamily: FONT_SANS, fontSize: 14, color: "#5c5f66",
-                margin: 0, lineHeight: 1.7, fontStyle: "italic",
-              }}>{content.retro}</p>
-            </>
-          )}
-
-          {/* Tags */}
-          {tags.length > 0 && (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 32 }}>
-              {tags.map(tag => (
-                <span key={tag} style={{
-                  fontFamily: FONT_SANS, fontWeight: 700,
-                  fontSize: 11, padding: "4px 10px", borderRadius: 100,
-                  background: "#f1f2f5", color: "#0d0d0d",
-                }}>{tag}</span>
-              ))}
-            </div>
+          {sections.length === 0 && (
+            <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#9ca3af", margin: 0 }}>
+              {lang === "en" ? "Case study coming soon." : "Case study à venir."}
+            </p>
           )}
         </div>
       </div>
@@ -2078,20 +2188,7 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
             }}
           >✕</button>
 
-          {/* En-tête fixe : titre */}
-          <div style={{
-            flexShrink: 0,
-            padding: "22px 62px 16px 28px",
-            borderBottom: "1px solid #e8e9ed",
-          }}>
-            <h2 style={{
-              fontFamily: FONT_TITLE, fontWeight: 700,
-              fontSize: "clamp(20px,3vw,28px)", color: "#0d0d0d",
-              letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1,
-            }}>{tile.title}</h2>
-          </div>
-
-          {/* Zone scrollable — flex:1 + min-height:0 = la clé du scroll */}
+          {/* Zone scrollable — pleine hauteur, titre rendu dans renderContent */}
           <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
             {renderContent()}
           </div>
