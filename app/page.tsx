@@ -1277,7 +1277,7 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "text", body: "La marque D2C (vêtements outdoor, panier moyen 85 €) générait 73 % de son trafic sur mobile — mais seulement 24 % des achats y étaient finalisés (38 % sur desktop). L'écart de 14 points signalait un problème structurel dans l'expérience mobile, pas dans l'offre produit." },
         { type: "highlight", text: "Hypothèse : les abandons surviennent entre l'ajout au panier et la confirmation de paiement. L'utilisateur veut acheter — l'interface l'en empêche." },
         { type: "image", imageAlt: "Funnel d'abandon — visualisation des étapes critiques" },
-        { type: "text", body: "4 frictions identifiées via Hotjar et rejeux de session : (1) formulaire d'adresse long, non autocompété, affiché en un seul bloc ; (2) frais de livraison non visibles avant la dernière étape ; (3) champ carte sans retour d'erreur contextuel ; (4) panier non persisté entre sessions." },
+        { type: "text", body: "4 frictions identifiées via Hotjar et rejeux de session : formulaire d'adresse long et non autocompété, frais de livraison invisibles avant la dernière étape, champ carte sans retour d'erreur contextuel, panier non persisté entre sessions." },
         { type: "section-header", number: "02", title: "Recherche" },
         { type: "text", body: "Benchmark de 8 tunnels e-commerce (Sézane, Veja, Typology, Back Market, Vestiaire Collective, Jacquemus, Lemaire, Luisaviaroma). Les marques à forte conversion partagent 3 patterns communs : résumé panier collant, progressive disclosure des formulaires, réassurance contextuelle au bon moment." },
         { type: "image-text", imageAlt: "Grille comparative des 8 tunnels — patterns clés", leftText: "Back Market & Typology : résumé sticky + 1 champ visible à la fois.", rightText: "Sézane : réassurance uniquement en footer — cognitivement invisible au moment critique." },
@@ -1359,7 +1359,7 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "text", body: "The D2C brand (outdoor apparel, average order €85) generated 73% of its traffic on mobile — but only 24% of purchases were completed there (38% on desktop). The 14-point gap signaled a structural problem in the mobile experience, not the product offer." },
         { type: "highlight", text: "Hypothesis: drop-offs happen between add-to-cart and payment confirmation. The user wants to buy — the interface is stopping them." },
         { type: "image", imageAlt: "Abandonment funnel — visualization of critical drop-off steps" },
-        { type: "text", body: "4 friction points identified via Hotjar session recordings: (1) long address form, no autocomplete, displayed as a single block; (2) delivery costs hidden until the last step; (3) card field with no contextual error feedback; (4) cart not persisted between sessions." },
+        { type: "text", body: "4 friction points identified via Hotjar session recordings: a long address form with no autocomplete, delivery costs hidden until the last step, card field with no contextual error feedback, and cart not persisted between sessions." },
         { type: "section-header", number: "02", title: "Research" },
         { type: "text", body: "Benchmarked 8 e-commerce checkout flows (Sézane, Veja, Typology, Back Market, Vestiaire Collective, Jacquemus, Lemaire, Luisaviaroma). High-conversion brands share 3 common patterns: sticky cart summary, progressive form disclosure, contextual reassurance at the exact moment of doubt." },
         { type: "image-text", imageAlt: "Comparative grid of 8 checkout flows — key patterns", leftText: "Back Market & Typology: sticky cart summary + one field visible at a time.", rightText: "Sézane: reassurance in footer only — cognitively invisible at the critical moment." },
@@ -2131,12 +2131,9 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         );
 
       case "section-header":
-        return (
-          <div key={i} style={{ display: "flex", alignItems: "baseline", gap: 12, margin: "44px 0 14px" }}>
-            <span style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9ca3af" }}>{block.number}</span>
-            <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#0d0d0d", margin: 0, letterSpacing: "-0.025em", lineHeight: 1.1 }}>{block.title}</h3>
-          </div>
-        );
+        return i === 0
+          ? null
+          : <div key={i} style={{ height: 1, background: "#e8e9ed", margin: "32px 0 24px" }} />;
 
       case "text":
         return (
