@@ -13,9 +13,10 @@
     },
     "hero-h1": {
       "style": {
-        "fontSize": "54"
+        "fontSize": "54px",
+        "fontWeight": "600"
       },
-      "text": "Enchantée, je suis une <span style=\"font-style: italic;\"><span style=\"font-family: Caveat, cursive;\"><span style=\"font-family: Inter, sans-serif;\"><span style=\"font-family: &quot;Clash Display&quot;, sans-serif; font-weight: 700;\">product designer</span></span></span></span> àà l'esprit audacieux"
+      "text": "Enchantée, je suis une <span style=\"font-weight: 700;\"><span style=\"font-family: Caveat, cursive; font-weight: 400;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"color: rgb(196, 61, 32);\"><span style=\"font-family: Caveat, cursive; font-weight: 400;\">product designer </span></span></span></span></span></span></span></span> l'esprit audacieux"
     },
     "auto-p-now-passing": {
       "label": "P \"NOW PASSING\"",
