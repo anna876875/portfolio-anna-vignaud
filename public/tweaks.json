@@ -7,14 +7,19 @@
     "hero-vibe-coder": {
       "text": "product designer",
       "style": {
-        "fontSize": "50px"
+        "fontSize": "50"
       }
     },
     "hero-h1": {
       "style": {
-        "fontSize": "54px"
+        "fontSize": "54"
       },
-      "text": "Enchantée, je suis une product designer à l'esprit audacieux"
+      "text": "Enchantée, je suis une product designer àà l'esprit audacieux"
+    },
+    "auto-p-now-passing": {
+      "label": "P \"NOW PASSING\"",
+      "style": {},
+      "text": "<br>"
     }
   },
   "additions": []
