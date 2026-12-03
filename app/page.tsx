@@ -2446,7 +2446,7 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
       <motion.div
         initial={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }}
         animate={{ left: modalLeft, top: modalTop, width: modalWidth, height: modalHeight, borderRadius: 20 }}
-        exit={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6, transition: { type: "spring", stiffness: 400, damping: 36 } }}
+        exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.18, ease: "easeIn" } }}
         transition={{ type: "spring", stiffness: 350, damping: 30 }}
         style={{ position: "fixed", zIndex: 3100, background: "#fff", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
         onClick={e => e.stopPropagation()}
