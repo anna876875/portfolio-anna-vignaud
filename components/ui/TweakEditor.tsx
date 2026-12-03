@@ -58,6 +58,12 @@ function getDefaultText(id: string): string {
   return el?.textContent?.trim() ?? "";
 }
 
+/* Extract px number from "54", "54px", "54.5px" — returns null for complex values */
+function parsePxNum(val: string): number | null {
+  const m = val.trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/);
+  return m ? Number(m[1]) : null;
+}
+
 function parseTX(t: string): number {
   const m = t.match(/translate\((-?[\d.]+)px/);
   return m ? Number(m[1]) : 0;
@@ -425,10 +431,10 @@ function PropertiesPanel({ id, label, tweak, onUpdate, onReset }: {
         {/* TYPOGRAPHY */}
         <PropSection label="Typographie">
           <PropRow label="Taille">
-            <input type="text" style={inputBase}
+            <FontSizeControl
               value={String(s.fontSize ?? "")}
-              placeholder="48px · clamp(…)"
-              onChange={e => set("fontSize", e.target.value)} />
+              onChange={v => set("fontSize", v)}
+            />
           </PropRow>
           <PropRow label="Graisse">
             <select style={{ ...inputBase, cursor: "pointer" }}
@@ -619,6 +625,38 @@ function DeleteBtn({ onRemove }: { onRemove(): void }) {
         lineHeight: 1,
       }}
     >✕</button>
+  );
+}
+
+/* ── Font size: slider + number if px value, text input for complex values ── */
+function FontSizeControl({ value, onChange }: { value: string; onChange(v: string): void }) {
+  const pxNum = parsePxNum(value);
+
+  if (pxNum !== null || value === "") {
+    const num = pxNum ?? 16;
+    return (
+      <div style={{ display: "flex", alignItems: "center", gap: 6, width: "100%" }}>
+        <input
+          type="range" min="8" max="140" step="1"
+          value={num}
+          onChange={e => onChange(e.target.value + "px")}
+          style={{ flex: 1, accentColor: rouge }}
+        />
+        <input
+          type="number" min="8" max="300"
+          value={num}
+          onChange={e => onChange(e.target.value + "px")}
+          style={{ ...inputBase, width: 46, textAlign: "center", padding: "5px 4px" }}
+        />
+        <span style={{ fontSize: 11, color: textMuted, flexShrink: 0 }}>px</span>
+      </div>
+    );
+  }
+
+  return (
+    <input type="text" style={inputBase} value={value}
+      placeholder="clamp(48px, 4.5vw, 88px)"
+      onChange={e => onChange(e.target.value)} />
   );
 }
 
