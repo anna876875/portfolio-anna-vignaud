@@ -2089,8 +2089,13 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
 /* ──────────────────────────────────────────────
    TWEAK MODE  —  enregistre le geste utilisateur
    Activation : Shift + T
+   • Roue bloquée pendant le tweak
+   • Cliquer n'importe quelle tuile pour la sélectionner
+   • Pinch trackpad (Ctrl+scroll) → zoom fantôme
+   • Scroll horizontal → rotation fantôme
+   • Drag → position → capture spring
 ────────────────────────────────────────────── */
-interface SpringCapture { stiffness: number; damping: number }
+interface SpringCapture { stiffness: number; damping: number; initialRotate: number }
 
 function TweakMode({
   tile,
@@ -2103,18 +2108,42 @@ function TweakMode({
   onSave: (c: SpringCapture) => void;
   onCancel: () => void;
 }) {
-  const [phase, setPhase] = useState<"ready" | "drag" | "done">("ready");
-  const [pos, setPos]     = useState({ x: tileRect.left, y: tileRect.top });
-  const ptsRef  = useRef<Array<{ x: number; y: number; t: number }>>([]);
-  const t0Ref   = useRef(0);
-  const captureRef = useRef<SpringCapture | null>(null);
+  const [phase,       setPhase]       = useState<"ready" | "drag" | "done">("ready");
+  const [pos,         setPos]         = useState({ x: tileRect.left + tileRect.width / 2, y: tileRect.top + tileRect.height / 2 });
+  const [ghostScale,  setGhostScale]  = useState(1);
+  const [ghostRotate, setGhostRotate] = useState(0);
+  const ptsRef      = useRef<Array<{ x: number; y: number; t: number }>>([]);
+  const t0Ref       = useRef(0);
+  const captureRef  = useRef<SpringCapture | null>(null);
+  const ghostRef    = useRef<HTMLDivElement>(null);
+  const prevTouchRef = useRef<{ dist: number; angle: number } | null>(null);
 
-  const W          = Math.min(window.innerWidth - 32, 1060);
-  const targetLeft = Math.max(16, (window.innerWidth - W) / 2);
-  const targetTop  = 68;
-  const targetW    = Math.min(W, window.innerWidth - 32);
-  const targetH    = window.innerHeight - 80;
+  /* Reset quand la tuile change (sélection depuis la roue) */
+  useEffect(() => {
+    setPhase("ready");
+    setPos({ x: tileRect.left + tileRect.width / 2, y: tileRect.top + tileRect.height / 2 });
+    setGhostScale(1);
+    setGhostRotate(0);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tile.id]);
 
+  /* Wheel — pinch (Ctrl+scroll) = zoom, scroll horizontal = rotation */
+  useEffect(() => {
+    const el = ghostRef.current;
+    if (!el) return;
+    const handler = (e: WheelEvent) => {
+      e.preventDefault();
+      if (e.ctrlKey) {
+        setGhostScale(s => Math.max(0.3, Math.min(6, s * Math.pow(0.993, e.deltaY))));
+      } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY) * 0.5) {
+        setGhostRotate(r => r + e.deltaX * 0.35);
+      }
+    };
+    el.addEventListener("wheel", handler, { passive: false });
+    return () => el.removeEventListener("wheel", handler);
+  }, []);
+
+  /* Drag */
   function onDown(e: React.PointerEvent) {
     ptsRef.current = [{ x: e.clientX, y: e.clientY, t: 0 }];
     t0Ref.current  = e.timeStamp;
@@ -2126,7 +2155,7 @@ function TweakMode({
     if (phase !== "drag") return;
     const t = e.timeStamp - t0Ref.current;
     ptsRef.current.push({ x: e.clientX, y: e.clientY, t });
-    setPos({ x: e.clientX - tileRect.width / 2, y: e.clientY - tileRect.height / 2 });
+    setPos({ x: e.clientX, y: e.clientY });
   }
 
   function onUp() {
@@ -2134,7 +2163,6 @@ function TweakMode({
     const pts = ptsRef.current;
     if (pts.length < 2) { setPhase("ready"); return; }
 
-    // Vélocité de relâchement (derniers 80 ms)
     const durationMs = pts[pts.length - 1].t;
     const tail = pts.filter(p => p.t > durationMs - 80);
     let vel = 0;
@@ -2142,79 +2170,115 @@ function TweakMode({
       const dx = tail[tail.length - 1].x - tail[0].x;
       const dy = tail[tail.length - 1].y - tail[0].y;
       const dt = tail[tail.length - 1].t - tail[0].t || 1;
-      vel = Math.sqrt(dx * dx + dy * dy) / dt; // px/ms
+      vel = Math.sqrt(dx * dx + dy * dy) / dt;
     }
-
-    // Mapper vélocité → paramètres spring
-    // lent/posé → stiffness 220 / damping 28
-    // rapide/vif → stiffness 480 / damping 36
-    const stiffness = Math.round(Math.min(500, Math.max(200, 220 + vel * 800)));
-    const damping   = Math.round(Math.min(42,  Math.max(22,  28  + vel * 25)));
-    captureRef.current = { stiffness, damping };
+    const stiffness     = Math.round(Math.min(500, Math.max(200, 220 + vel * 800)));
+    const damping       = Math.round(Math.min(42,  Math.max(22,  28  + vel * 25)));
+    const initialRotate = Math.round(ghostRotate * 10) / 10;
+    captureRef.current  = { stiffness, damping, initialRotate };
     setPhase("done");
   }
 
+  /* Touch 2 doigts — pinch + rotation (mobile/iPad) */
+  function onTouchStart(e: React.TouchEvent) {
+    if (e.touches.length === 2) {
+      const t1 = e.touches[0]; const t2 = e.touches[1];
+      prevTouchRef.current = {
+        dist:  Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+        angle: Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180 / Math.PI,
+      };
+    }
+  }
+
+  function onTouchMove(e: React.TouchEvent) {
+    if (e.touches.length === 2 && prevTouchRef.current) {
+      e.preventDefault();
+      const t1 = e.touches[0]; const t2 = e.touches[1];
+      const dist  = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const angle = Math.atan2(t2.clientY - t1.clientY, t2.clientX - t1.clientX) * 180 / Math.PI;
+      setGhostScale(s => Math.max(0.3, Math.min(6, s * dist / prevTouchRef.current!.dist)));
+      setGhostRotate(r => r + angle - prevTouchRef.current!.angle);
+      prevTouchRef.current = { dist, angle };
+    }
+  }
+
   const FONT = "var(--font-nova-title)";
+  const W          = Math.min(window.innerWidth - 32, 1060);
+  const targetLeft = Math.max(16, (window.innerWidth - W) / 2);
+  const targetTop  = 68;
+  const targetW    = Math.min(W, window.innerWidth - 32);
+  const targetH    = window.innerHeight - 80;
+  const GW = tileRect.width;
+  const GH = tileRect.height;
 
   return (
     <>
-      {/* fond semi-transparent */}
-      <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 8800, pointerEvents: "none" }} />
+      {/* fond */}
+      <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", zIndex: 8800, pointerEvents: "none" }} />
 
-      {/* zone cible en pointillés */}
+      {/* zone cible */}
       <div style={{ position: "fixed", left: targetLeft, top: targetTop, width: targetW, height: targetH, border: "2px dashed rgba(155,27,48,0.5)", borderRadius: 20, zIndex: 8801, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "rgba(155,27,48,0.6)" }}>DÉPOSEZ ICI</span>
+        <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "rgba(155,27,48,0.5)" }}>DÉPOSEZ ICI</span>
       </div>
 
-      {/* tuile fantôme draggable */}
+      {/* fantôme — drag + zoom + rotation */}
       <div
+        ref={ghostRef}
         onPointerDown={onDown}
         onPointerMove={onMove}
         onPointerUp={onUp}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
         style={{
-          position: "fixed", left: pos.x, top: pos.y,
-          width: tileRect.width, height: tileRect.height,
+          position: "fixed",
+          left: pos.x - GW / 2,
+          top:  pos.y - GH / 2,
+          width: GW, height: GH,
           borderRadius: 6, overflow: "hidden",
-          boxShadow: phase === "drag" ? "0 28px 60px rgba(0,0,0,0.5)" : "0 8px 20px rgba(0,0,0,0.25)",
+          transform: `rotate(${ghostRotate}deg) scale(${ghostScale})`,
+          transformOrigin: "center",
+          boxShadow: phase === "drag" ? "0 32px 64px rgba(0,0,0,0.55)" : "0 8px 24px rgba(0,0,0,0.3)",
           cursor: phase === "drag" ? "grabbing" : "grab",
           zIndex: 9000, touchAction: "none", userSelect: "none",
           outline: phase === "ready" ? "2px solid #9B1B30" : "none",
           outlineOffset: 3,
+          transition: phase === "ready" ? "outline 0.2s" : "none",
         }}
       >
         <TilePoster tile={tile} />
       </div>
 
+      {/* légende transform en temps réel */}
+      {(Math.abs(ghostRotate) > 0.5 || Math.abs(ghostScale - 1) > 0.02) && (
+        <div style={{ position: "fixed", bottom: 100, left: "50%", transform: "translateX(-50%)", background: "rgba(26,26,26,0.85)", color: "rgba(255,255,255,0.65)", padding: "5px 14px", borderRadius: 12, zIndex: 9100, pointerEvents: "none", fontFamily: FONT, fontSize: 10, letterSpacing: "0.06em" }}>
+          {`SCALE ×${ghostScale.toFixed(2)}  ROT ${ghostRotate.toFixed(1)}°`}
+        </div>
+      )}
+
       {/* bandeau instructions */}
       <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "#1A1A1A", color: "#fff", padding: "10px 22px", borderRadius: 24, zIndex: 9100, pointerEvents: "none", whiteSpace: "nowrap", fontFamily: FONT, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em" }}>
-        {phase === "ready" && "GLISSEZ LA TUILE VERS LA ZONE EN POINTILLÉS"}
-        {phase === "drag"  && "RELÂCHEZ QUAND VOUS ÊTES SUR LA ZONE"}
-        {phase === "done"  && `CAPTURÉ — STIFFNESS ${captureRef.current?.stiffness} · DAMPING ${captureRef.current?.damping}`}
+        {phase === "ready" && "CLIQUEZ UNE TUILE POUR LA SÉLECTIONNER · PUIS GLISSEZ-LA"}
+        {phase === "drag"  && "RELÂCHEZ SUR LA ZONE — PINCH / SCROLL ↔ POUR ZOOM / ROTATION"}
+        {phase === "done"  && `CAPTURÉ — STF ${captureRef.current?.stiffness} · DMP ${captureRef.current?.damping} · ROT ${captureRef.current?.initialRotate}°`}
       </div>
 
       {/* boutons */}
       <div style={{ position: "fixed", bottom: 28, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 10, zIndex: 9100 }}>
         {phase !== "drag" && (
-          <button
-            onClick={() => { setPhase("ready"); setPos({ x: tileRect.left, y: tileRect.top }); }}
-            style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff", padding: "9px 18px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11, fontWeight: 700 }}
-          >
+          <button onClick={() => { setPhase("ready"); setPos({ x: tileRect.left + GW / 2, y: tileRect.top + GH / 2 }); setGhostScale(1); setGhostRotate(0); }}
+            style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff", padding: "9px 18px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11, fontWeight: 700 }}>
             Réessayer
           </button>
         )}
         {phase !== "drag" && (
-          <button
-            onClick={onCancel}
-            style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.6)", padding: "9px 18px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11 }}
-          >
-            Annuler
+          <button onClick={onCancel}
+            style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.6)", padding: "9px 18px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11 }}>
+            Annuler (Shift+T)
           </button>
         )}
         {phase === "done" && captureRef.current && (
-          <button
-            onClick={() => onSave(captureRef.current!)}
-            style={{ background: "#9B1B30", border: "none", color: "#fff", padding: "9px 20px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11, fontWeight: 700 }}
-          >
+          <button onClick={() => onSave(captureRef.current!)}
+            style={{ background: "#9B1B30", border: "none", color: "#fff", padding: "9px 20px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11, fontWeight: 700 }}>
             ✓ Utiliser ce mouvement
           </button>
         )}
@@ -2582,8 +2646,8 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles, springParam
 
       {/* Modal card — morphe depuis la position exacte de la tuile */}
       <motion.div
-        initial={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }}
-        animate={{ left: modalLeft, top: modalTop, width: modalWidth, height: modalHeight, borderRadius: 20 }}
+        initial={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6, rotate: springParams.initialRotate }}
+        animate={{ left: modalLeft, top: modalTop, width: modalWidth, height: modalHeight, borderRadius: 20, rotate: 0 }}
         exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.18, ease: "easeIn" } }}
         transition={{ type: "spring", stiffness: springParams.stiffness, damping: springParams.damping }}
         style={{ position: "fixed", zIndex: 3100, background: "#fff", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
@@ -2683,8 +2747,9 @@ export default function RibbonPage() {
   const [slideOut,      setSlideOut]      = useState(false);
   const [hiddenTileId,  setHiddenTileId]  = useState<number | null>(null);
   const [tweakOpen,     setTweakOpen]     = useState(false);
+  const [tweakTile,     setTweakTile]     = useState<Tile | null>(null);
   const [tweakRect,     setTweakRect]     = useState<DOMRect | null>(null);
-  const [springParams,  setSpringParams]  = useState<SpringCapture>({ stiffness: 350, damping: 30 });
+  const [springParams,  setSpringParams]  = useState<SpringCapture>({ stiffness: 350, damping: 30, initialRotate: 0 });
   const pendingRouteRef = useRef<string | null>(null);
 
   /* slide-out → navigate */
@@ -2876,6 +2941,20 @@ export default function RibbonPage() {
     return () => window.removeEventListener("keydown", h);
   }, [activeModal, frontIdx]);
 
+  /* Freeze / unfreeze roue selon tweakOpen */
+  useEffect(() => {
+    if (tweakOpen) {
+      frozenRef.current = true;
+      speedRef.current  = 0;
+    } else if (!activeModal) {
+      frozenRef.current   = false;
+      speedRef.current    = 7;
+      lastTimeRef.current = 0;
+      if (tickRef.current) rafRef.current = requestAnimationFrame(tickRef.current);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tweakOpen]);
+
   function openModal(tile: Tile) {
     const idx    = TILES.findIndex(t => t.id === tile.id);
     const slotEl = slotRefs.current[idx];
@@ -2897,6 +2976,13 @@ export default function RibbonPage() {
 
   function handleTileClick(tile: Tile) {
     if (dragDistRef.current > 5) return;
+    if (tweakOpen) {
+      /* En tweak mode : sélectionner la tuile comme fantôme */
+      const idx = TILES.findIndex(t => t.id === tile.id);
+      const el  = slotRefs.current[idx];
+      if (el) { setTweakRect(el.getBoundingClientRect()); setTweakTile(tile); }
+      return;
+    }
     openModal(tile);
   }
 
@@ -3117,10 +3203,10 @@ export default function RibbonPage() {
       {/* ── TWEAK MODE — Shift+T ── */}
       {tweakOpen && tweakRect && (
         <TweakMode
-          tile={frontTile}
+          tile={tweakTile ?? frontTile}
           tileRect={tweakRect}
-          onSave={(capture) => { setSpringParams(capture); setTweakOpen(false); }}
-          onCancel={() => setTweakOpen(false)}
+          onSave={(capture) => { setSpringParams(capture); setTweakOpen(false); setTweakTile(null); }}
+          onCancel={() => { setTweakOpen(false); setTweakTile(null); }}
         />
       )}
 
