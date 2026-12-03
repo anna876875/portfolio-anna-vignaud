@@ -1,5 +1,4 @@
-@import url("https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=cabinet-grotesk@400,500,700,900&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@1,300;1,400;1,500;1,600&display=swap");
+@import url("https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap");
 @import "tailwindcss";
 
 /* Scrollbar modale — fine et discrète */
@@ -184,25 +183,28 @@
   --color-danger:      var(--color-red);
   --color-info:        var(--color-teal);
 
-  /* ── NOVA — Direction Artistique ──
-     High-contrast, zéro bleu. Bordeaux comme accent primaire,
-     Vermillion comme accent secondaire. Geist pour les titres,
-     Cormorant Garamond italic pour les annotations manuscrites. */
-  --nova-bordeaux:   #9B1B30;
-  --nova-vermillion: #FF2A00;
-  --nova-charcoal:   #1A1A1A;
+  /* ── CHARTE GRAPHIQUE — Direction Artistique ──
+     #171717 · #C43D20 · #FFFFFF
+     Titres : Clash Display 48-88px 700 -0.05em
+     Body   : Inter 14-18px line-height 1.6
+     Geste  : Caveat 28-48px par petites touches */
+  --nova-rouge:      #C43D20;
+  --nova-bordeaux:   #C43D20;
+  --nova-vermillion: #C43D20;
+  --nova-charcoal:   #171717;
   --nova-silver:     #F5F7FA;
 
-  --font-nova-title:  'Geist', 'Space Grotesk', system-ui, sans-serif;
-  --font-nova-accent: 'Cormorant Garamond', Georgia, serif;
+  --font-nova-title:  'Clash Display', 'Cabinet Grotesk', system-ui, sans-serif;
+  --font-nova-body:   var(--font-inter), 'Inter', system-ui, sans-serif;
+  --font-nova-accent: var(--font-caveat), 'Caveat', cursive;
 
   /* Remplacer le bleu système par le bordeaux dans toute l'UI */
-  --color-blue:        #9B1B30;
-  --color-indigo:      #1A1A1A;
-  --color-purple:      #9B1B30;
-  --color-teal:        #9B1B30;
-  --color-cyan:        #9B1B30;
-  --color-accent:      #9B1B30;
+  --color-blue:        #C43D20;
+  --color-indigo:      #171717;
+  --color-purple:      #C43D20;
+  --color-teal:        #C43D20;
+  --color-cyan:        #C43D20;
+  --color-accent:      #C43D20;
 
   /* ── Tinted Button Backgrounds ──
      Pre-computed because color-mix in arbitrary Tailwind values is fragile. */
@@ -366,10 +368,10 @@ html {
 }
 
 body {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: var(--lh-body);
-  color: #000000 !important;
+  font-family: var(--font-nova-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: #171717 !important;
   background-color: #ffffff !important;
   color-scheme: light !important;
   min-height: 100dvh;

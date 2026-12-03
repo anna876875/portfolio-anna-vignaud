@@ -58,7 +58,7 @@ export function SiteHeader() {
           style={{
             display: "flex", alignItems: "center", gap: 6,
             fontFamily: "var(--font-nova-title)", fontWeight: 700,
-            fontSize: 11, letterSpacing: "0.04em", color: "#1A1A1A",
+            fontSize: 11, letterSpacing: "0.04em", color: "#171717",
             padding: "5px 12px 5px 10px",
             background: "rgba(0,0,0,0.055)", borderRadius: 20,
             border: "none", cursor: "pointer",
@@ -80,11 +80,11 @@ export function SiteHeader() {
           style={{
             background: "none", border: "none", cursor: "pointer",
             fontFamily: "'Clash Display', sans-serif", fontWeight: 700,
-            fontSize: 22, letterSpacing: "-0.04em", color: "#1A1A1A",
+            fontSize: 22, letterSpacing: "-0.05em", color: "#171717",
             padding: 0, lineHeight: 1,
           }}
         >
-          A<span style={{ color: "#FF2A00" }}>.</span>
+          A<span style={{ color: "#C43D20" }}>.</span>
         </button>
       </div>
 
@@ -112,7 +112,7 @@ export function SiteHeader() {
                 border: "none", cursor: "pointer",
                 fontFamily: "var(--font-nova-title)",
                 fontWeight: 700, fontSize: 11,
-                letterSpacing: "0.06em", color: lang === l ? "#1A1A1A" : "#8a8d94",
+                letterSpacing: "0.06em", color: lang === l ? "#171717" : "#8a8d94",
                 padding: "3px 9px", borderRadius: 16,
                 boxShadow: lang === l ? "0 1px 3px rgba(0,0,0,0.12)" : "none",
                 transition: "all 0.18s ease",
@@ -128,19 +128,19 @@ export function SiteHeader() {
         <a
           href={`mailto:${EMAIL}`}
           style={{
-            fontFamily: "var(--font-nova-title)", fontWeight: 800,
-            fontSize: 14, letterSpacing: "-0.01em", color: "#1A1A1A",
-            padding: "9px 20px",
-            background: "#9B1B30", borderRadius: 100,
+            fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
+            fontSize: 13, letterSpacing: "0.01em", color: "#ffffff",
+            padding: "8px 18px",
+            background: "#C43D20", borderRadius: 4,
             textDecoration: "none",
-            transition: "opacity 0.18s ease, transform 0.18s ease",
+            transition: "background 0.15s ease, transform 0.12s ease",
             whiteSpace: "nowrap",
-            display: "inline-block",
+            display: "inline-flex", alignItems: "center", gap: 6,
           }}
-          onMouseEnter={e => { e.currentTarget.style.opacity = "0.82"; e.currentTarget.style.transform = "scale(0.97)"; }}
-          onMouseLeave={e => { e.currentTarget.style.opacity = "1"; e.currentTarget.style.transform = "scale(1)"; }}
+          onMouseEnter={e => { e.currentTarget.style.background = "#171717"; e.currentTarget.style.transform = "translateY(-1px)"; }}
+          onMouseLeave={e => { e.currentTarget.style.background = "#C43D20"; e.currentTarget.style.transform = "translateY(0)"; }}
         >
-          {labels.cta}
+          {labels.cta} ↗
         </a>
       </div>
     </header>
@@ -155,13 +155,13 @@ function NavLink({ label, onClick, active }: { label: string; onClick: () => voi
         background: "none", border: "none", cursor: "pointer",
         fontFamily: "var(--font-nova-title)", fontWeight: 700,
         fontSize: 12, letterSpacing: "0.03em",
-        color: active ? "#1A1A1A" : "#8a8d94",
+        color: active ? "#171717" : "#8a8d94",
         padding: "4px 0",
         textDecoration: active ? "underline" : "none",
         textUnderlineOffset: 3,
         transition: "color 0.15s ease",
       }}
-      onMouseEnter={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.color = "#1A1A1A"; }}
+      onMouseEnter={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.color = "#171717"; }}
       onMouseLeave={e => { if (!active) (e.currentTarget as HTMLButtonElement).style.color = "#8a8d94"; }}
     >
       {label}
