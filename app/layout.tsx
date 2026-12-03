@@ -4,6 +4,8 @@ import { PageTransition } from "@/components/ui/PageTransition";
 import { LanguageProvider } from "@/components/ui/LanguageContext";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { BackCta } from "@/components/ui/BackCta";
+import { TweakProvider } from "@/lib/tweak-context";
+import { TweakEditor } from "@/components/ui/TweakEditor";
 import "./globals.css";
 
 const inter = Inter({
@@ -43,11 +45,14 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`h-full ${inter.variable} ${caveat.variable}`} style={{ colorScheme: "light", backgroundColor: "#ffffff" }}>
       <body className="min-h-full flex flex-col antialiased" style={{ backgroundColor: "#ffffff", color: "#000000", colorScheme: "light", overflow: "hidden" }}>
-        <LanguageProvider>
-          <SiteHeader />
-          <BackCta />
-          <PageTransition>{children}</PageTransition>
-        </LanguageProvider>
+        <TweakProvider>
+          <LanguageProvider>
+            <SiteHeader />
+            <BackCta />
+            <TweakEditor />
+            <PageTransition>{children}</PageTransition>
+          </LanguageProvider>
+        </TweakProvider>
       </body>
     </html>
   );

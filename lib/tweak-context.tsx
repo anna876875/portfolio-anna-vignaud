@@ -1,0 +1,139 @@
+"use client";
+import {
+  createContext, useContext, useState, useEffect, useCallback,
+  type CSSProperties, type ReactNode,
+} from "react";
+
+export interface TweakOverride {
+  text?: string;
+  style?: CSSProperties;
+}
+
+export interface TweakAddition {
+  id: string;
+  type: "image" | "shape";
+  style: CSSProperties;
+  src?: string;
+}
+
+interface TweakStore {
+  overrides: Record<string, TweakOverride>;
+  additions: TweakAddition[];
+}
+
+interface TweakCtx {
+  tweaks: Record<string, TweakOverride>;
+  additions: TweakAddition[];
+  editMode: boolean;
+  selectedId: string | null;
+  dirty: boolean;
+  pendingCount: number;
+  setEditMode(v: boolean): void;
+  setSelectedId(id: string | null): void;
+  setTweak(id: string, partial: TweakOverride): void;
+  resetTweak(id: string): void;
+  addAddition(a: TweakAddition): void;
+  updateAddition(id: string, partial: Partial<TweakAddition>): void;
+  removeAddition(id: string): void;
+  save(): Promise<{ ok: boolean; error?: string }>;
+}
+
+const Ctx = createContext<TweakCtx | null>(null);
+
+export function TweakProvider({ children }: { children: ReactNode }) {
+  const [tweaks, setTweaks]       = useState<Record<string, TweakOverride>>({});
+  const [additions, setAdditions] = useState<TweakAddition[]>([]);
+  const [editMode, setEditMode]   = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [dirtySet, setDirtySet]   = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    fetch("/api/tweaks")
+      .then(r => r.json())
+      .then((data: Partial<TweakStore>) => {
+        if (data.overrides) setTweaks(data.overrides);
+        if (data.additions) setAdditions(data.additions);
+      })
+      .catch(() => {});
+  }, []);
+
+  const setTweak = useCallback((id: string, partial: TweakOverride) => {
+    setTweaks(prev => ({
+      ...prev,
+      [id]: {
+        ...(prev[id] ?? {}),
+        ...(partial.text !== undefined ? { text: partial.text } : {}),
+        style: { ...(prev[id]?.style ?? {}), ...(partial.style ?? {}) },
+      },
+    }));
+    setDirtySet(prev => new Set(prev).add(id));
+  }, []);
+
+  const resetTweak = useCallback((id: string) => {
+    setTweaks(prev => { const n = { ...prev }; delete n[id]; return n; });
+    setDirtySet(prev => { const n = new Set(prev); n.delete(id); return n; });
+  }, []);
+
+  const addAddition = useCallback((a: TweakAddition) => {
+    setAdditions(prev => [...prev, a]);
+    setDirtySet(prev => new Set(prev).add(a.id));
+  }, []);
+
+  const updateAddition = useCallback((id: string, partial: Partial<TweakAddition>) => {
+    setAdditions(prev => prev.map(a =>
+      a.id === id ? { ...a, ...partial, style: { ...a.style, ...(partial.style ?? {}) } } : a
+    ));
+    setDirtySet(prev => new Set(prev).add(id));
+  }, []);
+
+  const removeAddition = useCallback((id: string) => {
+    setAdditions(prev => prev.filter(a => a.id !== id));
+    setDirtySet(prev => { const n = new Set(prev); n.delete(id); return n; });
+  }, []);
+
+  const save = useCallback(async () => {
+    const store: TweakStore = { overrides: tweaks, additions };
+    try {
+      const res  = await fetch("/api/tweaks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(store),
+      });
+      const result = await res.json();
+      if (result.ok) setDirtySet(new Set());
+      return result as { ok: boolean; error?: string };
+    } catch (e) {
+      return { ok: false, error: String(e) };
+    }
+  }, [tweaks, additions]);
+
+  return (
+    <Ctx.Provider value={{
+      tweaks, additions, editMode, selectedId,
+      dirty: dirtySet.size > 0,
+      pendingCount: dirtySet.size,
+      setEditMode, setSelectedId,
+      setTweak, resetTweak,
+      addAddition, updateAddition, removeAddition,
+      save,
+    }}>
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+export function useTweakCtx(): TweakCtx {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useTweakCtx needs TweakProvider");
+  return ctx;
+}
+
+export function useTweakTarget(id: string) {
+  const ctx = useContext(Ctx);
+  if (!ctx) return { text: undefined, style: {} as CSSProperties };
+  const tw = ctx.tweaks[id] ?? {};
+  return {
+    text:  tw.text,
+    style: (tw.style ?? {}) as CSSProperties,
+  };
+}
