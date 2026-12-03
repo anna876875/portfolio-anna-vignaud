@@ -19,8 +19,8 @@ const T: Record<"fr" | "en", PageStrings> = {
   fr: {
     openFor: "OPEN FOR PROJECTS",
     h1: "Salut, je suis", h2: "Anna, une", h3: "avec", h4: "un esprit", h5: "curieux.",
-    subtext: "Je crée des produits centrés sur l'utilisateur que les gens aiment utiliser. Chaque tuile sur le ruban est une partie de mon travail.",
-    stats: "50 applis construites · 30 marques · 18 tuiles",
+    subtext: "Je conçois des interfaces de bout en bout — du wireframe au prototype testé. Chaque tuile sur le ruban est un projet livré.",
+    stats: "50 applis construites · 30 marques · 10 projets",
     nowPassing: "NOW PASSING",
     hoverProject: "Cliquer pour ouvrir le projet ↗",
     hoverContact: "Cliquer pour m'envoyer un e-mail ↗",
@@ -33,8 +33,8 @@ const T: Record<"fr" | "en", PageStrings> = {
   en: {
     openFor: "OPEN FOR PROJECTS",
     h1: "Hey, I'm", h2: "Anna, a", h3: "with", h4: "a curious", h5: "mind.",
-    subtext: "I create user-centered products that people love to use. Each tile on the ribbon is a piece of my work.",
-    stats: "50 apps built · 30 brands · 18 tiles",
+    subtext: "I design interfaces end to end — from wireframe to tested prototype. Each tile on the ribbon is a delivered project.",
+    stats: "50 apps built · 30 brands · 10 projects",
     nowPassing: "NOW PASSING",
     hoverProject: "Click to open project ↗",
     hoverContact: "Click to send me an email ↗",
@@ -2089,7 +2089,7 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
 /* ──────────────────────────────────────────────
    PROJECT MODAL  —  tile → modal shared-element
 ────────────────────────────────────────────── */
-function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }: {
+function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
   tile: Tile;
   fromRect: DOMRect;
   onClose: () => void;
@@ -2102,10 +2102,18 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
   const metaBlock     = content?.blocks?.find((b): b is Extract<ModalBlock, { type: "meta" }>    => b.type === "meta");
   const metricsBlock  = content?.blocks?.find((b): b is Extract<ModalBlock, { type: "metrics" }> => b.type === "metrics");
 
-  const W          = Math.min(window.innerWidth - 32, 1060);
-  const COCKPIT_H  = 48;
-  const FONT_SANS  = "var(--font-nova-title)";
+  const W         = Math.min(window.innerWidth - 32, 1060);
+  const FONT_SANS = "var(--font-nova-title)";
   const FONT_TITLE = "var(--font-nova-title)";
+
+  /* Animation tuile → modale */
+  const tileCX    = fromRect.left + fromRect.width / 2;
+  const tileCY    = fromRect.top  + fromRect.height / 2;
+  const viewCX    = window.innerWidth / 2;
+  const modalCY   = 56 + 12 + (window.innerHeight - 80) / 2;
+  const originX   = tileCX - viewCX;
+  const originY   = tileCY - modalCY;
+  const initScale = Math.min(fromRect.width / W, 0.55);
 
   const tileIdx  = tiles.findIndex(t => t.id === currentTile.id);
   const hasPrev  = tileIdx > 0;
@@ -2244,11 +2252,12 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
       case "microcopy":
         return (
           <div key={i} style={{ margin: "16px 0 24px" }}>
-            <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9B1B30", margin: "0 0 8px" }}>{block.label}</p>
             <div style={{ background: "#1A1A1A", borderRadius: 10, padding: "18px 20px" }}>
               <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 19, color: "#F5F7FA", lineHeight: 1.55, margin: 0 }}>{block.text}</p>
             </div>
-            {block.note && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "6px 0 0", lineHeight: 1.4 }}>{block.note}</p>}
+            <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "6px 0 0", lineHeight: 1.4 }}>
+              {block.label}{block.note ? ` — ${block.note}` : ""}
+            </p>
           </div>
         );
 
@@ -2263,78 +2272,56 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
     const sidebarMetrics = metricsBlock?.items ?? content?.metrics ?? [];
 
     const sidebar = (
-      <div style={{ width: 282, flexShrink: 0, position: "sticky", top: 16, alignSelf: "flex-start", display: "flex", flexDirection: "column", gap: 28 }}>
+      <aside style={{ width: 240, flexShrink: 0, position: "sticky", top: 16, alignSelf: "flex-start", borderLeft: "1px solid #f0f0f2", paddingLeft: 24, display: "flex", flexDirection: "column", gap: 0 }}>
 
-        {/* Key Metrics / Impact */}
         {sidebarMetrics.length > 0 && (
-          <div>
-            <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15, color: "#1A1A1A", letterSpacing: "-0.01em", margin: "0 0 12px", lineHeight: 1.2 }}>
-              {lang === "en" ? "Key Metrics / Impact" : "Métriques clés / Impact"}
-            </h3>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {sidebarMetrics.slice(0, 3).map((m, si) => (
-                <div key={si} style={{ padding: "10px 14px", border: "1.5px solid #1A1A1A", borderRadius: 8, background: "#fff" }}>
-                  <span style={{ fontFamily: FONT_SANS, fontSize: 13, color: "#1A1A1A", fontWeight: 600, lineHeight: 1.45 }}>
-                    {m.value} {m.label}
-                  </span>
-                </div>
-              ))}
-            </div>
+          <div style={{ marginBottom: 24 }}>
+            {sidebarMetrics.slice(0, 3).map((m, si) => (
+              <div key={si} style={{ paddingBottom: si < 2 ? 14 : 0, marginBottom: si < 2 ? 14 : 0, borderBottom: si < 2 ? "1px solid #f0f0f2" : "none" }}>
+                <div style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 26, color: "#1A1A1A", letterSpacing: "-0.04em", lineHeight: 1 }}>{m.value}</div>
+                <div style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", marginTop: 4, lineHeight: 1.3 }}>{m.label}</div>
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Project Details */}
-        {metaBlock && (
-          <div>
-            <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15, color: "#1A1A1A", letterSpacing: "-0.01em", margin: "0 0 12px", lineHeight: 1.2 }}>
-              {lang === "en" ? "Project Details" : "Détails du projet"}
-            </h3>
-            <div>
-              {([
-                { l: lang === "en" ? "Role" : "Rôle",          v: metaBlock.role },
-                { l: lang === "en" ? "Timeline" : "Durée",     v: metaBlock.duration },
-                { l: "Tools",                                   v: metaBlock.tools.join(", ") },
-                { l: lang === "en" ? "Services" : "Périmètre", v: metaBlock.scope },
-              ] as { l: string; v: string }[]).map(({ l, v }, di) => (
-                <div key={l} style={{ paddingBottom: 10, marginBottom: di < 3 ? 10 : 0, borderBottom: di < 3 ? "1px solid #f0f0f2" : "none" }}>
-                  <div style={{ fontFamily: FONT_SANS, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9ca3af", marginBottom: 3 }}>{l}</div>
-                  <div style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#1A1A1A", fontWeight: 500, lineHeight: 1.4 }}>{v}</div>
-                </div>
-              ))}
-            </div>
+        {metaBlock ? (
+          <div style={{ paddingTop: 20, borderTop: "1px solid #f0f0f2", marginBottom: 20 }}>
+            <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#3c3f46", lineHeight: 1.7, margin: "0 0 4px" }}>{metaBlock.role}</p>
+            <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "0 0 2px" }}>{metaBlock.duration} · {metaBlock.scope}</p>
+            <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: 0 }}>{metaBlock.tools.join(" · ")}</p>
           </div>
-        )}
+        ) : content?.badge ? (
+          <div style={{ paddingTop: 20, borderTop: "1px solid #f0f0f2", marginBottom: 20 }}>
+            <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#3c3f46", lineHeight: 1.7, margin: 0 }}>{content.badge}</p>
+          </div>
+        ) : null}
 
-        {/* Key Features */}
         {content?.phases && content.phases.length > 0 && (
-          <div>
-            <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15, color: "#1A1A1A", letterSpacing: "-0.01em", margin: "0 0 10px", lineHeight: 1.2 }}>
-              Key Features
-            </h3>
-            <ul style={{ margin: 0, paddingLeft: 16, display: "flex", flexDirection: "column", gap: 5, listStyleType: "disc" }}>
-              {content.phases.map((p, pi) => (
-                <li key={pi} style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#5c5f66", lineHeight: 1.5 }}>
-                  {p.label}
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ol style={{ margin: "0 0 20px", paddingLeft: 15, display: "flex", flexDirection: "column", gap: 4, borderTop: "1px solid #f0f0f2", paddingTop: 20 }}>
+            {content.phases.map((p, pi) => (
+              <li key={pi} style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#5c5f66", lineHeight: 1.65 }}>{p.label}</li>
+            ))}
+          </ol>
         )}
 
-        {/* CTA Buttons */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <button
-            onClick={() => content?.liveUrl ? window.open(content.liveUrl, "_blank") : undefined}
-            style={{ width: "100%", padding: "13px 16px", background: content?.liveUrl ? "#1A1A1A" : "#e8e9ed", borderRadius: 8, color: content?.liveUrl ? "#fff" : "#9ca3af", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13, border: "none", cursor: content?.liveUrl ? "pointer" : "default", letterSpacing: "0.01em" }}>
-            {lang === "en" ? "View Live Project" : "Voir le projet live"}
-          </button>
-          <button
-            onClick={() => content?.repoUrl ? window.open(content.repoUrl, "_blank") : undefined}
-            style={{ width: "100%", padding: "13px 16px", background: "transparent", borderRadius: 8, color: content?.repoUrl ? "#1A1A1A" : "#9ca3af", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13, border: "1.5px solid " + (content?.repoUrl ? "#1A1A1A" : "#e8e9ed"), cursor: content?.repoUrl ? "pointer" : "default", letterSpacing: "0.01em" }}>
-            {lang === "en" ? "Visit GitHub Repo" : "Voir le repo GitHub"}
-          </button>
-        </div>
-      </div>
+        {(content?.liveUrl || content?.repoUrl) && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 20, borderTop: "1px solid #f0f0f2" }}>
+            {content.liveUrl && (
+              <a href={content.liveUrl} target="_blank" rel="noopener noreferrer"
+                style={{ display: "block", textAlign: "center", padding: "10px 14px", background: "#1A1A1A", borderRadius: 8, color: "#fff", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12, textDecoration: "none" }}>
+                {lang === "en" ? "View project →" : "Voir le projet →"}
+              </a>
+            )}
+            {content.repoUrl && (
+              <a href={content.repoUrl} target="_blank" rel="noopener noreferrer"
+                style={{ display: "block", textAlign: "center", padding: "10px 14px", border: "1px solid #e8e9ed", borderRadius: 8, color: "#1A1A1A", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12, textDecoration: "none" }}>
+                GitHub →
+              </a>
+            )}
+          </div>
+        )}
+      </aside>
     );
 
     return (
@@ -2373,33 +2360,68 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
               blocks.map((block, i) => renderBlock(block, i))
             ) : (
               <>
-                {sections.map((section, i) => (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 16, alignItems: "flex-start", marginBottom: i < sections.length - 1 ? 48 : 0 }}>
-                    <div>
-                      {section.leftText && <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{section.leftText}</p>}
+                {/* 01 — Contexte */}
+                {content?.contextTitle && (
+                  <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 16, color: "#1A1A1A", letterSpacing: "-0.02em", margin: "0 0 16px", lineHeight: 1.2 }}>
+                    <span style={{ color: "#9B1B30", marginRight: 6 }}>01.</span>{content.contextTitle}
+                  </h3>
+                )}
+                {content?.contextBody && (
+                  <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#3c3f46", lineHeight: 1.75, margin: "0 0 36px" }}>{content.contextBody}</p>
+                )}
+
+                {/* 02 — Défis */}
+                {content?.issues && content.issues.length > 0 && (
+                  <>
+                    <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 16, color: "#1A1A1A", letterSpacing: "-0.02em", margin: "0 0 16px", lineHeight: 1.2 }}>
+                      <span style={{ color: "#9B1B30", marginRight: 6 }}>02.</span>
+                      {lang === "en" ? "Challenges" : "Défis"}
+                    </h3>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 36 }}>
+                      {content.issues.map((issue, ii) => (
+                        <div key={ii} style={{ padding: "16px 20px", background: issue.accent ? "#1A1A1A" : "#F5F7FA", borderRadius: 10, border: issue.accent ? "none" : "1px solid #e8e9ed" }}>
+                          {issue.tag && <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, color: issue.accent ? "#9B1B30" : "#9ca3af", letterSpacing: "0.06em", margin: "0 0 5px" }}>{issue.tag}</p>}
+                          <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: issue.accent ? "#fff" : "#1A1A1A", margin: "0 0 5px", lineHeight: 1.3 }}>{issue.title}</p>
+                          <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: issue.accent ? "rgba(255,255,255,0.72)" : "#5c5f66", margin: 0, lineHeight: 1.6 }}>{issue.desc}</p>
+                        </div>
+                      ))}
                     </div>
-                    <div>
-                      <div style={{ width: "100%", minHeight: 180, background: section.imageSrc ? "transparent" : "#F5F7FA", borderRadius: 10, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", border: section.imageSrc ? "none" : "2px dashed #dde0e6" }}>
-                        {section.imageSrc ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={section.imageSrc} alt={section.imageAlt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
-                        ) : (
-                          <div style={{ textAlign: "center", padding: "24px 16px" }}>
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c8ccd4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 8px", display: "block" }}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                            <span style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 14, color: "#adb1bb" }}>Photo du projet</span>
+                  </>
+                )}
+
+                {/* 03 — Processus */}
+                {content?.phases && content.phases.length > 0 && (
+                  <>
+                    <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 16, color: "#1A1A1A", letterSpacing: "-0.02em", margin: "0 0 16px", lineHeight: 1.2 }}>
+                      <span style={{ color: "#9B1B30", marginRight: 6 }}>03.</span>
+                      {lang === "en" ? "Process" : "Processus"}
+                    </h3>
+                    <div style={{ display: "flex", flexDirection: "column", marginBottom: 36 }}>
+                      {content.phases.map((phase, pi) => (
+                        <div key={pi} style={{ display: "flex", gap: 16, padding: "13px 0", borderBottom: "1px solid #f0f0f2" }}>
+                          <span style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 11, color: "#9B1B30", letterSpacing: "0.04em", flexShrink: 0, marginTop: 2, minWidth: 20 }}>{phase.id}</span>
+                          <div>
+                            <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 13, color: "#1A1A1A", margin: "0 0 3px" }}>{phase.label}</p>
+                            <p style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#5c5f66", margin: 0, lineHeight: 1.6 }}>{phase.deliverables}</p>
                           </div>
-                        )}
-                      </div>
+                        </div>
+                      ))}
                     </div>
-                    <div>
-                      {section.rightText && <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{section.rightText}</p>}
+                  </>
+                )}
+
+                {/* 04 — Rétrospective */}
+                {content?.retro && (
+                  <>
+                    <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 16, color: "#1A1A1A", letterSpacing: "-0.02em", margin: "0 0 16px", lineHeight: 1.2 }}>
+                      <span style={{ color: "#9B1B30", marginRight: 6 }}>04.</span>
+                      {lang === "en" ? "Retrospective" : "Rétrospective"}
+                    </h3>
+                    <div style={{ margin: "0 0 28px", padding: "20px 24px 22px", background: "#faf8f5", borderRadius: 12 }}>
+                      <span style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 48, lineHeight: 0.6, color: "#9B1B30", display: "block", marginBottom: 10 }}>"</span>
+                      <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 18, lineHeight: 1.55, color: "#1A1A1A", margin: 0 }}>{content.retro}</p>
                     </div>
-                  </div>
-                ))}
-                {sections.length === 0 && (
-                  <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#9ca3af", margin: 0 }}>
-                    {lang === "en" ? "Case study coming soon." : "Case study à venir."}
-                  </p>
+                  </>
                 )}
               </>
             )}
@@ -2429,10 +2451,10 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
         onClick={onClose}
       >
         <motion.div
-          initial={{ opacity: 0, y: 32, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 20, scale: 0.97, transition: { duration: 0.2, ease: "easeIn" } }}
-          transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.85 }}
+          initial={{ opacity: 0, x: originX, y: originY, scale: initScale, borderRadius: 6 }}
+          animate={{ opacity: 1, x: 0, y: 0, scale: 1, borderRadius: 20 }}
+          exit={{ opacity: 0, x: originX, y: originY, scale: initScale, borderRadius: 6, transition: { type: "spring", stiffness: 420, damping: 38 } }}
+          transition={{ type: "spring", stiffness: 340, damping: 28 }}
           style={{ background: "#fff", borderRadius: 20, maxWidth: W, width: "100%", maxHeight: "calc(100vh - 80px)", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
           onClick={e => e.stopPropagation()}
         >
@@ -2442,8 +2464,8 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
             {/* header-left : badge + titre */}
             <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, overflow: "hidden" }}>
               {content?.badge && (
-                <span style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.08em", textTransform: "uppercase", color: "#fff", background: "#1A1A1A", borderRadius: 20, padding: "3px 10px", whiteSpace: "nowrap", flexShrink: 0 }}>
-                  {content.blocks ? "Case Study" : "Projet"}
+                <span style={{ fontFamily: FONT_SANS, fontWeight: 600, fontSize: 10, letterSpacing: "0.04em", color: "#5c5f66", background: "#f0f0f2", borderRadius: 20, padding: "3px 10px", whiteSpace: "nowrap", flexShrink: 0 }}>
+                  {content.badge}
                 </span>
               )}
               <span style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#1A1A1A", letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
