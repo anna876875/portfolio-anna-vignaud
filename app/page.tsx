@@ -2099,6 +2099,8 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
   const tLang = lang === "en" ? "en" : "fr";
   const [currentTile, setCurrentTile] = useState<Tile>(initialTile);
   const content = MODAL_CONTENT[currentTile.id]?.[tLang];
+  const metaBlock     = content?.blocks?.find((b): b is Extract<ModalBlock, { type: "meta" }>    => b.type === "meta");
+  const metricsBlock  = content?.blocks?.find((b): b is Extract<ModalBlock, { type: "metrics" }> => b.type === "metrics");
 
   const W          = Math.min(window.innerWidth - 32, 1060);
   const COCKPIT_H  = 48;
@@ -2148,40 +2150,13 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
     switch (block.type) {
 
       case "meta":
-        return (
-          <div key={i} style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "0 0 28px" }}>
-            {([
-              { l: lang === "en" ? "Status" : "Statut",    v: block.status },
-              { l: lang === "en" ? "Role" : "Rôle",        v: block.role },
-              { l: lang === "en" ? "Scope" : "Périmètre",  v: block.scope },
-              { l: lang === "en" ? "Duration" : "Durée",   v: block.duration },
-              { l: "Stack",                                 v: block.tools.join(" · ") },
-            ] as { l: string; v: string }[]).map(({ l, v }) => (
-              <div key={l} style={{
-                background: "#F5F7FA", borderRadius: 20, padding: "5px 12px 5px 10px",
-                display: "flex", alignItems: "center", gap: 7,
-                border: "1px solid #e8e9ed",
-              }}>
-                <span style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#adb1bb" }}>{l}</span>
-                <span style={{ width: 1, height: 10, background: "#dde0e6", flexShrink: 0, display: "inline-block" }} />
-                <span style={{ fontFamily: FONT_SANS, fontSize: 11.5, fontWeight: 500, color: "#1A1A1A" }}>{v}</span>
-              </div>
-            ))}
-          </div>
-        );
+        return null; // rendu dans la sidebar
 
       case "section-header":
-        if (i === 0) return null;
         return (
-          <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, margin: "40px 0 20px" }}>
-            <span style={{ fontFamily: FONT_SANS, fontWeight: 800, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9B1B30", whiteSpace: "nowrap" }}>
-              {block.number}
-            </span>
-            <div style={{ flex: 1, height: 1, background: "#e8e9ed" }} />
-            <span style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 12, color: "#1A1A1A", letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>
-              {block.title}
-            </span>
-          </div>
+          <h3 key={i} style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 16, color: "#1A1A1A", letterSpacing: "-0.02em", margin: i === 0 ? "0 0 14px" : "36px 0 14px", lineHeight: 1.2 }}>
+            {block.title}
+          </h3>
         );
 
       case "text":
@@ -2192,6 +2167,7 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
         );
 
       case "metrics":
+        if (block === metricsBlock) return null; // premier bloc metrics → sidebar uniquement
         return (
           <div key={i} style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(block.items.length, 3)}, 1fr)`, gap: 10, margin: "24px 0 32px" }}>
             {block.items.map((m, j) => (
@@ -2284,79 +2260,87 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
   function renderContent() {
     const blocks   = content?.blocks;
     const sections = content?.sections ?? [];
-    const projectNum = String(currentTile.id).padStart(2, "0");
-
-    const metaBlock    = blocks?.find((b): b is Extract<ModalBlock, { type: "meta" }>     => b.type === "meta");
-    const metricsBlock = blocks?.find((b): b is Extract<ModalBlock, { type: "metrics" }>  => b.type === "metrics");
     const sidebarMetrics = metricsBlock?.items ?? content?.metrics ?? [];
 
     const sidebar = (
-      <div style={{ width: 260, flexShrink: 0, position: "sticky", top: COCKPIT_H + 16, alignSelf: "flex-start", display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ width: 282, flexShrink: 0, position: "sticky", top: 24, alignSelf: "flex-start", display: "flex", flexDirection: "column", gap: 28 }}>
 
-        {/* Contexte */}
-        {content?.contextBody && (
-          <div style={{ background: "#F5F7FA", borderRadius: 12, padding: "15px 16px", border: "1px solid #e8e9ed" }}>
-            {content.contextTitle && (
-              <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#1A1A1A", margin: "0 0 6px", lineHeight: 1.3, letterSpacing: "-0.02em" }}>{content.contextTitle}</p>
-            )}
-            <p style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#5c5f66", lineHeight: 1.65, margin: 0 }}>{content.contextBody}</p>
-          </div>
-        )}
-
-        {/* Impact clé */}
+        {/* Key Metrics / Impact */}
         {sidebarMetrics.length > 0 && (
           <div>
-            <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", color: "#adb1bb", margin: "0 0 10px" }}>
-              {lang === "en" ? "Key Impact" : "Impact clé"}
-            </p>
+            <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15, color: "#1A1A1A", letterSpacing: "-0.01em", margin: "0 0 12px", lineHeight: 1.2 }}>
+              {lang === "en" ? "Key Metrics / Impact" : "Métriques clés / Impact"}
+            </h3>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {sidebarMetrics.slice(0, 4).map((m, i) => (
-                <div key={i} style={{ background: "#fff", borderRadius: 10, padding: "11px 14px", border: "1px solid #e8e9ed" }}>
-                  <div style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 22, color: m.color ?? "#9B1B30", letterSpacing: "-0.02em", lineHeight: 1 }}>{m.value}</div>
-                  <div style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#5c5f66", marginTop: 4, lineHeight: 1.3 }}>{m.label}</div>
+              {sidebarMetrics.slice(0, 3).map((m, si) => (
+                <div key={si} style={{ padding: "10px 14px", border: "1.5px solid #1A1A1A", borderRadius: 8, background: "#fff" }}>
+                  <span style={{ fontFamily: FONT_SANS, fontSize: 13, color: "#1A1A1A", fontWeight: 600, lineHeight: 1.45 }}>
+                    {m.value} {m.label}
+                  </span>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Détails projet */}
+        {/* Project Details */}
         {metaBlock && (
           <div>
-            <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", color: "#adb1bb", margin: "0 0 10px" }}>
-              {lang === "en" ? "Project Details" : "Détails"}
-            </p>
-            <div style={{ background: "#F5F7FA", borderRadius: 12, border: "1px solid #e8e9ed", overflow: "hidden" }}>
+            <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15, color: "#1A1A1A", letterSpacing: "-0.01em", margin: "0 0 12px", lineHeight: 1.2 }}>
+              {lang === "en" ? "Project Details" : "Détails du projet"}
+            </h3>
+            <div>
               {([
-                { l: lang === "en" ? "Role" : "Rôle", v: metaBlock.role },
-                { l: lang === "en" ? "Duration" : "Durée",   v: metaBlock.duration },
-                { l: "Scope",  v: metaBlock.scope },
-                { l: "Stack",  v: metaBlock.tools.join(" · ") },
+                { l: lang === "en" ? "Role" : "Rôle",          v: metaBlock.role },
+                { l: lang === "en" ? "Timeline" : "Durée",     v: metaBlock.duration },
+                { l: "Tools",                                   v: metaBlock.tools.join(", ") },
+                { l: lang === "en" ? "Services" : "Périmètre", v: metaBlock.scope },
               ] as { l: string; v: string }[]).map(({ l, v }, di) => (
-                <div key={l} style={{ display: "flex", justifyContent: "space-between", padding: "8px 14px", borderBottom: di < 3 ? "1px solid #e8e9ed" : "none", gap: 8 }}>
-                  <span style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#adb1bb", flexShrink: 0 }}>{l}</span>
-                  <span style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#1A1A1A", fontWeight: 500, textAlign: "right", lineHeight: 1.3 }}>{v}</span>
+                <div key={l} style={{ paddingBottom: 10, marginBottom: di < 3 ? 10 : 0, borderBottom: di < 3 ? "1px solid #f0f0f2" : "none" }}>
+                  <div style={{ fontFamily: FONT_SANS, fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#9ca3af", marginBottom: 3 }}>{l}</div>
+                  <div style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#1A1A1A", fontWeight: 500, lineHeight: 1.4 }}>{v}</div>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* CTA live */}
-        {content?.liveUrl && (
-          <a href={content.liveUrl} target="_blank" rel="noopener noreferrer"
-            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 16px", background: "#1A1A1A", borderRadius: 10, color: "#fff", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
-            {lang === "en" ? "View Live Project" : "Voir le projet"}
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M2 10L10 2M4 2h6v6"/></svg>
-          </a>
+        {/* Key Features */}
+        {content?.phases && content.phases.length > 0 && (
+          <div>
+            <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15, color: "#1A1A1A", letterSpacing: "-0.01em", margin: "0 0 10px", lineHeight: 1.2 }}>
+              Key Features
+            </h3>
+            <ul style={{ margin: 0, paddingLeft: 16, display: "flex", flexDirection: "column", gap: 5, listStyleType: "disc" }}>
+              {content.phases.map((p, pi) => (
+                <li key={pi} style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#5c5f66", lineHeight: 1.5 }}>
+                  {p.label}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
+
+        {/* CTA Buttons */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <button
+            onClick={() => content?.liveUrl ? window.open(content.liveUrl, "_blank") : undefined}
+            style={{ width: "100%", padding: "13px 16px", background: content?.liveUrl ? "#1A1A1A" : "#e8e9ed", borderRadius: 8, color: content?.liveUrl ? "#fff" : "#9ca3af", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13, border: "none", cursor: content?.liveUrl ? "pointer" : "default", letterSpacing: "0.01em" }}>
+            {lang === "en" ? "View Live Project" : "Voir le projet live"}
+          </button>
+          <button
+            onClick={() => content?.repoUrl ? window.open(content.repoUrl, "_blank") : undefined}
+            style={{ width: "100%", padding: "13px 16px", background: "transparent", borderRadius: 8, color: content?.repoUrl ? "#1A1A1A" : "#9ca3af", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13, border: "1.5px solid " + (content?.repoUrl ? "#1A1A1A" : "#e8e9ed"), cursor: content?.repoUrl ? "pointer" : "default", letterSpacing: "0.01em" }}>
+            {lang === "en" ? "Visit GitHub Repo" : "Voir le repo GitHub"}
+          </button>
+        </div>
       </div>
     );
 
     return (
       <div>
         {/* ── Hero ─────────────────────────────────── */}
-        <div style={{ position: "relative", height: 260, overflow: "hidden", flexShrink: 0 }}>
+        <div style={{ position: "relative", height: 240, overflow: "hidden", flexShrink: 0 }}>
           <div style={{ position: "absolute", inset: 0, background: currentTile.coverBg ?? "#1A1A1A", display: "flex", alignItems: "center", justifyContent: "center" }}>
             {currentTile.coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -2367,19 +2351,26 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
               </div>
             )}
           </div>
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(0,0,0,0) 20%, rgba(0,0,0,0.75) 100%)" }} />
-          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "0 28px 22px" }}>
-            <span style={{ fontFamily: FONT_SANS, fontWeight: 800, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", display: "block", marginBottom: 5 }}>
-              Projet {projectNum}
-            </span>
-            <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(22px, 3vw, 32px)", color: "#fff", letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 30%, rgba(0,0,0,0.65) 100%)" }} />
+          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "0 28px 20px" }}>
+            <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(20px, 3vw, 30px)", color: "#fff", letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>
               {currentTile.title}
             </h2>
           </div>
         </div>
 
+        {/* ── Titre + rôle sous le hero ─────────────── */}
+        <div style={{ padding: "22px 28px 0", borderBottom: "1px solid #f0f0f2", paddingBottom: 20 }}>
+          <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(22px, 3vw, 32px)", color: "#1A1A1A", letterSpacing: "-0.03em", margin: "0 0 4px", lineHeight: 1.1 }}>
+            {currentTile.title}
+          </h2>
+          {content?.badge && (
+            <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "#5c5f66", margin: 0 }}>{content.badge}</p>
+          )}
+        </div>
+
         {/* ── 2 colonnes : narrative + sidebar ─────── */}
-        <div style={{ display: "flex", gap: 28, padding: "28px 24px 72px", alignItems: "flex-start" }}>
+        <div style={{ display: "flex", gap: 32, padding: "24px 28px 72px", alignItems: "flex-start" }}>
 
           {/* Colonne principale */}
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -2419,7 +2410,7 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
             )}
           </div>
 
-          {/* Sidebar */}
+          {/* Sidebar sticky droite */}
           {sidebar}
         </div>
       </div>
@@ -2430,20 +2421,61 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
     <div style={{ position: "fixed", inset: 0, zIndex: 3000 }}>
       {/* Backdrop */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }}
         exit={{ opacity: 0, transition: { duration: 0.3, ease: "easeIn" } }}
         transition={{ duration: 0.18, ease: "easeOut" }}
-        style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(5px)", WebkitBackdropFilter: "blur(5px)" }}
+        style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)" }}
         onClick={onClose}
       />
 
-      {/* Couche de centrage */}
+      {/* Close — cercle flottant hors de la carte */}
+      <button onClick={onClose} title="Fermer (ESC)" style={{
+        position: "fixed", top: 68, right: 20, zIndex: 3100,
+        width: 44, height: 44, borderRadius: "50%",
+        background: "rgba(255,255,255,0.14)",
+        backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)",
+        border: "1px solid rgba(255,255,255,0.28)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        cursor: "pointer", color: "#fff",
+      }}>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <line x1="2" y1="2" x2="12" y2="12"/><line x1="12" y1="2" x2="2" y2="12"/>
+        </svg>
+      </button>
+
+      {/* Navigation Précédent / Suivant — niveau page, bas de l'écran */}
+      {hasPrev && (
+        <button onClick={goPrev} style={{
+          position: "fixed", bottom: 28, left: 24, zIndex: 3100,
+          display: "flex", alignItems: "center", gap: 8,
+          fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12, letterSpacing: "0.02em",
+          color: "rgba(255,255,255,0.85)",
+          background: "rgba(0,0,0,0.32)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)",
+          border: "1px solid rgba(255,255,255,0.14)", borderRadius: 24, padding: "10px 18px", cursor: "pointer",
+        }}>
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
+          {lang === "en" ? "Previous" : "Précédent"}
+        </button>
+      )}
+      {hasNext && (
+        <button onClick={goNext} style={{
+          position: "fixed", bottom: 28, right: 24, zIndex: 3100,
+          display: "flex", alignItems: "center", gap: 8,
+          fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12, letterSpacing: "0.02em",
+          color: "rgba(255,255,255,0.85)",
+          background: "rgba(0,0,0,0.32)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)",
+          border: "1px solid rgba(255,255,255,0.14)", borderRadius: 24, padding: "10px 18px", cursor: "pointer",
+        }}>
+          {lang === "en" ? "Next" : "Suivant"}
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><polyline points="5,2 10,7 5,12"/></svg>
+        </button>
+      )}
+
+      {/* Couche de centrage — carte modale */}
       <div
         style={{ position: "fixed", top: 56, left: 0, right: 0, bottom: 0, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "12px 16px", boxSizing: "border-box" }}
         onClick={onClose}
       >
-        {/* Carte modale */}
         <motion.div
           initial={{ opacity: 0, y: 32, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -2452,51 +2484,8 @@ function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }
           style={{ position: "relative", background: "#fff", borderRadius: 20, maxWidth: W, width: "100%", maxHeight: "calc(100vh - 80px)", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
           onClick={e => e.stopPropagation()}
         >
-          {/* Zone scrollable */}
           <div ref={scrollRef} className="modal-scroll" onScroll={handleScroll}
             style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
-
-            {/* ── COCKPIT HEADER (sticky) ─────────────── */}
-            <div style={{ position: "sticky", top: 0, zIndex: 10, background: "rgba(252,252,252,0.96)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", borderBottom: "1px solid rgba(0,0,0,0.07)", height: COCKPIT_H, display: "flex", alignItems: "center", padding: "0 20px" }}>
-              {/* Barre de progression lecture */}
-              <div style={{ position: "absolute", top: 0, left: 0, height: 2, background: "#9B1B30", width: `${scrollPct * 100}%`, transition: "width 0.1s linear", borderRadius: "0 2px 2px 0" }} />
-              {/* Gauche — badge + titre */}
-              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1, overflow: "hidden" }}>
-                <span style={{ fontFamily: FONT_SANS, fontWeight: 800, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9B1B30", whiteSpace: "nowrap" }}>
-                  {String(currentTile.id).padStart(2, "0")}
-                </span>
-                <span style={{ width: 1, height: 12, background: "#dde0e6", flexShrink: 0, display: "inline-block" }} />
-                <span style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#1A1A1A", letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                  {currentTile.title}
-                </span>
-                {content?.badge && (
-                  <span style={{ fontFamily: FONT_SANS, fontSize: 10, fontWeight: 600, color: "#5c5f66", background: "#F5F7FA", border: "1px solid #e8e9ed", borderRadius: 20, padding: "2px 9px", whiteSpace: "nowrap", flexShrink: 0 }}>
-                    {content.badge}
-                  </span>
-                )}
-              </div>
-              {/* Droite — navigation + fermer */}
-              <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
-                <button onClick={goPrev} disabled={!hasPrev} title={lang === "en" ? "Previous" : "Précédent"}
-                  style={{ width: 30, height: 30, borderRadius: "50%", background: hasPrev ? "#F5F7FA" : "transparent", border: "1px solid " + (hasPrev ? "#e8e9ed" : "transparent"), display: "flex", alignItems: "center", justifyContent: "center", cursor: hasPrev ? "pointer" : "default", opacity: hasPrev ? 1 : 0.3, flexShrink: 0 }}>
-                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#1A1A1A" strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
-                </button>
-                <span style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", letterSpacing: "0.02em", whiteSpace: "nowrap" }}>
-                  {String(currentTile.id).padStart(2, "0")} / {String(tiles.length).padStart(2, "0")}
-                </span>
-                <button onClick={goNext} disabled={!hasNext} title={lang === "en" ? "Next" : "Suivant"}
-                  style={{ width: 30, height: 30, borderRadius: "50%", background: hasNext ? "#F5F7FA" : "transparent", border: "1px solid " + (hasNext ? "#e8e9ed" : "transparent"), display: "flex", alignItems: "center", justifyContent: "center", cursor: hasNext ? "pointer" : "default", opacity: hasNext ? 1 : 0.3, flexShrink: 0 }}>
-                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#1A1A1A" strokeWidth="2.2" strokeLinecap="round"><polyline points="5,2 10,7 5,12"/></svg>
-                </button>
-                <div style={{ width: 1, height: 18, background: "#e8e9ed", margin: "0 4px" }} />
-                <button onClick={onClose} title="ESC"
-                  style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: FONT_SANS, fontWeight: 700, fontSize: 11, letterSpacing: "0.04em", color: "#5c5f66", padding: "5px 12px", background: "#F5F7FA", border: "1px solid #e8e9ed", borderRadius: 20, cursor: "pointer" }}>
-                  <svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="1" y1="1" x2="8" y2="8"/><line x1="8" y1="1" x2="1" y2="8"/></svg>
-                  ESC
-                </button>
-              </div>
-            </div>
-
             {renderContent()}
           </div>
         </motion.div>
