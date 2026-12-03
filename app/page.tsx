@@ -2758,19 +2758,16 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles, springParam
   const animDurS  = hasTraj
     ? Math.max(0.3, Math.min(0.8, (springParams.trajectoryDuration ?? 500) / 1000))
     : 0;
-  const leftKeys  = hasTraj ? traj!.map(p => fromRect.left + p.nx * (modalLeft  - fromRect.left)) : modalLeft;
-  const topKeys   = hasTraj ? traj!.map(p => fromRect.top  + p.ny * (modalTop   - fromRect.top))  : modalTop;
-  const rotKeys   = hasTraj ? traj!.map(p => springParams.initialRotate * (1 - p.nt))             : 0;
-  const trajTimes = hasTraj ? traj!.map(p => p.nt) : undefined;
+  /* Toutes les propriétés suivent le même timing nt → morph cohérent */
+  const trajTimes  = hasTraj ? traj!.map(p => p.nt) : undefined;
+  const leftKeys   = hasTraj ? traj!.map(p => fromRect.left   + p.nx * (modalLeft   - fromRect.left))  : modalLeft;
+  const topKeys    = hasTraj ? traj!.map(p => fromRect.top    + p.ny * (modalTop    - fromRect.top))   : modalTop;
+  const widthKeys  = hasTraj ? traj!.map(p => fromRect.width  + p.nt * (modalWidth  - fromRect.width)) : modalWidth;
+  const heightKeys = hasTraj ? traj!.map(p => fromRect.height + p.nt * (modalHeight - fromRect.height)): modalHeight;
+  const radKeys    = hasTraj ? traj!.map(p => 6 + p.nt * 14)                                           : 20;
+  const rotKeys    = hasTraj ? traj!.map(p => springParams.initialRotate * (1 - p.nt))                 : 0;
   const modalTransition = hasTraj
-    ? {
-        left:         { duration: animDurS, times: trajTimes, ease: "linear" as const },
-        top:          { duration: animDurS, times: trajTimes, ease: "linear" as const },
-        rotate:       { duration: animDurS, times: trajTimes, ease: "linear" as const },
-        width:        { duration: animDurS, ease: "easeOut"  as const },
-        height:       { duration: animDurS, ease: "easeOut"  as const },
-        borderRadius: { duration: animDurS, ease: "easeOut"  as const },
-      }
+    ? ({ duration: animDurS, times: trajTimes, ease: "linear" as const })
     : ({ type: "spring", stiffness: springParams.stiffness, damping: springParams.damping } as const);
 
   return (
@@ -2787,7 +2784,7 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles, springParam
       {/* Modal card — morphe depuis la position exacte de la tuile */}
       <motion.div
         initial={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6, rotate: springParams.initialRotate }}
-        animate={{ left: leftKeys, top: topKeys, width: modalWidth, height: modalHeight, borderRadius: 20, rotate: rotKeys }}
+        animate={{ left: leftKeys, top: topKeys, width: widthKeys, height: heightKeys, borderRadius: radKeys, rotate: rotKeys }}
         exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.18, ease: "easeIn" } }}
         transition={modalTransition}
         style={{ position: "fixed", zIndex: 3100, background: "#fff", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
