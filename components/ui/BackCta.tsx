@@ -31,7 +31,7 @@ export function BackCta() {
         border: "1px solid rgba(0,0,0,0.09)",
         borderRadius: 20,
         padding: "6px 14px",
-        fontFamily: "'Cabinet Grotesk', sans-serif",
+        fontFamily: "var(--font-inter),'Inter',sans-serif",
         fontWeight: 700,
         fontSize: 12,
         letterSpacing: "0.04em",
