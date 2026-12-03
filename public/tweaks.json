@@ -14,12 +14,16 @@
       "style": {
         "fontSize": "54"
       },
-      "text": "Enchantée, je suis une product designer àà l'esprit audacieux"
+      "text": "Enchantée, je suis une <span style=\"font-style: italic;\"><span style=\"font-family: Caveat, cursive;\"><span style=\"font-family: Inter, sans-serif;\"><span style=\"font-family: &quot;Clash Display&quot;, sans-serif; font-weight: 700;\">product designer</span></span></span></span> àà l'esprit audacieux"
     },
     "auto-p-now-passing": {
       "label": "P \"NOW PASSING\"",
       "style": {},
       "text": "<br>"
+    },
+    "hero-stats": {
+      "text": " ",
+      "style": {}
     }
   },
   "additions": []
