@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { setNavDir } from "@/components/ui/navDir";
 import { useLang } from "@/components/ui/LanguageContext";
+import { useTweakTarget } from "@/lib/tweak-context";
 
 /* ─── i18n ─── */
 interface PageStrings {
@@ -2527,6 +2528,13 @@ export default function RibbonPage() {
   const t = T[tLang];
   const td = (id: number) => TILE_DESCS[id]?.[tLang] ?? "";
 
+  /* ── Tweaks ── */
+  const twOpenFor = useTweakTarget("hero-open-for");
+  const twH1      = useTweakTarget("hero-h1");
+  const twVibe    = useTweakTarget("hero-vibe-coder");
+  const twSub     = useTweakTarget("hero-subtext");
+  const twStats   = useTweakTarget("hero-stats");
+
   /* modal */
   const frozenRef       = useRef(false);
   const [activeModal, setActiveModal] = useState<{ tile: Tile; fromRect: DOMRect } | null>(null);
@@ -2870,31 +2878,46 @@ export default function RibbonPage() {
           <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 16 }}>
             <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#3fd13f",
               boxShadow: "0 0 0 3px rgba(63,209,63,0.25)" }} />
-            <span style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-              fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66" }}>
-              {t.openFor}
+            <span
+              data-tweak-id="hero-open-for"
+              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
+                fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+                ...twOpenFor.style }}>
+              {twOpenFor.text ?? t.openFor}
             </span>
           </div>
-          <h1 style={{ fontFamily: "'Clash Display',sans-serif",
-            fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.05em",
-            fontSize: "clamp(48px,4.5vw,88px)", color: "#171717", margin: "0 0 14px" }}>
+          <h1
+            data-tweak-id="hero-h1"
+            style={{ fontFamily: "'Clash Display',sans-serif",
+              fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.05em",
+              fontSize: "clamp(48px,4.5vw,88px)", color: "#171717", margin: "0 0 14px",
+              ...twH1.style }}>
             {t.h1}<br />
             {t.h2}{" "}
-            <span style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
-              color: "#C43D20", fontWeight: 600, fontSize: "0.72em" }}>
-              vibe coder
+            <span
+              data-tweak-id="hero-vibe-coder"
+              style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
+                color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
+                ...twVibe.style }}>
+              {twVibe.text ?? "vibe coder"}
             </span>
             {" "}{t.h3}<br />
             {t.h4}<br />
             {t.h5}
           </h1>
-          <p style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
-            color: "#5c5f66", lineHeight: 1.6, margin: "0 0 14px", maxWidth: 360 }}>
-            {t.subtext}
+          <p
+            data-tweak-id="hero-subtext"
+            style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
+              color: "#5c5f66", lineHeight: 1.6, margin: "0 0 14px", maxWidth: 360,
+              ...twSub.style }}>
+            {twSub.text ?? t.subtext}
           </p>
-          <p style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-            fontSize: 11, letterSpacing: "0.08em", color: "#5c5f66" }}>
-            {t.stats}
+          <p
+            data-tweak-id="hero-stats"
+            style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
+              fontSize: 11, letterSpacing: "0.08em", color: "#5c5f66",
+              ...twStats.style }}>
+            {twStats.text ?? t.stats}
           </p>
         </div>
       )}
