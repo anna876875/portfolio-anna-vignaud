@@ -5,9 +5,10 @@
       "style": {}
     },
     "hero-vibe-coder": {
-      "text": "product designer",
+      "text": "<span style=\"color: rgb(196, 61, 32);\"><span style=\"color: rgb(196, 61, 32);\">product designer</span></span>",
       "style": {
-        "fontSize": "50"
+        "fontSize": "50",
+        "color": "#C43D20"
       }
     },
     "hero-h1": {
