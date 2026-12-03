@@ -88,11 +88,13 @@ export function TweakEditor() {
   const [showLayers, setShowLayers] = useState(true);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  /* Inject CSS for hover / selection highlights */
+  /* Inject CSS for hover / selection highlights + page resize */
   useEffect(() => {
     const id = "tweak-editor-css";
     document.getElementById(id)?.remove();
     if (!editMode) return;
+    const left  = showLayers ? "210px" : "0px";
+    const right = selectedId ? "256px" : "0px";
     const s = document.createElement("style");
     s.id = id;
     s.textContent = `
@@ -110,10 +112,16 @@ export function TweakEditor() {
         outline-offset: 3px;
         box-shadow: 0 0 0 4px rgba(196,61,32,0.12) !important;
       }
+      [data-page-root] {
+        top:   44px  !important;
+        left:  ${left}  !important;
+        right: ${right} !important;
+        transition: top 0.2s ease, left 0.2s ease, right 0.2s ease !important;
+      }
     `;
     document.head.appendChild(s);
     return () => { document.getElementById(id)?.remove(); };
-  }, [editMode]);
+  }, [editMode, showLayers, selectedId]);
 
   /* Track selected element in DOM */
   useEffect(() => {
