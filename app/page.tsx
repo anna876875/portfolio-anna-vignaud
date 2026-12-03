@@ -2114,40 +2114,54 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
 
       case "meta":
         return (
-          <div key={i} style={{ display: "flex", flexWrap: "wrap", gap: "8px 24px", margin: "0 0 32px", padding: "14px 0", borderTop: "1px solid #e8e9ed", borderBottom: "1px solid #e8e9ed" }}>
+          <div key={i} style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "0 0 28px" }}>
             {([
               { l: lang === "en" ? "Status" : "Statut",    v: block.status },
               { l: lang === "en" ? "Role" : "Rôle",        v: block.role },
               { l: lang === "en" ? "Scope" : "Périmètre",  v: block.scope },
               { l: lang === "en" ? "Duration" : "Durée",   v: block.duration },
-              { l: "Outils",                                v: block.tools.join(" · ") },
+              { l: "Stack",                                 v: block.tools.join(" · ") },
             ] as { l: string; v: string }[]).map(({ l, v }) => (
-              <div key={l} style={{ minWidth: 100 }}>
-                <div style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9ca3af", marginBottom: 2 }}>{l}</div>
-                <div style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#1A1A1A", lineHeight: 1.4 }}>{v}</div>
+              <div key={l} style={{
+                background: "#F5F7FA", borderRadius: 20, padding: "5px 12px 5px 10px",
+                display: "flex", alignItems: "center", gap: 7,
+                border: "1px solid #e8e9ed",
+              }}>
+                <span style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#adb1bb" }}>{l}</span>
+                <span style={{ width: 1, height: 10, background: "#dde0e6", flexShrink: 0, display: "inline-block" }} />
+                <span style={{ fontFamily: FONT_SANS, fontSize: 11.5, fontWeight: 500, color: "#1A1A1A" }}>{v}</span>
               </div>
             ))}
           </div>
         );
 
       case "section-header":
-        return i === 0
-          ? null
-          : <div key={i} style={{ height: 1, background: "#e8e9ed", margin: "32px 0 24px" }} />;
+        if (i === 0) return null;
+        return (
+          <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, margin: "40px 0 20px" }}>
+            <span style={{ fontFamily: FONT_SANS, fontWeight: 800, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9B1B30", whiteSpace: "nowrap" }}>
+              {block.number}
+            </span>
+            <div style={{ flex: 1, height: 1, background: "#e8e9ed" }} />
+            <span style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 12, color: "#1A1A1A", letterSpacing: "-0.01em", whiteSpace: "nowrap" }}>
+              {block.title}
+            </span>
+          </div>
+        );
 
       case "text":
         return (
-          <p key={i} style={{ fontFamily: FONT_SANS, fontSize: 13.5, color: "#3c3f46", lineHeight: 1.78, margin: "0 0 18px" }}>
+          <p key={i} style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#3c3f46", lineHeight: 1.82, margin: "0 0 16px" }}>
             {block.body}
           </p>
         );
 
       case "metrics":
         return (
-          <div key={i} style={{ display: "flex", gap: 10, flexWrap: "wrap", margin: "20px 0 28px" }}>
+          <div key={i} style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(block.items.length, 3)}, 1fr)`, gap: 10, margin: "24px 0 32px" }}>
             {block.items.map((m, j) => (
-              <div key={j} style={{ flex: 1, minWidth: 110, background: "#F5F7FA", borderRadius: 8, padding: "13px 15px" }}>
-                <div style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 18, color: m.color ?? "#1A1A1A", lineHeight: 1.1, marginBottom: 4 }}>{m.value}</div>
+              <div key={j} style={{ background: "#F5F7FA", borderRadius: 12, padding: "20px 16px", textAlign: "center", border: "1px solid #e8e9ed" }}>
+                <div style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 32, color: m.color ?? "#9B1B30", lineHeight: 1, marginBottom: 6, letterSpacing: "-0.03em" }}>{m.value}</div>
                 <div style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#5c5f66", lineHeight: 1.4 }}>{m.label}</div>
               </div>
             ))}
@@ -2158,62 +2172,72 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         return (
           <div key={i} style={{ margin: "20px 0 28px" }}>
             <div style={{
-              width: "100%", minHeight: 190,
-              background: block.imageSrc ? "transparent" : "#e8e9ed",
-              borderRadius: 8, overflow: "hidden",
+              width: "100%", minHeight: 220,
+              background: block.imageSrc ? "transparent" : "#F5F7FA",
+              borderRadius: 12, overflow: "hidden",
               display: "flex", alignItems: "center", justifyContent: "center",
+              border: block.imageSrc ? "none" : "2px dashed #dde0e6",
             }}>
               {block.imageSrc ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
               ) : (
-                <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 18, color: "rgba(0,0,0,0.28)", padding: "0 20px", textAlign: "center" }}>{block.imageAlt}</span>
+                <div style={{ textAlign: "center", padding: "32px 24px" }}>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c8ccd4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 10px", display: "block" }}>
+                    <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                  <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 15, color: "#adb1bb" }}>{block.imageAlt}</span>
+                </div>
               )}
             </div>
-            {block.caption && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "6px 0 0" }}>{block.caption}</p>}
+            {block.caption && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "7px 0 0", letterSpacing: "0.01em" }}>{block.caption}</p>}
           </div>
         );
 
       case "highlight":
         return (
-          <div key={i} style={{ margin: "18px 0 22px", padding: "14px 18px", background: "#F5F7FA", borderLeft: "3px solid #1A1A1A", borderRadius: "0 6px 6px 0" }}>
-            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 20, lineHeight: 1.5, color: "#1A1A1A", margin: 0 }}>{block.text}</p>
+          <div key={i} style={{ margin: "24px 0 28px", padding: "20px 24px 22px", background: "#faf8f5", borderRadius: 12 }}>
+            <span style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 52, lineHeight: 0.6, color: "#9B1B30", display: "block", marginBottom: 10 }}>"</span>
+            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 21, lineHeight: 1.55, color: "#1A1A1A", margin: 0 }}>{block.text}</p>
           </div>
         );
 
       case "image-text":
         return (
-          <div key={i} style={{ display: "flex", gap: 20, alignItems: "flex-start", margin: "20px 0 28px" }}>
-            <div style={{ width: 118, flexShrink: 0 }}>
-              {block.leftText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: "#5c5f66", margin: 0 }}>{block.leftText}</p>}
+          <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 16, alignItems: "flex-start", margin: "20px 0 28px" }}>
+            <div>
+              {block.leftText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{block.leftText}</p>}
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
+            <div>
               <div style={{
-                width: "100%", minHeight: 190,
-                background: block.imageSrc ? "transparent" : "#e8e9ed",
-                borderRadius: 8, overflow: "hidden",
+                width: "100%", minHeight: 180,
+                background: block.imageSrc ? "transparent" : "#F5F7FA",
+                borderRadius: 10, overflow: "hidden",
                 display: "flex", alignItems: "center", justifyContent: "center",
+                border: block.imageSrc ? "none" : "2px dashed #dde0e6",
               }}>
                 {block.imageSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
                 ) : (
-                  <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 18, color: "rgba(0,0,0,0.28)", padding: "0 16px", textAlign: "center" }}>{block.imageAlt}</span>
+                  <span style={{ fontFamily: serif, fontStyle: "italic", fontSize: 15, color: "#adb1bb", padding: "0 12px", textAlign: "center" }}>{block.imageAlt}</span>
                 )}
               </div>
             </div>
-            <div style={{ width: 118, flexShrink: 0 }}>
-              {block.rightText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 18, lineHeight: 1.5, color: "#5c5f66", margin: 0 }}>{block.rightText}</p>}
+            <div>
+              {block.rightText && <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{block.rightText}</p>}
             </div>
           </div>
         );
 
       case "microcopy":
         return (
-          <div key={i} style={{ margin: "14px 0 22px", background: "#fafafa", border: "1px solid #e8e9ed", borderRadius: 8, padding: "13px 16px" }}>
-            <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 9, letterSpacing: "0.1em", textTransform: "uppercase", color: "#9ca3af", margin: "0 0 6px" }}>{block.label}</p>
-            <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 20, color: "#1A1A1A", lineHeight: 1.5, margin: 0 }}>« {block.text} »</p>
-            {block.note && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "7px 0 0", lineHeight: 1.4 }}>{block.note}</p>}
+          <div key={i} style={{ margin: "16px 0 24px" }}>
+            <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", color: "#9B1B30", margin: "0 0 8px" }}>{block.label}</p>
+            <div style={{ background: "#1A1A1A", borderRadius: 10, padding: "18px 20px" }}>
+              <p style={{ fontFamily: serif, fontStyle: "italic", fontSize: 19, color: "#F5F7FA", lineHeight: 1.55, margin: 0 }}>{block.text}</p>
+            </div>
+            {block.note && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "6px 0 0", lineHeight: 1.4 }}>{block.note}</p>}
           </div>
         );
 
@@ -2225,41 +2249,59 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
   function renderContent() {
     const blocks = content?.blocks;
     const sections = content?.sections ?? [];
+    const projectNum = String(tile.id).padStart(2, "0");
 
     return (
       <div>
-        {/* Hero pleine largeur */}
-        <div style={{
-          background: tile.coverBg ?? "#e8e9ed",
-          height: HERO_H, overflow: "hidden",
-          display: "flex", alignItems: "center", justifyContent: "center",
-        }}>
-          {tile.coverImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={tile.coverImage}
-              alt={tile.title}
-              style={{ display: "block", width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          ) : (
-            <div style={{
-              transform: "scale(1.2)", transformOrigin: "center",
-              width: TW, height: TH, flexShrink: 0,
-            }}>
-              <TilePoster tile={tile} />
-            </div>
-          )}
+        {/* ── Hero avec titre overlay ─────────────────── */}
+        <div style={{ position: "relative", height: 300, overflow: "hidden", flexShrink: 0 }}>
+          {/* Fond */}
+          <div style={{ position: "absolute", inset: 0, background: tile.coverBg ?? "#1A1A1A", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {tile.coverImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            ) : (
+              <div style={{ transform: "scale(1.3)", transformOrigin: "center", width: TW, height: TH, flexShrink: 0 }}>
+                <TilePoster tile={tile} />
+              </div>
+            )}
+          </div>
+          {/* Gradient bas */}
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(0,0,0,0) 25%, rgba(0,0,0,0.75) 100%)" }} />
+          {/* Bouton fermer — glass pill */}
+          <button
+            onClick={onClose}
+            style={{
+              position: "absolute", top: 16, right: 16, zIndex: 10,
+              display: "flex", alignItems: "center", gap: 7,
+              background: "rgba(255,255,255,0.13)",
+              backdropFilter: "blur(14px)",
+              WebkitBackdropFilter: "blur(14px)",
+              border: "1px solid rgba(255,255,255,0.22)",
+              borderRadius: 100, padding: "7px 14px 7px 11px",
+              color: "#fff", cursor: "pointer",
+              fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12,
+              letterSpacing: "0.03em",
+            }}
+          >
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/>
+            </svg>
+            ESC
+          </button>
+          {/* Titre + numéro au bas du hero */}
+          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "0 28px 24px" }}>
+            <span style={{ fontFamily: FONT_SANS, fontWeight: 800, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", display: "block", marginBottom: 6 }}>
+              Projet {projectNum}
+            </span>
+            <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(22px, 3vw, 34px)", color: "#fff", letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>
+              {tile.title}
+            </h2>
+          </div>
         </div>
 
-        {/* Zone de contenu */}
-        <div style={{ padding: "32px 28px 64px" }}>
-
-          {/* Titre */}
-          <h2 style={{
-            fontFamily: FONT_TITLE, fontWeight: 700,
-            fontSize: "clamp(22px, 3vw, 32px)", color: "#1A1A1A",
-            letterSpacing: "-0.03em", margin: "0 0 24px", lineHeight: 1.1,
-          }}>{tile.title}</h2>
+        {/* ── Zone de contenu ──────────────────────────── */}
+        <div style={{ padding: "32px 36px 72px" }}>
 
           {/* Mode 1 — Blocs éditoriaux (case study complet) */}
           {blocks ? (
@@ -2268,41 +2310,36 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
             /* Mode 2 — Sections 3 colonnes (autres projets) */
             <>
               {sections.map((section, i) => (
-                <div key={i} style={{
-                  display: "flex", gap: 20, alignItems: "flex-start",
-                  marginBottom: i < sections.length - 1 ? 60 : 0,
-                }}>
-                  <div style={{ width: 118, flexShrink: 0 }}>
+                <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 16, alignItems: "flex-start", marginBottom: i < sections.length - 1 ? 48 : 0 }}>
+                  <div>
                     {section.leftText && (
-                      <p style={{
-                        fontFamily: "var(--font-nova-accent)", fontStyle: "italic",
-                        fontSize: 18, lineHeight: 1.5,
-                        color: "#5c5f66", margin: 0,
-                      }}>{section.leftText}</p>
+                      <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{section.leftText}</p>
                     )}
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
+                  <div>
                     <div style={{
-                      width: "100%", minHeight: 190,
-                      background: section.imageSrc ? "transparent" : "#e8e9ed",
-                      borderRadius: 8, overflow: "hidden",
+                      width: "100%", minHeight: 180,
+                      background: section.imageSrc ? "transparent" : "#F5F7FA",
+                      borderRadius: 10, overflow: "hidden",
                       display: "flex", alignItems: "center", justifyContent: "center",
+                      border: section.imageSrc ? "none" : "2px dashed #dde0e6",
                     }}>
                       {section.imageSrc ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={section.imageSrc} alt={section.imageAlt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
                       ) : (
-                        <span style={{ fontFamily: "var(--font-nova-accent)", fontSize: 18, color: "rgba(0,0,0,0.28)" }}>Photo du projet</span>
+                        <div style={{ textAlign: "center", padding: "24px 16px" }}>
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c8ccd4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 8px", display: "block" }}>
+                            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                          </svg>
+                          <span style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 14, color: "#adb1bb" }}>Photo du projet</span>
+                        </div>
                       )}
                     </div>
                   </div>
-                  <div style={{ width: 118, flexShrink: 0 }}>
+                  <div>
                     {section.rightText && (
-                      <p style={{
-                        fontFamily: "var(--font-nova-accent)", fontStyle: "italic",
-                        fontSize: 18, lineHeight: 1.5,
-                        color: "#5c5f66", margin: 0,
-                      }}>{section.rightText}</p>
+                      <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{section.rightText}</p>
                     )}
                   </div>
                 </div>
@@ -2350,42 +2387,28 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         }}
         onClick={onClose}
       >
-        {/* Carte modale : flex column + max-height statique → le scroll interne fonctionne */}
+        {/* Carte modale */}
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 24, transition: { duration: 0.22, ease: "easeIn" } }}
-          transition={{ type: "spring", stiffness: 340, damping: 30, mass: 0.9 }}
+          initial={{ opacity: 0, y: 32, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20, scale: 0.97, transition: { duration: 0.2, ease: "easeIn" } }}
+          transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.85 }}
           style={{
             position: "relative",
             background: "#fff",
-            borderRadius: 14,
+            borderRadius: 20,
             maxWidth: W,
             width: "100%",
             maxHeight: "calc(100vh - 80px)",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
-            boxShadow: "0 48px 96px rgba(0,0,0,0.25), 0 8px 24px rgba(0,0,0,0.08)",
-            border: "1px solid rgba(0,0,0,0.07)",
+            boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)",
           }}
           onClick={e => e.stopPropagation()}
         >
-          {/* Bouton fermer — cercle collé au coin supérieur droit */}
-          <button
-            onClick={onClose}
-            style={{
-              position: "absolute", top: 14, right: 14, zIndex: 10,
-              width: 34, height: 34, borderRadius: "50%",
-              background: "#1A1A1A", color: "#fff",
-              border: "none", cursor: "pointer", fontSize: 12,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-            }}
-          >✕</button>
-
-          {/* Zone scrollable — pleine hauteur, titre rendu dans renderContent */}
-          <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
+          {/* Zone scrollable — close button intégré dans renderContent (hero) */}
+          <div className="modal-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
             {renderContent()}
           </div>
         </motion.div>

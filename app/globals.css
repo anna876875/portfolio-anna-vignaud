@@ -2,6 +2,12 @@
 @import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@1,300;1,400;1,500;1,600&display=swap");
 @import "tailwindcss";
 
+/* Scrollbar modale — fine et discrète */
+.modal-scroll::-webkit-scrollbar { width: 5px; }
+.modal-scroll::-webkit-scrollbar-track { background: transparent; }
+.modal-scroll::-webkit-scrollbar-thumb { background: #dde0e6; border-radius: 10px; }
+.modal-scroll::-webkit-scrollbar-thumb:hover { background: #c8ccd4; }
+
 @keyframes hoverCardIn {
   from { opacity: 0; transform: scale(0.92); }
   to   { opacity: 1; transform: scale(1); }
