@@ -2542,7 +2542,8 @@ export default function RibbonPage() {
   const [hoveredTile, setHoveredTile] = useState<Tile | null>(null);
   const [mousePos,    setMousePos]    = useState({ x: 0, y: 0 });
   const [isMobile,    setIsMobile]   = useState(false);
-  const [slideOut,    setSlideOut]   = useState(false);
+  const [slideOut,      setSlideOut]      = useState(false);
+  const [hiddenTileId,  setHiddenTileId]  = useState<number | null>(null);
   const pendingRouteRef = useRef<string | null>(null);
 
   /* slide-out → navigate */
@@ -2737,6 +2738,7 @@ export default function RibbonPage() {
     hoveredIdRef.current  = null;
     document.body.style.overflow = "hidden";
     setHoveredTile(null);
+    setHiddenTileId(tile.id);
     setActiveModal({ tile, fromRect: rect });
   }
 
@@ -2821,6 +2823,7 @@ export default function RibbonPage() {
                   outline: hoveredTile?.id === tile.id ? "3px solid #1A1A1A" : "none",
                   outlineOffset: 2,
                   willChange: "filter",
+                  opacity: hiddenTileId === tile.id ? 0 : 1,
                 }}
               >
                 <TilePoster tile={tile} />
@@ -2965,6 +2968,7 @@ export default function RibbonPage() {
       {/* ── DIALOGS ── */}
       {/* ── PROJECT MODAL (morphic) ── */}
       <AnimatePresence onExitComplete={() => {
+        setHiddenTileId(null);
         frozenRef.current   = false;
         speedRef.current    = 7;
         lastTimeRef.current = 0;
