@@ -1,6 +1,6 @@
 "use client";
 import {
-  useState, useEffect, useRef, useCallback,
+  useState, useEffect, useLayoutEffect, useRef, useCallback,
   type CSSProperties,
 } from "react";
 import { useTweakCtx, type TweakAddition } from "@/lib/tweak-context";
@@ -182,13 +182,14 @@ export function TweakEditor() {
     return () => { document.getElementById(EL_ID)?.remove(); };
   }, [tweaks]);
 
-  /* Apply text tweaks to non-React DOM elements after every render */
-  useEffect(() => {
+  /* Apply text tweaks to non-React DOM elements — useLayoutEffect = avant le paint,
+     évite le flash où React remet le contenu original entre deux renders */
+  useLayoutEffect(() => {
     for (const [id, tw] of Object.entries(tweaks)) {
       if (!tw.text || REACT_MANAGED.has(id) || id === editingIdRef.current) continue;
       const el = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-      if (!el || el.innerHTML === tw.text) continue;
-      el.innerHTML = tw.text;
+      if (!el) continue;
+      if (el.innerHTML !== tw.text) el.innerHTML = tw.text;
     }
   });
 
