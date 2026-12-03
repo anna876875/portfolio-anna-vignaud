@@ -2786,6 +2786,7 @@ export default function RibbonPage() {
 
   return (
     <div
+      data-page-root=""
       style={{
         position: "fixed", inset: 0, overflow: "hidden",
         background: "radial-gradient(ellipse at 50% 46%,#fbfbfc 25%,#F5F7FA 65%,#e6e8ec 100%)",
