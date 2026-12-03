@@ -25,6 +25,20 @@ const inputBase: CSSProperties = {
   boxSizing: "border-box",
 };
 
+/* ── Design System ───────────────────────────────────────────────── */
+const DS_COLORS = [
+  { hex: "#171717", label: "Noir" },
+  { hex: "#C43D20", label: "Rouge" },
+  { hex: "#FFFFFF", label: "Blanc" },
+  { hex: "#5c5f66", label: "Gris" },
+];
+
+const DS_FONTS = [
+  { value: "'Clash Display', sans-serif", label: "Clash Display", hint: "Titres · 48–88px · 700 · −5%", weight: "700" },
+  { value: "'Inter', sans-serif",         label: "Inter",         hint: "Corps · 14–18px · 400–600",   weight: "400" },
+  { value: "'Caveat', cursive",           label: "Caveat",        hint: "Geste · 28–48px · 400–600",   weight: "400" },
+];
+
 /* ── Quick-access registry (pre-wired React elements) ─────────────── */
 const REGISTRY: Record<string, string> = {
   "hero-open-for":   "Badge Open For",
@@ -154,7 +168,11 @@ export function TweakEditor() {
         for (const [k, v] of Object.entries(tw.style ?? {})) {
           if (!v && v !== 0) continue;
           const key = k.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
-          const val = typeof v === "number" ? `${v}px` : String(v);
+          // bare number strings like "50" or "54" are treated as px
+          const raw = String(v);
+          const val = (typeof v === "number" || /^\d+(?:\.\d+)?$/.test(raw))
+            ? `${raw}px`
+            : raw;
           props.push(`${key}: ${val} !important`);
         }
         return props.length ? `[data-tweak-id="${id}"] { ${props.join("; ")} }` : "";
@@ -516,23 +534,47 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
             </select>
           </PropRow>
           <PropRow label="Famille">
-            <select style={{ ...inputBase, cursor: "pointer" }}
-              value={String(s.fontFamily ?? "")}
-              onChange={e => set("fontFamily", e.target.value)}>
-              <option value="">—</option>
-              <option value="'Clash Display', sans-serif">Clash Display</option>
-              <option value="'Inter', sans-serif">Inter</option>
-              <option value="'Caveat', cursive">Caveat</option>
-            </select>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
+              {DS_FONTS.map(f => (
+                <button key={f.value} onClick={() => set("fontFamily", f.value)}
+                  style={{
+                    display: "flex", alignItems: "baseline", justifyContent: "space-between",
+                    background: s.fontFamily === f.value ? "rgba(196,61,32,0.2)" : "rgba(255,255,255,0.05)",
+                    border: `1px solid ${s.fontFamily === f.value ? rouge : "rgba(255,255,255,0.1)"}`,
+                    borderRadius: 5, padding: "5px 8px", cursor: "pointer", textAlign: "left", width: "100%",
+                  }}
+                >
+                  <span style={{ fontFamily: f.value, fontWeight: f.weight as "400"|"700", fontSize: 13, color: "#fff" }}>{f.label}</span>
+                  <span style={{ fontSize: 9, color: muted, fontFamily: "'Inter',sans-serif" }}>{f.hint}</span>
+                </button>
+              ))}
+            </div>
           </PropRow>
           <PropRow label="Couleur">
-            <input type="color"
-              value={toHex(String(s.color ?? "#000000"))}
-              onChange={e => set("color", e.target.value)}
-              style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
-            <input type="text" style={{ ...inputBase, flex: 1 }}
-              value={String(s.color ?? "")} placeholder="#171717"
-              onChange={e => set("color", e.target.value)} />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
+              {/* Design system swatches */}
+              <div style={{ display: "flex", gap: 4 }}>
+                {DS_COLORS.map(c => (
+                  <button key={c.hex} title={`${c.label} ${c.hex}`}
+                    onClick={() => set("color", c.hex)}
+                    style={{
+                      width: 22, height: 22, borderRadius: 4,
+                      background: c.hex === "#FFFFFF" ? "#fff" : c.hex,
+                      border: `2px solid ${s.color === c.hex ? rouge : "rgba(255,255,255,0.2)"}`,
+                      cursor: "pointer", flexShrink: 0,
+                    }} />
+                ))}
+              </div>
+              <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                <input type="color"
+                  value={toHex(String(s.color ?? "#000000"))}
+                  onChange={e => set("color", e.target.value)}
+                  style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
+                <input type="text" style={{ ...inputBase, flex: 1 }}
+                  value={String(s.color ?? "")} placeholder="#171717"
+                  onChange={e => set("color", e.target.value)} />
+              </div>
+            </div>
           </PropRow>
           <PropRow label="Tracking">
             <input type="text" style={inputBase}
@@ -582,13 +624,29 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
         {/* APPEARANCE */}
         <PropSection label="Apparence">
           <PropRow label="Fond">
-            <input type="color"
-              value={toHex(String(s.background ?? "#ffffff"))}
-              onChange={e => set("background", e.target.value)}
-              style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
-            <input type="text" style={{ ...inputBase, flex: 1 }}
-              value={String(s.background ?? "")} placeholder="transparent"
-              onChange={e => set("background", e.target.value)} />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
+              <div style={{ display: "flex", gap: 4 }}>
+                {DS_COLORS.map(c => (
+                  <button key={c.hex} title={`${c.label} ${c.hex}`}
+                    onClick={() => set("background", c.hex)}
+                    style={{
+                      width: 22, height: 22, borderRadius: 4,
+                      background: c.hex === "#FFFFFF" ? "#fff" : c.hex,
+                      border: `2px solid ${s.background === c.hex ? rouge : "rgba(255,255,255,0.2)"}`,
+                      cursor: "pointer", flexShrink: 0,
+                    }} />
+                ))}
+              </div>
+              <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                <input type="color"
+                  value={toHex(String(s.background ?? "#ffffff"))}
+                  onChange={e => set("background", e.target.value)}
+                  style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
+                <input type="text" style={{ ...inputBase, flex: 1 }}
+                  value={String(s.background ?? "")} placeholder="transparent"
+                  onChange={e => set("background", e.target.value)} />
+              </div>
+            </div>
           </PropRow>
           <PropRow label="Rayon">
             <input type="range" min={0} max={64} step={1}
@@ -701,17 +759,43 @@ function RichTextEditor({ id, initialHtml, editingIdRef, onChange }: {
 
   return (
     <div>
-      {/* Toolbar */}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginBottom: 6 }}>
-        <FontToolBtn label="CD"  title="Clash Display" onClick={() => applyToSelection({ fontFamily: "'Clash Display', sans-serif", fontWeight: "700" })} />
-        <FontToolBtn label="Int" title="Inter"          onClick={() => applyToSelection({ fontFamily: "'Inter', sans-serif" })} />
-        <FontToolBtn label="Cvt" title="Caveat"         onClick={() => applyToSelection({ fontFamily: "'Caveat', cursive" })} />
+      {/* Toolbar — ligne 1 : typographies du DS */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginBottom: 4 }}>
+        {DS_FONTS.map(f => (
+          <button key={f.value}
+            title={`${f.label} · ${f.hint}`}
+            onClick={() => applyToSelection({ fontFamily: f.value as string, fontWeight: f.weight as string })}
+            style={{
+              background: "rgba(255,255,255,0.07)",
+              border: "1px solid rgba(255,255,255,0.12)",
+              borderRadius: 4, color: "#fff",
+              fontSize: 11, padding: "3px 7px", cursor: "pointer", lineHeight: 1,
+              fontFamily: f.value,
+              fontWeight: f.weight as "400" | "700",
+            }}
+          >
+            {f.label}
+          </button>
+        ))}
         <span style={{ width: 1, background: "rgba(255,255,255,0.1)", margin: "0 1px" }} />
         <FontToolBtn label="B" title="Gras"     onClick={() => applyToSelection({ fontWeight: "700" })}     style={{ fontWeight: "700" }} />
         <FontToolBtn label="I" title="Italique" onClick={() => applyToSelection({ fontStyle: "italic" })}  style={{ fontStyle: "italic" }} />
-        <span style={{ width: 1, background: "rgba(255,255,255,0.1)", margin: "0 1px" }} />
-        <FontToolBtn label="⌫" title="Supprimer sélection"    onClick={deleteSelection} />
-        <FontToolBtn label="×" title="Effacer mise en forme"  onClick={clearAllFormat} />
+      </div>
+      {/* Toolbar — ligne 2 : couleurs DS + suppression */}
+      <div style={{ display: "flex", gap: 3, marginBottom: 6, alignItems: "center" }}>
+        {DS_COLORS.map(c => (
+          <button key={c.hex} title={`${c.label} ${c.hex}`}
+            onClick={() => applyToSelection({ color: c.hex })}
+            style={{
+              width: 20, height: 20, borderRadius: 3,
+              background: c.hex === "#FFFFFF" ? "#fff" : c.hex,
+              border: "1.5px solid rgba(255,255,255,0.25)",
+              cursor: "pointer", flexShrink: 0,
+            }} />
+        ))}
+        <span style={{ width: 1, background: "rgba(255,255,255,0.1)", margin: "0 2px" }} />
+        <FontToolBtn label="⌫" title="Supprimer sélection"   onClick={deleteSelection} />
+        <FontToolBtn label="×" title="Effacer mise en forme" onClick={clearAllFormat} />
       </div>
 
       {/* Editable area */}
