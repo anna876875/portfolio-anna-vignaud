@@ -701,16 +701,17 @@ function RichTextEditor({ id, initialHtml, editingIdRef, onChange }: {
   editingIdRef: React.MutableRefObject<string | null>;
   onChange(html: string): void;
 }) {
-  const ref      = useRef<HTMLDivElement>(null);
-  const lastHtml = useRef(initialHtml);
+  const ref            = useRef<HTMLDivElement>(null);
+  const lastHtml       = useRef(initialHtml);
+  const savedRange     = useRef<Range | null>(null);  // survit à la perte de focus
+  const [selSize, setSelSize] = useState<number>(16);
 
-  // Seed content on mount and when id changes
+  // Seed content on mount (key prop on PropertiesPanel garantit le remount sur changement d'id)
   useEffect(() => {
     if (ref.current) {
       ref.current.innerHTML = initialHtml;
       lastHtml.current = initialHtml;
     }
-  // id change re-seeds (key prop on PropertiesPanel ensures remount)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -722,14 +723,41 @@ function RichTextEditor({ id, initialHtml, editingIdRef, onChange }: {
     }
   }
 
-  /* Wrap current selection in a span with the given style */
-  function applyToSelection(style: Partial<CSSStyleDeclaration>) {
+  /* Sauvegarde la sélection avant que le focus quitte le contenteditable */
+  function saveRange() {
     const sel = window.getSelection();
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
-    const range = sel.getRangeAt(0);
+    if (sel && sel.rangeCount > 0 && ref.current?.contains(sel.anchorNode)) {
+      savedRange.current = sel.getRangeAt(0).cloneRange();
+    }
+  }
 
-    // Make sure selection is inside our editor
-    if (!ref.current?.contains(range.commonAncestorContainer)) return;
+  /* Restaure la sélection dans le contenteditable */
+  function restoreRange(): boolean {
+    if (!savedRange.current) return false;
+    ref.current?.focus();
+    const sel = window.getSelection();
+    if (sel) {
+      sel.removeAllRanges();
+      sel.addRange(savedRange.current);
+      return true;
+    }
+    return false;
+  }
+
+  /* Applique un style sur la sélection active (ou la sélection sauvegardée) */
+  function applyToSelection(style: Partial<CSSStyleDeclaration>, useSaved = false) {
+    let range: Range | null = null;
+
+    if (useSaved) {
+      if (!restoreRange()) return;
+      range = savedRange.current;
+    } else {
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+      range = sel.getRangeAt(0);
+    }
+
+    if (!range || !ref.current?.contains(range.commonAncestorContainer)) return;
 
     const span = document.createElement("span");
     Object.assign(span.style, style);
@@ -759,7 +787,7 @@ function RichTextEditor({ id, initialHtml, editingIdRef, onChange }: {
 
   return (
     <div>
-      {/* Toolbar — ligne 1 : typographies du DS */}
+      {/* Toolbar — ligne 1 : typographies DS + graisse + italique */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 3, marginBottom: 4 }}>
         {DS_FONTS.map(f => (
           <button key={f.value}
@@ -778,10 +806,39 @@ function RichTextEditor({ id, initialHtml, editingIdRef, onChange }: {
           </button>
         ))}
         <span style={{ width: 1, background: "rgba(255,255,255,0.1)", margin: "0 1px" }} />
-        <FontToolBtn label="B" title="Gras"     onClick={() => applyToSelection({ fontWeight: "700" })}     style={{ fontWeight: "700" }} />
-        <FontToolBtn label="I" title="Italique" onClick={() => applyToSelection({ fontStyle: "italic" })}  style={{ fontStyle: "italic" }} />
+        <FontToolBtn label="B" title="Gras"     onClick={() => applyToSelection({ fontWeight: "700" })}  style={{ fontWeight: "700" }} />
+        <FontToolBtn label="I" title="Italique" onClick={() => applyToSelection({ fontStyle: "italic" })} style={{ fontStyle: "italic" }} />
       </div>
-      {/* Toolbar — ligne 2 : couleurs DS + suppression */}
+
+      {/* Toolbar — ligne 2 : taille sur sélection */}
+      <div style={{ display: "flex", gap: 4, marginBottom: 4, alignItems: "center" }}>
+        <span style={{ fontSize: 10, color: muted, flexShrink: 0 }}>Taille sel.</span>
+        <input
+          type="range" min={8} max={140} step={1}
+          value={selSize}
+          onMouseDown={saveRange}
+          onChange={e => setSelSize(Number(e.target.value))}
+          onMouseUp={e => applyToSelection({ fontSize: `${(e.target as HTMLInputElement).value}px` }, true)}
+          style={{ flex: 1, accentColor: rouge }}
+        />
+        <input
+          type="number" min={8} max={300}
+          value={selSize}
+          onMouseDown={saveRange}
+          onChange={e => setSelSize(Number(e.target.value))}
+          onKeyDown={e => {
+            if (e.key === "Enter") {
+              applyToSelection({ fontSize: `${selSize}px` }, true);
+              e.preventDefault();
+            }
+          }}
+          onBlur={() => applyToSelection({ fontSize: `${selSize}px` }, true)}
+          style={{ ...inputBase, width: 44, textAlign: "center", padding: "3px 2px" }}
+        />
+        <span style={{ fontSize: 10, color: muted, flexShrink: 0 }}>px</span>
+      </div>
+
+      {/* Toolbar — ligne 3 : couleurs DS + suppression */}
       <div style={{ display: "flex", gap: 3, marginBottom: 6, alignItems: "center" }}>
         {DS_COLORS.map(c => (
           <button key={c.hex} title={`${c.label} ${c.hex}`}
