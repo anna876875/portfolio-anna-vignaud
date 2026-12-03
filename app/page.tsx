@@ -2879,13 +2879,23 @@ export default function RibbonPage() {
           <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 16 }}>
             <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#3fd13f",
               boxShadow: "0 0 0 3px rgba(63,209,63,0.25)" }} />
-            <span
-              data-tweak-id="hero-open-for"
-              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-                fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
-                ...twOpenFor.style }}>
-              {twOpenFor.text ?? t.openFor}
-            </span>
+            {twOpenFor.text ? (
+              <span
+                data-tweak-id="hero-open-for"
+                style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
+                  fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+                  ...twOpenFor.style }}
+                dangerouslySetInnerHTML={{ __html: twOpenFor.text }}
+              />
+            ) : (
+              <span
+                data-tweak-id="hero-open-for"
+                style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
+                  fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+                  ...twOpenFor.style }}>
+                {t.openFor}
+              </span>
+            )}
           </div>
           {twH1.text ? (
             <h1
@@ -2905,13 +2915,23 @@ export default function RibbonPage() {
                 ...twH1.style }}>
               {t.h1}<br />
               {t.h2}{" "}
-              <span
-                data-tweak-id="hero-vibe-coder"
-                style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
-                  color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
-                  ...twVibe.style }}>
-                {twVibe.text ?? "vibe coder"}
-              </span>
+              {twVibe.text ? (
+                <span
+                  data-tweak-id="hero-vibe-coder"
+                  style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
+                    color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
+                    ...twVibe.style }}
+                  dangerouslySetInnerHTML={{ __html: twVibe.text }}
+                />
+              ) : (
+                <span
+                  data-tweak-id="hero-vibe-coder"
+                  style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
+                    color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
+                    ...twVibe.style }}>
+                  vibe coder
+                </span>
+              )}
               {" "}{t.h3}<br />
               {t.h4}<br />
               {t.h5}
