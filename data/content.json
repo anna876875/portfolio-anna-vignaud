@@ -94,7 +94,7 @@
     "about": {
       "greeting": "Hello !",
       "role": "Anna Vignaud, Product Designer · UX/UI",
-      "bio1": "Diplômée d'un Bachelor Chef de projet digital puis d'un Master en UX Design, j'aime imaginer des produits centrés sur l'expérience utilisateur. Mon parcours m'a amenée à travailler sur des interfaces techniques notamment dans le secteur bancaire ou du retail.",
+      "bio1": "Diplômée d'un Bachelor Chef de projet digital puis d'un Master en UX Design, j'aime imaginer des produits centrés sur l'expérience utilisateur. Mon parcours m'a amenée à travailler sur des interfaces techniques dans le secteur bancaire et le retail.",
       "bio2": "Ce qui me plaît le plus dans mon métier, c'est comprendre les utilisateurs, échanger avec les équipes et transformer des sujets parfois techniques en parcours simples, intuitifs et agréables à utiliser. \n",
       "tools": [
         "Figma",
@@ -169,8 +169,8 @@
     "hero": {
       "greeting": "Bonjour,\nje suis Anna.",
       "role": "Designer UX/UI & Développeuse Frontend",
-      "bio1": "Diplômée d'un Bachelor Chef de projet digital (2024) puis d'un Master UX Design (2026), j'ai développé une expertise dans les interfaces complexes, notamment dans le secteur bancaire, où performance, sécurité et simplicité d'usage doivent coexister.",
-      "bio2": "Je conçois des produits qui répondent aux objectifs métiers autant qu'aux attentes des utilisateurs. Curieuse, rigoureuse, j'aime travailler en équipes pluridisciplinaires.",
+      "bio1": "Diplômée d'un Bachelor Chef de projet digital (2024) puis d'un Master UX Design (2026), j'ai travaillé sur des interfaces complexes dans le secteur bancaire — là où performance, sécurité et clarté d'usage se jouent en même temps.",
+      "bio2": "Je conçois des produits qui tiennent autant aux objectifs métiers qu'à l'expérience des utilisateurs. J'aime les sujets techniques, les équipes pluridisciplinaires, et les interfaces qui se sentent simples.",
       "tools": [
         "Figma",
         "Git",

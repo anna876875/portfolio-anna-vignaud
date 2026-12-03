@@ -1228,7 +1228,7 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
     fr: {
       badge: "UX/UI Designer · 4 mois",
       contextTitle: "Un site mode & outdoor vieilli",
-      contextBody: "Boutique e-commerce avec un taux d'abandon panier de 72 % et une navigation produit fragmentée. Les pages mobiles n'étaient pas optimisées, réduisant drastiquement les conversions sur smartphone.",
+      contextBody: "Boutique e-commerce avec un taux d'abandon panier de 72 % et une navigation produit fragmentée. Les pages mobiles n'étaient pas optimisées — les conversions sur smartphone étaient quasi nulles.",
       issues: [
         { tag: "Problème 1", title: "Taux d'abandon panier 72 %", desc: "Un parcours d'achat trop long, trop de frictions entre la fiche produit et la confirmation de commande." },
         { tag: "Problème 2", title: "Navigation produits fragmentée", desc: "Filtres incohérents, catégories mal nommées, impossibilité de comparer deux articles rapidement." },
@@ -1310,7 +1310,7 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
     en: {
       badge: "UX/UI Designer · 4 months",
       contextTitle: "An outdated fashion & outdoor store",
-      contextBody: "An e-commerce site with a 72% cart abandonment rate and fragmented product navigation. Mobile pages were not optimized, drastically reducing smartphone conversions.",
+      contextBody: "An e-commerce site with a 72% cart abandonment rate and fragmented product navigation. Mobile pages weren't optimized — smartphone conversions were near zero.",
       issues: [
         { tag: "Issue 1", title: "72% cart abandonment rate", desc: "A checkout flow that was too long with too much friction between the product page and order confirmation." },
         { tag: "Issue 2", title: "Fragmented product navigation", desc: "Inconsistent filters, poorly named categories, no way to quickly compare two items." },
@@ -1385,7 +1385,7 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
         { type: "highlight", text: "\"I knew exactly where I was. Usually I re-open everything to check the summary.\" — P7, 29, test participant" },
         { type: "image", imageAlt: "Maze dashboard — completion rates and click heatmaps" },
         { type: "section-header", number: "05", title: "Retro" },
-        { type: "text", body: "What I'd do differently: bring in an acquisition manager from the research phase to align checkout KPIs with GA4 campaigns. Pre-cart drop-offs (ad → product page) likely represented just as much leverage — out of scope here." },
+        { type: "text", body: "What I'd do differently: bring in an acquisition manager from the research phase to align checkout KPIs with GA4 campaigns. Pre-cart drop-offs (ad → product page) were probably just as big an issue — out of scope here." },
         { type: "text", body: "Next steps if in production: A/B test Apple Pay / Google Pay in primary position · Load test on address autocomplete API latency · Accessibility audit of card fields (ARIA labels, keyboard focus order)." },
       ] as ModalBlock[],
     },
@@ -1642,7 +1642,7 @@ const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> 
       issues: [
         { tag: "Finding 1", title: "Components not keyboard accessible", desc: "Modals, dropdowns and data tables impossible to navigate without a mouse. Focus not visible on 60% of interactive elements." },
         { tag: "Finding 2", title: "Insufficient color contrast", desc: "Contrast ratio < 3:1 on 23% of text. Primary CTA buttons unreadable in bright sunlight or for visually impaired users." },
-        { tag: "Finding 3", title: "Absent semantic structure", desc: "No consistent heading hierarchy. Screen readers announced pages with no intelligible structure." },
+        { tag: "Finding 3", title: "No semantic structure", desc: "No consistent heading hierarchy. Screen readers announced pages with no intelligible structure." },
         { tag: "Goal", title: "Achieve RGAA 4.1 Level AA compliance", desc: "Prioritize 42 blocking criteria and produce a detailed remediation plan with code examples.", accent: true },
       ],
       phases: [
