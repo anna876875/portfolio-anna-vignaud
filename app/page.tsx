@@ -2108,22 +2108,40 @@ function TweakMode({
   onSave: (c: SpringCapture) => void;
   onCancel: () => void;
 }) {
+  const GW = tileRect.width;
+  const GH = tileRect.height;
+
   const [phase,       setPhase]       = useState<"ready" | "drag" | "done">("ready");
-  const [pos,         setPos]         = useState({ x: tileRect.left + tileRect.width / 2, y: tileRect.top + tileRect.height / 2 });
+  const [pos,         setPos]         = useState({ x: tileRect.left + GW / 2, y: tileRect.top + GH / 2 });
   const [ghostScale,  setGhostScale]  = useState(1);
   const [ghostRotate, setGhostRotate] = useState(0);
-  const ptsRef      = useRef<Array<{ x: number; y: number; t: number }>>([]);
-  const t0Ref       = useRef(0);
-  const captureRef  = useRef<SpringCapture | null>(null);
-  const ghostRef    = useRef<HTMLDivElement>(null);
-  const prevTouchRef = useRef<{ dist: number; angle: number } | null>(null);
+  const [nearCorner,  setNearCorner]  = useState(false);
 
-  /* Reset quand la tuile change (sélection depuis la roue) */
+  const ptsRef           = useRef<Array<{ x: number; y: number; t: number }>>([]);
+  const t0Ref            = useRef(0);
+  const captureRef       = useRef<SpringCapture | null>(null);
+  const ghostRef         = useRef<HTMLDivElement>(null);
+  const prevTouchRef     = useRef<{ dist: number; angle: number } | null>(null);
+  const rotateModeRef    = useRef(false);
+  const rotStartAngleRef = useRef(0);
+  const rotStartValueRef = useRef(0);
+
+  /* Accès stable aux valeurs courantes depuis les handlers pointer */
+  const posRef        = useRef(pos);
+  const rotateRef     = useRef(ghostRotate);
+  const scaleRef      = useRef(ghostScale);
+  useEffect(() => { posRef.current = pos; }, [pos]);
+  useEffect(() => { rotateRef.current = ghostRotate; }, [ghostRotate]);
+  useEffect(() => { scaleRef.current = ghostScale; }, [ghostScale]);
+
+  /* Reset quand la tuile change */
   useEffect(() => {
     setPhase("ready");
-    setPos({ x: tileRect.left + tileRect.width / 2, y: tileRect.top + tileRect.height / 2 });
+    setPos({ x: tileRect.left + GW / 2, y: tileRect.top + GH / 2 });
     setGhostScale(1);
     setGhostRotate(0);
+    setNearCorner(false);
+    rotateModeRef.current = false;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tile.id]);
 
@@ -2143,22 +2161,83 @@ function TweakMode({
     return () => el.removeEventListener("wheel", handler);
   }, []);
 
-  /* Drag */
+  /* ── Helpers géométriques ───────────────────────────────── */
+
+  /* Conversion coordonnées client → espace local du fantôme (avant transform) */
+  function toLocal(cx: number, cy: number) {
+    const rad  = rotateRef.current * Math.PI / 180;
+    const cosA = Math.cos(-rad); const sinA = Math.sin(-rad);
+    const dx   = (cx - posRef.current.x) / scaleRef.current;
+    const dy   = (cy - posRef.current.y) / scaleRef.current;
+    return { lx: dx * cosA - dy * sinA, ly: dx * sinA + dy * cosA };
+  }
+
+  /* Zone coin : dans les 26px internes de chaque coin */
+  function isInCornerZone(cx: number, cy: number) {
+    const { lx, ly } = toLocal(cx, cy);
+    const m = 26;
+    return Math.abs(lx) > GW / 2 - m && Math.abs(ly) > GH / 2 - m;
+  }
+
+  /* Positions écran des 4 coins (pour les poignées visuelles) */
+  function getCorners() {
+    const hw = GW / 2; const hh = GH / 2;
+    const r  = ghostRotate * Math.PI / 180;
+    const c  = Math.cos(r); const s = Math.sin(r); const sc = ghostScale;
+    return ([ [-hw,-hh], [hw,-hh], [hw,hh], [-hw,hh] ] as [number,number][]).map(([lx,ly]) => ({
+      x: pos.x + (lx * c - ly * s) * sc,
+      y: pos.y + (lx * s + ly * c) * sc,
+    }));
+  }
+
+  /* ── Curseur rotation (SVG data-URI) ───────────────────── */
+  const ROTATE_CURSOR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M11 2 A9 9 0 1 1 3.5 17' stroke='%231a1a1a' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M3.5 17 L0 12 L7 12 Z' fill='%231a1a1a'/%3E%3C/svg%3E") 11 11, crosshair`;
+
+  /* ── Handlers pointer ───────────────────────────────────── */
   function onDown(e: React.PointerEvent) {
+    if (isInCornerZone(e.clientX, e.clientY)) {
+      /* mode rotation */
+      rotateModeRef.current = true;
+      rotStartAngleRef.current = Math.atan2(e.clientY - posRef.current.y, e.clientX - posRef.current.x) * 180 / Math.PI;
+      rotStartValueRef.current = rotateRef.current;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      e.stopPropagation();
+      return;
+    }
+    /* mode drag */
     ptsRef.current = [{ x: e.clientX, y: e.clientY, t: 0 }];
     t0Ref.current  = e.timeStamp;
     setPhase("drag");
+    setNearCorner(false);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }
 
   function onMove(e: React.PointerEvent) {
-    if (phase !== "drag") return;
+    if (rotateModeRef.current) {
+      const a = Math.atan2(e.clientY - posRef.current.y, e.clientX - posRef.current.x) * 180 / Math.PI;
+      let delta = a - rotStartAngleRef.current;
+      /* anti-wrap 180° */
+      if (delta >  180) delta -= 360;
+      if (delta < -180) delta += 360;
+      setGhostRotate(rotStartValueRef.current + delta);
+      return;
+    }
+    /* mise à jour curseur quand idle */
+    if (phase !== "drag") {
+      setNearCorner(isInCornerZone(e.clientX, e.clientY));
+      return;
+    }
     const t = e.timeStamp - t0Ref.current;
     ptsRef.current.push({ x: e.clientX, y: e.clientY, t });
     setPos({ x: e.clientX, y: e.clientY });
   }
 
-  function onUp() {
+  function onUp(e: React.PointerEvent) {
+    if (rotateModeRef.current) {
+      rotateModeRef.current = false;
+      setNearCorner(isInCornerZone(e.clientX, e.clientY));
+      return;
+    }
     if (phase !== "drag") return;
     const pts = ptsRef.current;
     if (pts.length < 2) { setPhase("ready"); return; }
@@ -2202,14 +2281,16 @@ function TweakMode({
     }
   }
 
+  /* ── Layout cible ───────────────────────────────────────── */
   const FONT = "var(--font-nova-title)";
   const W          = Math.min(window.innerWidth - 32, 1060);
   const targetLeft = Math.max(16, (window.innerWidth - W) / 2);
   const targetTop  = 68;
   const targetW    = Math.min(W, window.innerWidth - 32);
   const targetH    = window.innerHeight - 80;
-  const GW = tileRect.width;
-  const GH = tileRect.height;
+
+  const corners = getCorners();
+  const activeCursor = phase === "drag" ? "grabbing" : nearCorner ? ROTATE_CURSOR : "grab";
 
   return (
     <>
@@ -2221,7 +2302,7 @@ function TweakMode({
         <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "rgba(155,27,48,0.5)" }}>DÉPOSEZ ICI</span>
       </div>
 
-      {/* fantôme — drag + zoom + rotation */}
+      {/* fantôme — drag + zoom + rotation souris/trackpad/touch */}
       <div
         ref={ghostRef}
         onPointerDown={onDown}
@@ -2238,15 +2319,29 @@ function TweakMode({
           transform: `rotate(${ghostRotate}deg) scale(${ghostScale})`,
           transformOrigin: "center",
           boxShadow: phase === "drag" ? "0 32px 64px rgba(0,0,0,0.55)" : "0 8px 24px rgba(0,0,0,0.3)",
-          cursor: phase === "drag" ? "grabbing" : "grab",
+          cursor: activeCursor,
           zIndex: 9000, touchAction: "none", userSelect: "none",
           outline: phase === "ready" ? "2px solid #9B1B30" : "none",
           outlineOffset: 3,
-          transition: phase === "ready" ? "outline 0.2s" : "none",
         }}
       >
         <TilePoster tile={tile} />
       </div>
+
+      {/* poignées de rotation aux 4 coins */}
+      {phase !== "drag" && corners.map((c, i) => (
+        <div key={i} style={{
+          position: "fixed",
+          left: c.x - 6, top: c.y - 6,
+          width: 12, height: 12,
+          borderRadius: "50%",
+          background: nearCorner ? "#9B1B30" : "rgba(255,255,255,0.9)",
+          border: nearCorner ? "2px solid #fff" : "2px solid #9B1B30",
+          zIndex: 9050, pointerEvents: "none",
+          boxShadow: "0 1px 4px rgba(0,0,0,0.35)",
+          transition: "background 0.12s, border-color 0.12s",
+        }} />
+      ))}
 
       {/* légende transform en temps réel */}
       {(Math.abs(ghostRotate) > 0.5 || Math.abs(ghostScale - 1) > 0.02) && (
@@ -2257,7 +2352,7 @@ function TweakMode({
 
       {/* bandeau instructions */}
       <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "#1A1A1A", color: "#fff", padding: "10px 22px", borderRadius: 24, zIndex: 9100, pointerEvents: "none", whiteSpace: "nowrap", fontFamily: FONT, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em" }}>
-        {phase === "ready" && "CLIQUEZ UNE TUILE POUR LA SÉLECTIONNER · PUIS GLISSEZ-LA"}
+        {phase === "ready" && "DRAG = déplacer · COINS = tourner · Ctrl+scroll = zoom"}
         {phase === "drag"  && "RELÂCHEZ SUR LA ZONE — PINCH / SCROLL ↔ POUR ZOOM / ROTATION"}
         {phase === "done"  && `CAPTURÉ — STF ${captureRef.current?.stiffness} · DMP ${captureRef.current?.damping} · ROT ${captureRef.current?.initialRotate}°`}
       </div>
@@ -2265,7 +2360,7 @@ function TweakMode({
       {/* boutons */}
       <div style={{ position: "fixed", bottom: 28, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 10, zIndex: 9100 }}>
         {phase !== "drag" && (
-          <button onClick={() => { setPhase("ready"); setPos({ x: tileRect.left + GW / 2, y: tileRect.top + GH / 2 }); setGhostScale(1); setGhostRotate(0); }}
+          <button onClick={() => { setPhase("ready"); setPos({ x: tileRect.left + GW / 2, y: tileRect.top + GH / 2 }); setGhostScale(1); setGhostRotate(0); setNearCorner(false); }}
             style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff", padding: "9px 18px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11, fontWeight: 700 }}>
             Réessayer
           </button>
