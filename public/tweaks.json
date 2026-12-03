@@ -24,6 +24,11 @@
     "hero-stats": {
       "text": " ",
       "style": {}
+    },
+    "auto-span-planning": {
+      "label": "SPAN \"Planning ↗\"",
+      "style": {},
+      "text": "Gestionnaire de planning"
     }
   },
   "additions": []
