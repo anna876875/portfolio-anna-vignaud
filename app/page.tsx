@@ -2106,14 +2106,11 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
   const FONT_SANS = "var(--font-nova-title)";
   const FONT_TITLE = "var(--font-nova-title)";
 
-  /* Animation tuile → modale */
-  const tileCX    = fromRect.left + fromRect.width / 2;
-  const tileCY    = fromRect.top  + fromRect.height / 2;
-  const viewCX    = window.innerWidth / 2;
-  const modalCY   = 56 + 12 + (window.innerHeight - 80) / 2;
-  const originX   = tileCX - viewCX;
-  const originY   = tileCY - modalCY;
-  const initScale = Math.min(fromRect.width / W, 0.55);
+  /* Positions cibles de la modale (px absolus) */
+  const modalLeft   = Math.max(16, (window.innerWidth - W) / 2);
+  const modalTop    = 68;
+  const modalWidth  = Math.min(W, window.innerWidth - 32);
+  const modalHeight = window.innerHeight - 80;
 
   const tileIdx  = tiles.findIndex(t => t.id === currentTile.id);
   const hasPrev  = tileIdx > 0;
@@ -2445,19 +2442,15 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
         onClick={onClose}
       />
 
-      {/* Couche de centrage */}
-      <div
-        style={{ position: "fixed", top: 56, left: 0, right: 0, bottom: 0, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "12px 16px", boxSizing: "border-box" }}
-        onClick={onClose}
+      {/* Modal card — morphe depuis la position exacte de la tuile */}
+      <motion.div
+        initial={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }}
+        animate={{ left: modalLeft, top: modalTop, width: modalWidth, height: modalHeight, borderRadius: 20 }}
+        exit={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6, transition: { type: "spring", stiffness: 400, damping: 36 } }}
+        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+        style={{ position: "fixed", zIndex: 3100, background: "#fff", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
+        onClick={e => e.stopPropagation()}
       >
-        <motion.div
-          initial={{ opacity: 0, x: originX, y: originY, scale: initScale, borderRadius: 6 }}
-          animate={{ opacity: 1, x: 0, y: 0, scale: 1, borderRadius: 20 }}
-          exit={{ opacity: 0, x: originX, y: originY, scale: initScale, borderRadius: 6, transition: { type: "spring", stiffness: 420, damping: 38 } }}
-          transition={{ type: "spring", stiffness: 340, damping: 28 }}
-          style={{ background: "#fff", borderRadius: 20, maxWidth: W, width: "100%", maxHeight: "calc(100vh - 80px)", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
-          onClick={e => e.stopPropagation()}
-        >
           {/* ── modal-header ──────────────────────────── */}
           <div style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 20px", height: 50, flexShrink: 0, background: "#fff", borderBottom: "1px solid #f0f0f2", zIndex: 2 }}>
 
@@ -2502,8 +2495,7 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
             style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
             {renderContent()}
           </div>
-        </motion.div>
-      </div>
+      </motion.div>
     </div>
   );
 }
