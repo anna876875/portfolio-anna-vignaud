@@ -29,6 +29,12 @@
       "label": "SPAN \"Planning ↗\"",
       "style": {},
       "text": "Gestionnaire de planning"
+    },
+    "hero-subtext": {
+      "text": "Des difficultés à convertir ? Des idées trop complexes à réalisées ? Je conçois les solutions à vos problèmes !",
+      "style": {
+        "fontFamily": "'Clash Display', sans-serif"
+      }
     }
   },
   "additions": []
