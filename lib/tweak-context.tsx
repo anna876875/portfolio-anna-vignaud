@@ -7,6 +7,8 @@ import {
 export interface TweakOverride {
   text?: string;
   style?: CSSProperties;
+  label?: string;   // display name in layer panel
+  hidden?: boolean; // hide the element
 }
 
 export interface TweakAddition {
@@ -62,7 +64,9 @@ export function TweakProvider({ children }: { children: ReactNode }) {
       ...prev,
       [id]: {
         ...(prev[id] ?? {}),
-        ...(partial.text !== undefined ? { text: partial.text } : {}),
+        ...(partial.text    !== undefined ? { text:   partial.text    } : {}),
+        ...(partial.label   !== undefined ? { label:  partial.label   } : {}),
+        ...(partial.hidden  !== undefined ? { hidden: partial.hidden  } : {}),
         style: { ...(prev[id]?.style ?? {}), ...(partial.style ?? {}) },
       },
     }));
