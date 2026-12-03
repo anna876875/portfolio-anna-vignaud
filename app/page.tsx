@@ -2893,18 +2893,22 @@ export default function RibbonPage() {
               fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.05em",
               fontSize: "clamp(48px,4.5vw,88px)", color: "#171717", margin: "0 0 14px",
               ...twH1.style }}>
-            {t.h1}<br />
-            {t.h2}{" "}
-            <span
-              data-tweak-id="hero-vibe-coder"
-              style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
-                color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
-                ...twVibe.style }}>
-              {twVibe.text ?? "vibe coder"}
-            </span>
-            {" "}{t.h3}<br />
-            {t.h4}<br />
-            {t.h5}
+            {twH1.text ? twH1.text : (
+              <>
+                {t.h1}<br />
+                {t.h2}{" "}
+                <span
+                  data-tweak-id="hero-vibe-coder"
+                  style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
+                    color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
+                    ...twVibe.style }}>
+                  {twVibe.text ?? "vibe coder"}
+                </span>
+                {" "}{t.h3}<br />
+                {t.h4}<br />
+                {t.h5}
+              </>
+            )}
           </h1>
           <p
             data-tweak-id="hero-subtext"
