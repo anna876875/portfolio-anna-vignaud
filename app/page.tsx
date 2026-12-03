@@ -2095,7 +2095,11 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
    • Scroll horizontal → rotation fantôme
    • Drag → position → capture spring
 ────────────────────────────────────────────── */
-interface SpringCapture { stiffness: number; damping: number; initialRotate: number }
+interface TrajPoint    { nx: number; ny: number; nt: number }
+interface SpringCapture {
+  stiffness: number; damping: number; initialRotate: number;
+  trajectory?: TrajPoint[]; trajectoryDuration?: number;
+}
 
 function TweakMode({
   tile,
@@ -2242,6 +2246,7 @@ function TweakMode({
     const pts = ptsRef.current;
     if (pts.length < 2) { setPhase("ready"); return; }
 
+    /* Vélocité de lâcher → paramètres spring */
     const durationMs = pts[pts.length - 1].t;
     const tail = pts.filter(p => p.t > durationMs - 80);
     let vel = 0;
@@ -2254,7 +2259,26 @@ function TweakMode({
     const stiffness     = Math.round(Math.min(500, Math.max(200, 220 + vel * 800)));
     const damping       = Math.round(Math.min(42,  Math.max(22,  28  + vel * 25)));
     const initialRotate = Math.round(ghostRotate * 10) / 10;
-    captureRef.current  = { stiffness, damping, initialRotate };
+
+    /* Trajectoire — 22 keyframes normalisés (0→1 sur X, Y et temps) */
+    const start = pts[0]; const end = pts[pts.length - 1];
+    const dX = end.x - start.x; const dY = end.y - start.y; const dT = end.t || 1;
+    const N = Math.min(22, pts.length);
+    const sampled: Array<{ x: number; y: number; t: number }> = [pts[0]];
+    if (pts.length > N) {
+      const step = (pts.length - 1) / (N - 1);
+      for (let i = 1; i < N - 1; i++) sampled.push(pts[Math.round(i * step)]);
+    } else {
+      for (let i = 1; i < pts.length - 1; i++) sampled.push(pts[i]);
+    }
+    sampled.push(pts[pts.length - 1]);
+    const trajectory: TrajPoint[] = sampled.map(p => ({
+      nx: Math.abs(dX) > 4 ? (p.x - start.x) / dX : p.t / dT,
+      ny: Math.abs(dY) > 4 ? (p.y - start.y) / dY : p.t / dT,
+      nt: p.t / dT,
+    }));
+
+    captureRef.current = { stiffness, damping, initialRotate, trajectory, trajectoryDuration: dT };
     setPhase("done");
   }
 
@@ -2728,6 +2752,27 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles, springParam
     );
   }
 
+  /* ── Animation modale : keyframes si trajectoire capturée, sinon spring ── */
+  const traj      = springParams.trajectory;
+  const hasTraj   = !!(traj && traj.length >= 3);
+  const animDurS  = hasTraj
+    ? Math.max(0.3, Math.min(0.8, (springParams.trajectoryDuration ?? 500) / 1000))
+    : 0;
+  const leftKeys  = hasTraj ? traj!.map(p => fromRect.left + p.nx * (modalLeft  - fromRect.left)) : modalLeft;
+  const topKeys   = hasTraj ? traj!.map(p => fromRect.top  + p.ny * (modalTop   - fromRect.top))  : modalTop;
+  const rotKeys   = hasTraj ? traj!.map(p => springParams.initialRotate * (1 - p.nt))             : 0;
+  const trajTimes = hasTraj ? traj!.map(p => p.nt) : undefined;
+  const modalTransition = hasTraj
+    ? {
+        left:         { duration: animDurS, times: trajTimes, ease: "linear" as const },
+        top:          { duration: animDurS, times: trajTimes, ease: "linear" as const },
+        rotate:       { duration: animDurS, times: trajTimes, ease: "linear" as const },
+        width:        { duration: animDurS, ease: "easeOut"  as const },
+        height:       { duration: animDurS, ease: "easeOut"  as const },
+        borderRadius: { duration: animDurS, ease: "easeOut"  as const },
+      }
+    : ({ type: "spring", stiffness: springParams.stiffness, damping: springParams.damping } as const);
+
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 3000 }}>
       {/* Backdrop */}
@@ -2742,9 +2787,9 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles, springParam
       {/* Modal card — morphe depuis la position exacte de la tuile */}
       <motion.div
         initial={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6, rotate: springParams.initialRotate }}
-        animate={{ left: modalLeft, top: modalTop, width: modalWidth, height: modalHeight, borderRadius: 20, rotate: 0 }}
+        animate={{ left: leftKeys, top: topKeys, width: modalWidth, height: modalHeight, borderRadius: 20, rotate: rotKeys }}
         exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.18, ease: "easeIn" } }}
-        transition={{ type: "spring", stiffness: springParams.stiffness, damping: springParams.damping }}
+        transition={modalTransition}
         style={{ position: "fixed", zIndex: 3100, background: "#fff", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
         onClick={e => e.stopPropagation()}
       >
