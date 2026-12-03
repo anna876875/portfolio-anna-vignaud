@@ -1,4 +1,20 @@
 {
-  "overrides": {},
+  "overrides": {
+    "hero-open-for": {
+      "text": " ",
+      "style": {}
+    },
+    "hero-vibe-coder": {
+      "text": "product designer",
+      "style": {
+        "fontSize": "50"
+      }
+    },
+    "hero-h1": {
+      "style": {
+        "fontSize": "54"
+      }
+    }
+  },
   "additions": []
 }
