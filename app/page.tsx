@@ -2087,13 +2087,151 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
 }
 
 /* ──────────────────────────────────────────────
+   TWEAK MODE  —  enregistre le geste utilisateur
+   Activation : Shift + T
+────────────────────────────────────────────── */
+interface SpringCapture { stiffness: number; damping: number }
+
+function TweakMode({
+  tile,
+  tileRect,
+  onSave,
+  onCancel,
+}: {
+  tile: Tile;
+  tileRect: DOMRect;
+  onSave: (c: SpringCapture) => void;
+  onCancel: () => void;
+}) {
+  const [phase, setPhase] = useState<"ready" | "drag" | "done">("ready");
+  const [pos, setPos]     = useState({ x: tileRect.left, y: tileRect.top });
+  const ptsRef  = useRef<Array<{ x: number; y: number; t: number }>>([]);
+  const t0Ref   = useRef(0);
+  const captureRef = useRef<SpringCapture | null>(null);
+
+  const W          = Math.min(window.innerWidth - 32, 1060);
+  const targetLeft = Math.max(16, (window.innerWidth - W) / 2);
+  const targetTop  = 68;
+  const targetW    = Math.min(W, window.innerWidth - 32);
+  const targetH    = window.innerHeight - 80;
+
+  function onDown(e: React.PointerEvent) {
+    ptsRef.current = [{ x: e.clientX, y: e.clientY, t: 0 }];
+    t0Ref.current  = e.timeStamp;
+    setPhase("drag");
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+
+  function onMove(e: React.PointerEvent) {
+    if (phase !== "drag") return;
+    const t = e.timeStamp - t0Ref.current;
+    ptsRef.current.push({ x: e.clientX, y: e.clientY, t });
+    setPos({ x: e.clientX - tileRect.width / 2, y: e.clientY - tileRect.height / 2 });
+  }
+
+  function onUp() {
+    if (phase !== "drag") return;
+    const pts = ptsRef.current;
+    if (pts.length < 2) { setPhase("ready"); return; }
+
+    // Vélocité de relâchement (derniers 80 ms)
+    const durationMs = pts[pts.length - 1].t;
+    const tail = pts.filter(p => p.t > durationMs - 80);
+    let vel = 0;
+    if (tail.length > 1) {
+      const dx = tail[tail.length - 1].x - tail[0].x;
+      const dy = tail[tail.length - 1].y - tail[0].y;
+      const dt = tail[tail.length - 1].t - tail[0].t || 1;
+      vel = Math.sqrt(dx * dx + dy * dy) / dt; // px/ms
+    }
+
+    // Mapper vélocité → paramètres spring
+    // lent/posé → stiffness 220 / damping 28
+    // rapide/vif → stiffness 480 / damping 36
+    const stiffness = Math.round(Math.min(500, Math.max(200, 220 + vel * 800)));
+    const damping   = Math.round(Math.min(42,  Math.max(22,  28  + vel * 25)));
+    captureRef.current = { stiffness, damping };
+    setPhase("done");
+  }
+
+  const FONT = "var(--font-nova-title)";
+
+  return (
+    <>
+      {/* fond semi-transparent */}
+      <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", zIndex: 8800, pointerEvents: "none" }} />
+
+      {/* zone cible en pointillés */}
+      <div style={{ position: "fixed", left: targetLeft, top: targetTop, width: targetW, height: targetH, border: "2px dashed rgba(155,27,48,0.5)", borderRadius: 20, zIndex: 8801, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span style={{ fontFamily: FONT, fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", color: "rgba(155,27,48,0.6)" }}>DÉPOSEZ ICI</span>
+      </div>
+
+      {/* tuile fantôme draggable */}
+      <div
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        style={{
+          position: "fixed", left: pos.x, top: pos.y,
+          width: tileRect.width, height: tileRect.height,
+          borderRadius: 6, overflow: "hidden",
+          boxShadow: phase === "drag" ? "0 28px 60px rgba(0,0,0,0.5)" : "0 8px 20px rgba(0,0,0,0.25)",
+          cursor: phase === "drag" ? "grabbing" : "grab",
+          zIndex: 9000, touchAction: "none", userSelect: "none",
+          outline: phase === "ready" ? "2px solid #9B1B30" : "none",
+          outlineOffset: 3,
+        }}
+      >
+        <TilePoster tile={tile} />
+      </div>
+
+      {/* bandeau instructions */}
+      <div style={{ position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)", background: "#1A1A1A", color: "#fff", padding: "10px 22px", borderRadius: 24, zIndex: 9100, pointerEvents: "none", whiteSpace: "nowrap", fontFamily: FONT, fontSize: 11, fontWeight: 700, letterSpacing: "0.06em" }}>
+        {phase === "ready" && "GLISSEZ LA TUILE VERS LA ZONE EN POINTILLÉS"}
+        {phase === "drag"  && "RELÂCHEZ QUAND VOUS ÊTES SUR LA ZONE"}
+        {phase === "done"  && `CAPTURÉ — STIFFNESS ${captureRef.current?.stiffness} · DAMPING ${captureRef.current?.damping}`}
+      </div>
+
+      {/* boutons */}
+      <div style={{ position: "fixed", bottom: 28, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 10, zIndex: 9100 }}>
+        {phase !== "drag" && (
+          <button
+            onClick={() => { setPhase("ready"); setPos({ x: tileRect.left, y: tileRect.top }); }}
+            style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.25)", color: "#fff", padding: "9px 18px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11, fontWeight: 700 }}
+          >
+            Réessayer
+          </button>
+        )}
+        {phase !== "drag" && (
+          <button
+            onClick={onCancel}
+            style={{ background: "transparent", border: "1px solid rgba(255,255,255,0.15)", color: "rgba(255,255,255,0.6)", padding: "9px 18px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11 }}
+          >
+            Annuler
+          </button>
+        )}
+        {phase === "done" && captureRef.current && (
+          <button
+            onClick={() => onSave(captureRef.current!)}
+            style={{ background: "#9B1B30", border: "none", color: "#fff", padding: "9px 20px", borderRadius: 20, cursor: "pointer", fontFamily: FONT, fontSize: 11, fontWeight: 700 }}
+          >
+            ✓ Utiliser ce mouvement
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+/* ──────────────────────────────────────────────
    PROJECT MODAL  —  tile → modal shared-element
 ────────────────────────────────────────────── */
-function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
+function ProjectModal({ tile: initialTile, fromRect, onClose, tiles, springParams }: {
   tile: Tile;
   fromRect: DOMRect;
   onClose: () => void;
   tiles: Tile[];
+  springParams: SpringCapture;
 }) {
   const { lang } = useLang();
   const tLang = lang === "en" ? "en" : "fr";
@@ -2447,7 +2585,7 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
         initial={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }}
         animate={{ left: modalLeft, top: modalTop, width: modalWidth, height: modalHeight, borderRadius: 20 }}
         exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.18, ease: "easeIn" } }}
-        transition={{ type: "spring", stiffness: 350, damping: 30 }}
+        transition={{ type: "spring", stiffness: springParams.stiffness, damping: springParams.damping }}
         style={{ position: "fixed", zIndex: 3100, background: "#fff", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
         onClick={e => e.stopPropagation()}
       >
@@ -2544,6 +2682,9 @@ export default function RibbonPage() {
   const [isMobile,    setIsMobile]   = useState(false);
   const [slideOut,      setSlideOut]      = useState(false);
   const [hiddenTileId,  setHiddenTileId]  = useState<number | null>(null);
+  const [tweakOpen,     setTweakOpen]     = useState(false);
+  const [tweakRect,     setTweakRect]     = useState<DOMRect | null>(null);
+  const [springParams,  setSpringParams]  = useState<SpringCapture>({ stiffness: 350, damping: 30 });
   const pendingRouteRef = useRef<string | null>(null);
 
   /* slide-out → navigate */
@@ -2720,12 +2861,20 @@ export default function RibbonPage() {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       if (activeModal) return;
+      if (e.shiftKey && e.key === "T") {
+        const ft     = TILES[frontIdx] ?? TILES[0];
+        const idx    = TILES.findIndex(t => t.id === ft.id);
+        const slotEl = slotRefs.current[idx];
+        if (slotEl) setTweakRect(slotEl.getBoundingClientRect());
+        setTweakOpen(v => !v);
+        return;
+      }
       if (e.key === "ArrowUp")   { angleRef.current -= APER; e.preventDefault(); }
       if (e.key === "ArrowDown") { angleRef.current += APER; e.preventDefault(); }
     };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [activeModal]);
+  }, [activeModal, frontIdx]);
 
   function openModal(tile: Tile) {
     const idx    = TILES.findIndex(t => t.id === tile.id);
@@ -2965,7 +3114,16 @@ export default function RibbonPage() {
         <HoverCard tile={hoveredTile} x={mousePos.x} y={mousePos.y} />
       )}
 
-      {/* ── DIALOGS ── */}
+      {/* ── TWEAK MODE — Shift+T ── */}
+      {tweakOpen && tweakRect && (
+        <TweakMode
+          tile={frontTile}
+          tileRect={tweakRect}
+          onSave={(capture) => { setSpringParams(capture); setTweakOpen(false); }}
+          onCancel={() => setTweakOpen(false)}
+        />
+      )}
+
       {/* ── PROJECT MODAL (morphic) ── */}
       <AnimatePresence onExitComplete={() => {
         setHiddenTileId(null);
@@ -2981,6 +3139,7 @@ export default function RibbonPage() {
             fromRect={activeModal.fromRect}
             onClose={handleModalClose}
             tiles={TILES}
+            springParams={springParams}
           />
         )}
       </AnimatePresence>
