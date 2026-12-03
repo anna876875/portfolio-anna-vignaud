@@ -1219,6 +1219,8 @@ interface ProjectContent {
   gallery?: GalleryItem[];
   sections?: ModalSection[];
   blocks?: ModalBlock[];
+  liveUrl?: string;
+  repoUrl?: string;
 }
 
 const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> = {
@@ -2087,26 +2089,59 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
 /* ──────────────────────────────────────────────
    PROJECT MODAL  —  tile → modal shared-element
 ────────────────────────────────────────────── */
-function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
+function ProjectModal({ tile: initialTile, fromRect: _fromRect, onClose, tiles }: {
   tile: Tile;
   fromRect: DOMRect;
   onClose: () => void;
+  tiles: Tile[];
 }) {
   const { lang } = useLang();
   const tLang = lang === "en" ? "en" : "fr";
-  const content = MODAL_CONTENT[tile.id]?.[tLang];
+  const [currentTile, setCurrentTile] = useState<Tile>(initialTile);
+  const content = MODAL_CONTENT[currentTile.id]?.[tLang];
 
-  const HEADER_H = 56;
-  const W        = Math.min(window.innerWidth - 32, 1060);
-  const HERO_H   = 220;
+  const W          = Math.min(window.innerWidth - 32, 1060);
+  const COCKPIT_H  = 48;
   const FONT_SANS  = "var(--font-nova-title)";
   const FONT_TITLE = "var(--font-nova-title)";
 
+  const tileIdx  = tiles.findIndex(t => t.id === currentTile.id);
+  const hasPrev  = tileIdx > 0;
+  const hasNext  = tileIdx < tiles.length - 1;
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [scrollPct, setScrollPct] = useState(0);
+
+  function handleScroll() {
+    const el = scrollRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    setScrollPct(max > 0 ? el.scrollTop / max : 0);
+  }
+
+  function goPrev() {
+    if (!hasPrev) return;
+    setCurrentTile(tiles[tileIdx - 1]);
+    scrollRef.current?.scrollTo({ top: 0 });
+    setScrollPct(0);
+  }
+  function goNext() {
+    if (!hasNext) return;
+    setCurrentTile(tiles[tileIdx + 1]);
+    scrollRef.current?.scrollTo({ top: 0 });
+    setScrollPct(0);
+  }
+
   useEffect(() => {
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const h = (e: KeyboardEvent) => {
+      if (e.key === "Escape")     onClose();
+      if (e.key === "ArrowLeft")  goPrev();
+      if (e.key === "ArrowRight") goNext();
+    };
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
-  }, [onClose]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onClose, tileIdx]);
 
   function renderBlock(block: ModalBlock, i: number) {
     const serif = "var(--font-nova-accent)";
@@ -2247,110 +2282,145 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
   }
 
   function renderContent() {
-    const blocks = content?.blocks;
+    const blocks   = content?.blocks;
     const sections = content?.sections ?? [];
-    const projectNum = String(tile.id).padStart(2, "0");
+    const projectNum = String(currentTile.id).padStart(2, "0");
+
+    const metaBlock    = blocks?.find((b): b is Extract<ModalBlock, { type: "meta" }>     => b.type === "meta");
+    const metricsBlock = blocks?.find((b): b is Extract<ModalBlock, { type: "metrics" }>  => b.type === "metrics");
+    const sidebarMetrics = metricsBlock?.items ?? content?.metrics ?? [];
+
+    const sidebar = (
+      <div style={{ width: 260, flexShrink: 0, position: "sticky", top: COCKPIT_H + 16, alignSelf: "flex-start", display: "flex", flexDirection: "column", gap: 14 }}>
+
+        {/* Contexte */}
+        {content?.contextBody && (
+          <div style={{ background: "#F5F7FA", borderRadius: 12, padding: "15px 16px", border: "1px solid #e8e9ed" }}>
+            {content.contextTitle && (
+              <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#1A1A1A", margin: "0 0 6px", lineHeight: 1.3, letterSpacing: "-0.02em" }}>{content.contextTitle}</p>
+            )}
+            <p style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#5c5f66", lineHeight: 1.65, margin: 0 }}>{content.contextBody}</p>
+          </div>
+        )}
+
+        {/* Impact clé */}
+        {sidebarMetrics.length > 0 && (
+          <div>
+            <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", color: "#adb1bb", margin: "0 0 10px" }}>
+              {lang === "en" ? "Key Impact" : "Impact clé"}
+            </p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {sidebarMetrics.slice(0, 4).map((m, i) => (
+                <div key={i} style={{ background: "#fff", borderRadius: 10, padding: "11px 14px", border: "1px solid #e8e9ed" }}>
+                  <div style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 22, color: m.color ?? "#9B1B30", letterSpacing: "-0.02em", lineHeight: 1 }}>{m.value}</div>
+                  <div style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#5c5f66", marginTop: 4, lineHeight: 1.3 }}>{m.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Détails projet */}
+        {metaBlock && (
+          <div>
+            <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", color: "#adb1bb", margin: "0 0 10px" }}>
+              {lang === "en" ? "Project Details" : "Détails"}
+            </p>
+            <div style={{ background: "#F5F7FA", borderRadius: 12, border: "1px solid #e8e9ed", overflow: "hidden" }}>
+              {([
+                { l: lang === "en" ? "Role" : "Rôle", v: metaBlock.role },
+                { l: lang === "en" ? "Duration" : "Durée",   v: metaBlock.duration },
+                { l: "Scope",  v: metaBlock.scope },
+                { l: "Stack",  v: metaBlock.tools.join(" · ") },
+              ] as { l: string; v: string }[]).map(({ l, v }, di) => (
+                <div key={l} style={{ display: "flex", justifyContent: "space-between", padding: "8px 14px", borderBottom: di < 3 ? "1px solid #e8e9ed" : "none", gap: 8 }}>
+                  <span style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#adb1bb", flexShrink: 0 }}>{l}</span>
+                  <span style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#1A1A1A", fontWeight: 500, textAlign: "right", lineHeight: 1.3 }}>{v}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* CTA live */}
+        {content?.liveUrl && (
+          <a href={content.liveUrl} target="_blank" rel="noopener noreferrer"
+            style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 16px", background: "#1A1A1A", borderRadius: 10, color: "#fff", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 13, textDecoration: "none" }}>
+            {lang === "en" ? "View Live Project" : "Voir le projet"}
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M2 10L10 2M4 2h6v6"/></svg>
+          </a>
+        )}
+      </div>
+    );
 
     return (
       <div>
-        {/* ── Hero avec titre overlay ─────────────────── */}
-        <div style={{ position: "relative", height: 300, overflow: "hidden", flexShrink: 0 }}>
-          {/* Fond */}
-          <div style={{ position: "absolute", inset: 0, background: tile.coverBg ?? "#1A1A1A", display: "flex", alignItems: "center", justifyContent: "center" }}>
-            {tile.coverImage ? (
+        {/* ── Hero ─────────────────────────────────── */}
+        <div style={{ position: "relative", height: 260, overflow: "hidden", flexShrink: 0 }}>
+          <div style={{ position: "absolute", inset: 0, background: currentTile.coverBg ?? "#1A1A1A", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            {currentTile.coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              <img src={currentTile.coverImage} alt={currentTile.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
             ) : (
               <div style={{ transform: "scale(1.3)", transformOrigin: "center", width: TW, height: TH, flexShrink: 0 }}>
-                <TilePoster tile={tile} />
+                <TilePoster tile={currentTile} />
               </div>
             )}
           </div>
-          {/* Gradient bas */}
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(0,0,0,0) 25%, rgba(0,0,0,0.75) 100%)" }} />
-          {/* Bouton fermer — glass pill */}
-          <button
-            onClick={onClose}
-            style={{
-              position: "absolute", top: 16, right: 16, zIndex: 10,
-              display: "flex", alignItems: "center", gap: 7,
-              background: "rgba(255,255,255,0.13)",
-              backdropFilter: "blur(14px)",
-              WebkitBackdropFilter: "blur(14px)",
-              border: "1px solid rgba(255,255,255,0.22)",
-              borderRadius: 100, padding: "7px 14px 7px 11px",
-              color: "#fff", cursor: "pointer",
-              fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12,
-              letterSpacing: "0.03em",
-            }}
-          >
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <line x1="1" y1="1" x2="9" y2="9"/><line x1="9" y1="1" x2="1" y2="9"/>
-            </svg>
-            ESC
-          </button>
-          {/* Titre + numéro au bas du hero */}
-          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "0 28px 24px" }}>
-            <span style={{ fontFamily: FONT_SANS, fontWeight: 800, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", display: "block", marginBottom: 6 }}>
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(0,0,0,0) 20%, rgba(0,0,0,0.75) 100%)" }} />
+          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, padding: "0 28px 22px" }}>
+            <span style={{ fontFamily: FONT_SANS, fontWeight: 800, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.5)", display: "block", marginBottom: 5 }}>
               Projet {projectNum}
             </span>
-            <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(22px, 3vw, 34px)", color: "#fff", letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>
-              {tile.title}
+            <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(22px, 3vw, 32px)", color: "#fff", letterSpacing: "-0.03em", margin: 0, lineHeight: 1.1 }}>
+              {currentTile.title}
             </h2>
           </div>
         </div>
 
-        {/* ── Zone de contenu ──────────────────────────── */}
-        <div style={{ padding: "32px 36px 72px" }}>
+        {/* ── 2 colonnes : narrative + sidebar ─────── */}
+        <div style={{ display: "flex", gap: 28, padding: "28px 24px 72px", alignItems: "flex-start" }}>
 
-          {/* Mode 1 — Blocs éditoriaux (case study complet) */}
-          {blocks ? (
-            blocks.map((block, i) => renderBlock(block, i))
-          ) : (
-            /* Mode 2 — Sections 3 colonnes (autres projets) */
-            <>
-              {sections.map((section, i) => (
-                <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 16, alignItems: "flex-start", marginBottom: i < sections.length - 1 ? 48 : 0 }}>
-                  <div>
-                    {section.leftText && (
-                      <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{section.leftText}</p>
-                    )}
-                  </div>
-                  <div>
-                    <div style={{
-                      width: "100%", minHeight: 180,
-                      background: section.imageSrc ? "transparent" : "#F5F7FA",
-                      borderRadius: 10, overflow: "hidden",
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      border: section.imageSrc ? "none" : "2px dashed #dde0e6",
-                    }}>
-                      {section.imageSrc ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={section.imageSrc} alt={section.imageAlt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
-                      ) : (
-                        <div style={{ textAlign: "center", padding: "24px 16px" }}>
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c8ccd4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 8px", display: "block" }}>
-                            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
-                          </svg>
-                          <span style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 14, color: "#adb1bb" }}>Photo du projet</span>
-                        </div>
-                      )}
+          {/* Colonne principale */}
+          <div style={{ flex: 1, minWidth: 0 }}>
+            {blocks ? (
+              blocks.map((block, i) => renderBlock(block, i))
+            ) : (
+              <>
+                {sections.map((section, i) => (
+                  <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 16, alignItems: "flex-start", marginBottom: i < sections.length - 1 ? 48 : 0 }}>
+                    <div>
+                      {section.leftText && <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{section.leftText}</p>}
+                    </div>
+                    <div>
+                      <div style={{ width: "100%", minHeight: 180, background: section.imageSrc ? "transparent" : "#F5F7FA", borderRadius: 10, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", border: section.imageSrc ? "none" : "2px dashed #dde0e6" }}>
+                        {section.imageSrc ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={section.imageSrc} alt={section.imageAlt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
+                        ) : (
+                          <div style={{ textAlign: "center", padding: "24px 16px" }}>
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c8ccd4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 8px", display: "block" }}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            <span style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 14, color: "#adb1bb" }}>Photo du projet</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      {section.rightText && <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{section.rightText}</p>}
                     </div>
                   </div>
-                  <div>
-                    {section.rightText && (
-                      <p style={{ fontFamily: "var(--font-nova-accent)", fontStyle: "italic", fontSize: 15, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{section.rightText}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-              {sections.length === 0 && (
-                <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#9ca3af", margin: 0 }}>
-                  {lang === "en" ? "Case study coming soon." : "Case study à venir."}
-                </p>
-              )}
-            </>
-          )}
+                ))}
+                {sections.length === 0 && (
+                  <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#9ca3af", margin: 0 }}>
+                    {lang === "en" ? "Case study coming soon." : "Case study à venir."}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* Sidebar */}
+          {sidebar}
         </div>
       </div>
     );
@@ -2364,27 +2434,13 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0, transition: { duration: 0.3, ease: "easeIn" } }}
         transition={{ duration: 0.18, ease: "easeOut" }}
-        style={{
-          position: "fixed", inset: 0,
-          background: "rgba(0,0,0,0.58)",
-          backdropFilter: "blur(4px)",
-          WebkitBackdropFilter: "blur(4px)",
-        }}
+        style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(5px)", WebkitBackdropFilter: "blur(5px)" }}
         onClick={onClose}
       />
 
-      {/* Couche de centrage — position fixed sous le header */}
+      {/* Couche de centrage */}
       <div
-        style={{
-          position: "fixed",
-          top: HEADER_H,
-          left: 0, right: 0, bottom: 0,
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "center",
-          padding: "12px 16px",
-          boxSizing: "border-box",
-        }}
+        style={{ position: "fixed", top: 56, left: 0, right: 0, bottom: 0, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "12px 16px", boxSizing: "border-box" }}
         onClick={onClose}
       >
         {/* Carte modale */}
@@ -2393,22 +2449,54 @@ function ProjectModal({ tile, fromRect: _fromRect, onClose }: {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.97, transition: { duration: 0.2, ease: "easeIn" } }}
           transition={{ type: "spring", stiffness: 360, damping: 32, mass: 0.85 }}
-          style={{
-            position: "relative",
-            background: "#fff",
-            borderRadius: 20,
-            maxWidth: W,
-            width: "100%",
-            maxHeight: "calc(100vh - 80px)",
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-            boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)",
-          }}
+          style={{ position: "relative", background: "#fff", borderRadius: 20, maxWidth: W, width: "100%", maxHeight: "calc(100vh - 80px)", display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: "0 48px 100px rgba(0,0,0,0.3), 0 12px 32px rgba(0,0,0,0.1)" }}
           onClick={e => e.stopPropagation()}
         >
-          {/* Zone scrollable — close button intégré dans renderContent (hero) */}
-          <div className="modal-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
+          {/* Zone scrollable */}
+          <div ref={scrollRef} className="modal-scroll" onScroll={handleScroll}
+            style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain" }}>
+
+            {/* ── COCKPIT HEADER (sticky) ─────────────── */}
+            <div style={{ position: "sticky", top: 0, zIndex: 10, background: "rgba(252,252,252,0.96)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", borderBottom: "1px solid rgba(0,0,0,0.07)", height: COCKPIT_H, display: "flex", alignItems: "center", padding: "0 20px" }}>
+              {/* Barre de progression lecture */}
+              <div style={{ position: "absolute", top: 0, left: 0, height: 2, background: "#9B1B30", width: `${scrollPct * 100}%`, transition: "width 0.1s linear", borderRadius: "0 2px 2px 0" }} />
+              {/* Gauche — badge + titre */}
+              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0, flex: 1, overflow: "hidden" }}>
+                <span style={{ fontFamily: FONT_SANS, fontWeight: 800, fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#9B1B30", whiteSpace: "nowrap" }}>
+                  {String(currentTile.id).padStart(2, "0")}
+                </span>
+                <span style={{ width: 1, height: 12, background: "#dde0e6", flexShrink: 0, display: "inline-block" }} />
+                <span style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#1A1A1A", letterSpacing: "-0.02em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {currentTile.title}
+                </span>
+                {content?.badge && (
+                  <span style={{ fontFamily: FONT_SANS, fontSize: 10, fontWeight: 600, color: "#5c5f66", background: "#F5F7FA", border: "1px solid #e8e9ed", borderRadius: 20, padding: "2px 9px", whiteSpace: "nowrap", flexShrink: 0 }}>
+                    {content.badge}
+                  </span>
+                )}
+              </div>
+              {/* Droite — navigation + fermer */}
+              <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                <button onClick={goPrev} disabled={!hasPrev} title={lang === "en" ? "Previous" : "Précédent"}
+                  style={{ width: 30, height: 30, borderRadius: "50%", background: hasPrev ? "#F5F7FA" : "transparent", border: "1px solid " + (hasPrev ? "#e8e9ed" : "transparent"), display: "flex", alignItems: "center", justifyContent: "center", cursor: hasPrev ? "pointer" : "default", opacity: hasPrev ? 1 : 0.3, flexShrink: 0 }}>
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#1A1A1A" strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
+                </button>
+                <span style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", letterSpacing: "0.02em", whiteSpace: "nowrap" }}>
+                  {String(currentTile.id).padStart(2, "0")} / {String(tiles.length).padStart(2, "0")}
+                </span>
+                <button onClick={goNext} disabled={!hasNext} title={lang === "en" ? "Next" : "Suivant"}
+                  style={{ width: 30, height: 30, borderRadius: "50%", background: hasNext ? "#F5F7FA" : "transparent", border: "1px solid " + (hasNext ? "#e8e9ed" : "transparent"), display: "flex", alignItems: "center", justifyContent: "center", cursor: hasNext ? "pointer" : "default", opacity: hasNext ? 1 : 0.3, flexShrink: 0 }}>
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#1A1A1A" strokeWidth="2.2" strokeLinecap="round"><polyline points="5,2 10,7 5,12"/></svg>
+                </button>
+                <div style={{ width: 1, height: 18, background: "#e8e9ed", margin: "0 4px" }} />
+                <button onClick={onClose} title="ESC"
+                  style={{ display: "flex", alignItems: "center", gap: 6, fontFamily: FONT_SANS, fontWeight: 700, fontSize: 11, letterSpacing: "0.04em", color: "#5c5f66", padding: "5px 12px", background: "#F5F7FA", border: "1px solid #e8e9ed", borderRadius: 20, cursor: "pointer" }}>
+                  <svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="1" y1="1" x2="8" y2="8"/><line x1="8" y1="1" x2="1" y2="8"/></svg>
+                  ESC
+                </button>
+              </div>
+            </div>
+
             {renderContent()}
           </div>
         </motion.div>
@@ -2893,6 +2981,7 @@ export default function RibbonPage() {
             tile={activeModal.tile}
             fromRect={activeModal.fromRect}
             onClose={handleModalClose}
+            tiles={TILES}
           />
         )}
       </AnimatePresence>
