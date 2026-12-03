@@ -2887,43 +2887,64 @@ export default function RibbonPage() {
               {twOpenFor.text ?? t.openFor}
             </span>
           </div>
-          <h1
-            data-tweak-id="hero-h1"
-            style={{ fontFamily: "'Clash Display',sans-serif",
-              fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.05em",
-              fontSize: "clamp(48px,4.5vw,88px)", color: "#171717", margin: "0 0 14px",
-              ...twH1.style }}>
-            {twH1.text ? twH1.text : (
-              <>
-                {t.h1}<br />
-                {t.h2}{" "}
-                <span
-                  data-tweak-id="hero-vibe-coder"
-                  style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
-                    color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
-                    ...twVibe.style }}>
-                  {twVibe.text ?? "vibe coder"}
-                </span>
-                {" "}{t.h3}<br />
-                {t.h4}<br />
-                {t.h5}
-              </>
-            )}
-          </h1>
-          <p
-            data-tweak-id="hero-subtext"
-            style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
-              color: "#5c5f66", lineHeight: 1.6, margin: "0 0 14px", maxWidth: 360,
-              ...twSub.style }}>
-            {twSub.text ?? t.subtext}
-          </p>
-          <p
-            data-tweak-id="hero-stats"
-            style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-              fontSize: 11, letterSpacing: "0.08em", color: "#5c5f66",
-              ...twStats.style }}>
-            {twStats.text ?? t.stats}
-          </p>
+          {twH1.text ? (
+            <h1
+              data-tweak-id="hero-h1"
+              style={{ fontFamily: "'Clash Display',sans-serif",
+                fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.05em",
+                fontSize: "clamp(48px,4.5vw,88px)", color: "#171717", margin: "0 0 14px",
+                ...twH1.style }}
+              dangerouslySetInnerHTML={{ __html: twH1.text }}
+            />
+          ) : (
+            <h1
+              data-tweak-id="hero-h1"
+              style={{ fontFamily: "'Clash Display',sans-serif",
+                fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.05em",
+                fontSize: "clamp(48px,4.5vw,88px)", color: "#171717", margin: "0 0 14px",
+                ...twH1.style }}>
+              {t.h1}<br />
+              {t.h2}{" "}
+              <span
+                data-tweak-id="hero-vibe-coder"
+                style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
+                  color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
+                  ...twVibe.style }}>
+                {twVibe.text ?? "vibe coder"}
+              </span>
+              {" "}{t.h3}<br />
+              {t.h4}<br />
+              {t.h5}
+            </h1>
+          )}
+          {twSub.text ? (
+            <p data-tweak-id="hero-subtext"
+              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
+                color: "#5c5f66", lineHeight: 1.6, margin: "0 0 14px", maxWidth: 360,
+                ...twSub.style }}
+              dangerouslySetInnerHTML={{ __html: twSub.text }} />
+          ) : (
+            <p data-tweak-id="hero-subtext"
+              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
+                color: "#5c5f66", lineHeight: 1.6, margin: "0 0 14px", maxWidth: 360,
+                ...twSub.style }}>
+              {t.subtext}
+            </p>
+          )}
+          {twStats.text ? (
+            <p data-tweak-id="hero-stats"
+              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
+                fontSize: 11, letterSpacing: "0.08em", color: "#5c5f66",
+                ...twStats.style }}
+              dangerouslySetInnerHTML={{ __html: twStats.text }} />
+          ) : (
+            <p data-tweak-id="hero-stats"
+              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
+                fontSize: 11, letterSpacing: "0.08em", color: "#5c5f66",
+                ...twStats.style }}>
+              {t.stats}
+            </p>
+          )}
         </div>
       )}
 
