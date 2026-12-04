@@ -9,16 +9,22 @@ type Variant = { initial: TargetAndTransition; animate: TargetAndTransition; tra
 /* ─── Ease-out expo ───────────────────────────────────────────────────────── */
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
+/*
+ * La nouvelle page entre à opacity:1 dès la frame 0 — elle couvre
+ * immédiatement l'ancienne page. Pas de flash blanc possible,
+ * même si App Router démonte l'ancienne page avant que l'exit anime.
+ * Le y:16 donne un léger lift sans créer de gap visible.
+ */
 const ENTRY: Record<NavType, Variant> = {
   "right": {
-    initial:    { opacity: 0, y: 14, scale: 0.99 },
-    animate:    { opacity: 1, y: 0,  scale: 1    },
-    transition: { duration: 0.42, ease: EASE_OUT },
+    initial:    { y: 16, opacity: 1 },
+    animate:    { y: 0,  opacity: 1 },
+    transition: { duration: 0.52, ease: EASE_OUT },
   },
   "left": {
-    initial:    { opacity: 0, y: 14, scale: 0.99 },
-    animate:    { opacity: 1, y: 0,  scale: 1    },
-    transition: { duration: 0.38, ease: EASE_OUT },
+    initial:    { y: 16, opacity: 1 },
+    animate:    { y: 0,  opacity: 1 },
+    transition: { duration: 0.46, ease: EASE_OUT },
   },
   "zoom-in": {
     initial:    { opacity: 0 },
@@ -34,14 +40,13 @@ const ENTRY: Record<NavType, Variant> = {
 
 const EXIT: TargetAndTransition = {
   opacity: 0,
-  scale: 0.98,
-  transition: { duration: 0.18, ease: "easeIn" },
+  transition: { duration: 0.28, ease: "easeIn" },
 };
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
-    <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="sync" initial={false}>
       <PageLayer key={pathname}>{children}</PageLayer>
     </AnimatePresence>
   );
