@@ -1345,6 +1345,22 @@ export default function RibbonPage() {
     return () => window.removeEventListener("mousemove", h);
   }, []);
 
+  /* global pointer-up fallback — reset drag if released outside the element */
+  useEffect(() => {
+    const reset = () => {
+      if (!isDragRef.current) return;
+      isDragRef.current = false;
+      const v = Math.sign(dragVelRef.current) * Math.min(Math.abs(dragVelRef.current), 90);
+      speedRef.current = v || 7;
+    };
+    window.addEventListener("pointerup", reset);
+    window.addEventListener("pointercancel", reset);
+    return () => {
+      window.removeEventListener("pointerup", reset);
+      window.removeEventListener("pointercancel", reset);
+    };
+  }, []);
+
   /* wheel — spin the ring */
   useEffect(() => {
     const h = (e: WheelEvent) => {
@@ -1369,7 +1385,7 @@ export default function RibbonPage() {
     isHoverRef.current    = false;
     setHoveredTile(null);
     hoveredIdRef.current  = null;
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }, []);
 
   const onPointerMove = useCallback((e: React.PointerEvent) => {
