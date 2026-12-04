@@ -1385,7 +1385,7 @@ export default function RibbonPage() {
     isHoverRef.current    = false;
     setHoveredTile(null);
     hoveredIdRef.current  = null;
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
   }, []);
 
   const onPointerMove = useCallback((e: React.PointerEvent) => {
