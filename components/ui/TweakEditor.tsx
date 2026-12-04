@@ -108,7 +108,8 @@ function getCurrentHtml(id: string): string {
 export function TweakEditor() {
   const ctx = useTweakCtx();
   const {
-    editMode, setEditMode, selectedId, setSelectedId,
+    editMode, setEditMode, modalOpen, setModalOpen,
+    selectedId, setSelectedId,
     tweaks, setTweak, resetTweak, dirty, pendingCount, save,
     additions, addAddition, updateAddition, removeAddition,
   } = ctx;
@@ -118,6 +119,53 @@ export function TweakEditor() {
   const [showLayers, setShowLayers] = useState(true);
   const overlayRef                  = useRef<HTMLDivElement>(null);
   const editingIdRef                = useRef<string | null>(null);
+
+  /* Auto-collapse panels when modal opens */
+  useEffect(() => {
+    if (modalOpen) {
+      setShowLayers(false);
+      setSelectedId(null);
+      editingIdRef.current = null;
+    }
+  }, [modalOpen, setSelectedId]);
+
+  /* Modal content selection — capture-phase listener so stopPropagation in modal card doesn't block it */
+  useEffect(() => {
+    if (!editMode || !modalOpen) return;
+    const hasDirectText = (el: Element) =>
+      Array.from(el.childNodes).some(n =>
+        n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim().length > 0
+      );
+    const TEXT_SEL = "p, h1, h2, h3, h4, h5, h6, span, a, li, label, figcaption, blockquote";
+
+    const handler = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.closest("[data-modal-nav]")) return;
+      const modalCard = document.querySelector("[data-modal-card]");
+      if (!modalCard?.contains(target)) return;
+
+      const tagged = target.closest("[data-tweak-id]") as HTMLElement | null;
+      if (tagged?.dataset.tweakId) {
+        setSelectedId(tagged.dataset.tweakId);
+        setShowLayers(true);
+        return;
+      }
+
+      let candidate = (target.closest(TEXT_SEL) as HTMLElement | null);
+      if (!candidate && hasDirectText(target)) candidate = target;
+      if (!candidate || candidate.closest("[data-modal-nav]")) return;
+
+      const id = genStableId(candidate);
+      const label = inferLabel(candidate);
+      candidate.setAttribute("data-tweak-id", id);
+      setTweak(id, { label, style: {} });
+      setSelectedId(id);
+      setShowLayers(true);
+      editingIdRef.current = null;
+    };
+    document.addEventListener("click", handler, true);
+    return () => document.removeEventListener("click", handler, true);
+  }, [editMode, modalOpen, setSelectedId, setTweak]);
 
   /* Inject outline / selection / page-resize CSS */
   useEffect(() => {
@@ -147,10 +195,11 @@ export function TweakEditor() {
         right: ${right} !important;
         transition: top .2s, left .2s, right .2s !important;
       }
+      ${modalOpen ? "[data-modal-card] { z-index: 9999 !important; }" : ""}
     `;
     document.head.appendChild(s);
     return () => { document.getElementById(EL_ID)?.remove(); };
-  }, [editMode, showLayers, selectedId]);
+  }, [editMode, showLayers, selectedId, modalOpen]);
 
   /* Inject CSS for style tweaks (all elements, including auto-discovered) */
   useEffect(() => {
@@ -250,7 +299,16 @@ export function TweakEditor() {
       }
     }
 
-    if (!candidate || candidate === document.body || candidate === document.documentElement) return;
+    if (!candidate || candidate === document.body || candidate === document.documentElement) {
+      // No text element found — if inside a tile slot, open the project modal
+      const tileSlot = hit.closest("[data-tid]") as HTMLElement | null;
+      if (tileSlot?.dataset.tid) {
+        window.dispatchEvent(new CustomEvent("tweak:open-modal", {
+          detail: { tileId: parseInt(tileSlot.dataset.tid) },
+        }));
+      }
+      return;
+    }
     if (candidate.dataset?.tweakEditor !== undefined) return;
 
     const id    = genStableId(candidate);
@@ -302,12 +360,16 @@ export function TweakEditor() {
   /* ── Full editor UI ─────────────────────────────────────────────── */
   return (
     <>
-      {/* Click-capture overlay */}
+      {/* Click-capture overlay — disabled when modal is open so the modal receives direct interactions */}
       <div
         ref={overlayRef}
         data-tweak-editor="1"
-        onClick={handleOverlayClick}
-        style={{ position: "fixed", inset: 0, zIndex: 9995, cursor: "crosshair" }}
+        onClick={modalOpen ? undefined : handleOverlayClick}
+        style={{
+          position: "fixed", inset: 0, zIndex: 9995,
+          cursor: modalOpen ? "default" : "crosshair",
+          pointerEvents: modalOpen ? "none" : "auto",
+        }}
       />
 
       {/* TOP BAR */}
