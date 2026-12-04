@@ -1,0 +1,465 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLang } from "@/components/ui/LanguageContext";
+import { setNavDir } from "@/components/ui/navDir";
+import {
+  PROJECT_TILES,
+  MODAL_CONTENT,
+  type Tile,
+  type ModalBlock,
+  type ProjectContent,
+} from "@/lib/projects-data";
+
+const FONT_SANS  = "var(--font-inter),'Inter',sans-serif";
+const FONT_TITLE = "'Clash Display','Cabinet Grotesk',sans-serif";
+const FONT_SERIF = "var(--font-nova-accent)";
+
+/* ── renderBlock ───────────────────────────────────────────────── */
+function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: number; metricsBlockIndex: number }) {
+  if (block.type === "meta") return null;
+
+  if (block.type === "metrics") {
+    if (i === metricsBlockIndex) return null; // first metrics block → sidebar only
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(block.items.length, 3)}, 1fr)`, gap: 10, margin: "24px 0 32px" }}>
+        {block.items.map((m, j) => (
+          <div key={j} style={{ background: "#F5F7FA", borderRadius: 12, padding: "20px 16px", textAlign: "center", border: "1px solid #e8e9ed" }}>
+            <div style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 32, color: m.color ?? "#C43D20", lineHeight: 1, marginBottom: 6, letterSpacing: "-0.03em" }}>{m.value}</div>
+            <div style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#5c5f66", lineHeight: 1.4 }}>{m.label}</div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (block.type === "section-header") {
+    return (
+      <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#171717", letterSpacing: "-0.03em", margin: i === 0 ? "0 0 20px" : "48px 0 20px", lineHeight: 1.2 }}>
+        <span style={{ color: "#C43D20", marginRight: 8 }}>{block.number}.</span>{block.title}
+      </h2>
+    );
+  }
+
+  if (block.type === "text") {
+    return (
+      <p style={{ fontFamily: FONT_SANS, fontSize: 15, color: "#3c3f46", lineHeight: 1.82, margin: "0 0 20px" }}>
+        {block.body}
+      </p>
+    );
+  }
+
+  if (block.type === "image") {
+    return (
+      <div style={{ margin: "24px 0 32px" }}>
+        <div style={{
+          width: "100%", minHeight: 280,
+          background: block.imageSrc ? "transparent" : "#F5F7FA",
+          borderRadius: 14, overflow: "hidden",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          border: block.imageSrc ? "none" : "2px dashed #dde0e6",
+        }}>
+          {block.imageSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
+          ) : (
+            <div style={{ textAlign: "center", padding: "40px 24px" }}>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#c8ccd4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 auto 12px", display: "block" }}>
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+              </svg>
+              <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 15, color: "#adb1bb" }}>{block.imageAlt}</span>
+            </div>
+          )}
+        </div>
+        {block.caption && <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "8px 0 0", letterSpacing: "0.01em" }}>{block.caption}</p>}
+      </div>
+    );
+  }
+
+  if (block.type === "highlight") {
+    return (
+      <div style={{ margin: "28px 0 32px", padding: "24px 28px 26px", background: "#faf8f5", borderRadius: 14 }}>
+        <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 56, lineHeight: 0.6, color: "#C43D20", display: "block", marginBottom: 12 }}>"</span>
+        <p style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 22, lineHeight: 1.55, color: "#171717", margin: 0 }}>{block.text}</p>
+      </div>
+    );
+  }
+
+  if (block.type === "image-text") {
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 20, alignItems: "flex-start", margin: "24px 0 32px" }}>
+        <div>
+          {block.leftText && <p style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 14, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{block.leftText}</p>}
+        </div>
+        <div>
+          <div style={{
+            width: "100%", minHeight: 200,
+            background: block.imageSrc ? "transparent" : "#F5F7FA",
+            borderRadius: 10, overflow: "hidden",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            border: block.imageSrc ? "none" : "2px dashed #dde0e6",
+          }}>
+            {block.imageSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
+            ) : (
+              <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 14, color: "#adb1bb", padding: "0 12px", textAlign: "center" }}>{block.imageAlt}</span>
+            )}
+          </div>
+        </div>
+        <div>
+          {block.rightText && <p style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 14, lineHeight: 1.65, color: "#5c5f66", margin: 0 }}>{block.rightText}</p>}
+        </div>
+      </div>
+    );
+  }
+
+  if (block.type === "microcopy") {
+    return (
+      <div style={{ margin: "20px 0 28px" }}>
+        <div style={{ background: "#171717", borderRadius: 12, padding: "20px 24px" }}>
+          <p style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 20, color: "#F5F7FA", lineHeight: 1.55, margin: 0 }}>{block.text}</p>
+        </div>
+        <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "7px 0 0", lineHeight: 1.4 }}>
+          {block.label}{block.note ? ` — ${block.note}` : ""}
+        </p>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+/* ── Sidebar ───────────────────────────────────────────────────── */
+function Sidebar({ content, metaBlock, sidebarMetrics, lang }: {
+  content: ProjectContent;
+  metaBlock: Extract<ModalBlock, { type: "meta" }> | undefined;
+  sidebarMetrics: Array<{ value: string; label: string; color?: string }>;
+  lang: string;
+}) {
+  return (
+    <aside style={{
+      width: 240, flexShrink: 0,
+      position: "sticky", top: 100, alignSelf: "flex-start",
+      borderLeft: "1px solid #f0f0f2", paddingLeft: 28,
+      display: "flex", flexDirection: "column", gap: 0,
+    }}>
+      {sidebarMetrics.length > 0 && (
+        <div style={{ marginBottom: 24 }}>
+          {sidebarMetrics.slice(0, 3).map((m, si) => (
+            <div key={si} style={{ paddingBottom: si < 2 ? 16 : 0, marginBottom: si < 2 ? 16 : 0, borderBottom: si < 2 ? "1px solid #f0f0f2" : "none" }}>
+              <div style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 28, color: "#171717", letterSpacing: "-0.04em", lineHeight: 1 }}>{m.value}</div>
+              <div style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", marginTop: 5, lineHeight: 1.3 }}>{m.label}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {metaBlock ? (
+        <div style={{ paddingTop: 20, borderTop: "1px solid #f0f0f2", marginBottom: 20 }}>
+          <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#3c3f46", lineHeight: 1.7, margin: "0 0 4px" }}>{metaBlock.role}</p>
+          <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "0 0 2px" }}>{metaBlock.duration} · {metaBlock.scope}</p>
+          <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: 0 }}>{metaBlock.tools.join(" · ")}</p>
+        </div>
+      ) : content.badge ? (
+        <div style={{ paddingTop: 20, borderTop: "1px solid #f0f0f2", marginBottom: 20 }}>
+          <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#3c3f46", lineHeight: 1.7, margin: 0 }}>{content.badge}</p>
+        </div>
+      ) : null}
+
+      {content.phases && content.phases.length > 0 && (
+        <ol style={{ margin: "0 0 20px", paddingLeft: 15, display: "flex", flexDirection: "column", gap: 4, borderTop: "1px solid #f0f0f2", paddingTop: 20 }}>
+          {content.phases.map((p, pi) => (
+            <li key={pi} style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#5c5f66", lineHeight: 1.65 }}>{p.label}</li>
+          ))}
+        </ol>
+      )}
+
+      {(content.liveUrl || content.repoUrl) && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 20, borderTop: "1px solid #f0f0f2" }}>
+          {content.liveUrl && (
+            <a href={content.liveUrl} target="_blank" rel="noopener noreferrer"
+              style={{ display: "block", textAlign: "center", padding: "11px 16px", background: "#171717", borderRadius: 10, color: "#fff", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12, textDecoration: "none" }}>
+              {lang === "en" ? "View project →" : "Voir le projet →"}
+            </a>
+          )}
+          {content.repoUrl && (
+            <a href={content.repoUrl} target="_blank" rel="noopener noreferrer"
+              style={{ display: "block", textAlign: "center", padding: "11px 16px", border: "1px solid #e8e9ed", borderRadius: 10, color: "#171717", fontFamily: FONT_SANS, fontWeight: 700, fontSize: 12, textDecoration: "none" }}>
+              GitHub →
+            </a>
+          )}
+        </div>
+      )}
+    </aside>
+  );
+}
+
+/* ── Main exported client component ───────────────────────────── */
+export default function ProjectPageContent({ slug }: { slug: string }) {
+  const router  = useRouter();
+  const { lang } = useLang();
+  const tLang   = lang === "en" ? "en" : "fr";
+
+  const scrollRef  = useRef<HTMLDivElement>(null);
+  const [scrollPct, setScrollPct] = useState(0);
+
+  const tileIdx   = PROJECT_TILES.findIndex(t => t.slug === slug);
+  const tile: Tile | undefined = PROJECT_TILES[tileIdx];
+  const content   = tile ? MODAL_CONTENT[tile.id]?.[tLang] : undefined;
+
+  const hasPrev = tileIdx > 0;
+  const hasNext = tileIdx < PROJECT_TILES.length - 1;
+  const prevSlug = hasPrev ? PROJECT_TILES[tileIdx - 1].slug : null;
+  const nextSlug = hasNext ? PROJECT_TILES[tileIdx + 1].slug : null;
+
+  const metaBlock     = content?.blocks?.find((b): b is Extract<ModalBlock, { type: "meta" }>    => b.type === "meta");
+  const metricsBlock  = content?.blocks?.find((b): b is Extract<ModalBlock, { type: "metrics" }> => b.type === "metrics");
+  const metricsBlockIndex = content?.blocks?.findIndex(b => b.type === "metrics") ?? -1;
+  const sidebarMetrics = metricsBlock?.items ?? content?.metrics ?? [];
+
+  function goBack() {
+    setNavDir("left");
+    router.push("/");
+  }
+
+  function goPrev() {
+    if (!prevSlug) return;
+    setNavDir("left");
+    router.push(`/projets/${prevSlug}`);
+  }
+
+  function goNext() {
+    if (!nextSlug) return;
+    setNavDir("right");
+    router.push(`/projets/${nextSlug}`);
+  }
+
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (e.key === "Escape")     goBack();
+      if (e.key === "ArrowLeft")  goPrev();
+      if (e.key === "ArrowRight") goNext();
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tileIdx, prevSlug, nextSlug]);
+
+  function handleScroll() {
+    const el = scrollRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    setScrollPct(max > 0 ? el.scrollTop / max : 0);
+  }
+
+  if (!tile || !content) {
+    return (
+      <div style={{ minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT_SANS }}>
+        <p style={{ color: "#9ca3af" }}>Projet introuvable.</p>
+      </div>
+    );
+  }
+
+  /* ── Progress bar (position: fixed, bas de la nav) ─── */
+  const progressBar = (
+    <div style={{
+      position: "fixed", top: 56, left: 0, right: 0,
+      height: 2, zIndex: 200,
+      background: "#f0f0f2",
+      pointerEvents: "none",
+    }}>
+      <div style={{ height: "100%", background: "#C43D20", width: `${scrollPct * 100}%`, transition: "width 0.1s linear" }} />
+    </div>
+  );
+
+  /* ── Page nav bar (Prev / Next) ───────────────────── */
+  const pageNav = (
+    <div style={{
+      position: "fixed", top: 60, right: "max(24px, calc(50% - 580px))",
+      zIndex: 190, display: "flex", alignItems: "center", gap: 6,
+    }}>
+      <button
+        onClick={goPrev} disabled={!hasPrev}
+        style={{
+          display: "flex", alignItems: "center", gap: 5,
+          fontFamily: FONT_SANS, fontWeight: 700, fontSize: 11,
+          color: hasPrev ? "#171717" : "#c8ccd4",
+          background: "rgba(255,255,255,0.8)", backdropFilter: "blur(10px)",
+          border: "1px solid " + (hasPrev ? "#e8e9ed" : "transparent"),
+          borderRadius: 20, padding: "6px 14px", cursor: hasPrev ? "pointer" : "default",
+        }}
+      >
+        <svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
+        Prev
+      </button>
+      <button
+        onClick={goNext} disabled={!hasNext}
+        style={{
+          display: "flex", alignItems: "center", gap: 5,
+          fontFamily: FONT_SANS, fontWeight: 700, fontSize: 11,
+          color: hasNext ? "#171717" : "#c8ccd4",
+          background: "rgba(255,255,255,0.8)", backdropFilter: "blur(10px)",
+          border: "1px solid " + (hasNext ? "#e8e9ed" : "transparent"),
+          borderRadius: 20, padding: "6px 14px", cursor: hasNext ? "pointer" : "default",
+        }}
+      >
+        Next
+        <svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><polyline points="5,2 10,7 5,12"/></svg>
+      </button>
+    </div>
+  );
+
+  return (
+    <>
+      {progressBar}
+      {pageNav}
+
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        style={{ minHeight: "100dvh", background: "#fff", overscrollBehavior: "none" }}
+      >
+        {/* ── Hero ─────────────────────────────────────────── */}
+        <div style={{ position: "relative", height: 320, overflow: "hidden", marginTop: 58 }}>
+          <div style={{
+            position: "absolute", inset: 0,
+            background: tile.coverBg ?? "#171717",
+            display: "flex", alignItems: "center", justifyContent: "center",
+          }}>
+            {tile.coverImage && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+            )}
+          </div>
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 25%, rgba(0,0,0,0.75) 100%)" }} />
+          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, maxWidth: 1160, margin: "0 auto", padding: "0 max(32px, calc(50% - 540px)) 28px" }}>
+            <p style={{ fontFamily: FONT_SANS, fontWeight: 600, fontSize: 10, letterSpacing: "0.07em", color: "rgba(255,255,255,0.5)", margin: "0 0 6px", textTransform: "uppercase" }}>
+              {tile.label}
+            </p>
+            <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(28px, 4vw, 48px)", color: "#fff", letterSpacing: "-0.04em", margin: "0 0 6px", lineHeight: 1.1 }}>
+              {tile.title}
+            </h1>
+            {content.badge && (
+              <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "rgba(255,255,255,0.65)", margin: 0, letterSpacing: "0.01em" }}>
+                {content.badge}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* ── Body ─────────────────────────────────────────── */}
+        <div style={{ maxWidth: 1160, margin: "0 auto", padding: "40px max(32px, calc(50% - 540px)) 120px" }}>
+          <div style={{ display: "flex", gap: 48, alignItems: "flex-start" }}>
+
+            {/* ── Main column ─────────────────────── */}
+            <div style={{ flex: 1, minWidth: 0 }}>
+              {content.blocks ? (
+                content.blocks.map((block, i) => (
+                  <RenderBlock key={i} block={block} i={i} metricsBlockIndex={metricsBlockIndex} />
+                ))
+              ) : (
+                <>
+                  {/* 01 — Contexte */}
+                  {content.contextTitle && (
+                    <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#171717", letterSpacing: "-0.03em", margin: "0 0 20px", lineHeight: 1.2 }}>
+                      <span style={{ color: "#C43D20", marginRight: 8 }}>01.</span>{content.contextTitle}
+                    </h2>
+                  )}
+                  {content.contextBody && (
+                    <p style={{ fontFamily: FONT_SANS, fontSize: 15, color: "#3c3f46", lineHeight: 1.82, margin: "0 0 48px" }}>{content.contextBody}</p>
+                  )}
+
+                  {/* 02 — Défis */}
+                  {content.issues && content.issues.length > 0 && (
+                    <>
+                      <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#171717", letterSpacing: "-0.03em", margin: "0 0 20px", lineHeight: 1.2 }}>
+                        <span style={{ color: "#C43D20", marginRight: 8 }}>02.</span>
+                        {lang === "en" ? "Challenges" : "Défis"}
+                      </h2>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 48 }}>
+                        {content.issues.map((issue, ii) => (
+                          <div key={ii} style={{ padding: "18px 22px", background: issue.accent ? "#171717" : "#F5F7FA", borderRadius: 12, border: issue.accent ? "none" : "1px solid #e8e9ed" }}>
+                            {issue.tag && <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, color: issue.accent ? "#C43D20" : "#9ca3af", letterSpacing: "0.07em", margin: "0 0 6px", textTransform: "uppercase" }}>{issue.tag}</p>}
+                            <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15, color: issue.accent ? "#fff" : "#171717", margin: "0 0 6px", lineHeight: 1.3 }}>{issue.title}</p>
+                            <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: issue.accent ? "rgba(255,255,255,0.72)" : "#5c5f66", margin: 0, lineHeight: 1.65 }}>{issue.desc}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  {/* 03 — Processus */}
+                  {content.phases && content.phases.length > 0 && (
+                    <>
+                      <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#171717", letterSpacing: "-0.03em", margin: "0 0 20px", lineHeight: 1.2 }}>
+                        <span style={{ color: "#C43D20", marginRight: 8 }}>03.</span>
+                        {lang === "en" ? "Process" : "Processus"}
+                      </h2>
+                      <div style={{ display: "flex", flexDirection: "column", marginBottom: 48 }}>
+                        {content.phases.map((phase, pi) => (
+                          <div key={pi} style={{ display: "flex", gap: 20, padding: "16px 0", borderBottom: "1px solid #f0f0f2" }}>
+                            <span style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 11, color: "#C43D20", letterSpacing: "0.05em", flexShrink: 0, marginTop: 2, minWidth: 22 }}>{phase.id}</span>
+                            <div>
+                              <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#171717", margin: "0 0 4px" }}>{phase.label}</p>
+                              <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "#5c5f66", margin: 0, lineHeight: 1.65 }}>{phase.deliverables}</p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  {/* 04 — Rétrospective */}
+                  {content.retro && (
+                    <>
+                      <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#171717", letterSpacing: "-0.03em", margin: "0 0 20px", lineHeight: 1.2 }}>
+                        <span style={{ color: "#C43D20", marginRight: 8 }}>04.</span>
+                        {lang === "en" ? "Retrospective" : "Rétrospective"}
+                      </h2>
+                      <div style={{ margin: "0 0 32px", padding: "24px 28px 26px", background: "#faf8f5", borderRadius: 14 }}>
+                        <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 52, lineHeight: 0.6, color: "#C43D20", display: "block", marginBottom: 12 }}>"</span>
+                        <p style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 20, lineHeight: 1.55, color: "#171717", margin: 0 }}>{content.retro}</p>
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* ── Sidebar ─────────────────────────── */}
+            <Sidebar content={content} metaBlock={metaBlock} sidebarMetrics={sidebarMetrics} lang={lang} />
+          </div>
+
+          {/* ── Footer nav prev/next ─────────────── */}
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 64, paddingTop: 32, borderTop: "1px solid #f0f0f2" }}>
+            {hasPrev ? (
+              <button onClick={goPrev} style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#F5F7FA", border: "1px solid #e8e9ed", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#171717" strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
+                </div>
+                <div style={{ textAlign: "left" }}>
+                  <p style={{ fontFamily: FONT_SANS, fontSize: 10, color: "#9ca3af", margin: "0 0 2px", letterSpacing: "0.05em", textTransform: "uppercase" }}>{lang === "en" ? "Previous" : "Précédent"}</p>
+                  <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#171717", margin: 0 }}>{PROJECT_TILES[tileIdx - 1]?.title}</p>
+                </div>
+              </button>
+            ) : <div />}
+
+            {hasNext ? (
+              <button onClick={goNext} style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+                <div style={{ textAlign: "right" }}>
+                  <p style={{ fontFamily: FONT_SANS, fontSize: 10, color: "#9ca3af", margin: "0 0 2px", letterSpacing: "0.05em", textTransform: "uppercase" }}>{lang === "en" ? "Next" : "Suivant"}</p>
+                  <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#171717", margin: 0 }}>{PROJECT_TILES[tileIdx + 1]?.title}</p>
+                </div>
+                <div style={{ width: 36, height: 36, borderRadius: "50%", background: "#F5F7FA", border: "1px solid #e8e9ed", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#171717" strokeWidth="2.2" strokeLinecap="round"><polyline points="5,2 10,7 5,12"/></svg>
+                </div>
+              </button>
+            ) : <div />}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
