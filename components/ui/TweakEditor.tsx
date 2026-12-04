@@ -224,14 +224,34 @@ export function TweakEditor() {
       return;
     }
 
-    // Auto-discover: prefer text-level elements, fall back to block elements
-    const candidate = (
-      hit.closest("p, h1, h2, h3, h4, h5, h6, span, a, li, label, figcaption, blockquote") ??
-      hit.closest("div[class], section, article, button")
-    ) as HTMLElement | null;
+    // Find the most relevant editable element:
+    // 1. Prefer semantic text-level elements
+    // 2. If hit itself has direct text content (e.g. classless divs in tiles), use it
+    // 3. Fall back to nearest block element with a class
+    const hasDirectText = (el: Element) =>
+      Array.from(el.childNodes).some(n =>
+        n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim().length > 0
+      );
+
+    const TEXT_SEL = "p, h1, h2, h3, h4, h5, h6, span, a, li, label, figcaption, blockquote";
+
+    let candidate: HTMLElement | null =
+      (hit.closest(TEXT_SEL) as HTMLElement | null) ??
+      (hasDirectText(hit) ? hit : null) ??
+      (hit.closest("div[class], section, article, button") as HTMLElement | null);
+
+    // Walk up once if hit is an inline element with no text of its own (e.g. SVG child)
+    if (!candidate) {
+      let cur: HTMLElement | null = hit.parentElement;
+      while (cur && cur !== document.body) {
+        if (cur.dataset?.tweakEditor !== undefined) break;
+        if (hasDirectText(cur)) { candidate = cur; break; }
+        cur = cur.parentElement;
+      }
+    }
 
     if (!candidate || candidate === document.body || candidate === document.documentElement) return;
-    if ((candidate as HTMLElement & { dataset: DOMStringMap }).dataset?.tweakEditor) return;
+    if (candidate.dataset?.tweakEditor !== undefined) return;
 
     const id    = genStableId(candidate);
     const label = inferLabel(candidate);
@@ -924,6 +944,8 @@ function AdditionEl({ a, editMode, onUpdate, onRemove }: {
   const wrapStyle: CSSProperties = {
     ...a.style,
     position: "fixed",
+    // en mode édition : au-dessus de l'overlay (9995) pour que × et drag fonctionnent
+    zIndex: editMode ? 9996 : (a.style.zIndex as number ?? 100),
     cursor: editMode ? (dragging ? "grabbing" : "grab") : "default",
     userSelect: "none",
   };
