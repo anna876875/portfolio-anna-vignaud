@@ -19,7 +19,7 @@
       "text": "Gestionnaire de planning"
     },
     "hero-subtext": {
-      "text": "Des difficultés à convertir ? Des idées trop complexes à réalisées ? Je conçois les solutions à vos problèmes !",
+      "text": "Vous avez des difficultés à convertir ? Des idées qui vous semblent  trop complexes à réalisées ? Je conçois les solutions à vos problèmes !",
       "style": {
         "fontFamily": "'Clash Display', sans-serif"
       }
@@ -31,50 +31,11 @@
     "auto-button": {
       "label": "BUTTON \"✕\"",
       "style": {}
+    },
+    "auto-div-prochain-rdv": {
+      "label": "DIV \"Prochain RDV\"",
+      "style": {}
     }
   },
-  "additions": [
-    {
-      "id": "shape-1796385100773",
-      "type": "shape",
-      "style": {
-        "position": "fixed",
-        "top": 140,
-        "left": 250,
-        "width": 100,
-        "height": 100,
-        "background": "#C43D20",
-        "borderRadius": 8,
-        "zIndex": 100
-      }
-    },
-    {
-      "id": "shape-1796385108876",
-      "type": "shape",
-      "style": {
-        "position": "fixed",
-        "top": 140,
-        "left": 250,
-        "width": 100,
-        "height": 100,
-        "background": "#C43D20",
-        "borderRadius": 8,
-        "zIndex": 100
-      }
-    },
-    {
-      "id": "shape-1796385109487",
-      "type": "shape",
-      "style": {
-        "position": "fixed",
-        "top": 140,
-        "left": 250,
-        "width": 100,
-        "height": 100,
-        "background": "#C43D20",
-        "borderRadius": 8,
-        "zIndex": 100
-      }
-    }
-  ]
+  "additions": []
 }
