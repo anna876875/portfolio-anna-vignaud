@@ -52,18 +52,6 @@ export const TILE_DESCS: Record<number, { fr: string; en: string }> = {
   10: { fr: "Gestion d'équipes, congés et plannings",    en: "Team, leave & schedule management"     },
 };
 
-export const TILE_TAGS: Record<number, string[]> = {
-  1:  ["Figma", "UX Research", "E-commerce", "Prototype"],
-  2:  ["Product Design", "Figma", "Compliance", "SaaS"],
-  3:  ["UX Design", "User Testing", "PSP", "Dashboard"],
-  4:  ["Vibe Coding", "AI", "Calendrier", "Groupes"],
-  5:  ["WCAG AA", "RGAA 4.1", "Audit", "Accessibilité"],
-  6:  ["Figma", "UX Research", "Arborescence", "Institutionnel"],
-  7:  ["E-commerce", "UX/UI", "Figma", "Conversion"],
-  8:  ["Design System", "React", "Tokens", "Docs"],
-  9:  ["Mobile", "iOS", "Santé", "UX"],
-  10: ["SaaS", "Web App", "B2B", "Planning"],
-};
 
 export const PROJECT_TILES: Tile[] = [
   { id:1,  slug:"e-commerce",  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.png",  coverBg:"#7C8983" },
@@ -78,9 +66,6 @@ export const PROJECT_TILES: Tile[] = [
   { id:10, slug:"planning",    kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null, design:"planning" },
 ];
 
-export function getTileBySlug(slug: string): Tile | undefined {
-  return PROJECT_TILES.find(t => t.slug === slug);
-}
 
 /* ── Content types ─────────────────────────────────────────────── */
 export type ProjectIssue  = { tag: string; title: string; desc: string; accent?: boolean };
