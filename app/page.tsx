@@ -1415,7 +1415,9 @@ export default function RibbonPage() {
 
   const frontTile = TILES[frontIdx] ?? TILES[0];
   const mobile    = isMobile;
-  const tiltXform = `scale(${scale})`;
+  const tiltXform = mobile
+    ? `scale(${scale}) rotateZ(-6deg) rotateY(20deg)`
+    : `scale(${scale}) rotateZ(-10deg) rotateY(32deg)`;
 
   return (
     <div
