@@ -23,7 +23,7 @@ interface PageStrings {
 const T: Record<"fr" | "en", PageStrings> = {
   fr: {
     openFor: "OPEN FOR PROJECTS",
-    headline: 'Je conçois des produits digitaux qui <strong style="color:#C43D20">simplifient</strong> le parcours utilisateur et <strong style="color:#C43D20">boostent</strong> votre conversion.',
+    headline: 'Je conçois des produits digitaux qui <strong style="color:#C43D20;font-family:var(--font-caveat),\'Caveat\',cursive;font-weight:600;font-size:1.25em">simplifient</strong> le parcours utilisateur et <strong style="color:#C43D20;font-family:var(--font-caveat),\'Caveat\',cursive;font-weight:600;font-size:1.25em">boostent</strong> votre conversion.',
     subtext: "UX/UI indépendante. Transformez vos interfaces complexes et vos sites obsolètes en expériences fluides, intuitives et performantes.",
     nowPassing: "NOW PASSING",
     hoverProject: "Cliquer pour ouvrir le projet ↗",
@@ -36,7 +36,7 @@ const T: Record<"fr" | "en", PageStrings> = {
   },
   en: {
     openFor: "OPEN FOR PROJECTS",
-    headline: 'I design digital products that <strong style="color:#C43D20">simplify</strong> the user journey and <strong style="color:#C43D20">boost</strong> your conversion.',
+    headline: 'I design digital products that <strong style="color:#C43D20;font-family:var(--font-caveat),\'Caveat\',cursive;font-weight:600;font-size:1.25em">simplify</strong> the user journey and <strong style="color:#C43D20;font-family:var(--font-caveat),\'Caveat\',cursive;font-weight:600;font-size:1.25em">boost</strong> your conversion.',
     subtext: "Freelance UX/UI designer. Turn your complex interfaces and outdated websites into smooth, intuitive, high-performing experiences.",
     nowPassing: "NOW PASSING",
     hoverProject: "Click to open project ↗",
