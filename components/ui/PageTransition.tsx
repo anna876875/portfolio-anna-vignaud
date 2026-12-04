@@ -1,29 +1,25 @@
 "use client";
 import { motion, AnimatePresence, type Transition, type TargetAndTransition } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { getNavDir, type NavType } from "@/components/ui/navDir";
 
 type Variant = { initial: TargetAndTransition; animate: TargetAndTransition; transition: Transition };
 
-/* ─── Camera-pan easing (ease-in-out cubic) ─────────────────────────────── */
-const PAN: [number, number, number, number] = [0.76, 0, 0.24, 1];
-const DUR = 0.65;
+/* ─── Ease-out expo ───────────────────────────────────────────────────────── */
+const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 const ENTRY: Record<NavType, Variant> = {
-  /* Accueil → Projet : plan de travail glisse vers la droite */
   "right": {
-    initial:    { x: "100vw" },
-    animate:    { x: 0 },
-    transition: { duration: DUR, ease: PAN },
+    initial:    { opacity: 0, y: 14, scale: 0.99 },
+    animate:    { opacity: 1, y: 0,  scale: 1    },
+    transition: { duration: 0.42, ease: EASE_OUT },
   },
-  /* Projet → Accueil : plan de travail revient vers la gauche */
   "left": {
-    initial:    { x: "-100vw" },
-    animate:    { x: 0 },
-    transition: { duration: DUR, ease: PAN },
+    initial:    { opacity: 0, y: 14, scale: 0.99 },
+    animate:    { opacity: 1, y: 0,  scale: 1    },
+    transition: { duration: 0.38, ease: EASE_OUT },
   },
-  /* Fallback léger pour autres navigations */
   "zoom-in": {
     initial:    { opacity: 0 },
     animate:    { opacity: 1 },
@@ -36,19 +32,16 @@ const ENTRY: Record<NavType, Variant> = {
   },
 };
 
-const EXIT: Record<NavType, TargetAndTransition> = {
-  /* Sortie gauche quand la caméra pan vers la droite */
-  "right":    { x: "-100vw", transition: { duration: DUR, ease: PAN } },
-  /* Sortie droite quand la caméra revient vers la gauche */
-  "left":     { x: "100vw",  transition: { duration: DUR, ease: PAN } },
-  "zoom-in":  { opacity: 0,  transition: { duration: 0.15 } },
-  "zoom-out": { opacity: 0,  transition: { duration: 0.15 } },
+const EXIT: TargetAndTransition = {
+  opacity: 0,
+  scale: 0.98,
+  transition: { duration: 0.18, ease: "easeIn" },
 };
 
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   return (
-    <AnimatePresence mode="sync" initial={false}>
+    <AnimatePresence mode="wait" initial={false}>
       <PageLayer key={pathname}>{children}</PageLayer>
     </AnimatePresence>
   );
@@ -56,31 +49,19 @@ export function PageTransition({ children }: { children: React.ReactNode }) {
 
 function PageLayer({ children }: { children: React.ReactNode }) {
   const [entryType] = useState<NavType>(() => getNavDir());
-  const [exitAnim, setExitAnim] = useState<TargetAndTransition>(EXIT[entryType]);
-
-  useEffect(() => {
-    const h = (e: Event) => {
-      const next = (e as CustomEvent<NavType>).detail;
-      setExitAnim(EXIT[next] ?? EXIT["zoom-in"]);
-    };
-    window.addEventListener("pf-nav", h);
-    return () => window.removeEventListener("pf-nav", h);
-  }, []);
-
   const v = ENTRY[entryType] ?? ENTRY["right"];
 
   return (
     <motion.div
       initial={v.initial}
       animate={v.animate}
-      exit={exitAnim}
+      exit={EXIT}
       transition={v.transition}
       style={{
         position: "fixed",
         inset: 0,
         overflowY: "auto",
         overflowX: "hidden",
-        willChange: "transform",
       }}
     >
       {children}
