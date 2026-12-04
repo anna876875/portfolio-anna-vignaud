@@ -23,8 +23,8 @@ interface PageStrings {
 const T: Record<"fr" | "en", PageStrings> = {
   fr: {
     openFor: "OPEN FOR PROJECTS",
-    headline: "Je conçois des produits digitaux qui simplifient le parcours utilisateur et boostent votre conversion.",
-    subtext: " UX/UI indépendante. Transformez vos interfaces complexes et vos sites obsolètes en expériences fluides, intuitives et performantes.",
+    headline: 'Je conçois des produits digitaux qui <strong style="color:#C43D20">simplifient</strong> le parcours utilisateur et <strong style="color:#C43D20">boostent</strong> votre conversion.',
+    subtext: "UX/UI indépendante. Transformez vos interfaces complexes et vos sites obsolètes en expériences fluides, intuitives et performantes.",
     nowPassing: "NOW PASSING",
     hoverProject: "Cliquer pour ouvrir le projet ↗",
     hoverContact: "Cliquer pour m'envoyer un e-mail ↗",
@@ -36,8 +36,8 @@ const T: Record<"fr" | "en", PageStrings> = {
   },
   en: {
     openFor: "OPEN FOR PROJECTS",
-    headline: "I design digital products that simplify the user journey and boost your conversion.",
-    subtext: " Freelance UX/UI designer. Turn your complex interfaces and outdated websites into smooth, intuitive, high-performing experiences.",
+    headline: 'I design digital products that <strong style="color:#C43D20">simplify</strong> the user journey and <strong style="color:#C43D20">boost</strong> your conversion.',
+    subtext: "Freelance UX/UI designer. Turn your complex interfaces and outdated websites into smooth, intuitive, high-performing experiences.",
     nowPassing: "NOW PASSING",
     hoverProject: "Click to open project ↗",
     hoverContact: "Click to send me an email ↗",
@@ -1206,7 +1206,6 @@ export default function RibbonPage() {
   /* ── Tweaks ── */
   const twOpenFor = useTweakTarget("hero-open-for");
   const twH1      = useTweakTarget("hero-h1");
-  const twRole    = useTweakTarget("hero-role");
   const twSub     = useTweakTarget("hero-subtext");
   /* animation via refs (no re-renders) */
   const tickRef         = useRef<((now: number) => void) | null>(null);
@@ -1416,9 +1415,7 @@ export default function RibbonPage() {
 
   const frontTile = TILES[frontIdx] ?? TILES[0];
   const mobile    = isMobile;
-  const tiltXform = mobile
-    ? `scale(${scale}) rotateZ(-6deg) rotateY(20deg)`
-    : `scale(${scale}) rotateZ(-10deg) rotateY(32deg)`;
+  const tiltXform = `scale(${scale})`;
 
   return (
     <div
@@ -1530,54 +1527,21 @@ export default function RibbonPage() {
               </span>
             )}
           </div>
-          {twH1.text ? (
-            <h1
-              data-tweak-id="hero-h1"
-              style={{ fontFamily: "'Clash Display',sans-serif",
-                fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.04em",
-                fontSize: "clamp(26px,2.4vw,38px)", color: "#171717", margin: "0 0 16px",
-                ...twH1.style }}
-              dangerouslySetInnerHTML={{ __html: twH1.text }}
-            />
-          ) : (
-            <h1
-              data-tweak-id="hero-h1"
-              style={{ fontFamily: "'Clash Display',sans-serif",
-                fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.04em",
-                fontSize: "clamp(26px,2.4vw,38px)", color: "#171717", margin: "0 0 16px",
-                ...twH1.style }}>
-              {t.headline}
-            </h1>
-          )}
-          <p style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
-            color: "#5c5f66", lineHeight: 1.6, margin: 0, maxWidth: 360 }}>
-            {twRole.text ? (
-              <span
-                data-tweak-id="hero-role"
-                style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
-                  color: "#C43D20", fontWeight: 600, fontSize: "1.6em",
-                  ...twRole.style }}
-                dangerouslySetInnerHTML={{ __html: twRole.text }}
-              />
-            ) : (
-              <span
-                data-tweak-id="hero-role"
-                style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
-                  color: "#C43D20", fontWeight: 600, fontSize: "1.6em",
-                  ...twRole.style }}>
-                product designer
-              </span>
-            )}
-            {twSub.text ? (
-              <span
-                data-tweak-id="hero-subtext"
-                style={{ ...twSub.style }}
-                dangerouslySetInnerHTML={{ __html: twSub.text }}
-              />
-            ) : (
-              <span data-tweak-id="hero-subtext">{t.subtext}</span>
-            )}
-          </p>
+          <h1
+            data-tweak-id="hero-h1"
+            style={{ fontFamily: "'Clash Display',sans-serif",
+              fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.04em",
+              fontSize: "clamp(32px,3.2vw,52px)", color: "#171717", margin: "0 0 16px",
+              ...twH1.style }}
+            dangerouslySetInnerHTML={{ __html: twH1.text ?? t.headline }}
+          />
+          <p
+            data-tweak-id="hero-subtext"
+            style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
+              color: "#5c5f66", lineHeight: 1.6, margin: 0, maxWidth: 360,
+              ...twSub.style }}
+            dangerouslySetInnerHTML={{ __html: twSub.text ?? t.subtext }}
+          />
         </div>
       )}
 
@@ -1624,8 +1588,6 @@ export default function RibbonPage() {
             color: "#171717", margin: "0 0 4px" }}>
             {t.mobileTitle}
           </h1>
-          <p style={{ fontFamily: "var(--font-caveat),'Caveat',cursive",
-            fontSize: 20, color: "#C43D20", margin: 0 }}>product designer</p>
         </div>
       )}
 
