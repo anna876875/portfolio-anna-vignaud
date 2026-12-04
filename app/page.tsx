@@ -14,8 +14,8 @@ import {
 /* ─── i18n ─── */
 interface PageStrings {
   openFor: string;
-  h1: string; h2: string; h3: string; h4: string; h5: string;
-  subtext: string; stats: string; nowPassing: string;
+  headline: string;
+  subtext: string; nowPassing: string;
   hoverProject: string; hoverContact: string; hoverMore: string;
   mobileTitle: string;
   availableLabel: string; quote: string; quoteAuthor: string;
@@ -23,28 +23,26 @@ interface PageStrings {
 const T: Record<"fr" | "en", PageStrings> = {
   fr: {
     openFor: "OPEN FOR PROJECTS",
-    h1: "Salut, je suis", h2: "Anna, une", h3: "avec", h4: "un esprit", h5: "curieux.",
-    subtext: "Je conçois des interfaces de bout en bout — du wireframe au prototype testé. Chaque tuile sur le ruban est un projet livré.",
-    stats: "50 applis construites · 30 marques · 10 projets",
+    headline: "Je conçois des produits digitaux qui simplifient le parcours utilisateur et boostent votre conversion.",
+    subtext: " UX/UI indépendante. Transformez vos interfaces complexes et vos sites obsolètes en expériences fluides, intuitives et performantes.",
     nowPassing: "NOW PASSING",
     hoverProject: "Cliquer pour ouvrir le projet ↗",
     hoverContact: "Cliquer pour m'envoyer un e-mail ↗",
     hoverMore: "Cliquer pour en savoir plus",
-    mobileTitle: "Salut, je suis Anna.",
+    mobileTitle: "Je conçois des produits digitaux.",
     availableLabel: "Disponible",
     quote: "Le design est l'ambassadeur silencieux d'une marque.",
     quoteAuthor: "— Anna",
   },
   en: {
     openFor: "OPEN FOR PROJECTS",
-    h1: "Hey, I'm", h2: "Anna, a", h3: "with", h4: "a curious", h5: "mind.",
-    subtext: "I design interfaces end to end — from wireframe to tested prototype. Each tile on the ribbon is a delivered project.",
-    stats: "50 apps built · 30 brands · 10 projects",
+    headline: "I design digital products that simplify the user journey and boost your conversion.",
+    subtext: " Freelance UX/UI designer. Turn your complex interfaces and outdated websites into smooth, intuitive, high-performing experiences.",
     nowPassing: "NOW PASSING",
     hoverProject: "Click to open project ↗",
     hoverContact: "Click to send me an email ↗",
     hoverMore: "Click to learn more",
-    mobileTitle: "Hey, I'm Anna.",
+    mobileTitle: "I design digital products.",
     availableLabel: "Available",
     quote: "Design is the silent ambassador of a brand.",
     quoteAuthor: "— Anna",
@@ -1208,9 +1206,8 @@ export default function RibbonPage() {
   /* ── Tweaks ── */
   const twOpenFor = useTweakTarget("hero-open-for");
   const twH1      = useTweakTarget("hero-h1");
-  const twVibe    = useTweakTarget("hero-vibe-coder");
+  const twRole    = useTweakTarget("hero-role");
   const twSub     = useTweakTarget("hero-subtext");
-  const twStats   = useTweakTarget("hero-stats");
   /* animation via refs (no re-renders) */
   const tickRef         = useRef<((now: number) => void) | null>(null);
   const ringRef         = useRef<HTMLDivElement>(null);
@@ -1537,8 +1534,8 @@ export default function RibbonPage() {
             <h1
               data-tweak-id="hero-h1"
               style={{ fontFamily: "'Clash Display',sans-serif",
-                fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.05em",
-                fontSize: "clamp(48px,4.5vw,88px)", color: "#171717", margin: "0 0 14px",
+                fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.04em",
+                fontSize: "clamp(26px,2.4vw,38px)", color: "#171717", margin: "0 0 16px",
                 ...twH1.style }}
               dangerouslySetInnerHTML={{ __html: twH1.text }}
             />
@@ -1546,61 +1543,41 @@ export default function RibbonPage() {
             <h1
               data-tweak-id="hero-h1"
               style={{ fontFamily: "'Clash Display',sans-serif",
-                fontWeight: 700, lineHeight: 0.98, letterSpacing: "-0.05em",
-                fontSize: "clamp(48px,4.5vw,88px)", color: "#171717", margin: "0 0 14px",
+                fontWeight: 700, lineHeight: 1.15, letterSpacing: "-0.04em",
+                fontSize: "clamp(26px,2.4vw,38px)", color: "#171717", margin: "0 0 16px",
                 ...twH1.style }}>
-              {t.h1}<br />
-              {t.h2}{" "}
-              {twVibe.text ? (
-                <span
-                  data-tweak-id="hero-vibe-coder"
-                  style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
-                    color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
-                    ...twVibe.style }}
-                  dangerouslySetInnerHTML={{ __html: twVibe.text }}
-                />
-              ) : (
-                <span
-                  data-tweak-id="hero-vibe-coder"
-                  style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
-                    color: "#C43D20", fontWeight: 600, fontSize: "0.72em",
-                    ...twVibe.style }}>
-                  vibe coder
-                </span>
-              )}
-              {" "}{t.h3}<br />
-              {t.h4}<br />
-              {t.h5}
+              {t.headline}
             </h1>
           )}
-          {twSub.text ? (
-            <p data-tweak-id="hero-subtext"
-              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
-                color: "#5c5f66", lineHeight: 1.6, margin: "0 0 14px", maxWidth: 360,
-                ...twSub.style }}
-              dangerouslySetInnerHTML={{ __html: twSub.text }} />
-          ) : (
-            <p data-tweak-id="hero-subtext"
-              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
-                color: "#5c5f66", lineHeight: 1.6, margin: "0 0 14px", maxWidth: 360,
-                ...twSub.style }}>
-              {t.subtext}
-            </p>
-          )}
-          {twStats.text ? (
-            <p data-tweak-id="hero-stats"
-              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-                fontSize: 11, letterSpacing: "0.08em", color: "#5c5f66",
-                ...twStats.style }}
-              dangerouslySetInnerHTML={{ __html: twStats.text }} />
-          ) : (
-            <p data-tweak-id="hero-stats"
-              style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-                fontSize: 11, letterSpacing: "0.08em", color: "#5c5f66",
-                ...twStats.style }}>
-              {t.stats}
-            </p>
-          )}
+          <p style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
+            color: "#5c5f66", lineHeight: 1.6, margin: 0, maxWidth: 360 }}>
+            {twRole.text ? (
+              <span
+                data-tweak-id="hero-role"
+                style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
+                  color: "#C43D20", fontWeight: 600, fontSize: "1.6em",
+                  ...twRole.style }}
+                dangerouslySetInnerHTML={{ __html: twRole.text }}
+              />
+            ) : (
+              <span
+                data-tweak-id="hero-role"
+                style={{ fontFamily: "var(--font-caveat),'Caveat',cursive", fontStyle: "normal",
+                  color: "#C43D20", fontWeight: 600, fontSize: "1.6em",
+                  ...twRole.style }}>
+                product designer
+              </span>
+            )}
+            {twSub.text ? (
+              <span
+                data-tweak-id="hero-subtext"
+                style={{ ...twSub.style }}
+                dangerouslySetInnerHTML={{ __html: twSub.text }}
+              />
+            ) : (
+              <span data-tweak-id="hero-subtext">{t.subtext}</span>
+            )}
+          </p>
         </div>
       )}
 
@@ -1648,7 +1625,7 @@ export default function RibbonPage() {
             {t.mobileTitle}
           </h1>
           <p style={{ fontFamily: "var(--font-caveat),'Caveat',cursive",
-            fontSize: 20, color: "#C43D20", margin: 0 }}>vibe coder</p>
+            fontSize: 20, color: "#C43D20", margin: 0 }}>product designer</p>
         </div>
       )}
 

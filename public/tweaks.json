@@ -9,24 +9,10 @@
       "style": {},
       "text": "<br>"
     },
-    "hero-stats": {
-      "text": " ",
-      "style": {}
-    },
     "auto-span-planning": {
       "label": "SPAN \"Planning ↗\"",
       "style": {},
       "text": "Gestionnaire de planning"
-    },
-    "hero-subtext": {
-      "text": "Vous avez des difficultés à convertir ? Des idées qui vous semblent  trop complexes à réalisées ? Je conçois les solutions à vos problèmes !",
-      "style": {
-        "fontFamily": "'Clash Display', sans-serif"
-      }
-    },
-    "hero-vibe-coder": {
-      "text": "<span style=\"font-weight: 700;\">p<span style=\"font-size: 51px;\"></span>roduct designer</span>",
-      "style": {}
     },
     "auto-button": {
       "label": "BUTTON \"✕\"",
