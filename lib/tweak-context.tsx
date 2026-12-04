@@ -27,12 +27,10 @@ interface TweakCtx {
   tweaks: Record<string, TweakOverride>;
   additions: TweakAddition[];
   editMode: boolean;
-  modalOpen: boolean;
   selectedId: string | null;
   dirty: boolean;
   pendingCount: number;
   setEditMode(v: boolean): void;
-  setModalOpen(v: boolean): void;
   setSelectedId(id: string | null): void;
   setTweak(id: string, partial: TweakOverride): void;
   resetTweak(id: string): void;
@@ -48,7 +46,6 @@ export function TweakProvider({ children }: { children: ReactNode }) {
   const [tweaks, setTweaks]       = useState<Record<string, TweakOverride>>({});
   const [additions, setAdditions] = useState<TweakAddition[]>([]);
   const [editMode, setEditMode]   = useState(false);
-  const [modalOpen, setModalOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dirtySet, setDirtySet]   = useState<Set<string>>(new Set());
 
@@ -116,10 +113,10 @@ export function TweakProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      tweaks, additions, editMode, modalOpen, selectedId,
+      tweaks, additions, editMode, selectedId,
       dirty: dirtySet.size > 0,
       pendingCount: dirtySet.size,
-      setEditMode, setModalOpen, setSelectedId,
+      setEditMode, setSelectedId,
       setTweak, resetTweak,
       addAddition, updateAddition, removeAddition,
       save,
