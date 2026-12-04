@@ -16,15 +16,12 @@ export async function generateMetadata(
 
   const content = MODAL_CONTENT[tile.id]?.fr;
   const type    = TILE_TYPES[tile.id]?.fr ?? tile.desc;
+  const desc    = content?.contextBody?.slice(0, 155) ?? tile.desc;
 
   return {
     title: `${tile.title} — ${type} · Anna Vignaud`,
-    description: content?.contextBody?.slice(0, 155) ?? tile.desc,
-    openGraph: {
-      title: tile.title,
-      description: content?.contextBody?.slice(0, 155) ?? tile.desc,
-      type: "article",
-    },
+    description: desc,
+    openGraph: { title: tile.title, description: desc, type: "article" },
   };
 }
 
