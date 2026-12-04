@@ -4,20 +4,6 @@
       "text": " ",
       "style": {}
     },
-    "hero-vibe-coder": {
-      "text": "<span style=\"color: rgb(196, 61, 32);\"><span style=\"color: rgb(196, 61, 32);\">product designer</span></span>",
-      "style": {
-        "fontSize": "50",
-        "color": "#C43D20"
-      }
-    },
-    "hero-h1": {
-      "style": {
-        "fontSize": "54px",
-        "fontWeight": "600"
-      },
-      "text": "Enchantée, je suis une <span style=\"font-weight: 700;\"><span style=\"font-family: Caveat, cursive; font-weight: 400;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"color: rgb(196, 61, 32);\"><span style=\"font-family: Caveat, cursive; font-weight: 400;\">product designer </span></span></span></span></span></span></span></span> l'esprit audacieux"
-    },
     "auto-p-now-passing": {
       "label": "P \"NOW PASSING\"",
       "style": {},
@@ -37,6 +23,10 @@
       "style": {
         "fontFamily": "'Clash Display', sans-serif"
       }
+    },
+    "hero-vibe-coder": {
+      "text": "<span style=\"font-weight: 700;\">p<span style=\"font-size: 51px;\"></span>roduct designer</span>",
+      "style": {}
     }
   },
   "additions": []
