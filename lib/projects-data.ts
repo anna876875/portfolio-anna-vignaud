@@ -32,7 +32,7 @@ export const TILE_TYPES: Record<number, { fr: string; en: string }> = {
   3:  { fr: "Refonte back-office PSP",                   en: "PSP back-office redesign"             },
   4:  { fr: "Calendrier connecté · Vibe Coding",         en: "Connected calendar · Vibe Coding"     },
   5:  { fr: "Audit accessibilité RGAA · WCAG AA",        en: "RGAA accessibility audit · WCAG AA"   },
-  6:  { fr: "Site web · Lycée Don Bosco Marseille",      en: "Website · Lycée Don Bosco Marseille"  },
+  6:  { fr: "Architecture de l'information · Site institutionnel", en: "Information Architecture · Institutional website" },
   7:  { fr: "Refonte boutique · Pennyjuce",              en: "Shop redesign · Pennyjuce"            },
   8:  { fr: "Design system & boîte à outils",            en: "Design system & toolkit"              },
   9:  { fr: "App mobile santé & suivi médical",          en: "Health & medical tracking mobile app" },
@@ -45,7 +45,7 @@ export const TILE_DESCS: Record<number, { fr: string; en: string }> = {
   3:  { fr: "Dashboard SUS 51 → 84 · PSP multi-marchés", en: "Dashboard SUS 51 → 84 · multi-merchant PSP" },
   4:  { fr: "Calendrier connecté avec groupes et fil de discussion — Vibe Coding", en: "Connected calendar with groups and chat thread — Vibe Coding" },
   5:  { fr: "Audit RGAA 4.1 · Score 94/100 · WCAG AA",  en: "RGAA 4.1 audit · Score 94/100 · WCAG AA" },
-  6:  { fr: "Nouvelle arborescence et redesign pour séparer les usages et attirer de nouveaux élèves", en: "New sitemap and redesign to separate use cases and attract new students" },
+  6:  { fr: "Découplage ENT / site vitrine · Arborescence repensée pour convertir les futurs inscrits", en: "LMS / marketing site decoupling · Sitemap rebuilt around enrollment conversion" },
   7:  { fr: "Refonte de la boutique pour simplifier l'offre et augmenter les ventes", en: "Shop redesign to simplify the offer and increase sales" },
   8:  { fr: "Kit composants + documentation design",     en: "Component kit + design documentation"  },
   9:  { fr: "Suivi santé, téléconsultation & ordonnances", en: "Health tracking, telemedicine & prescriptions" },
@@ -479,56 +479,152 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
   },
   6: {
     fr: {
-      badge: "Web Designer · UX Research",
-      contextTitle: "Un seul site pour tout le monde, et personne ne s'y retrouvait",
-      contextBody: "Le site du Lycée Don Bosco de Marseille tentait de servir simultanément des publics très différents : parents, élèves, professeurs et services ENT. Tout était mélangé sur la même interface, ce qui rendait le parcours illisible pour chacun. La refonte a commencé par remettre à plat l'arborescence pour séparer clairement les logiques d'usage, puis a travaillé sur un redesign capable d'attirer de futurs élèves et de rassurer les familles.",
-      issues: [
-        { tag: "Problème 1", title: "Publics mélangés sur une même interface", desc: "ENT, parents, élèves, professeurs — tout coexistait sans séparation claire. Chaque visiteur devait naviguer dans une structure pensée pour quelqu'un d'autre." },
-        { tag: "Problème 2", title: "Lisibilité quotidienne dégradée", desc: "Les informations pratiques (calendrier scolaire, inscriptions, actualités) se perdaient dans une navigation trop profonde et mal organisée." },
-        { tag: "Objectif", title: "Clarifier et attirer", desc: "Repenser l'arborescence pour séparer les publics et créer un espace d'accueil qui donne envie à de futurs élèves et à leurs familles de rejoindre l'établissement.", accent: true },
-      ],
-      phases: [
-        { id: "01", label: "Recherche UX", deliverables: "Entretiens utilisateurs, analyse de l'arborescence existante et identification des publics et de leurs parcours." },
-        { id: "02", label: "Nouvelle architecture", deliverables: "Restructuration de l'arborescence, séparation des logiques d'usage et card sorting avec l'équipe." },
-        { id: "03", label: "Redesign", deliverables: "Direction visuelle, maquettes desktop et mobile et composants adaptés à chaque public." },
-        { id: "04", label: "Livraison", deliverables: "Prototype final, handoff et documentation." },
-      ],
-      metrics: [
-        { value: "1 site", label: "→ 3 parcours distincts", color: "#C43D20" },
-        { value: "ENT + web", label: "Outils séparés et clairs", color: "#C43D20" },
-        { value: "Attractivité", label: "Design orienté recrutement élèves", color: "#C43D20" },
-      ],
-      retro: "Le vrai défi n'était pas graphique — c'était l'architecture de l'information. Tant que l'arborescence mélangeait les publics, aucune amélioration visuelle n'aurait aidé. C'est en séparant d'abord les logiques d'usage qu'on a pu travailler sur un design qui parle vraiment à chaque visiteur.",
-      sections: [
-        { leftText: "Parents, élèves, professeurs, ENT — tout mélangé sur une même interface sans séparation.", rightText: "Calendrier scolaire et inscriptions noyés dans une navigation trop profonde." },
-        { leftText: "Card sorting · Nouvelle arborescence · 3 parcours séparés pour chaque public." },
-      ],
+      badge: "Lead UX/UI Designer · Architecture de l'Information",
+      contextTitle: "Un site vitrine qui servait aussi d'intranet",
+      contextBody: "L'Ensemble Scolaire Don Bosco gérait tout sur une même interface : accès Pronote, circulaires, actualités internes — et quelque part dans ce flux opérationnel, le contenu censé convaincre un futur lycéen de choisir cet établissement. Objectif business : augmenter le taux de transformation des journées portes ouvertes et les demandes d'inscription.",
+      issues: [],
+      phases: [],
+      metrics: [],
+      blocks: [
+        {
+          type: "meta",
+          status: "Projet fictif",
+          role: "Lead UX/UI Designer · UX Research, Personas, Architecture de l'Information, UI",
+          scope: "Site institutionnel · Mobile & Desktop",
+          duration: "10 semaines",
+          tools: ["Figma", "FigJam", "Maze", "Optimal Workshop"],
+        },
+        {
+          type: "metrics",
+          items: [
+            { value: "3 personas", label: "Définis et validés en research", color: "#C43D20" },
+            { value: "3 clics", label: "Pour accéder à n'importe quelle formation", color: "#C43D20" },
+            { value: "÷ 2", label: "Temps de recherche d'une filière", color: "#C43D20" },
+          ],
+        },
+        { type: "section-header", number: "01", title: "Le Problème" },
+        {
+          type: "text",
+          body: "Le site servait deux maîtres à la fois : l'outil de gestion quotidienne des familles existantes (accès Pronote, circulaires, planning) et la vitrine pour les futurs inscrits. Un parent qui découvrait l'établissement pour la première fois se retrouvait sur la même page d'entrée que les familles en poste depuis trois ans. Incompatible avec un objectif d'inscription.",
+        },
+        {
+          type: "highlight",
+          text: "Quand un site vitrine sert aussi d'intranet, la conversion tombe à zéro. Il faut choisir.",
+        },
+        {
+          type: "image-text",
+          imageAlt: "Comparaison — ancienne arborescence vs. nouvelle architecture découplée",
+          leftText: "Avant : 4 publics, 1 entrée. L'élève, le parent, le prof et le prospect empruntent le même chemin.",
+          rightText: "Après : 2 portails distincts. L'ENT pour les usagers actuels, le site vitrine pour les prospects.",
+        },
+        { type: "section-header", number: "02", title: "Démarche UX" },
+        {
+          type: "text",
+          body: "Trois personas structurent la démarche : le parent qui évalue la sécurité du cadre avant tout, le futur lycéen qui cherche une option ou une spécialité précise, et l'élève actuel qui veut accéder à son espace sans navigation inutile. Ces trois profils ont des objectifs, des niveaux d'urgence et des vocabulaires différents — ils ne peuvent pas partager la même page d'entrée.",
+        },
+        {
+          type: "text",
+          body: "Premier chantier : scinder l'architecture. Le portail ENT (Pronote, messagerie, notes) est découplé du site institutionnel. Les deux coexistent sur le même domaine, mais avec des chemins d'entrée distincts. Deuxième chantier : refondre l'arborescence du site vitrine autour des deux priorités identifiées en research : la sécurité du cadre d'apprentissage et l'orientation des enfants. Les filières, les options, le projet pédagogique et le formulaire de pré-inscription deviennent accessibles en 3 clics depuis la page d'accueil.",
+        },
+        {
+          type: "image",
+          imageAlt: "Sitemap repensé — arborescence à 3 niveaux, card sorting et fiches personas",
+        },
+        {
+          type: "microcopy",
+          label: "Fil directeur stratégique",
+          text: "Une arborescence repensée autour de 2 priorités parents : la sécurité du cadre et l'orientation des enfants.",
+          note: "Toute décision d'architecture en découle.",
+        },
+        { type: "section-header", number: "03", title: "Résultats" },
+        {
+          type: "text",
+          body: "L'arborescence repensée divise par deux le temps nécessaire pour trouver une filière. Le tunnel de pré-inscription passe de sept étapes éparpillées à un formulaire guidé en trois étapes claires. La direction graphique repositionne l'établissement au niveau de son enseignement : typographie modernisée, palette cohérente, photographies valorisantes. Une école qui prend soin de sa communication prend aussi soin de ses élèves.",
+        },
+        {
+          type: "image",
+          imageAlt: "Composants UI — typographie, carte de formation, boutons et palette",
+        },
+        { type: "section-header", number: "04", title: "Rétrospective" },
+        {
+          type: "text",
+          body: "Travailler pour un établissement scolaire, c'est naviguer entre trois parties prenantes aux intérêts distincts : l'administration (efficacité opérationnelle), les parents (réassurance) et les élèves (accessibilité rapide). La vraie décision UX était de choisir lequel de ces trois publics servirait de fil conducteur pour le site vitrine. La réponse : le prospect, pas l'usager actuel. Cette priorisation a rendu toutes les autres décisions de design plus claires.",
+        },
+      ] as ModalBlock[],
     },
     en: {
-      badge: "Web Designer · UX Research",
-      contextTitle: "One site for everyone — and nobody could find their way",
-      contextBody: "Lycée Don Bosco in Marseille was trying to serve very different audiences on the same website: parents, students, teachers, and the ENT portal. Everything was mixed together on one interface, making navigation unclear for everyone. The redesign started by rebuilding the sitemap to cleanly separate the different use cases, then focused on a visual redesign capable of attracting future students and reassuring families.",
-      issues: [
-        { tag: "Issue 1", title: "Mixed audiences on one interface", desc: "ENT, parents, students, teachers — everything coexisted with no clear separation. Every visitor had to navigate a structure built for someone else." },
-        { tag: "Issue 2", title: "Degraded everyday readability", desc: "Practical information (school calendar, enrollment, news) got buried in navigation that was too deep and poorly organized." },
-        { tag: "Goal", title: "Clarify and attract", desc: "Rethink the sitemap to separate audiences and create a welcoming experience that makes future students and families want to join the school.", accent: true },
-      ],
-      phases: [
-        { id: "01", label: "UX research", deliverables: "User interviews, existing sitemap analysis and audience and flow identification." },
-        { id: "02", label: "New architecture", deliverables: "Sitemap restructure, use-case separation and card sorting with the team." },
-        { id: "03", label: "Redesign", deliverables: "Visual direction, desktop and mobile mockups and audience-specific components." },
-        { id: "04", label: "Delivery", deliverables: "Final prototype, handoff and documentation." },
-      ],
-      metrics: [
-        { value: "1 site", label: "→ 3 distinct flows", color: "#C43D20" },
-        { value: "ENT + web", label: "Tools cleanly separated", color: "#C43D20" },
-        { value: "Attractivité", label: "Design focused on enrollment", color: "#C43D20" },
-      ],
-      retro: "The real challenge wasn't visual — it was the information architecture. As long as the sitemap was mixing audiences, no visual improvement would have helped. By separating the use cases first, we could build a design that actually speaks to each type of visitor.",
-      sections: [
-        { leftText: "Parents, students, teachers, LMS — all mixed in one interface with no separation.", rightText: "School calendar and registration buried in overly deep navigation." },
-        { leftText: "Card sorting · New sitemap · 3 separate user journeys per audience." },
-      ],
+      badge: "Lead UX/UI Designer · Information Architecture",
+      contextTitle: "A marketing site that doubled as an intranet",
+      contextBody: "The Don Bosco school was managing everything on one interface: Pronote access, circulars, internal news — and somewhere in that operational noise, the content that should convince a prospective student to choose the school. Business goal: increase the conversion rate of open days and enrollment requests.",
+      issues: [],
+      phases: [],
+      metrics: [],
+      blocks: [
+        {
+          type: "meta",
+          status: "Fictional project",
+          role: "Lead UX/UI Designer · UX Research, Personas, Information Architecture, UI",
+          scope: "Institutional website · Mobile & Desktop",
+          duration: "10 weeks",
+          tools: ["Figma", "FigJam", "Maze", "Optimal Workshop"],
+        },
+        {
+          type: "metrics",
+          items: [
+            { value: "3 personas", label: "Defined and validated in research", color: "#C43D20" },
+            { value: "3 clicks", label: "To reach any program", color: "#C43D20" },
+            { value: "÷ 2", label: "Time to find a program", color: "#C43D20" },
+          ],
+        },
+        { type: "section-header", number: "01", title: "The Problem" },
+        {
+          type: "text",
+          body: "The site served two masters at once: a daily management tool for existing families (Pronote access, circulars, schedules) and a marketing site for prospective students. A parent discovering the school for the first time landed on the same entry page as families who had been there for three years. That's incompatible with an enrollment goal.",
+        },
+        {
+          type: "highlight",
+          text: "When a marketing site doubles as an intranet, conversion drops to zero. You have to choose.",
+        },
+        {
+          type: "image-text",
+          imageAlt: "Comparison — old sitemap vs. new decoupled architecture",
+          leftText: "Before: 4 audiences, 1 entry. Students, parents, teachers, and prospects all take the same path.",
+          rightText: "After: 2 distinct portals. The LMS for current users, the institutional site for prospects.",
+        },
+        { type: "section-header", number: "02", title: "UX Process" },
+        {
+          type: "text",
+          body: "Three personas structure the work: the parent who evaluates the safety of the environment first, the prospective student looking for a specific program or elective, and the current student who needs to reach their space without unnecessary steps. These three profiles have different goals, urgency levels, and vocabularies — they can't share the same entry point.",
+        },
+        {
+          type: "text",
+          body: "First step: split the architecture. The LMS portal (Pronote, messaging, grades) is decoupled from the institutional site. Both coexist on the same domain, but with distinct entry paths. Second step: rebuild the marketing site's sitemap around the two priorities identified in research: safety of the learning environment and guidance on programs. Programs, electives, the educational project, and the pre-enrollment form all become reachable in 3 clicks from the home page.",
+        },
+        {
+          type: "image",
+          imageAlt: "Redesigned sitemap — 3-level architecture, card sorting, and persona sheets",
+        },
+        {
+          type: "microcopy",
+          label: "Strategic thread",
+          text: "A sitemap rebuilt around 2 parent priorities: safety of the learning framework and guidance on programs.",
+          note: "Every architecture decision follows from this.",
+        },
+        { type: "section-header", number: "03", title: "Results" },
+        {
+          type: "text",
+          body: "The redesigned sitemap cuts in half the time needed to find a program. The pre-enrollment flow goes from seven scattered steps to a guided three-step form. The visual direction repositions the school at the level of its teaching: updated typography, consistent palette, flattering photography. A school that takes care of its communication takes care of its students.",
+        },
+        {
+          type: "image",
+          imageAlt: "UI components — typography, program card, buttons and palette",
+        },
+        { type: "section-header", number: "04", title: "Retrospective" },
+        {
+          type: "text",
+          body: "Working for a school means navigating between three stakeholders with different interests: administration (operational efficiency), parents (reassurance), and students (quick access). The real UX decision was choosing which of these three audiences would be the guiding thread for the marketing site. The answer: the prospect, not the current user. That prioritization made every other design decision much clearer.",
+        },
+      ] as ModalBlock[],
     },
   },
   7: {
