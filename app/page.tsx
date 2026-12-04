@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { setNavDir } from "@/components/ui/navDir";
 import { useLang } from "@/components/ui/LanguageContext";
-import { useTweakTarget } from "@/lib/tweak-context";
+import { useTweakTarget, useTweakCtx } from "@/lib/tweak-context";
 
 /* ─── i18n ─── */
 interface PageStrings {
@@ -2450,6 +2450,7 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
 
       {/* Modal card — morphe depuis la position exacte de la tuile */}
       <motion.div
+        data-modal-card=""
         initial={{ left: fromRect.left, top: fromRect.top, width: fromRect.width, height: fromRect.height, borderRadius: 6 }}
         animate={{ left: modalLeft, top: modalTop, width: modalWidth, height: modalHeight, borderRadius: 20 }}
         exit={{
@@ -2485,7 +2486,7 @@ function ProjectModal({ tile: initialTile, fromRect, onClose, tiles }: {
             </div>
 
             {/* header-actions : ← Prev · Next → · × ESC */}
-            <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+            <div data-modal-nav="" style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
               <button onClick={goPrev} disabled={!hasPrev} title={lang === "en" ? "Previous" : "Précédent"}
                 style={{ display: "flex", alignItems: "center", gap: 5, fontFamily: FONT_SANS, fontWeight: 700, fontSize: 11, color: hasPrev ? "#171717" : "#c8ccd4", background: "none", border: "1px solid " + (hasPrev ? "#e8e9ed" : "transparent"), borderRadius: 20, padding: "5px 12px", cursor: hasPrev ? "pointer" : "default" }}>
                 <svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
@@ -2534,9 +2535,11 @@ export default function RibbonPage() {
   const twVibe    = useTweakTarget("hero-vibe-coder");
   const twSub     = useTweakTarget("hero-subtext");
   const twStats   = useTweakTarget("hero-stats");
+  const { editMode, setModalOpen } = useTweakCtx();
 
   /* modal */
   const frozenRef       = useRef(false);
+  const openModalRef    = useRef<((tile: Tile) => void) | null>(null);
   const [activeModal, setActiveModal] = useState<{ tile: Tile; fromRect: DOMRect } | null>(null);
 
   /* animation via refs (no re-renders) */
@@ -2763,6 +2766,7 @@ export default function RibbonPage() {
     hoveredIdRef.current  = null;
     document.body.style.overflow = "hidden";
     setHoveredTile(null);
+    setModalOpen(true);
     setActiveModal({ tile, fromRect: rect });
     // Un frame plus tard : cache la tuile (la modal card la couvre déjà)
     requestAnimationFrame(() => setHiddenTileId(tile.id));
@@ -2770,8 +2774,23 @@ export default function RibbonPage() {
 
   function handleModalClose() {
     setHiddenTileId(null);  // révèle la tuile avant l'exit animation
+    setModalOpen(false);
     setActiveModal(null);
   }
+
+  openModalRef.current = openModal;
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!editMode) return;
+    const handler = (e: Event) => {
+      const ev = e as CustomEvent<{ tileId: number }>;
+      const tile = TILES.find(t => t.id === ev.detail.tileId);
+      if (tile && openModalRef.current) openModalRef.current(tile);
+    };
+    window.addEventListener("tweak:open-modal", handler);
+    return () => window.removeEventListener("tweak:open-modal", handler);
+  }, [editMode]);
 
   function handleTileClick(tile: Tile) {
     if (dragDistRef.current > 5) return;
