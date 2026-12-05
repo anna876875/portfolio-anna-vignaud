@@ -669,10 +669,10 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             </div>
           </div>
         ) : (
-          <div style={{ marginTop: 58, borderBottom: "1px solid #f0f0f2", background: "#fff" }}>
-            <div style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px", display: "grid", gridTemplateColumns: "1fr 1fr", minHeight: 360, alignItems: "stretch" }}>
+          <div style={{ marginTop: 58, background: "#fff" }}>
+            <div style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px", display: "grid", gridTemplateColumns: "1fr 1fr", minHeight: 480, alignItems: "stretch" }}>
               {/* Gauche — texte */}
-              <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "64px 56px 64px 0" }}>
+              <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "80px 64px 80px 0" }}>
                 <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.08em", color: "#C43D20", margin: "0 0 16px", textTransform: "uppercase" }}>
                   {tile.label}
                 </p>
@@ -686,7 +686,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
                 )}
               </div>
               {/* Droite — image ou browser mockup */}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: tile.coverBg ?? "#F5F7FA", padding: tile.heroMockup ? "32px 32px 0" : "0" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: tile.coverBg ?? "#F5F7FA", padding: tile.heroMockup ? "40px 40px 0" : "24px" }}>
                 {tile.coverImage && tile.heroMockup ? (
                   <div style={{ width: "100%", borderRadius: "10px 10px 0 0", overflow: "hidden", boxShadow: "0 8px 40px rgba(0,0,0,0.18)", background: "#fff" }}>
                     {/* Barre browser */}
