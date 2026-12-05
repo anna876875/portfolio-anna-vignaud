@@ -13,7 +13,7 @@ import {
 } from "@/lib/projects-data";
 
 /* ── ProcessTimeline ───────────────────────────────────────────── */
-function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "process-timeline" }>; isFirstVisible?: boolean }) {
+function ProcessTimeline({ block, slug }: { block: Extract<ModalBlock, { type: "process-timeline" }>; isFirstVisible?: boolean; slug?: string }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const step = block.steps[activeIdx];
   const n = block.steps.length;
@@ -60,6 +60,7 @@ function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "proces
                 </span>
               </div>
               <span
+                data-tweak-id={slug ? `${slug}-step-${si}-label` : undefined}
                 className="hig-caption2"
                 style={{
                   fontWeight: isActive ? 600 : 400,
@@ -107,6 +108,7 @@ function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "proces
             {String(activeIdx + 1).padStart(2, "0")}
           </span>
           <h3
+            data-tweak-id={slug ? `${slug}-step-${activeIdx}-label` : undefined}
             className="hig-title3"
             style={{ color: "var(--color-label)", margin: 0 }}
           >
@@ -115,6 +117,7 @@ function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "proces
         </div>
 
         <p
+          data-tweak-id={slug ? `${slug}-step-${activeIdx}-desc` : undefined}
           className="hig-body"
           style={{
             color: "var(--color-label-2)",
@@ -156,8 +159,8 @@ function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "proces
 }
 
 /* ── RenderBlock ───────────────────────────────────────────────── */
-function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible }: {
-  block: ModalBlock; i: number; metricsBlockIndex: number; isFirstVisible?: boolean;
+function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible, slug }: {
+  block: ModalBlock; i: number; metricsBlockIndex: number; isFirstVisible?: boolean; slug?: string;
 }) {
   if (block.type === "meta") return null;
 
@@ -307,7 +310,7 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible }: {
   }
 
   if (block.type === "process-timeline") {
-    return <ProcessTimeline block={block} isFirstVisible={isFirstVisible} />;
+    return <ProcessTimeline block={block} isFirstVisible={isFirstVisible} slug={slug} />;
   }
 
   if (block.type === "callout") {
@@ -591,7 +594,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
       {progressBar}
       {pageNav}
 
-      <div ref={scrollRef} onScroll={handleScroll} style={{ minHeight: "100dvh", background: "#fff" }}>
+      <div ref={scrollRef} onScroll={handleScroll} data-page-root="" style={{ minHeight: "100dvh", background: "#fff" }}>
 
         {/* ── Hero ─────────────────────────────────────────────── */}
         {content.noHero ? (
@@ -634,14 +637,14 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             <div className="max-w-[var(--layout-xl)] mx-auto px-[var(--sp-5)]" style={{ display: "grid", gridTemplateColumns: tile.coverImage ? "1fr 1fr" : "1fr", minHeight: 480, alignItems: "stretch" }}>
               {/* Gauche — texte */}
               <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "var(--sp-20) var(--sp-12) var(--sp-20) 0" }}>
-                <p className="hig-caption2 font-semibold uppercase tracking-[0.1em]" style={{ color: "var(--color-accent)", marginBottom: "var(--sp-4)" }}>
+                <p data-tweak-id={`${slug}-label`} className="hig-caption2 font-semibold uppercase tracking-[0.1em]" style={{ color: "var(--color-accent)", marginBottom: "var(--sp-4)" }}>
                   {tile.label}
                 </p>
-                <h1 className="hig-largetitle font-bold" style={{ color: "var(--color-label)", letterSpacing: "-0.04em", lineHeight: 1.08, marginBottom: "var(--sp-4)" }}>
+                <h1 data-tweak-id={`${slug}-title`} className="hig-largetitle font-bold" style={{ color: "var(--color-label)", letterSpacing: "-0.04em", lineHeight: 1.08, marginBottom: "var(--sp-4)" }}>
                   {tile.title}
                 </h1>
                 {content.badge && (
-                  <p className="hig-subhead" style={{ color: "var(--color-label-2)", lineHeight: 1.6 }}>
+                  <p data-tweak-id={`${slug}-badge`} className="hig-subhead" style={{ color: "var(--color-label-2)", lineHeight: 1.6 }}>
                     {content.badge}
                   </p>
                 )}
@@ -679,14 +682,14 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             <div className="max-w-[var(--layout-xl)] mx-auto px-[var(--sp-5)]">
               <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "var(--sp-8)", padding: "var(--sp-6) 0" }}>
                 {([
-                  { lbl: lang === "en" ? "Scope" : "Périmètre", val: metaBlock.scope },
-                  { lbl: lang === "en" ? "Role" : "Rôle", val: metaBlock.role },
-                  { lbl: "Nature", val: metaBlock.status },
-                  { lbl: lang === "en" ? "Tools" : "Outils", val: metaBlock.tools.join(", ") },
-                ] as { lbl: string; val: string }[]).map(({ lbl, val }) => (
+                  { lbl: lang === "en" ? "Scope" : "Périmètre", val: metaBlock.scope,            tid: `${slug}-meta-scope`  },
+                  { lbl: lang === "en" ? "Role" : "Rôle",        val: metaBlock.role,             tid: `${slug}-meta-role`   },
+                  { lbl: "Nature",                               val: metaBlock.status,           tid: `${slug}-meta-status` },
+                  { lbl: lang === "en" ? "Tools" : "Outils",     val: metaBlock.tools.join(", "), tid: `${slug}-meta-tools`  },
+                ] as { lbl: string; val: string; tid: string }[]).map(({ lbl, val, tid }) => (
                   <div key={lbl}>
                     <p className="hig-caption2 font-semibold uppercase tracking-[0.08em]" style={{ color: "var(--color-accent)", margin: "0 0 5px" }}>{lbl}</p>
-                    <p className="hig-footnote" style={{ color: "var(--color-label-2)", lineHeight: 1.55, margin: 0 }}>{val}</p>
+                    <p data-tweak-id={tid} className="hig-footnote" style={{ color: "var(--color-label-2)", lineHeight: 1.55, margin: 0 }}>{val}</p>
                   </div>
                 ))}
               </div>
@@ -702,7 +705,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             <div style={{ flex: 1, minWidth: 0 }}>
               {content.blocks ? (
                 content.blocks.map((block, i) => (
-                  <RenderBlock key={i} block={block} i={i} metricsBlockIndex={metricsBlockIndex} isFirstVisible={i === firstVisibleIdx} />
+                  <RenderBlock key={i} block={block} i={i} metricsBlockIndex={metricsBlockIndex} isFirstVisible={i === firstVisibleIdx} slug={slug} />
                 ))
               ) : (
                 <>
