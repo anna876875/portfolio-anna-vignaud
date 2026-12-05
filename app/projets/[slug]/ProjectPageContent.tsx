@@ -685,12 +685,27 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
                   </p>
                 )}
               </div>
-              {/* Droite — image */}
-              <div style={{ overflow: "hidden", background: tile.coverBg ?? "#F5F7FA" }}>
-                {tile.coverImage && (
+              {/* Droite — image ou browser mockup */}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: tile.coverBg ?? "#F5F7FA", padding: tile.heroMockup ? "32px 32px 0" : "0" }}>
+                {tile.coverImage && tile.heroMockup ? (
+                  <div style={{ width: "100%", borderRadius: "10px 10px 0 0", overflow: "hidden", boxShadow: "0 8px 40px rgba(0,0,0,0.18)", background: "#fff" }}>
+                    {/* Barre browser */}
+                    <div style={{ background: "#EBEBEB", padding: "8px 14px", display: "flex", alignItems: "center", gap: 6 }}>
+                      <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#FF5F57" }} />
+                      <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#FFBD2E" }} />
+                      <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#28C840" }} />
+                      <div style={{ flex: 1, background: "#fff", borderRadius: 4, padding: "3px 10px", marginLeft: 8 }}>
+                        <span style={{ fontFamily: FONT_SANS, fontSize: 10, color: "#9ca3af" }}>pennyjuice.fr</span>
+                      </div>
+                    </div>
+                    {/* Screenshot */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
+                  </div>
+                ) : tile.coverImage ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", display: "block" }} />
-                )}
+                ) : null}
               </div>
             </div>
           </div>

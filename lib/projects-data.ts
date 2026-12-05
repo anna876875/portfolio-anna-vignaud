@@ -14,6 +14,7 @@ export interface Tile {
   design?: string;
   coverImage?: string;
   coverBg?: string;
+  heroMockup?: boolean;
   poster?: PosterKind;
   bg?: string;
   fg?: string;
@@ -60,7 +61,7 @@ export const PROJECT_TILES: Tile[] = [
   { id:4,  slug:"calendrier",  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier connecté · groupes + discussion · Vibe Coding", href:null, coverImage:"/thumbnails/calendrier.png", coverBg:"#1E1E1E" },
   { id:5,  slug:"rgaa",        kind:"project", label:"PROJECT 05", title:"RGAA",        desc:"Audit RGAA 4.1 · Score 94/100",            href:null, design:"rgaa"    },
   { id:6,  slug:"don-bosco",   kind:"project", label:"PROJECT 06", title:"Don Bosco",   desc:"Refonte et nouvelle arborescence — Lycée Don Bosco Marseille", href:null, coverImage:"/thumbnails/donbosco.svg",   coverBg:"#DFBEF4" },
-  { id:7,  slug:"pennyjuice",  kind:"project", label:"PROJECT 07", title:"PennyJuice",  desc:"E-commerce dual-funnel · B2B & B2C",      href:null, coverImage:"/thumbnails/pennyjuce.svg",  coverBg:"#FFF8F0" },
+  { id:7,  slug:"pennyjuice",  kind:"project", label:"PROJECT 07", title:"PennyJuice",  desc:"E-commerce dual-funnel · B2B & B2C",      href:null, coverImage:"/projects/pennyjuice/cover-famille.png", coverBg:"#FFF8F0", heroMockup: true },
   { id:8,  slug:"tool-case",   kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null, design:"toolcase" },
   { id:9,  slug:"medical-app", kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null, design:"medical"  },
   { id:10, slug:"planning",    kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null, design:"planning" },
