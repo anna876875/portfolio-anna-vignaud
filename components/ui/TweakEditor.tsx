@@ -332,7 +332,6 @@ export function TweakEditor() {
     if (!editMode) return;
     const left  = showLayers ? "210px" : "0px";
     const right = selectedId ? "264px" : "0px";
-    const originX = showLayers ? "calc(50% + 105px)" : "50%";
     const s = document.createElement("style");
     s.id = EL_ID;
     s.textContent = `
@@ -358,8 +357,8 @@ export function TweakEditor() {
         position: fixed !important;
         overflow-y: auto !important;
         background: #fff !important;
-        box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 8px 40px rgba(0,0,0,0.18) !important;
-        transform-origin: ${originX} top !important;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.1), 0 8px 48px rgba(0,0,0,0.22) !important;
+        transform-origin: 50% top !important;
         transform: scale(${zoom}) !important;
         transition: transform .18s ease !important;
       }
@@ -546,6 +545,13 @@ export function TweakEditor() {
         ref={overlayRef}
         data-tweak-editor="1"
         onMouseDown={handleOverlayMouseDown}
+        onWheel={e => {
+          const root = document.querySelector("[data-page-root]") as HTMLElement | null;
+          if (root) {
+            root.scrollTop += e.deltaY;
+            root.scrollLeft += e.deltaX;
+          }
+        }}
         style={{
           position: "fixed", inset: 0, zIndex: 9995,
           cursor: "crosshair",
@@ -621,15 +627,31 @@ export function TweakEditor() {
         <TopBtn active={showLayers} onClick={() => setShowLayers(v => !v)}>≡ Calques</TopBtn>
 
         {/* Zoom controls */}
-        <div style={{ display: "flex", alignItems: "center", gap: 3, background: "rgba(0,0,0,0.05)", border: panelBd, borderRadius: 7, padding: "2px 4px" }}>
-          <button onClick={() => setZoom(z => Math.max(0.25, parseFloat((z - 0.25).toFixed(2))))}
-            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 14, lineHeight: 1, padding: "1px 5px", fontFamily: "'Inter',sans-serif" }}>−</button>
+        <div style={{ display: "flex", alignItems: "center", gap: 1, background: "rgba(0,0,0,0.05)", border: panelBd, borderRadius: 7, padding: "2px 2px" }}>
+          <button onClick={() => setZoom(z => Math.max(0.1, parseFloat((z - 0.25).toFixed(2))))}
+            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 14, lineHeight: 1, padding: "1px 7px", fontFamily: "'Inter',sans-serif" }}>−</button>
           <button onClick={() => setZoom(1)}
-            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 11, fontWeight: 600, minWidth: 36, textAlign: "center", fontFamily: "'Inter',sans-serif", padding: "2px 2px" }}>
+            title="100%"
+            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 11, fontWeight: 600, minWidth: 38, textAlign: "center", fontFamily: "'Inter',sans-serif", padding: "2px 2px" }}>
             {Math.round(zoom * 100)}%
           </button>
           <button onClick={() => setZoom(z => Math.min(2, parseFloat((z + 0.25).toFixed(2))))}
-            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 14, lineHeight: 1, padding: "1px 5px", fontFamily: "'Inter',sans-serif" }}>+</button>
+            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 14, lineHeight: 1, padding: "1px 7px", fontFamily: "'Inter',sans-serif" }}>+</button>
+          <span style={{ width: 1, background: "rgba(0,0,0,0.1)", margin: "2px 1px", alignSelf: "stretch" }} />
+          <button
+            title="Ajuster à l'écran"
+            onClick={() => {
+              const root = document.querySelector("[data-page-root]") as HTMLElement | null;
+              if (!root) return;
+              const ch = root.scrollHeight;
+              const vh = root.clientHeight;
+              if (ch > 0) {
+                setZoom(Math.max(0.1, Math.min(1, vh / ch)));
+                root.scrollTop = 0;
+              }
+            }}
+            style={{ background: "none", border: "none", cursor: "pointer", color: muted, fontSize: 11, padding: "1px 6px", fontFamily: "'Inter',sans-serif", lineHeight: 1 }}
+          >⤢</button>
         </div>
 
         <span style={{ fontSize: 11, color: selectedId ? ink : muted, fontWeight: 500,
