@@ -21,11 +21,13 @@ export interface TweakAddition {
 interface TweakStore {
   overrides: Record<string, TweakOverride>;
   additions: TweakAddition[];
+  cssVars?: Record<string, string>;
 }
 
 interface TweakCtx {
   tweaks: Record<string, TweakOverride>;
   additions: TweakAddition[];
+  cssVars: Record<string, string>;
   editMode: boolean;
   selectedId: string | null;
   dirty: boolean;
@@ -34,6 +36,7 @@ interface TweakCtx {
   setSelectedId(id: string | null): void;
   setTweak(id: string, partial: TweakOverride): void;
   resetTweak(id: string): void;
+  setCssVar(name: string, value: string): void;
   addAddition(a: TweakAddition): void;
   updateAddition(id: string, partial: Partial<TweakAddition>): void;
   removeAddition(id: string): void;
@@ -45,6 +48,7 @@ const Ctx = createContext<TweakCtx | null>(null);
 export function TweakProvider({ children }: { children: ReactNode }) {
   const [tweaks, setTweaks]       = useState<Record<string, TweakOverride>>({});
   const [additions, setAdditions] = useState<TweakAddition[]>([]);
+  const [cssVars, setCssVars]     = useState<Record<string, string>>({});
   const [editMode, setEditMode]   = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [dirtySet, setDirtySet]   = useState<Set<string>>(new Set());
@@ -55,6 +59,7 @@ export function TweakProvider({ children }: { children: ReactNode }) {
       .then((data: Partial<TweakStore>) => {
         if (data.overrides) setTweaks(data.overrides);
         if (data.additions) setAdditions(data.additions);
+        if (data.cssVars)   setCssVars(data.cssVars);
       })
       .catch(() => {});
   }, []);
@@ -95,8 +100,13 @@ export function TweakProvider({ children }: { children: ReactNode }) {
     setDirtySet(prev => { const n = new Set(prev); n.delete(id); return n; });
   }, []);
 
+  const setCssVar = useCallback((name: string, value: string) => {
+    setCssVars(prev => ({ ...prev, [name]: value }));
+    setDirtySet(prev => new Set(prev).add(`cssvar:${name}`));
+  }, []);
+
   const save = useCallback(async () => {
-    const store: TweakStore = { overrides: tweaks, additions };
+    const store: TweakStore = { overrides: tweaks, additions, cssVars };
     try {
       const res  = await fetch("/api/tweaks", {
         method: "POST",
@@ -113,11 +123,11 @@ export function TweakProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      tweaks, additions, editMode, selectedId,
+      tweaks, additions, cssVars, editMode, selectedId,
       dirty: dirtySet.size > 0,
       pendingCount: dirtySet.size,
       setEditMode, setSelectedId,
-      setTweak, resetTweak,
+      setTweak, resetTweak, setCssVar,
       addAddition, updateAddition, removeAddition,
       save,
     }}>

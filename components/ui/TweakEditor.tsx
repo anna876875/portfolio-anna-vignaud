@@ -3,6 +3,7 @@ import {
   useState, useEffect, useLayoutEffect, useRef, useCallback,
   type CSSProperties,
 } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import { useTweakCtx, type TweakAddition } from "@/lib/tweak-context";
 
 /* ── Style tokens ──────────────────────────────────────────────────── */
@@ -39,14 +40,58 @@ const DS_FONTS = [
   { value: "'Caveat', cursive",           label: "Caveat",        hint: "Geste · 28–48px · 400–600",   weight: "400" },
 ];
 
-/* ── Quick-access registry (pre-wired React elements) ─────────────── */
-const REGISTRY: Record<string, string> = {
-  "hero-open-for":   "Badge Open For",
-  "hero-h1":         "Titre H1",
-  "hero-vibe-coder": "Span vibe coder",
-  "hero-subtext":    "Sous-titre",
-  "hero-stats":      "Stats",
-};
+/* ── Page tree registry ────────────────────────────────────────────── */
+const PAGE_REGISTRY = [
+  {
+    id: "homepage", label: "Homepage", path: "/", icon: "⬟",
+    elements: [
+      { id: "hero-open-for",   label: "Badge « Open for »" },
+      { id: "hero-h1",         label: "Titre H1 principal" },
+      { id: "hero-vibe-coder", label: "Span accent coloré" },
+      { id: "hero-subtext",    label: "Sous-titre corps" },
+      { id: "hero-stats",      label: "Stats / chiffres" },
+    ],
+  },
+  {
+    id: "about", label: "À propos", path: "/about", icon: "◯",
+    elements: [],
+  },
+  {
+    id: "pennyjuice", label: "PennyJuice", path: "/projets/pennyjuice", icon: "▸",
+    elements: [
+      { id: "pennyjuice-label",        label: "Label PROJECT 07" },
+      { id: "pennyjuice-title",        label: "Titre héro" },
+      { id: "pennyjuice-badge",        label: "Badge rôle" },
+      { id: "pennyjuice-meta-scope",   label: "Méta · Périmètre" },
+      { id: "pennyjuice-meta-role",    label: "Méta · Rôle" },
+      { id: "pennyjuice-meta-status",  label: "Méta · Nature" },
+      { id: "pennyjuice-meta-tools",   label: "Méta · Outils" },
+      { id: "pennyjuice-step-0-label", label: "Étape 1 · Empathie (titre)" },
+      { id: "pennyjuice-step-0-desc",  label: "Étape 1 · Empathie (texte)" },
+      { id: "pennyjuice-step-1-label", label: "Étape 2 · Définition (titre)" },
+      { id: "pennyjuice-step-1-desc",  label: "Étape 2 · Définition (texte)" },
+      { id: "pennyjuice-step-2-label", label: "Étape 3 · Idéation (titre)" },
+      { id: "pennyjuice-step-2-desc",  label: "Étape 3 · Idéation (texte)" },
+      { id: "pennyjuice-step-3-label", label: "Étape 4 · Prototypage (titre)" },
+      { id: "pennyjuice-step-3-desc",  label: "Étape 4 · Prototypage (texte)" },
+      { id: "pennyjuice-step-4-label", label: "Étape 5 · Test (titre)" },
+      { id: "pennyjuice-step-4-desc",  label: "Étape 5 · Test (texte)" },
+    ],
+  },
+  { id: "ecommerce",   label: "E-commerce",  path: "/projets/e-commerce",  icon: "▸", elements: [] },
+  { id: "lcbft",       label: "LCB-FT",       path: "/projets/lcb-ft",      icon: "▸", elements: [] },
+  { id: "paynow",      label: "PayNow",        path: "/projets/paynow",      icon: "▸", elements: [] },
+  { id: "calendrier",  label: "Calendrier",    path: "/projets/calendrier",  icon: "▸", elements: [] },
+  { id: "don-bosco",   label: "Don Bosco",     path: "/projets/don-bosco",   icon: "▸", elements: [] },
+  { id: "tool-case",   label: "Tool-case",     path: "/projets/tool-case",   icon: "▸", elements: [] },
+  { id: "medical-app", label: "Medical app",   path: "/projets/medical-app", icon: "▸", elements: [] },
+  { id: "planning",    label: "Planning",      path: "/projets/planning",    icon: "▸", elements: [] },
+];
+
+/* Flat registry for backwards compat */
+const REGISTRY: Record<string, string> = Object.fromEntries(
+  PAGE_REGISTRY.flatMap(p => p.elements.map(e => [e.id, e.label]))
+);
 const REACT_MANAGED = new Set(Object.keys(REGISTRY));
 
 /* ── Helpers ──────────────────────────────────────────────────────── */
@@ -112,7 +157,10 @@ export function TweakEditor() {
     selectedId, setSelectedId,
     tweaks, setTweak, resetTweak, dirty, pendingCount, save,
     additions, addAddition, updateAddition, removeAddition,
+    cssVars, setCssVar,
   } = ctx;
+  const router  = useRouter();
+  const pathname = usePathname();
 
   const [saving, setSaving]       = useState(false);
   const [toast, setToast]         = useState<{ msg: string; ok: boolean } | null>(null);
@@ -120,7 +168,7 @@ export function TweakEditor() {
   const overlayRef                  = useRef<HTMLDivElement>(null);
   const editingIdRef                = useRef<string | null>(null);
 
-  /* Inject outline / selection / page-resize CSS */
+  /* Inject outline / selection / page-resize / canvas CSS */
   useEffect(() => {
     const EL_ID = "tweak-editor-css";
     document.getElementById(EL_ID)?.remove();
@@ -137,21 +185,40 @@ export function TweakEditor() {
       }
       [data-tweak-id]:hover {
         outline: 2px solid ${rouge} !important;
+        cursor: pointer !important;
       }
       [data-tweak-selected="true"] {
         outline: 2px solid ${rouge} !important;
         box-shadow: 0 0 0 4px rgba(196,61,32,0.12) !important;
       }
       [data-page-root] {
-        top:   44px !important;
-        left:  ${left}  !important;
-        right: ${right} !important;
+        top:      44px !important;
+        left:     ${left}  !important;
+        right:    ${right} !important;
+        bottom:   0 !important;
+        position: fixed !important;
+        overflow-y: auto !important;
+        background: #fff !important;
+        box-shadow: ${showLayers || selectedId ? "inset 2px 0 0 rgba(196,61,32,0.08)" : "none"} !important;
         transition: top .2s, left .2s, right .2s !important;
+      }
+      html, body {
+        background: #1a1a1a !important;
+        overflow: hidden !important;
       }
     `;
     document.head.appendChild(s);
     return () => { document.getElementById(EL_ID)?.remove(); };
   }, [editMode, showLayers, selectedId]);
+
+  /* Inject CSS vars overrides (design system) */
+  useEffect(() => {
+    const EL_ID = "tweak-css-vars";
+    let el = document.getElementById(EL_ID);
+    if (!el) { el = document.createElement("style"); el.id = EL_ID; document.head.appendChild(el); }
+    const rules = Object.entries(cssVars).map(([k, v]) => `${k}: ${v};`).join("\n");
+    el.textContent = rules ? `:root { ${rules} }` : "";
+  }, [cssVars]);
 
   /* Inject CSS for style tweaks (all elements, including auto-discovered) */
   useEffect(() => {
@@ -384,26 +451,55 @@ export function TweakEditor() {
             display: "flex", flexDirection: "column",
           }}
         >
-          {/* Quick-access: pre-registered elements */}
-          <SectionHeader>Page d'accueil</SectionHeader>
-          <div>
-            {Object.entries(REGISTRY).map(([id, label]) => (
-              <LayerItem
-                key={id} id={id} label={label}
-                active={selectedId === id}
-                modified={!!tweaks[id]}
-                hidden={tweaks[id]?.hidden}
-                onClick={() => { setSelectedId(id); editingIdRef.current = null; }}
-                onToggleHide={() => setTweak(id, { hidden: !tweaks[id]?.hidden, style: {} })}
-              />
-            ))}
-          </div>
+          <div style={{ flex: 1, overflowY: "auto" }}>
 
-          {/* Auto-discovered elements */}
-          {Object.entries(tweaks).some(([id]) => !REGISTRY[id]) && (
-            <>
-              <SectionHeader>Découverts</SectionHeader>
-              <div style={{ flex: 1, overflowY: "auto" }}>
+            {/* ── Design System ───────────────────── */}
+            <SectionHeader>Design System</SectionHeader>
+            <div style={{ padding: "8px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
+              {[
+                { label: "Accent",    varName: "--color-accent",  fallback: "#C43D20" },
+                { label: "Texte",     varName: "--color-label",   fallback: "#000000" },
+                { label: "Fond",      varName: "--color-bg-primary", fallback: "#FFFFFF" },
+              ].map(({ label, varName, fallback }) => {
+                const current = cssVars[varName] ?? fallback;
+                return (
+                  <div key={varName} style={{ display: "flex", alignItems: "center", gap: 7 }}>
+                    <input
+                      type="color"
+                      value={toHex(current)}
+                      onChange={e => setCssVar(varName, e.target.value)}
+                      style={{ width: 24, height: 24, padding: 0, border: "2px solid rgba(255,255,255,0.15)", borderRadius: 5, cursor: "pointer", flexShrink: 0 }}
+                    />
+                    <input
+                      type="text"
+                      value={cssVars[varName] ?? fallback}
+                      onChange={e => setCssVar(varName, e.target.value)}
+                      style={{ ...inputBase, flex: 1, fontSize: 11, padding: "3px 7px" }}
+                      placeholder={fallback}
+                    />
+                    <span style={{ fontSize: 10, color: muted, minWidth: 36, textAlign: "right" }}>{label}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* ── Pages ───────────────────────────── */}
+            <SectionHeader>Pages</SectionHeader>
+            <PageTree
+              pages={PAGE_REGISTRY}
+              tweaks={tweaks}
+              selectedId={selectedId}
+              pathname={pathname}
+              editingIdRef={editingIdRef}
+              onSelect={(id) => { setSelectedId(id); editingIdRef.current = null; }}
+              onNavigate={(path) => router.push(path)}
+              onToggleHide={(id) => setTweak(id, { hidden: !tweaks[id]?.hidden, style: {} })}
+            />
+
+            {/* ── Découverts (auto-clicked) ────────── */}
+            {Object.entries(tweaks).some(([id]) => !REGISTRY[id]) && (
+              <>
+                <SectionHeader>Découverts</SectionHeader>
                 {Object.entries(tweaks)
                   .filter(([id]) => !REGISTRY[id])
                   .map(([id, tw]) => (
@@ -412,17 +508,19 @@ export function TweakEditor() {
                       active={selectedId === id}
                       modified
                       hidden={tw.hidden}
+                      depth={1}
                       onClick={() => { setSelectedId(id); editingIdRef.current = null; }}
                       onToggleHide={() => setTweak(id, { hidden: !tw.hidden, style: {} })}
                     />
                   ))
                 }
-              </div>
-            </>
-          )}
+              </>
+            )}
+
+          </div>
 
           {/* Add element buttons */}
-          <div style={{ padding: "10px 12px", borderTop: panelBd }}>
+          <div style={{ padding: "10px 12px", borderTop: panelBd, flexShrink: 0 }}>
             <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
               textTransform: "uppercase", color: muted, margin: "0 0 8px" }}>Ajouter</p>
             <div style={{ display: "flex", gap: 6 }}>
@@ -1031,8 +1129,94 @@ function SectionHeader({ children }: { children: React.ReactNode }) {
   );
 }
 
-function LayerItem({ id, label, active, modified, hidden, onClick, onToggleHide }: {
-  id: string; label: string; active: boolean; modified: boolean; hidden?: boolean;
+/* ── Page Tree ────────────────────────────────────────────────────── */
+function PageTree({ pages, tweaks, selectedId, pathname, editingIdRef, onSelect, onNavigate, onToggleHide }: {
+  pages: typeof PAGE_REGISTRY;
+  tweaks: Record<string, { label?: string; hidden?: boolean }>;
+  selectedId: string | null;
+  pathname: string;
+  editingIdRef: React.MutableRefObject<string | null>;
+  onSelect(id: string): void;
+  onNavigate(path: string): void;
+  onToggleHide(id: string): void;
+}) {
+  const [expanded, setExpanded] = useState<Set<string>>(new Set(["homepage"]));
+
+  function toggle(id: string) {
+    setExpanded(prev => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id); else n.add(id);
+      return n;
+    });
+  }
+
+  return (
+    <div>
+      {pages.map(page => {
+        const isCurrentPage = pathname === page.path || pathname.startsWith(page.path + "/") && page.path !== "/";
+        const isExp = expanded.has(page.id);
+        const hasElems = page.elements.length > 0;
+
+        return (
+          <div key={page.id}>
+            {/* Page row */}
+            <div style={{
+              display: "flex", alignItems: "center",
+              padding: "5px 8px 5px 10px",
+              background: isCurrentPage ? "rgba(196,61,32,0.1)" : "transparent",
+              borderLeft: `2px solid ${isCurrentPage ? rouge : "transparent"}`,
+            }}>
+              {/* Expand/collapse arrow */}
+              <button
+                onClick={() => toggle(page.id)}
+                style={{ background: "none", border: "none", cursor: hasElems ? "pointer" : "default",
+                  color: hasElems ? muted : "transparent", fontSize: 9, padding: "0 4px 0 0", lineHeight: 1, flexShrink: 0 }}
+              >
+                {hasElems ? (isExp ? "▾" : "▸") : " "}
+              </button>
+              {/* Page label — click = navigate */}
+              <button
+                onClick={() => { onNavigate(page.path); if (hasElems) toggle(page.id); }}
+                style={{ flex: 1, background: "none", border: "none", cursor: "pointer",
+                  textAlign: "left", fontSize: 11, color: isCurrentPage ? "#fff" : subtle,
+                  fontWeight: isCurrentPage ? 600 : 400, padding: 0,
+                  overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+              >
+                <span style={{ marginRight: 5, fontSize: 9 }}>{page.icon}</span>
+                {page.label}
+              </button>
+              {/* Navigate arrow */}
+              <button
+                onClick={() => onNavigate(page.path)}
+                title={`Aller sur ${page.path}`}
+                style={{ background: "none", border: "none", cursor: "pointer",
+                  color: muted, fontSize: 10, padding: "0 2px", flexShrink: 0 }}
+              >→</button>
+            </div>
+
+            {/* Elements */}
+            {isExp && hasElems && page.elements.map(el => (
+              <LayerItem
+                key={el.id}
+                id={el.id}
+                label={el.label}
+                active={selectedId === el.id}
+                modified={!!tweaks[el.id]}
+                hidden={tweaks[el.id]?.hidden}
+                depth={2}
+                onClick={() => onSelect(el.id)}
+                onToggleHide={() => onToggleHide(el.id)}
+              />
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function LayerItem({ id, label, active, modified, hidden, depth = 1, onClick, onToggleHide }: {
+  id: string; label: string; active: boolean; modified: boolean; hidden?: boolean; depth?: number;
   onClick(): void; onToggleHide(): void;
 }) {
   return (
@@ -1040,7 +1224,7 @@ function LayerItem({ id, label, active, modified, hidden, onClick, onToggleHide 
       onClick={onClick}
       style={{
         display: "flex", alignItems: "center", gap: 4,
-        padding: "6px 10px 6px 12px",
+        padding: `5px 8px 5px ${depth === 2 ? "24px" : "12px"}`,
         background: active ? "rgba(196,61,32,0.15)" : "transparent",
         borderLeft: `2px solid ${active ? rouge : "transparent"}`,
         cursor: "pointer",
