@@ -148,6 +148,105 @@ function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: nu
     );
   }
 
+  if (block.type === "persona-cards") {
+    const cardStyle = (bg: string, titleColor: string, bodyColor: string) => ({
+      background: bg, borderRadius: 16, padding: "20px 22px",
+    });
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, margin: "16px 0 24px" }}>
+        <div style={cardStyle("#FCEEF5", "#3A0E2A", "#5c3048")}>
+          <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#3A0E2A", margin: "0 0 10px" }}>{block.left.title}</p>
+          <p style={{ fontFamily: FONT_SANS, fontSize: 13.5, color: "#5c3048", lineHeight: 1.65, margin: 0 }}>{block.left.body}</p>
+        </div>
+        <div style={cardStyle("#EDF7EE", "#1A3D28", "#2d5a3d")}>
+          <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: "#1A3D28", margin: "0 0 10px" }}>{block.right.title}</p>
+          <p style={{ fontFamily: FONT_SANS, fontSize: 13.5, color: "#2d5a3d", lineHeight: 1.65, margin: 0 }}>{block.right.body}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (block.type === "images-pair") {
+    const renderImg = (img: { src?: string; alt: string }) => (
+      <div style={{ borderRadius: 12, overflow: "hidden", background: img.src ? "transparent" : "#F5F7FA", border: img.src ? "none" : "2px dashed #dde0e6", minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {img.src
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={img.src} alt={img.alt} style={{ width: "100%", height: "auto", display: "block" }} />
+          : <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 13, color: "#adb1bb", padding: "0 12px", textAlign: "center" }}>{img.alt}</span>
+        }
+      </div>
+    );
+    return (
+      <div style={{ margin: "24px 0 32px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          {renderImg(block.left)}
+          {renderImg(block.right)}
+        </div>
+        {block.caption && <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#9ca3af", margin: "8px 0 0", lineHeight: 1.5 }}>{block.caption}</p>}
+      </div>
+    );
+  }
+
+  if (block.type === "funnel-diagram") {
+    const stepCard = (s: { title: string; desc: string }, bg: string, borderColor: string, titleColor: string) => (
+      <div style={{ background: bg, border: `1px solid ${borderColor}`, borderRadius: 10, padding: "11px 14px" }}>
+        <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 12.5, color: titleColor, margin: "0 0 3px" }}>{s.title}</p>
+        <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: titleColor, opacity: 0.75, lineHeight: 1.5, margin: 0 }}>{s.desc}</p>
+      </div>
+    );
+    return (
+      <div style={{ margin: "24px 0 32px", background: "#FBF7F2", borderRadius: 16, padding: "24px 20px" }}>
+        {/* Entry */}
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 20 }}>
+          <div style={{ background: "#3A0E2A", borderRadius: 12, padding: "12px 24px", textAlign: "center", maxWidth: 320 }}>
+            <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 13, color: "#fff", margin: "0 0 4px" }}>{block.entry}</p>
+            <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "rgba(255,255,255,0.72)", lineHeight: 1.4, margin: 0 }}>{block.entryDesc}</p>
+          </div>
+        </div>
+        {/* Two columns */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
+          {/* Ma famille */}
+          <div style={{ background: "#FCEEF5", borderRadius: 12, padding: "14px 14px" }}>
+            <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 13, color: "#3A0E2A", margin: "0 0 10px" }}>{block.leftLabel}</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {block.leftSteps.map((s, si) => stepCard(s, "#fff", "#F5D0E4", "#3A0E2A"))}
+            </div>
+          </div>
+          {/* Ma structure */}
+          <div style={{ background: "#EDF7EE", borderRadius: 12, padding: "14px 14px" }}>
+            <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 13, color: "#1A3D28", margin: "0 0 10px" }}>{block.rightLabel}</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {block.rightSteps.map((s, si) => stepCard(s, "#fff", "#B7DFC0", "#1A3D28"))}
+            </div>
+          </div>
+        </div>
+        {/* Common */}
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <div style={{ background: "#fff", border: "1px solid #e8e9ed", borderRadius: 12, padding: "12px 24px", textAlign: "center", maxWidth: 400 }}>
+            <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 12.5, color: "#171717", margin: "0 0 4px" }}>{block.commonTitle}</p>
+            <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#5c5f66", lineHeight: 1.5, margin: 0 }}>{block.commonDesc}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (block.type === "color-swatches") {
+    return (
+      <div style={{ margin: "16px 0 24px" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 10 }}>
+          {block.items.map((item, idx) => (
+            <div key={idx} style={{ background: item.bg, borderRadius: 10, padding: "14px 12px 12px", minHeight: 68, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+              <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 12, color: item.fg, margin: "0 0 2px" }}>{item.label}</p>
+              <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: item.fg, opacity: 0.85, margin: 0 }}>{item.ratio}</p>
+            </div>
+          ))}
+        </div>
+        {block.note && <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#5c5f66", margin: 0 }}>{block.note}</p>}
+      </div>
+    );
+  }
+
   return null;
 }
 
