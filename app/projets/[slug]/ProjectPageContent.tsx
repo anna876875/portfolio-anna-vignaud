@@ -233,18 +233,59 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible }: { block: M
 
   if (block.type === "split") {
     const paragraphs = block.body.split("\n\n");
+    const hasCards = block.cards && block.cards.length > 0;
     return (
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 3fr", gap: 40, margin: isFirstVisible ? "0 0 24px" : "64px 0 24px", alignItems: "flex-start" }}>
-        <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 24, color: "#171717", letterSpacing: "-0.035em", lineHeight: 1.25, margin: 0 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 3fr", gap: 40, margin: isFirstVisible ? "0 0 32px" : "72px 0 32px", alignItems: "flex-start" }}>
+        <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 32, color: "#171717", letterSpacing: "-0.04em", lineHeight: 1.2, margin: 0 }}>
           {block.title}
         </h2>
         <div>
           {paragraphs.map((p, idx) => (
-            <p key={idx} style={{ fontFamily: FONT_SANS, fontSize: 15, color: "#3c3f46", lineHeight: 1.82, margin: idx < paragraphs.length - 1 ? "0 0 16px" : 0 }}>
+            <p key={idx} style={{ fontFamily: FONT_SANS, fontSize: 15, color: "#3c3f46", lineHeight: 1.82, margin: idx < paragraphs.length - 1 || hasCards ? "0 0 16px" : 0 }}>
               {p}
             </p>
           ))}
+          {hasCards && (
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+              {block.cards!.map((card, ci) => (
+                <div key={ci} style={{
+                  background: card.color === "green" ? "#EDF7EE" : "#FCEEF5",
+                  borderRadius: 16, padding: "20px 22px",
+                }}>
+                  <p style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 14, color: card.color === "green" ? "#1A3D28" : "#3A0E2A", margin: "0 0 10px" }}>{card.title}</p>
+                  <p style={{ fontFamily: FONT_SANS, fontSize: 13.5, color: card.color === "green" ? "#2d5a3d" : "#5c3048", lineHeight: 1.65, margin: 0 }}>{card.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+      </div>
+    );
+  }
+
+  if (block.type === "showcase") {
+    return (
+      <div style={{ margin: isFirstVisible ? "0 0 56px" : "32px 0 56px", background: block.bg, borderRadius: 20, padding: "28px 24px 24px", overflow: "hidden" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          {block.images.slice(0, 2).map((img, idx) => (
+            <div key={idx} style={{ borderRadius: 12, overflow: "hidden", boxShadow: "0 4px 20px rgba(0,0,0,0.12)" }}>
+              {img.src ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={img.src} alt={img.alt} style={{ width: "100%", height: "auto", display: "block" }} />
+              ) : (
+                <div style={{ minHeight: 200, display: "flex", alignItems: "center", justifyContent: "center", background: "#F5F7FA" }}>
+                  <span style={{ fontFamily: FONT_SANS, fontSize: 13, color: "#adb1bb", padding: "0 12px", textAlign: "center" }}>{img.alt}</span>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        {(block.captionLabel || block.caption) && (
+          <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "#3c3f46", margin: "16px 0 0", lineHeight: 1.65 }}>
+            {block.captionLabel && <strong style={{ fontWeight: 700 }}>{block.captionLabel} </strong>}
+            {block.caption}
+          </p>
+        )}
       </div>
     );
   }
@@ -484,7 +525,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
                   <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.07em", color: "#C43D20", margin: "0 0 16px", textTransform: "uppercase" }}>
                     {tile.label}
                   </p>
-                  <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: "clamp(26px, 3.6vw, 46px)", color: "#171717", letterSpacing: "-0.045em", margin: "0 0 20px", lineHeight: 1.1 }}>
+                  <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: "clamp(40px, 5.5vw, 72px)", color: "#171717", letterSpacing: "-0.045em", margin: "0 0 24px", lineHeight: 1.1 }}>
                     {tile.title}{content.contextTitle ? ` : ${content.contextTitle}` : ""}
                   </h1>
                   <p style={{ fontFamily: FONT_SANS, fontSize: 15, color: "#5c5f66", lineHeight: 1.75, margin: "0 0 36px" }}>
