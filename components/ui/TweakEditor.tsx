@@ -165,8 +165,66 @@ export function TweakEditor() {
   const [saving, setSaving]       = useState(false);
   const [toast, setToast]         = useState<{ msg: string; ok: boolean } | null>(null);
   const [showLayers, setShowLayers] = useState(true);
+  const [selRect, setSelRect]     = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const overlayRef                  = useRef<HTMLDivElement>(null);
   const editingIdRef                = useRef<string | null>(null);
+  const dragRef                     = useRef<{
+    id: string; startMx: number; startMy: number;
+    startTx: number; startTy: number;
+    currentTx: number; currentTy: number;
+    moved: boolean;
+  } | null>(null);
+
+  /* Track bounding rect of selected element (rAF loop — stays in sync while dragging) */
+  useEffect(() => {
+    if (!selectedId || !editMode) { setSelRect(null); return; }
+    let raf: number;
+    function tick() {
+      const el = document.querySelector(`[data-tweak-id="${selectedId}"]`) as HTMLElement | null;
+      if (el) {
+        const r = el.getBoundingClientRect();
+        setSelRect({ top: r.top, left: r.left, width: r.width, height: r.height });
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [selectedId, editMode]);
+
+  /* Drag — DOM-direct for smooth 60fps, commit to React state on mouseup */
+  useEffect(() => {
+    if (!editMode) return;
+    function onMove(e: MouseEvent) {
+      const d = dragRef.current;
+      if (!d) return;
+      const dx = e.clientX - d.startMx;
+      const dy = e.clientY - d.startMy;
+      if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      if (!d.moved) {
+        if (overlayRef.current) overlayRef.current.style.cursor = "grabbing";
+      }
+      d.moved = true;
+      d.currentTx = d.startTx + dx;
+      d.currentTy = d.startTy + dy;
+      const el = document.querySelector(`[data-tweak-id="${d.id}"]`) as HTMLElement | null;
+      if (el) el.style.transform = buildTransform(d.currentTx, d.currentTy);
+    }
+    function onUp() {
+      if (overlayRef.current) overlayRef.current.style.cursor = "crosshair";
+      const d = dragRef.current;
+      dragRef.current = null;
+      if (!d) return;
+      if (d.moved) {
+        setTweak(d.id, { style: { transform: buildTransform(d.currentTx, d.currentTy) } });
+      } else {
+        setSelectedId(d.id);
+        editingIdRef.current = null;
+      }
+    }
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
+  }, [editMode, setTweak, setSelectedId]);
 
   /* Inject outline / selection / page-resize / canvas CSS */
   useEffect(() => {
@@ -182,10 +240,11 @@ export function TweakEditor() {
         outline: 1.5px dashed rgba(196,61,32,0.4) !important;
         outline-offset: 2px;
         pointer-events: auto !important;
+        cursor: grab !important;
       }
       [data-tweak-id]:hover {
         outline: 2px solid ${rouge} !important;
-        cursor: pointer !important;
+        cursor: grab !important;
       }
       [data-tweak-selected="true"] {
         outline: 2px solid ${rouge} !important;
@@ -275,8 +334,8 @@ export function TweakEditor() {
     return () => window.removeEventListener("keydown", h);
   }, [editMode, setSelectedId]);
 
-  /* Overlay click — universal element discovery */
-  const handleOverlayClick = useCallback((e: React.MouseEvent) => {
+  /* Overlay mousedown — select + start drag tracking */
+  const handleOverlayMouseDown = useCallback((e: React.MouseEvent) => {
     const overlay = overlayRef.current;
     if (!overlay) return;
     overlay.style.pointerEvents = "none";
@@ -284,31 +343,32 @@ export function TweakEditor() {
     overlay.style.pointerEvents = "auto";
     if (!hit) return;
 
-    // Already tagged?
+    // Already tagged → start drag (select on mouseup if not moved)
     const tagged = hit.closest("[data-tweak-id]") as HTMLElement | null;
     if (tagged?.dataset.tweakId) {
-      setSelectedId(tagged.dataset.tweakId);
+      const id = tagged.dataset.tweakId;
+      const tw = tweaks[id] ?? {};
+      const s = (tw.style ?? {}) as Record<string, string>;
+      const tx0 = parseTX(String(s.transform ?? ""));
+      const ty0 = parseTY(String(s.transform ?? ""));
+      dragRef.current = { id, startMx: e.clientX, startMy: e.clientY, startTx: tx0, startTy: ty0, currentTx: tx0, currentTy: ty0, moved: false };
+      // Pre-select visually
+      setSelectedId(id);
       editingIdRef.current = null;
       return;
     }
 
-    // Find the most relevant editable element:
-    // 1. Prefer semantic text-level elements
-    // 2. If hit itself has direct text content (e.g. classless divs in tiles), use it
-    // 3. Fall back to nearest block element with a class
+    // Auto-discovery
     const hasDirectText = (el: Element) =>
       Array.from(el.childNodes).some(n =>
         n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim().length > 0
       );
-
     const TEXT_SEL = "p, h1, h2, h3, h4, h5, h6, span, a, li, label, figcaption, blockquote";
-
     let candidate: HTMLElement | null =
       (hit.closest(TEXT_SEL) as HTMLElement | null) ??
       (hasDirectText(hit) ? hit : null) ??
       (hit.closest("div[class], section, article, button") as HTMLElement | null);
 
-    // Walk up once if hit is an inline element with no text of its own (e.g. SVG child)
     if (!candidate) {
       let cur: HTMLElement | null = hit.parentElement;
       while (cur && cur !== document.body) {
@@ -319,13 +379,13 @@ export function TweakEditor() {
     }
 
     if (!candidate || candidate === document.body || candidate === document.documentElement) {
-      // No text element found — if inside a tile slot, open the project modal
       const tileSlot = hit.closest("[data-tid]") as HTMLElement | null;
       if (tileSlot?.dataset.tid) {
         window.dispatchEvent(new CustomEvent("tweak:open-modal", {
           detail: { tileId: parseInt(tileSlot.dataset.tid) },
         }));
       }
+      setSelectedId(null);
       return;
     }
     if (candidate.dataset?.tweakEditor !== undefined) return;
@@ -336,7 +396,8 @@ export function TweakEditor() {
     setTweak(id, { label, style: {} });
     setSelectedId(id);
     editingIdRef.current = null;
-  }, [setTweak, setSelectedId]);
+    dragRef.current = { id, startMx: e.clientX, startMy: e.clientY, startTx: 0, startTy: 0, currentTx: 0, currentTy: 0, moved: false };
+  }, [tweaks, setTweak, setSelectedId]);
 
   async function handleSave() {
     setSaving(true);
@@ -379,17 +440,70 @@ export function TweakEditor() {
   /* ── Full editor UI ─────────────────────────────────────────────── */
   return (
     <>
-      {/* Click-capture overlay */}
+      {/* Click+drag-capture overlay */}
       <div
         ref={overlayRef}
         data-tweak-editor="1"
-        onClick={handleOverlayClick}
+        onMouseDown={handleOverlayMouseDown}
         style={{
           position: "fixed", inset: 0, zIndex: 9995,
           cursor: "crosshair",
           pointerEvents: "auto",
         }}
       />
+
+      {/* SELECTION HANDLES — label chip + delete button, positioned on the selected element */}
+      {selectedId && selRect && (
+        <div
+          data-tweak-editor="1"
+          style={{
+            position: "fixed",
+            top: selRect.top,
+            left: selRect.left,
+            width: selRect.width,
+            height: selRect.height,
+            pointerEvents: "none",
+            zIndex: 9996,
+            boxSizing: "border-box",
+          }}
+        >
+          {/* Label chip */}
+          <div style={{
+            position: "absolute", top: -22, left: 0,
+            background: rouge, color: "#fff",
+            fontSize: 9, fontWeight: 700, letterSpacing: "0.06em",
+            padding: "2px 7px", borderRadius: "3px 3px 0 0",
+            fontFamily: "'Inter',sans-serif",
+            pointerEvents: "none",
+            whiteSpace: "nowrap", maxWidth: 180,
+            overflow: "hidden", textOverflow: "ellipsis",
+          }}>
+            {tweaks[selectedId]?.label ?? REGISTRY[selectedId] ?? selectedId}
+          </div>
+          {/* Delete button */}
+          <button
+            data-tweak-editor="1"
+            onClick={e => {
+              e.stopPropagation();
+              setTweak(selectedId, { hidden: true, style: {} });
+              setSelectedId(null);
+            }}
+            title="Supprimer (masquer) l'élément"
+            style={{
+              position: "absolute", top: -12, right: -12,
+              width: 24, height: 24, borderRadius: "50%",
+              background: rouge, border: "2px solid #fff",
+              color: "#fff", cursor: "pointer",
+              fontSize: 11, fontWeight: 700,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              pointerEvents: "auto",
+              fontFamily: "'Inter',sans-serif", lineHeight: 1,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.5)",
+              zIndex: 9997,
+            }}
+          >✕</button>
+        </div>
+      )}
 
       {/* TOP BAR */}
       <div
