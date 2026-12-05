@@ -41,6 +41,48 @@ const DS_FONTS = [
   { value: "'Caveat', cursive",           label: "Caveat",        hint: "Geste · 28–48px · 400–600",   weight: "400" },
 ];
 
+/* ── Icon library (Lucide subset, MIT) ──────────────────────────── */
+const ICONS = [
+  { name: "Flèche →",    d: "M5 12h14M12 5l7 7-7 7" },
+  { name: "Flèche ←",    d: "M19 12H5M12 19l-7-7 7-7" },
+  { name: "Flèche ↑",    d: "M12 19V5M5 12l7-7 7 7" },
+  { name: "Flèche ↓",    d: "M12 5v14M19 12l-7 7-7-7" },
+  { name: "Chevron →",   d: "M9 18l6-6-6-6" },
+  { name: "Chevron ←",   d: "M15 18l-6-6 6-6" },
+  { name: "Chevron ↑",   d: "M18 15l-6-6-6 6" },
+  { name: "Chevron ↓",   d: "M6 9l6 6 6-6" },
+  { name: "Plus",        d: "M12 5v14M5 12h14" },
+  { name: "Croix",       d: "M18 6L6 18M6 6l12 12" },
+  { name: "Check",       d: "M20 6L9 17l-5-5" },
+  { name: "Chercher",    d: "M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.35-4.35" },
+  { name: "Utilisateur", d: "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" },
+  { name: "Paramètres",  d: "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" },
+  { name: "Email",       d: "M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6" },
+  { name: "Lien",        d: "M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" },
+  { name: "Partage",     d: "M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" },
+  { name: "Télécharge",  d: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" },
+  { name: "Corbeille",   d: "M3 6h18M19 6l-1 14H6L5 6M10 6V4h4v2" },
+  { name: "Modifier",    d: "M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" },
+  { name: "Copier",      d: "M20 9h-9a2 2 0 00-2 2v9a2 2 0 002 2h9a2 2 0 002-2v-9a2 2 0 00-2-2zM5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" },
+  { name: "Étoile",      d: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" },
+  { name: "Cœur",        d: "M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z" },
+  { name: "Cloche",      d: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" },
+  { name: "Téléphone",   d: "M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 012 2.18 2 2 0 014 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 8.09a16 16 0 006 6l1.45-1.45a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" },
+  { name: "Image",       d: "M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM8.5 10a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM21 15l-5-5L5 21" },
+  { name: "Globe",       d: "M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" },
+  { name: "Menu",        d: "M3 12h18M3 6h18M3 18h18" },
+  { name: "Maison",      d: "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 22V12h6v10" },
+  { name: "Localisation",d: "M12 22s-8-4.5-8-11.8A8 8 0 0112 2a8 8 0 018 8.2c0 7.3-8 11.8-8 11.8zM12 13a3 3 0 100-6 3 3 0 000 6z" },
+  { name: "Éclair",      d: "M13 2L3 14h9l-1 8 10-12h-9l1-8z" },
+  { name: "Verrou",      d: "M19 11H5a2 2 0 00-2 2v7a2 2 0 002 2h14a2 2 0 002-2v-7a2 2 0 00-2-2zM17 11V7a5 5 0 00-10 0v4" },
+  { name: "Dossier",     d: "M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" },
+  { name: "Info",        d: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 16v-4M12 8h.01" },
+  { name: "Alerte",      d: "M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01" },
+  { name: "Calendrier",  d: "M19 4H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zM16 2v4M8 2v4M3 10h18" },
+  { name: "Horloge",     d: "M12 22a10 10 0 100-20 10 10 0 000 20zM12 6v6l4 2" },
+  { name: "Carte-id",    d: "M2 9a3 3 0 013-3h14a3 3 0 013 3v9a3 3 0 01-3 3H5a3 3 0 01-3-3zM8 14a2 2 0 100-4 2 2 0 000 4zM4 20c0-2.21 1.79-4 4-4h0M14 11h4M14 15h3" },
+];
+
 /* ── Component templates ─────────────────────────────────────────── */
 const COMPONENT_TEMPLATES = [
   {
@@ -220,6 +262,7 @@ export function TweakEditor() {
   const [saving, setSaving]       = useState(false);
   const [toast, setToast]         = useState<{ msg: string; ok: boolean } | null>(null);
   const [showLayers, setShowLayers] = useState(true);
+  const [zoom, setZoom]           = useState(1);
   const [selRect, setSelRect]     = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const overlayRef                  = useRef<HTMLDivElement>(null);
   const editingIdRef                = useRef<string | null>(null);
@@ -252,15 +295,16 @@ export function TweakEditor() {
     function onMove(e: MouseEvent) {
       const d = dragRef.current;
       if (!d) return;
-      const dx = e.clientX - d.startMx;
-      const dy = e.clientY - d.startMy;
-      if (!d.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      const rawDx = e.clientX - d.startMx;
+      const rawDy = e.clientY - d.startMy;
+      if (!d.moved && Math.abs(rawDx) + Math.abs(rawDy) < 4) return;
       if (!d.moved) {
         if (overlayRef.current) overlayRef.current.style.cursor = "grabbing";
       }
       d.moved = true;
-      d.currentTx = d.startTx + dx;
-      d.currentTy = d.startTy + dy;
+      // divide by zoom: 1px mouse move = 1/zoom px in element's natural space
+      d.currentTx = d.startTx + rawDx / zoom;
+      d.currentTy = d.startTy + rawDy / zoom;
       const el = document.querySelector(`[data-tweak-id="${d.id}"]`) as HTMLElement | null;
       if (el) el.style.transform = buildTransform(d.currentTx, d.currentTy);
     }
@@ -288,6 +332,7 @@ export function TweakEditor() {
     if (!editMode) return;
     const left  = showLayers ? "210px" : "0px";
     const right = selectedId ? "264px" : "0px";
+    const originX = showLayers ? "calc(50% + 105px)" : "50%";
     const s = document.createElement("style");
     s.id = EL_ID;
     s.textContent = `
@@ -313,17 +358,19 @@ export function TweakEditor() {
         position: fixed !important;
         overflow-y: auto !important;
         background: #fff !important;
-        box-shadow: ${showLayers || selectedId ? "inset 2px 0 0 rgba(196,61,32,0.08)" : "none"} !important;
-        transition: top .2s, left .2s, right .2s !important;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 8px 40px rgba(0,0,0,0.18) !important;
+        transform-origin: ${originX} top !important;
+        transform: scale(${zoom}) !important;
+        transition: transform .18s ease !important;
       }
       html, body {
-        background: #1a1a1a !important;
+        background: #2a2a2a !important;
         overflow: hidden !important;
       }
     `;
     document.head.appendChild(s);
     return () => { document.getElementById(EL_ID)?.remove(); };
-  }, [editMode, showLayers, selectedId]);
+  }, [editMode, showLayers, selectedId, zoom]);
 
   /* Inject CSS vars overrides (design system) */
   useEffect(() => {
@@ -364,11 +411,10 @@ export function TweakEditor() {
     return () => { document.getElementById(EL_ID)?.remove(); };
   }, [tweaks]);
 
-  /* Apply text tweaks to non-React DOM elements — useLayoutEffect = avant le paint,
-     évite le flash où React remet le contenu original entre deux renders */
+  /* Apply text tweaks live to all DOM elements — after every render so React can't revert */
   useLayoutEffect(() => {
     for (const [id, tw] of Object.entries(tweaks)) {
-      if (!tw.text || REACT_MANAGED.has(id) || id === editingIdRef.current) continue;
+      if (!tw.text) continue;
       const el = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
       if (!el) continue;
       if (el.innerHTML !== tw.text) el.innerHTML = tw.text;
@@ -572,10 +618,19 @@ export function TweakEditor() {
         }}
       >
         <TopBtn onClick={() => setEditMode(false)}>✕</TopBtn>
-        <TopBtn
-          active={showLayers}
-          onClick={() => setShowLayers(v => !v)}
-        >≡ Calques</TopBtn>
+        <TopBtn active={showLayers} onClick={() => setShowLayers(v => !v)}>≡ Calques</TopBtn>
+
+        {/* Zoom controls */}
+        <div style={{ display: "flex", alignItems: "center", gap: 3, background: "rgba(0,0,0,0.05)", border: panelBd, borderRadius: 7, padding: "2px 4px" }}>
+          <button onClick={() => setZoom(z => Math.max(0.25, parseFloat((z - 0.25).toFixed(2))))}
+            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 14, lineHeight: 1, padding: "1px 5px", fontFamily: "'Inter',sans-serif" }}>−</button>
+          <button onClick={() => setZoom(1)}
+            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 11, fontWeight: 600, minWidth: 36, textAlign: "center", fontFamily: "'Inter',sans-serif", padding: "2px 2px" }}>
+            {Math.round(zoom * 100)}%
+          </button>
+          <button onClick={() => setZoom(z => Math.min(2, parseFloat((z + 0.25).toFixed(2))))}
+            style={{ background: "none", border: "none", cursor: "pointer", color: ink, fontSize: 14, lineHeight: 1, padding: "1px 5px", fontFamily: "'Inter',sans-serif" }}>+</button>
+        </div>
 
         <span style={{ fontSize: 11, color: selectedId ? ink : muted, fontWeight: 500,
           flex: 1, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -598,9 +653,9 @@ export function TweakEditor() {
           onClick={handleSave}
           disabled={saving || !dirty}
           style={{
-            background: dirty ? rouge : "rgba(255,255,255,0.07)",
-            border: `1px solid ${dirty ? rouge : "rgba(255,255,255,0.1)"}`,
-            borderRadius: 6, color: "#fff", fontSize: 12, padding: "4px 12px",
+            background: dirty ? rouge : "rgba(0,0,0,0.05)",
+            border: `1px solid ${dirty ? rouge : "rgba(0,0,0,0.1)"}`,
+            borderRadius: 6, color: dirty ? "#fff" : muted, fontSize: 12, padding: "4px 12px",
             cursor: dirty ? "pointer" : "default", fontWeight: 700, fontFamily: "'Inter',sans-serif",
             opacity: saving ? 0.6 : 1,
           }}
@@ -650,6 +705,44 @@ export function TweakEditor() {
                   </div>
                 );
               })}
+            </div>
+
+            {/* ── Icônes ──────────────────────────── */}
+            <SectionHeader>Icônes</SectionHeader>
+            <div style={{ padding: "8px 10px 4px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 4 }}>
+                {ICONS.map(icon => {
+                  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icon.d}"/></svg>`;
+                  return (
+                    <button
+                      key={icon.name}
+                      title={icon.name}
+                      onClick={() => addAddition({
+                        id: `icon-${Date.now()}`,
+                        type: "text",
+                        html: svg,
+                        style: {
+                          position: "fixed",
+                          top: 120, left: showLayers ? 250 : 50,
+                          color: "#171717",
+                          width: 40, height: 40,
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                          zIndex: 100,
+                        },
+                      })}
+                      style={{
+                        background: "#fff", border: "1px solid rgba(0,0,0,0.08)",
+                        borderRadius: 6, padding: 5, cursor: "pointer",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        color: subtle,
+                      }}
+                      onMouseEnter={e => { e.currentTarget.style.borderColor = rouge; e.currentTarget.style.color = rouge; }}
+                      onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(0,0,0,0.08)"; e.currentTarget.style.color = subtle; }}
+                      dangerouslySetInnerHTML={{ __html: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icon.d}"/></svg>` }}
+                    />
+                  );
+                })}
+              </div>
             </div>
 
             {/* ── Insérer ─────────────────────────── */}
