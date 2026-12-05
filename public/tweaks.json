@@ -21,7 +21,30 @@
     "auto-div-prochain-rdv": {
       "label": "DIV \"Prochain RDV\"",
       "style": {}
+    },
+    "pennyjuice-label": {
+      "hidden": true,
+      "style": {}
+    },
+    "auto-div-project-07pennyjuiceux-u": {
+      "label": "DIV \"PROJECT 07PennyJuiceUX/UI designer —…\"",
+      "style": {}
+    },
+    "auto-div-p-rim-trearchitecture-e": {
+      "label": "DIV \"PérimètreArchitecture e-commerce, tu…\"",
+      "style": {},
+      "hidden": true
+    },
+    "pennyjuice-title": {
+      "style": {
+        "fontFamily": "'Clash Display', sans-serif"
+      }
+    },
+    "pennyjuice-badge": {
+      "text": "Passer d'une plateforme B2B à un site tout publique, c'est possible !",
+      "style": {}
     }
   },
-  "additions": []
+  "additions": [],
+  "cssVars": {}
 }
