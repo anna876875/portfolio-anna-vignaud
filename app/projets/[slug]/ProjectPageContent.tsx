@@ -686,7 +686,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
                 )}
               </div>
               {/* Droite — image ou browser mockup */}
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: tile.coverBg ?? "#F5F7FA", padding: tile.heroMockup ? "40px 40px 0" : "24px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "#fff", padding: tile.heroMockup ? "40px 40px 0" : "24px" }}>
                 {tile.coverImage && tile.heroMockup ? (
                   <div style={{ width: "100%", borderRadius: "10px 10px 0 0", overflow: "hidden", boxShadow: "0 8px 40px rgba(0,0,0,0.18)", background: "#fff" }}>
                     {/* Barre browser */}
