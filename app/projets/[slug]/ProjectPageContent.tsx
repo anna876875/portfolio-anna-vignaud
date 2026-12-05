@@ -17,17 +17,15 @@ const FONT_TITLE = "'Clash Display','Cabinet Grotesk',sans-serif";
 const FONT_SERIF = "var(--font-nova-accent)";
 
 /* ── ProcessTimeline ───────────────────────────────────────────── */
-function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "process-timeline" }> }) {
+function ProcessTimeline({ block, isFirstVisible }: { block: Extract<ModalBlock, { type: "process-timeline" }>; isFirstVisible?: boolean }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const step = block.steps[activeIdx];
   const n = block.steps.length;
-  // Centre de chaque bulle avec justify-content: space-around
-  // espace autour = 1/(2n) → centres à (2i+1)/(2n) * 100%
   const arrowPct = ((activeIdx * 2 + 1) / (n * 2)) * 100;
   const hasImages = step.images && step.images.length > 0;
 
   return (
-    <div style={{ margin: "72px 0 32px" }}>
+    <div style={{ margin: isFirstVisible ? "0 0 48px" : "72px 0 48px" }}>
 
       {/* ── Frise ───────────────────────── */}
       <div style={{ position: "relative", display: "flex", justifyContent: "space-around", alignItems: "flex-start" }}>
@@ -394,7 +392,7 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible }: { block: M
   }
 
   if (block.type === "process-timeline") {
-    return <ProcessTimeline block={block} />;
+    return <ProcessTimeline block={block} isFirstVisible={isFirstVisible} />;
   }
 
   if (block.type === "callout") {
