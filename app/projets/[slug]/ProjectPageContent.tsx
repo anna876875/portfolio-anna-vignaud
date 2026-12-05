@@ -37,7 +37,7 @@ function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: nu
   if (block.type === "section-header") {
     return (
       <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#171717", letterSpacing: "-0.03em", margin: i === 0 ? "0 0 20px" : "48px 0 20px", lineHeight: 1.2 }}>
-        <span style={{ color: "#C43D20", marginRight: 8 }}>{block.number}.</span>{block.title}
+        {block.number && <span style={{ color: "#C43D20", marginRight: 8 }}>{block.number}.</span>}{block.title}
       </h2>
     );
   }
@@ -231,6 +231,35 @@ function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: nu
     );
   }
 
+  if (block.type === "split") {
+    const paragraphs = block.body.split("\n\n");
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 3fr", gap: 40, margin: i === 0 ? "0 0 24px" : "52px 0 24px", alignItems: "flex-start" }}>
+        <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 24, color: "#171717", letterSpacing: "-0.035em", lineHeight: 1.25, margin: 0 }}>
+          {block.title}
+        </h2>
+        <div>
+          {paragraphs.map((p, idx) => (
+            <p key={idx} style={{ fontFamily: FONT_SANS, fontSize: 15, color: "#3c3f46", lineHeight: 1.82, margin: idx < paragraphs.length - 1 ? "0 0 16px" : 0 }}>
+              {p}
+            </p>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (block.type === "callout") {
+    return (
+      <div style={{ margin: "24px 0 32px", background: "#FEF9F0", border: "1px solid #FCEED8", borderRadius: 14, padding: "20px 24px" }}>
+        <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#3c3f46", lineHeight: 1.75, margin: 0 }}>
+          <strong style={{ fontWeight: 700 }}>{block.label} </strong>
+          {block.text}
+        </p>
+      </div>
+    );
+  }
+
   if (block.type === "color-swatches") {
     return (
       <div style={{ margin: "16px 0 24px" }}>
@@ -251,11 +280,12 @@ function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: nu
 }
 
 /* ── Sidebar ───────────────────────────────────────────────────── */
-function Sidebar({ content, metaBlock, sidebarMetrics, lang }: {
+function Sidebar({ content, metaBlock, sidebarMetrics, lang, hideMeta }: {
   content: ProjectContent;
   metaBlock: Extract<ModalBlock, { type: "meta" }> | undefined;
   sidebarMetrics: Array<{ value: string; label: string; color?: string }>;
   lang: string;
+  hideMeta?: boolean;
 }) {
   return (
     <aside style={{
@@ -275,7 +305,7 @@ function Sidebar({ content, metaBlock, sidebarMetrics, lang }: {
         </div>
       )}
 
-      {metaBlock ? (
+      {!hideMeta && (metaBlock ? (
         <div style={{ paddingTop: 20, borderTop: "1px solid #f0f0f2", marginBottom: 20 }}>
           <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#3c3f46", lineHeight: 1.7, margin: "0 0 4px" }}>{metaBlock.role}</p>
           <p style={{ fontFamily: FONT_SANS, fontSize: 11, color: "#9ca3af", margin: "0 0 2px" }}>{metaBlock.duration} · {metaBlock.scope}</p>
@@ -285,7 +315,7 @@ function Sidebar({ content, metaBlock, sidebarMetrics, lang }: {
         <div style={{ paddingTop: 20, borderTop: "1px solid #f0f0f2", marginBottom: 20 }}>
           <p style={{ fontFamily: FONT_SANS, fontSize: 11.5, color: "#3c3f46", lineHeight: 1.7, margin: 0 }}>{content.badge}</p>
         </div>
-      ) : null}
+      ) : null)}
 
       {content.phases && content.phases.length > 0 && (
         <ol style={{ margin: "0 0 20px", paddingLeft: 15, display: "flex", flexDirection: "column", gap: 4, borderTop: "1px solid #f0f0f2", paddingTop: 20 }}>
@@ -440,33 +470,64 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         onScroll={handleScroll}
         style={{ minHeight: "100dvh", background: "#fff", overscrollBehavior: "none" }}
       >
-        {/* ── Hero ─────────────────────────────────────────── */}
-        <div style={{ position: "relative", height: 320, overflow: "hidden", marginTop: 58 }}>
-          <div style={{
-            position: "absolute", inset: 0,
-            background: tile.coverBg ?? "#171717",
-            display: "flex", alignItems: "center", justifyContent: "center",
-          }}>
-            {tile.coverImage && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-            )}
-          </div>
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 25%, rgba(0,0,0,0.75) 100%)" }} />
-          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, maxWidth: 1160, margin: "0 auto", padding: "0 max(32px, calc(50% - 540px)) 28px" }}>
-            <p style={{ fontFamily: FONT_SANS, fontWeight: 600, fontSize: 10, letterSpacing: "0.07em", color: "rgba(255,255,255,0.5)", margin: "0 0 6px", textTransform: "uppercase" }}>
-              {tile.label}
-            </p>
-            <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(28px, 4vw, 48px)", color: "#fff", letterSpacing: "-0.04em", margin: "0 0 6px", lineHeight: 1.1 }}>
-              {tile.title}
-            </h1>
-            {content.badge && (
-              <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "rgba(255,255,255,0.65)", margin: 0, letterSpacing: "0.01em" }}>
-                {content.badge}
+        {/* ── Hero ou intro éditoriale ─────────────────── */}
+        {content.noHero ? (
+          <div style={{ marginTop: 58, background: "#fff", borderBottom: "1px solid #f0f0f2" }}>
+            <div style={{ maxWidth: 1160, margin: "0 auto", padding: "72px max(32px, calc(50% - 540px)) 44px" }}>
+              <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.07em", color: "#C43D20", margin: "0 0 20px", textTransform: "uppercase" }}>
+                {tile.label}
               </p>
-            )}
+              <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: "clamp(30px, 4.2vw, 52px)", color: "#171717", letterSpacing: "-0.045em", margin: "0 0 20px", lineHeight: 1.1, maxWidth: 760 }}>
+                {tile.title}{content.contextTitle ? ` : ${content.contextTitle}` : ""}
+              </h1>
+              <p style={{ fontFamily: FONT_SANS, fontSize: 15.5, color: "#5c5f66", lineHeight: 1.75, margin: "0 0 40px", maxWidth: 660 }}>
+                {content.contextBody}
+              </p>
+              {metaBlock && (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 24, paddingTop: 32, borderTop: "1px solid #f0f0f2" }}>
+                  {([
+                    { lbl: lang === "en" ? "Scope" : "Périmètre", val: metaBlock.scope },
+                    { lbl: lang === "en" ? "Role" : "Rôle", val: metaBlock.role },
+                    { lbl: "Nature", val: metaBlock.status },
+                    { lbl: lang === "en" ? "Tools" : "Outils", val: metaBlock.tools.join(", ") },
+                  ] as { lbl: string; val: string }[]).map(({ lbl, val }) => (
+                    <div key={lbl}>
+                      <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.07em", color: "#C43D20", margin: "0 0 6px", textTransform: "uppercase" }}>{lbl}</p>
+                      <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "#3c3f46", lineHeight: 1.65, margin: 0 }}>{val}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        ) : (
+          <div style={{ position: "relative", height: 320, overflow: "hidden", marginTop: 58 }}>
+            <div style={{
+              position: "absolute", inset: 0,
+              background: tile.coverBg ?? "#171717",
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }}>
+              {tile.coverImage && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              )}
+            </div>
+            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 25%, rgba(0,0,0,0.75) 100%)" }} />
+            <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, maxWidth: 1160, margin: "0 auto", padding: "0 max(32px, calc(50% - 540px)) 28px" }}>
+              <p style={{ fontFamily: FONT_SANS, fontWeight: 600, fontSize: 10, letterSpacing: "0.07em", color: "rgba(255,255,255,0.5)", margin: "0 0 6px", textTransform: "uppercase" }}>
+                {tile.label}
+              </p>
+              <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: "clamp(28px, 4vw, 48px)", color: "#fff", letterSpacing: "-0.04em", margin: "0 0 6px", lineHeight: 1.1 }}>
+                {tile.title}
+              </h1>
+              {content.badge && (
+                <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "rgba(255,255,255,0.65)", margin: 0, letterSpacing: "0.01em" }}>
+                  {content.badge}
+                </p>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* ── Body ─────────────────────────────────────────── */}
         <div style={{ maxWidth: 1160, margin: "0 auto", padding: "40px max(32px, calc(50% - 540px)) 120px" }}>
@@ -548,7 +609,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             </div>
 
             {/* ── Sidebar ─────────────────────────── */}
-            <Sidebar content={content} metaBlock={metaBlock} sidebarMetrics={sidebarMetrics} lang={lang} />
+            <Sidebar content={content} metaBlock={metaBlock} sidebarMetrics={sidebarMetrics} lang={lang} hideMeta={!!content.noHero} />
           </div>
 
           {/* ── Footer nav prev/next ─────────────── */}
