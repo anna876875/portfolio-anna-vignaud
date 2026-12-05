@@ -290,7 +290,7 @@ function Sidebar({ content, metaBlock, sidebarMetrics, lang, hideMeta }: {
   return (
     <aside style={{
       width: 240, flexShrink: 0,
-      position: "sticky", top: 100, alignSelf: "flex-start",
+      alignSelf: "flex-start",
       borderLeft: "1px solid #f0f0f2", paddingLeft: 28,
       display: "flex", flexDirection: "column", gap: 0,
     }}>
@@ -473,7 +473,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         {/* ── Hero ou intro éditoriale ─────────────────── */}
         {content.noHero ? (
           <div style={{ marginTop: 58, background: "#fff", borderBottom: "1px solid #f0f0f2" }}>
-            <div style={{ maxWidth: 1160, margin: "0 auto", padding: "72px max(32px, calc(50% - 540px)) 44px" }}>
+            <div style={{ maxWidth: 1160, margin: "0 auto", padding: "72px 32px 44px" }}>
               <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.07em", color: "#C43D20", margin: "0 0 20px", textTransform: "uppercase" }}>
                 {tile.label}
               </p>
@@ -530,7 +530,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         )}
 
         {/* ── Body ─────────────────────────────────────────── */}
-        <div style={{ maxWidth: 1160, margin: "0 auto", padding: "40px max(32px, calc(50% - 540px)) 120px" }}>
+        <div style={{ maxWidth: 1160, margin: "0 auto", padding: "40px 32px 120px" }}>
           <div style={{ display: "flex", gap: 48, alignItems: "flex-start" }}>
 
             {/* ── Main column ─────────────────────── */}
