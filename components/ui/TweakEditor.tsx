@@ -7,17 +7,18 @@ import { useRouter, usePathname } from "next/navigation";
 import { useTweakCtx, type TweakAddition } from "@/lib/tweak-context";
 
 /* ── Style tokens ──────────────────────────────────────────────────── */
-const panelBg   = "rgba(18,18,18,0.97)";
-const panelBd   = "1px solid rgba(255,255,255,0.08)";
+const panelBg   = "rgba(246,246,246,0.98)";
+const panelBd   = "1px solid rgba(0,0,0,0.09)";
 const rouge     = "#C43D20";
-const muted     = "rgba(255,255,255,0.4)";
-const subtle    = "rgba(255,255,255,0.65)";
+const muted     = "rgba(0,0,0,0.38)";
+const subtle    = "rgba(0,0,0,0.62)";
+const ink       = "#171717";
 
 const inputBase: CSSProperties = {
-  background: "rgba(255,255,255,0.07)",
-  border: "1px solid rgba(255,255,255,0.12)",
+  background: "rgba(0,0,0,0.05)",
+  border: "1px solid rgba(0,0,0,0.12)",
   borderRadius: 5,
-  color: "#fff",
+  color: ink,
   fontSize: 12,
   padding: "5px 8px",
   fontFamily: "'Inter',sans-serif",
@@ -38,6 +39,60 @@ const DS_FONTS = [
   { value: "'Clash Display', sans-serif", label: "Clash Display", hint: "Titres · 48–88px · 700 · −5%", weight: "700" },
   { value: "'Inter', sans-serif",         label: "Inter",         hint: "Corps · 14–18px · 400–600",   weight: "400" },
   { value: "'Caveat', cursive",           label: "Caveat",        hint: "Geste · 28–48px · 400–600",   weight: "400" },
+];
+
+/* ── Component templates ─────────────────────────────────────────── */
+const COMPONENT_TEMPLATES = [
+  {
+    label: "Display",   icon: "D",
+    html: "Display",
+    style: { fontFamily: "'Clash Display',sans-serif", fontWeight: "700", fontSize: "80px", letterSpacing: "-0.04em", color: "#171717", lineHeight: "1.05" } as CSSProperties,
+  },
+  {
+    label: "H1 Titre",  icon: "H1",
+    html: "Titre principal",
+    style: { fontFamily: "'Clash Display',sans-serif", fontWeight: "700", fontSize: "56px", letterSpacing: "-0.03em", color: "#171717", lineHeight: "1.1" } as CSSProperties,
+  },
+  {
+    label: "H2",        icon: "H2",
+    html: "Sous-titre",
+    style: { fontFamily: "'Clash Display',sans-serif", fontWeight: "600", fontSize: "36px", letterSpacing: "-0.02em", color: "#171717", lineHeight: "1.2" } as CSSProperties,
+  },
+  {
+    label: "H3",        icon: "H3",
+    html: "Rubrique",
+    style: { fontFamily: "'Inter',sans-serif", fontWeight: "600", fontSize: "22px", color: "#171717", lineHeight: "1.3" } as CSSProperties,
+  },
+  {
+    label: "Corps",     icon: "¶",
+    html: "Texte du paragraphe. Lorem ipsum dolor sit amet, consectetur.",
+    style: { fontFamily: "'Inter',sans-serif", fontWeight: "400", fontSize: "16px", color: "#333", lineHeight: "1.7", maxWidth: "520px" } as CSSProperties,
+  },
+  {
+    label: "Caption",   icon: "Aa",
+    html: "LÉGENDE · ÉTIQUETTE",
+    style: { fontFamily: "'Inter',sans-serif", fontWeight: "600", fontSize: "11px", letterSpacing: "0.1em", textTransform: "uppercase", color: "#666" } as CSSProperties,
+  },
+  {
+    label: "Accent",    icon: "✦",
+    html: "Texte accent",
+    style: { fontFamily: "'Clash Display',sans-serif", fontWeight: "700", fontSize: "32px", color: "#C43D20", letterSpacing: "-0.02em" } as CSSProperties,
+  },
+  {
+    label: "Geste",     icon: "G",
+    html: "Écriture cursive",
+    style: { fontFamily: "'Caveat',cursive", fontWeight: "400", fontSize: "40px", color: "#171717", lineHeight: "1.2" } as CSSProperties,
+  },
+  {
+    label: "Carte",     icon: "▭",
+    html: "Contenu de la carte",
+    style: { background: "#fff", borderRadius: "14px", padding: "24px 28px", boxShadow: "0 1px 12px rgba(0,0,0,0.08)", fontSize: "16px", fontFamily: "'Inter',sans-serif", color: "#171717", minWidth: "240px" } as CSSProperties,
+  },
+  {
+    label: "Sépar.",    icon: "—",
+    html: "",
+    style: { width: "240px", height: "1px", background: "rgba(0,0,0,0.12)" } as CSSProperties,
+  },
 ];
 
 /* ── Page tree registry ────────────────────────────────────────────── */
@@ -522,7 +577,7 @@ export function TweakEditor() {
           onClick={() => setShowLayers(v => !v)}
         >≡ Calques</TopBtn>
 
-        <span style={{ fontSize: 11, color: selectedId ? "#fff" : muted, fontWeight: 500,
+        <span style={{ fontSize: 11, color: selectedId ? ink : muted, fontWeight: 500,
           flex: 1, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {selectedId
             ? (tweaks[selectedId]?.label ?? REGISTRY[selectedId] ?? selectedId)
@@ -582,7 +637,7 @@ export function TweakEditor() {
                       type="color"
                       value={toHex(current)}
                       onChange={e => setCssVar(varName, e.target.value)}
-                      style={{ width: 24, height: 24, padding: 0, border: "2px solid rgba(255,255,255,0.15)", borderRadius: 5, cursor: "pointer", flexShrink: 0 }}
+                      style={{ width: 24, height: 24, padding: 0, border: "2px solid rgba(0,0,0,0.12)", borderRadius: 5, cursor: "pointer", flexShrink: 0 }}
                     />
                     <input
                       type="text"
@@ -595,6 +650,47 @@ export function TweakEditor() {
                   </div>
                 );
               })}
+            </div>
+
+            {/* ── Insérer ─────────────────────────── */}
+            <SectionHeader>Insérer</SectionHeader>
+            <div style={{ padding: "8px 10px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: 5 }}>
+              {COMPONENT_TEMPLATES.map(tpl => (
+                <button
+                  key={tpl.label}
+                  onClick={() => addAddition({
+                    id: `text-${Date.now()}`,
+                    type: "text",
+                    html: tpl.html,
+                    style: {
+                      position: "fixed",
+                      top: 120, left: showLayers ? 260 : 60,
+                      zIndex: 100,
+                      ...tpl.style,
+                    },
+                  })}
+                  style={{
+                    display: "flex", alignItems: "center", gap: 6,
+                    background: "#fff",
+                    border: "1px solid rgba(0,0,0,0.1)",
+                    borderRadius: 7, padding: "6px 8px",
+                    cursor: "pointer", textAlign: "left",
+                    fontFamily: "'Inter',sans-serif",
+                    transition: "border-color .15s",
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = rouge; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(0,0,0,0.1)"; }}
+                >
+                  <span style={{
+                    width: 22, height: 22, borderRadius: 5,
+                    background: "rgba(196,61,32,0.08)",
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    fontSize: 9, fontWeight: 700, color: rouge,
+                    fontFamily: "'Inter',sans-serif", flexShrink: 0,
+                  }}>{tpl.icon}</span>
+                  <span style={{ fontSize: 10, color: subtle, fontWeight: 500, lineHeight: 1.2 }}>{tpl.label}</span>
+                </button>
+              ))}
             </div>
 
             {/* ── Pages ───────────────────────────── */}
@@ -633,18 +729,18 @@ export function TweakEditor() {
 
           </div>
 
-          {/* Add element buttons */}
+          {/* Ajouter image / forme */}
           <div style={{ padding: "10px 12px", borderTop: panelBd, flexShrink: 0 }}>
             <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
-              textTransform: "uppercase", color: muted, margin: "0 0 8px" }}>Ajouter</p>
+              textTransform: "uppercase", color: muted, margin: "0 0 8px" }}>Médias</p>
             <div style={{ display: "flex", gap: 6 }}>
               <AddBtn onClick={() => addAddition({
                 id: `img-${Date.now()}`, type: "image", src: "",
-                style: { position: "fixed", top: 120, left: 230, width: 200, height: 140, objectFit: "cover", borderRadius: 8, zIndex: 100 },
+                style: { position: "fixed", top: 120, left: showLayers ? 260 : 60, width: 200, height: 140, objectFit: "cover", borderRadius: 8, zIndex: 100 },
               })}>🖼 Image</AddBtn>
               <AddBtn onClick={() => addAddition({
                 id: `shape-${Date.now()}`, type: "shape",
-                style: { position: "fixed", top: 140, left: 250, width: 100, height: 100, background: rouge, borderRadius: 8, zIndex: 100 },
+                style: { position: "fixed", top: 140, left: showLayers ? 270 : 70, width: 100, height: 100, background: rouge, borderRadius: 8, zIndex: 100 },
               })}>◼ Forme</AddBtn>
             </div>
           </div>
@@ -737,7 +833,7 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
         padding: "10px 12px", borderBottom: panelBd,
         display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6,
       }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color: ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {label}
         </span>
         <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
@@ -786,12 +882,12 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
                 <button key={f.value} onClick={() => set("fontFamily", f.value)}
                   style={{
                     display: "flex", alignItems: "baseline", justifyContent: "space-between",
-                    background: s.fontFamily === f.value ? "rgba(196,61,32,0.2)" : "rgba(255,255,255,0.05)",
-                    border: `1px solid ${s.fontFamily === f.value ? rouge : "rgba(255,255,255,0.1)"}`,
+                    background: s.fontFamily === f.value ? "rgba(196,61,32,0.1)" : "#fff",
+                    border: `1px solid ${s.fontFamily === f.value ? rouge : "rgba(0,0,0,0.1)"}`,
                     borderRadius: 5, padding: "5px 8px", cursor: "pointer", textAlign: "left", width: "100%",
                   }}
                 >
-                  <span style={{ fontFamily: f.value, fontWeight: f.weight as "400"|"700", fontSize: 13, color: "#fff" }}>{f.label}</span>
+                  <span style={{ fontFamily: f.value, fontWeight: f.weight as "400"|"700", fontSize: 13, color: ink }}>{f.label}</span>
                   <span style={{ fontSize: 9, color: muted, fontFamily: "'Inter',sans-serif" }}>{f.hint}</span>
                 </button>
               ))}
@@ -838,9 +934,9 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
               <button key={a}
                 onClick={() => set("textAlign", a)}
                 style={{
-                  flex: 1, background: s.textAlign === a ? "rgba(196,61,32,0.3)" : "rgba(255,255,255,0.07)",
-                  border: `1px solid ${s.textAlign === a ? rouge : "rgba(255,255,255,0.1)"}`,
-                  borderRadius: 4, color: "#fff", fontSize: 11, cursor: "pointer", padding: "3px 0",
+                  flex: 1, background: s.textAlign === a ? "rgba(196,61,32,0.1)" : "#fff",
+                  border: `1px solid ${s.textAlign === a ? rouge : "rgba(0,0,0,0.1)"}`,
+                  borderRadius: 4, color: ink, fontSize: 11, cursor: "pointer", padding: "3px 0",
                 }}
               >
                 {a === "left" ? "⬅" : a === "center" ? "⬛" : "➡"}
@@ -1041,9 +1137,9 @@ function RichTextEditor({ id, initialHtml, editingIdRef, onChange }: {
             title={`${f.label} · ${f.hint}`}
             onClick={() => applyToSelection({ fontFamily: f.value as string, fontWeight: f.weight as string })}
             style={{
-              background: "rgba(255,255,255,0.07)",
-              border: "1px solid rgba(255,255,255,0.12)",
-              borderRadius: 4, color: "#fff",
+              background: "#fff",
+              border: "1px solid rgba(0,0,0,0.12)",
+              borderRadius: 4, color: ink,
               fontSize: 11, padding: "3px 7px", cursor: "pointer", lineHeight: 1,
               fontFamily: f.value,
               fontWeight: f.weight as "400" | "700",
@@ -1112,11 +1208,11 @@ function RichTextEditor({ id, initialHtml, editingIdRef, onChange }: {
         onInput={sync}
         style={{
           minHeight: 72,
-          background: "rgba(0,0,0,0.3)",
-          border: "1px solid rgba(255,255,255,0.15)",
+          background: "#fff",
+          border: "1px solid rgba(0,0,0,0.12)",
           borderRadius: 6,
           padding: "8px 10px",
-          color: "#fff",
+          color: ink,
           fontSize: 12,
           lineHeight: 1.6,
           outline: "none",
@@ -1125,7 +1221,7 @@ function RichTextEditor({ id, initialHtml, editingIdRef, onChange }: {
           cursor: "text",
         }}
       />
-      <p style={{ color: "#444", fontSize: 10, marginTop: 4, marginBottom: 0 }}>
+      <p style={{ color: muted, fontSize: 10, marginTop: 4, marginBottom: 0 }}>
         Sélectionne du texte · applique la typo · ⌫ supprime
       </p>
     </div>
@@ -1176,6 +1272,28 @@ function AdditionEl({ a, editMode, onUpdate, onRemove }: {
     userSelect: "none",
   };
 
+  if (a.type === "text") {
+    return (
+      <div
+        data-tweak-editor="1"
+        style={{ ...wrapStyle }}
+        onMouseDown={startDrag}
+      >
+        <div
+          contentEditable={editMode}
+          suppressContentEditableWarning
+          onBlur={e => {
+            if (editMode) onUpdate({ html: e.currentTarget.innerHTML });
+          }}
+          dangerouslySetInnerHTML={{ __html: a.html ?? "" }}
+          style={{ outline: "none", cursor: editMode ? "text" : "default", userSelect: editMode ? "text" : "none" }}
+          onMouseDown={e => { if (editMode) e.stopPropagation(); }}
+        />
+        {editMode && <DeleteBtn onRemove={onRemove} />}
+      </div>
+    );
+  }
+
   if (a.type === "image") {
     if (!a.src) {
       if (!editMode) return null;
@@ -1222,9 +1340,9 @@ function TopBtn({ children, onClick, active }: {
 }) {
   return (
     <button onClick={onClick} style={{
-      background: active ? "rgba(196,61,32,0.2)" : "rgba(255,255,255,0.07)",
-      border: `1px solid ${active ? "rgba(196,61,32,0.5)" : "rgba(255,255,255,0.1)"}`,
-      borderRadius: 6, color: active ? rouge : "#fff",
+      background: active ? "rgba(196,61,32,0.1)" : "rgba(0,0,0,0.05)",
+      border: `1px solid ${active ? "rgba(196,61,32,0.4)" : "rgba(0,0,0,0.1)"}`,
+      borderRadius: 6, color: active ? rouge : ink,
       fontSize: 12, padding: "4px 10px", cursor: "pointer", fontFamily: "'Inter',sans-serif",
     }}>
       {children}
@@ -1234,8 +1352,8 @@ function TopBtn({ children, onClick, active }: {
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ padding: "8px 12px 5px", borderBottom: panelBd }}>
-      <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
+    <div style={{ padding: "10px 12px 6px", borderBottom: panelBd, background: "rgba(0,0,0,0.02)" }}>
+      <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.12em",
         textTransform: "uppercase", color: muted }}>
         {children}
       </span>
@@ -1292,7 +1410,7 @@ function PageTree({ pages, tweaks, selectedId, pathname, editingIdRef, onSelect,
               <button
                 onClick={() => { onNavigate(page.path); if (hasElems) toggle(page.id); }}
                 style={{ flex: 1, background: "none", border: "none", cursor: "pointer",
-                  textAlign: "left", fontSize: 11, color: isCurrentPage ? "#fff" : subtle,
+                  textAlign: "left", fontSize: 11, color: isCurrentPage ? rouge : subtle,
                   fontWeight: isCurrentPage ? 600 : 400, padding: 0,
                   overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
               >
@@ -1339,15 +1457,15 @@ function LayerItem({ id, label, active, modified, hidden, depth = 1, onClick, on
       style={{
         display: "flex", alignItems: "center", gap: 4,
         padding: `5px 8px 5px ${depth === 2 ? "24px" : "12px"}`,
-        background: active ? "rgba(196,61,32,0.15)" : "transparent",
+        background: active ? "rgba(196,61,32,0.08)" : "transparent",
         borderLeft: `2px solid ${active ? rouge : "transparent"}`,
         cursor: "pointer",
       }}
     >
-      <span style={{ fontSize: 7, color: modified ? rouge : "rgba(255,255,255,0.15)", flexShrink: 0 }}>■</span>
+      <span style={{ fontSize: 7, color: modified ? rouge : "rgba(0,0,0,0.15)", flexShrink: 0 }}>■</span>
       <span style={{
         flex: 1, fontSize: 11,
-        color: hidden ? "#444" : active ? "#fff" : subtle,
+        color: hidden ? "#bbb" : active ? rouge : subtle,
         overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
       }}>
         {label}
@@ -1356,7 +1474,7 @@ function LayerItem({ id, label, active, modified, hidden, depth = 1, onClick, on
         onClick={e => { e.stopPropagation(); onToggleHide(); }}
         title={hidden ? "Afficher" : "Masquer"}
         style={{ background: "none", border: "none", cursor: "pointer",
-          color: hidden ? "#555" : "#444", fontSize: 11, lineHeight: 1, padding: 2, flexShrink: 0 }}
+          color: hidden ? "#bbb" : muted, fontSize: 11, lineHeight: 1, padding: 2, flexShrink: 0 }}
       >
         {hidden ? "○" : "●"}
       </button>
@@ -1367,8 +1485,8 @@ function LayerItem({ id, label, active, modified, hidden, depth = 1, onClick, on
 function AddBtn({ children, onClick }: { children: React.ReactNode; onClick(): void }) {
   return (
     <button onClick={onClick} style={{
-      flex: 1, background: "rgba(255,255,255,0.07)",
-      border: "1px solid rgba(255,255,255,0.12)", borderRadius: 6,
+      flex: 1, background: "#fff",
+      border: "1px solid rgba(0,0,0,0.1)", borderRadius: 6,
       color: subtle, fontSize: 11, padding: "5px 6px", cursor: "pointer",
       fontFamily: "'Inter',sans-serif", textAlign: "center",
     }}>
@@ -1379,7 +1497,7 @@ function AddBtn({ children, onClick }: { children: React.ReactNode; onClick(): v
 
 function PropSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ padding: "10px 12px 4px", borderTop: "1px solid rgba(255,255,255,0.05)", marginTop: 2 }}>
+    <div style={{ padding: "10px 12px 4px", borderTop: "1px solid rgba(0,0,0,0.06)", marginTop: 2 }}>
       <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
         textTransform: "uppercase", color: muted, margin: "0 0 8px" }}>{label}</p>
       <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>{children}</div>
@@ -1427,9 +1545,9 @@ function FontToolBtn({ label, title, onClick, style }: {
       onClick={onClick}
       title={title}
       style={{
-        background: "rgba(255,255,255,0.07)",
-        border: "1px solid rgba(255,255,255,0.12)",
-        borderRadius: 4, color: "#fff",
+        background: "#fff",
+        border: "1px solid rgba(0,0,0,0.12)",
+        borderRadius: 4, color: ink,
         fontSize: 10, padding: "3px 7px", cursor: "pointer",
         fontFamily: "'Inter',sans-serif", lineHeight: 1,
         ...style,

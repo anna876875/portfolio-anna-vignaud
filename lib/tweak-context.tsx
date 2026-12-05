@@ -13,9 +13,10 @@ export interface TweakOverride {
 
 export interface TweakAddition {
   id: string;
-  type: "image" | "shape";
+  type: "image" | "shape" | "text";
   style: CSSProperties;
   src?: string;
+  html?: string;
 }
 
 interface TweakStore {
