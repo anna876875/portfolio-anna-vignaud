@@ -16,6 +16,94 @@ const FONT_SANS  = "var(--font-inter),'Inter',sans-serif";
 const FONT_TITLE = "'Clash Display','Cabinet Grotesk',sans-serif";
 const FONT_SERIF = "var(--font-nova-accent)";
 
+/* ── ProcessTimeline ───────────────────────────────────────────── */
+function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "process-timeline" }> }) {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const step = block.steps[activeIdx];
+  const hasImages = step.images && step.images.length > 0;
+
+  return (
+    <div style={{ margin: "72px 0 32px" }}>
+
+      {/* Frise */}
+      <div style={{ position: "relative", display: "flex", alignItems: "flex-start", justifyContent: "space-between", paddingBottom: 0 }}>
+        {/* Ligne de connexion */}
+        <div style={{
+          position: "absolute", top: 20, left: "calc(10% + 20px)", right: "calc(10% + 20px)",
+          height: 1, background: "#e8e9ed", zIndex: 0,
+        }} />
+
+        {block.steps.map((s, si) => {
+          const isActive = si === activeIdx;
+          return (
+            <button
+              key={si}
+              onClick={() => setActiveIdx(si)}
+              style={{
+                flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 10,
+                background: "none", border: "none", cursor: "pointer", position: "relative", zIndex: 1, padding: "0 4px",
+              }}
+            >
+              <div style={{
+                width: 40, height: 40, borderRadius: "50%", flexShrink: 0,
+                background: isActive ? "#C43D20" : "#fff",
+                border: `2px solid ${isActive ? "#C43D20" : "#e8e9ed"}`,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 14,
+                color: isActive ? "#fff" : "#adb1bb",
+                transition: "background 0.18s, border-color 0.18s, color 0.18s",
+                boxShadow: isActive ? "0 2px 12px rgba(196,61,32,0.22)" : "none",
+              }}>
+                {si + 1}
+              </div>
+              <span style={{
+                fontFamily: FONT_SANS, fontSize: 10.5, letterSpacing: "0.06em", textTransform: "uppercase",
+                fontWeight: isActive ? 700 : 400,
+                color: isActive ? "#171717" : "#adb1bb",
+                textAlign: "center", lineHeight: 1.3,
+                transition: "color 0.18s, font-weight 0.18s",
+              }}>
+                {s.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Panneau de contenu */}
+      <div style={{ marginTop: 32, background: "#F5F7FA", borderRadius: 16, padding: "28px 32px", border: "1px solid #e8e9ed", minHeight: 160 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+          <span style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 11, color: "#C43D20", letterSpacing: "0.07em", textTransform: "uppercase" }}>
+            {String(activeIdx + 1).padStart(2, "0")}
+          </span>
+          <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 18, color: "#171717", letterSpacing: "-0.03em", margin: 0, lineHeight: 1.2 }}>
+            {step.label}
+          </h3>
+        </div>
+        <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#3c3f46", lineHeight: 1.78, margin: hasImages ? "0 0 24px" : 0 }}>
+          {step.description}
+        </p>
+        {hasImages && (
+          <div style={{ display: "grid", gridTemplateColumns: step.images!.length === 1 ? "1fr" : "1fr 1fr", gap: 10 }}>
+            {step.images!.map((img, ii) => (
+              <div key={ii} style={{ borderRadius: 10, overflow: "hidden", background: img.src ? "transparent" : "#e8e9ed", minHeight: 140 }}>
+                {img.src
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={img.src} alt={img.alt} style={{ width: "100%", height: "auto", display: "block" }} />
+                  : <div style={{ minHeight: 140, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <span style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#adb1bb", textAlign: "center", padding: "0 12px" }}>{img.alt}</span>
+                    </div>
+                }
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+    </div>
+  );
+}
+
 /* ── renderBlock ───────────────────────────────────────────────── */
 function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible }: { block: ModalBlock; i: number; metricsBlockIndex: number; isFirstVisible?: boolean }) {
   if (block.type === "meta") return null;
@@ -288,6 +376,10 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible }: { block: M
         )}
       </div>
     );
+  }
+
+  if (block.type === "process-timeline") {
+    return <ProcessTimeline block={block} />;
   }
 
   if (block.type === "callout") {

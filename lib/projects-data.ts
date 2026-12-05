@@ -99,6 +99,7 @@ export type ModalBlock =
   | { type: "color-swatches"; items: Array<{ label: string; ratio: string; bg: string; fg: string }>; note?: string }
   | { type: "split"; title: string; body: string; cards?: Array<{ title: string; body: string; color?: "pink" | "green" }> }
   | { type: "showcase"; bg: string; images: Array<{ src?: string; alt: string }>; captionLabel?: string; caption?: string }
+  | { type: "process-timeline"; steps: Array<{ label: string; description: string; images?: Array<{ src?: string; alt: string }> }> }
   | { type: "callout"; label: string; text: string };
 
 export interface ProjectContent {
@@ -691,6 +692,42 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
           commonDesc: "Un design system, les mêmes fiches de transparence et deux paniers séparés pour ne jamais additionner HT et TTC",
         },
 
+        { type: "process-timeline", steps: [
+          {
+            label: "Empathie",
+            description: "Observation des deux profils : un parent qui achète une bouteille de jus pour le goûter de la semaine, et une directrice de crèche qui commande 40 briques toutes les deux semaines avec virement à 30 jours. Leurs besoins, leurs mots et leurs contraintes administratives sont radicalement différents.",
+            images: [],
+          },
+          {
+            label: "Définition",
+            description: "Un tunnel unique force chaque profil à ignorer la moitié de l'interface : la directrice de crèche voit des prix TTC qui ne correspondent pas à sa comptabilité, le parent voit des formulaires SIRET et des bons de commande inutiles. Le problème central : un seul site sert deux acheteurs incompatibles.",
+            images: [
+              { src: "/projects/pennyjuice/cover-famille.png", alt: "Accueil Ma famille" },
+              { src: "/projects/pennyjuice/cover-pro.png", alt: "Accueil Ma structure" },
+            ],
+          },
+          {
+            label: "Idéation",
+            description: "Solution retenue : un sélecteur de profil permanent dans l'en-tête, mémorisé sur toutes les pages. Il change le catalogue (HT / TTC), la fiscalité, les seuils de livraison et le tunnel de paiement — sans dupliquer le site ni alourdir la navigation.",
+            images: [],
+          },
+          {
+            label: "Prototypage",
+            description: "Prototype codé avec React : deux tunnels fonctionnels bout en bout. Le parcours B2B intègre la livraison planifiée, le calcul des paliers de remise volume en direct et les informations comptables (SIRET, bon de commande, virement à 30 jours). Le parcours B2C reste simple : trois étapes, zéro formulaire administratif.",
+            images: [
+              { src: "/projects/pennyjuice/b2b-pdp.png", alt: "Fiche produit B2B — livraison planifiée et remise volume" },
+              { src: "/projects/pennyjuice/b2b-drawer.png", alt: "Panier B2B — seuil de remise affiché en direct" },
+            ],
+          },
+          {
+            label: "Test",
+            description: "Vérification des contrastes AA sur chaque couleur porteuse de texte. Parcours simulés sur les deux profils pour valider que aucun élément de l'interface d'un profil ne pollue l'autre. Prochaine étape : entretiens avec des directrices de crèche et test chronométré de la recommande planifiée.",
+            images: [
+              { src: "/projects/pennyjuice/b2b-checkout.png", alt: "Tunnel de commande B2B — étape paiement" },
+            ],
+          },
+        ]},
+
         { type: "split", title: "La commande récurrente comme réglage, pas comme corvée", body: "Pour une structure, la friction est de recommander chaque mois. La livraison planifiée se règle une fois : quantité, fréquence, créneau du matin. La remise volume s'applique par ligne et le panier indique combien de cartons manquent pour le palier suivant." },
         { type: "images-pair",
           left:  { src: "/projects/pennyjuice/b2b-pdp.png",    alt: "Fiche Carton Pomme : livraison planifiée −10 %, 26,10 € HT, fréquence 2/4/6 semaines." },
@@ -798,6 +835,42 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
           commonTitle: "Shared core",
           commonDesc: "One design system, same transparency sheets, separate carts to never mix pre- and post-tax",
         },
+
+        { type: "process-timeline", steps: [
+          {
+            label: "Empathize",
+            description: "Observing two distinct profiles: a parent buying a bottle of juice for the week's snack, and a daycare director ordering 40 cartons every two weeks with 30-day bank transfer. Their needs, language and administrative constraints are radically different.",
+            images: [],
+          },
+          {
+            label: "Define",
+            description: "A single funnel forces each profile to ignore half the interface: the daycare director sees post-tax prices that don't match her accounting, the parent sees SIRET fields and purchase orders she doesn't need. The core problem: one site serving two incompatible buyers.",
+            images: [
+              { src: "/projects/pennyjuice/cover-famille.png", alt: "Ma famille homepage" },
+              { src: "/projects/pennyjuice/cover-pro.png", alt: "Ma structure homepage" },
+            ],
+          },
+          {
+            label: "Ideate",
+            description: "Chosen solution: a permanent profile selector in the header, remembered across all pages. It switches the catalog (pre/post-tax), pricing rules, shipping thresholds and checkout funnel — without duplicating the site or adding menu entries.",
+            images: [],
+          },
+          {
+            label: "Prototype",
+            description: "Coded prototype with React: two fully functional funnels end-to-end. The B2B journey includes scheduled delivery, live volume discount tier calculation and accounting fields (SIRET, purchase order, 30-day transfer). The B2C journey stays simple: three steps, zero administrative forms.",
+            images: [
+              { src: "/projects/pennyjuice/b2b-pdp.png", alt: "B2B product page — scheduled delivery and volume discount" },
+              { src: "/projects/pennyjuice/b2b-drawer.png", alt: "B2B cart — discount threshold shown live" },
+            ],
+          },
+          {
+            label: "Test",
+            description: "AA contrast verified on every text-bearing color. Simulated journeys on both profiles to confirm no UI element from one profile leaks into the other. Next step: interviews with daycare directors and a timed reorder test to measure the gain from scheduled delivery.",
+            images: [
+              { src: "/projects/pennyjuice/b2b-checkout.png", alt: "B2B checkout funnel — payment step" },
+            ],
+          },
+        ]},
 
         { type: "split", title: "Recurring order as a setting, not a chore", body: "For institutions, the main friction is reordering every month. Scheduled delivery is set up once: quantity, frequency, morning slot. Volume discounts apply per line and the cart shows how many cartons are missing for the next tier." },
         { type: "images-pair",
