@@ -42,6 +42,14 @@ function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: nu
     );
   }
 
+  if (block.type === "subheader") {
+    return (
+      <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 15, color: "#171717", letterSpacing: "-0.02em", margin: "32px 0 10px", lineHeight: 1.3 }}>
+        {block.title}
+      </h3>
+    );
+  }
+
   if (block.type === "text") {
     return (
       <p style={{ fontFamily: FONT_SANS, fontSize: 15, color: "#3c3f46", lineHeight: 1.82, margin: "0 0 20px" }}>
@@ -87,6 +95,18 @@ function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: nu
   }
 
   if (block.type === "image-text") {
+    if (!block.imageSrc && !block.imageAlt) {
+      return (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, margin: "24px 0 32px" }}>
+          <div style={{ background: "#F5F7FA", borderRadius: 12, padding: "20px 20px", border: "1px solid #e8e9ed" }}>
+            {block.leftText && <p style={{ fontFamily: FONT_SANS, fontSize: 13.5, lineHeight: 1.75, color: "#3c3f46", margin: 0, whiteSpace: "pre-line" }}>{block.leftText}</p>}
+          </div>
+          <div style={{ background: "#F5F7FA", borderRadius: 12, padding: "20px 20px", border: "1px solid #e8e9ed" }}>
+            {block.rightText && <p style={{ fontFamily: FONT_SANS, fontSize: 13.5, lineHeight: 1.75, color: "#3c3f46", margin: 0, whiteSpace: "pre-line" }}>{block.rightText}</p>}
+          </div>
+        </div>
+      );
+    }
     return (
       <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr", gap: 20, alignItems: "flex-start", margin: "24px 0 32px" }}>
         <div>
