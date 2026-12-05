@@ -695,12 +695,12 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
         { type: "process-timeline", steps: [
           {
             label: "Empathie",
-            description: "Observation des deux profils : un parent qui achète une bouteille de jus pour le goûter de la semaine, et une directrice de crèche qui commande 40 briques toutes les deux semaines avec virement à 30 jours. Leurs besoins, leurs mots et leurs contraintes administratives sont radicalement différents.",
+            description: "Deux profils aux besoins opposés : un parent qui achète une bouteille, et une directrice de crèche qui commande 40 briques toutes les deux semaines avec virement à 30 jours.",
             images: [],
           },
           {
             label: "Définition",
-            description: "Un tunnel unique force chaque profil à ignorer la moitié de l'interface : la directrice de crèche voit des prix TTC qui ne correspondent pas à sa comptabilité, le parent voit des formulaires SIRET et des bons de commande inutiles. Le problème central : un seul site sert deux acheteurs incompatibles.",
+            description: "Un tunnel unique force chaque profil à ignorer la moitié de l'interface. Problème central : un seul site, deux acheteurs incompatibles — fiscalité, paiement et catalogue sont antagonistes.",
             images: [
               { src: "/projects/pennyjuice/cover-famille.png", alt: "Accueil Ma famille" },
               { src: "/projects/pennyjuice/cover-pro.png", alt: "Accueil Ma structure" },
@@ -708,22 +708,22 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
           },
           {
             label: "Idéation",
-            description: "Solution retenue : un sélecteur de profil permanent dans l'en-tête, mémorisé sur toutes les pages. Il change le catalogue (HT / TTC), la fiscalité, les seuils de livraison et le tunnel de paiement — sans dupliquer le site ni alourdir la navigation.",
+            description: "Un sélecteur de profil permanent dans l'en-tête change le catalogue (HT / TTC), les seuils et le tunnel — sans dupliquer le site ni ajouter d'entrée au menu.",
             images: [],
           },
           {
             label: "Prototypage",
-            description: "Prototype codé avec React : deux tunnels fonctionnels bout en bout. Le parcours B2B intègre la livraison planifiée, le calcul des paliers de remise volume en direct et les informations comptables (SIRET, bon de commande, virement à 30 jours). Le parcours B2C reste simple : trois étapes, zéro formulaire administratif.",
+            description: "Prototype React : deux tunnels fonctionnels bout en bout. Livraison planifiée, paliers de remise en direct, formulaires comptables B2B. Parcours B2C : trois étapes, zéro champ administratif.",
             images: [
-              { src: "/projects/pennyjuice/b2b-pdp.png", alt: "Fiche produit B2B — livraison planifiée et remise volume" },
-              { src: "/projects/pennyjuice/b2b-drawer.png", alt: "Panier B2B — seuil de remise affiché en direct" },
+              { src: "/projects/pennyjuice/b2b-pdp.png", alt: "Fiche produit B2B" },
+              { src: "/projects/pennyjuice/b2b-drawer.png", alt: "Panier B2B" },
             ],
           },
           {
             label: "Test",
-            description: "Vérification des contrastes AA sur chaque couleur porteuse de texte. Parcours simulés sur les deux profils pour valider que aucun élément de l'interface d'un profil ne pollue l'autre. Prochaine étape : entretiens avec des directrices de crèche et test chronométré de la recommande planifiée.",
+            description: "Contrastes AA vérifiés sur chaque couleur porteuse de texte. Parcours simulés sur les deux profils pour confirmer qu'aucun élément d'un profil ne pollue l'autre.",
             images: [
-              { src: "/projects/pennyjuice/b2b-checkout.png", alt: "Tunnel de commande B2B — étape paiement" },
+              { src: "/projects/pennyjuice/b2b-checkout.png", alt: "Checkout B2B" },
             ],
           },
         ]},
@@ -839,12 +839,12 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
         { type: "process-timeline", steps: [
           {
             label: "Empathize",
-            description: "Observing two distinct profiles: a parent buying a bottle of juice for the week's snack, and a daycare director ordering 40 cartons every two weeks with 30-day bank transfer. Their needs, language and administrative constraints are radically different.",
+            description: "Two opposite profiles: a parent buying a single bottle, and a daycare director ordering 40 cartons every two weeks with 30-day bank transfer.",
             images: [],
           },
           {
             label: "Define",
-            description: "A single funnel forces each profile to ignore half the interface: the daycare director sees post-tax prices that don't match her accounting, the parent sees SIRET fields and purchase orders she doesn't need. The core problem: one site serving two incompatible buyers.",
+            description: "A single funnel forces each profile to ignore half the interface. Core problem: one site, two incompatible buyers — pricing, payment and catalog are fundamentally at odds.",
             images: [
               { src: "/projects/pennyjuice/cover-famille.png", alt: "Ma famille homepage" },
               { src: "/projects/pennyjuice/cover-pro.png", alt: "Ma structure homepage" },
@@ -852,22 +852,22 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
           },
           {
             label: "Ideate",
-            description: "Chosen solution: a permanent profile selector in the header, remembered across all pages. It switches the catalog (pre/post-tax), pricing rules, shipping thresholds and checkout funnel — without duplicating the site or adding menu entries.",
+            description: "A permanent profile selector in the header switches the catalog (pre/post-tax), thresholds and checkout — without duplicating the site or adding menu entries.",
             images: [],
           },
           {
             label: "Prototype",
-            description: "Coded prototype with React: two fully functional funnels end-to-end. The B2B journey includes scheduled delivery, live volume discount tier calculation and accounting fields (SIRET, purchase order, 30-day transfer). The B2C journey stays simple: three steps, zero administrative forms.",
+            description: "React prototype: two functional funnels end-to-end. Scheduled delivery, live discount tiers, B2B accounting fields. B2C journey: three steps, zero administrative forms.",
             images: [
-              { src: "/projects/pennyjuice/b2b-pdp.png", alt: "B2B product page — scheduled delivery and volume discount" },
-              { src: "/projects/pennyjuice/b2b-drawer.png", alt: "B2B cart — discount threshold shown live" },
+              { src: "/projects/pennyjuice/b2b-pdp.png", alt: "B2B product page" },
+              { src: "/projects/pennyjuice/b2b-drawer.png", alt: "B2B cart" },
             ],
           },
           {
             label: "Test",
-            description: "AA contrast verified on every text-bearing color. Simulated journeys on both profiles to confirm no UI element from one profile leaks into the other. Next step: interviews with daycare directors and a timed reorder test to measure the gain from scheduled delivery.",
+            description: "AA contrast verified on every text-bearing color. Simulated journeys on both profiles to confirm no UI element from one leaks into the other.",
             images: [
-              { src: "/projects/pennyjuice/b2b-checkout.png", alt: "B2B checkout funnel — payment step" },
+              { src: "/projects/pennyjuice/b2b-checkout.png", alt: "B2B checkout" },
             ],
           },
         ]},

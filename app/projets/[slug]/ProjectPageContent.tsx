@@ -20,48 +20,49 @@ const FONT_SERIF = "var(--font-nova-accent)";
 function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "process-timeline" }> }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const step = block.steps[activeIdx];
+  const n = block.steps.length;
+  // Centre de chaque bulle avec justify-content: space-around
+  // espace autour = 1/(2n) → centres à (2i+1)/(2n) * 100%
+  const arrowPct = ((activeIdx * 2 + 1) / (n * 2)) * 100;
   const hasImages = step.images && step.images.length > 0;
 
   return (
     <div style={{ margin: "72px 0 32px" }}>
 
-      {/* Frise */}
-      <div style={{ position: "relative", display: "flex", alignItems: "flex-start", justifyContent: "space-between", paddingBottom: 0 }}>
+      {/* ── Frise ───────────────────────── */}
+      <div style={{ position: "relative", display: "flex", justifyContent: "space-around", alignItems: "flex-start" }}>
         {/* Ligne de connexion */}
         <div style={{
-          position: "absolute", top: 20, left: "calc(10% + 20px)", right: "calc(10% + 20px)",
+          position: "absolute", top: 19, left: "10%", right: "10%",
           height: 1, background: "#e8e9ed", zIndex: 0,
-        }} />
+        }}/>
 
         {block.steps.map((s, si) => {
           const isActive = si === activeIdx;
           return (
-            <button
-              key={si}
-              onClick={() => setActiveIdx(si)}
-              style={{
-                flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 10,
-                background: "none", border: "none", cursor: "pointer", position: "relative", zIndex: 1, padding: "0 4px",
-              }}
-            >
+            <button key={si} onClick={() => setActiveIdx(si)} style={{
+              display: "flex", flexDirection: "column", alignItems: "center", gap: 8,
+              background: "none", border: "none", cursor: "pointer",
+              position: "relative", zIndex: 1, padding: "0 6px",
+            }}>
               <div style={{
-                width: 40, height: 40, borderRadius: "50%", flexShrink: 0,
+                width: 38, height: 38, borderRadius: "50%",
                 background: isActive ? "#C43D20" : "#fff",
                 border: `2px solid ${isActive ? "#C43D20" : "#e8e9ed"}`,
                 display: "flex", alignItems: "center", justifyContent: "center",
-                fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 14,
+                fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 13,
                 color: isActive ? "#fff" : "#adb1bb",
-                transition: "background 0.18s, border-color 0.18s, color 0.18s",
-                boxShadow: isActive ? "0 2px 12px rgba(196,61,32,0.22)" : "none",
+                boxShadow: isActive ? "0 2px 10px rgba(196,61,32,0.25)" : "none",
+                transition: "all 0.2s ease",
               }}>
                 {si + 1}
               </div>
               <span style={{
-                fontFamily: FONT_SANS, fontSize: 10.5, letterSpacing: "0.06em", textTransform: "uppercase",
-                fontWeight: isActive ? 700 : 400,
+                fontFamily: FONT_SANS, fontSize: 10, letterSpacing: "0.07em",
+                textTransform: "uppercase", fontWeight: isActive ? 700 : 400,
                 color: isActive ? "#171717" : "#adb1bb",
                 textAlign: "center", lineHeight: 1.3,
-                transition: "color 0.18s, font-weight 0.18s",
+                transition: "color 0.2s, font-weight 0.2s",
               }}>
                 {s.label}
               </span>
@@ -70,27 +71,41 @@ function ProcessTimeline({ block }: { block: Extract<ModalBlock, { type: "proces
         })}
       </div>
 
-      {/* Panneau de contenu */}
-      <div style={{ marginTop: 32, background: "#F5F7FA", borderRadius: 16, padding: "28px 32px", border: "1px solid #e8e9ed", minHeight: 160 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-          <span style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 11, color: "#C43D20", letterSpacing: "0.07em", textTransform: "uppercase" }}>
+      {/* ── Flèche vers la bulle active ─── */}
+      <div style={{ position: "relative", height: 10, marginTop: 6 }}>
+        <div style={{
+          position: "absolute",
+          left: `calc(${arrowPct}% - 7px)`,
+          top: 0,
+          width: 0, height: 0,
+          borderLeft: "7px solid transparent",
+          borderRight: "7px solid transparent",
+          borderBottom: "7px solid #e8e9ed",
+          transition: "left 0.25s ease",
+        }}/>
+      </div>
+
+      {/* ── Panneau de contenu ──────────── */}
+      <div style={{ background: "#F5F7FA", borderRadius: "0 16px 16px 16px", padding: "22px 28px", border: "1px solid #e8e9ed" }}>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
+          <span style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 10, color: "#C43D20", letterSpacing: "0.08em", textTransform: "uppercase" }}>
             {String(activeIdx + 1).padStart(2, "0")}
           </span>
-          <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 18, color: "#171717", letterSpacing: "-0.03em", margin: 0, lineHeight: 1.2 }}>
+          <h3 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 16, color: "#171717", letterSpacing: "-0.03em", margin: 0 }}>
             {step.label}
           </h3>
         </div>
-        <p style={{ fontFamily: FONT_SANS, fontSize: 14, color: "#3c3f46", lineHeight: 1.78, margin: hasImages ? "0 0 24px" : 0 }}>
+        <p style={{ fontFamily: FONT_SANS, fontSize: 13.5, color: "#3c3f46", lineHeight: 1.72, margin: hasImages ? "0 0 18px" : 0 }}>
           {step.description}
         </p>
         {hasImages && (
           <div style={{ display: "grid", gridTemplateColumns: step.images!.length === 1 ? "1fr" : "1fr 1fr", gap: 10 }}>
             {step.images!.map((img, ii) => (
-              <div key={ii} style={{ borderRadius: 10, overflow: "hidden", background: img.src ? "transparent" : "#e8e9ed", minHeight: 140 }}>
+              <div key={ii} style={{ borderRadius: 10, overflow: "hidden", minHeight: 110 }}>
                 {img.src
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={img.src} alt={img.alt} style={{ width: "100%", height: "auto", display: "block" }} />
-                  : <div style={{ minHeight: 140, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  : <div style={{ minHeight: 110, background: "#e8e9ed", display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <span style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#adb1bb", textAlign: "center", padding: "0 12px" }}>{img.alt}</span>
                     </div>
                 }
