@@ -109,6 +109,8 @@ export interface ProjectContent {
   metrics: ProjectMetric[];
   retro?: string;
   noHero?: boolean;
+  noSidebar?: boolean;
+  introImages?: string[];
   gallery?: GalleryItem[];
   sections?: ModalSection[];
   blocks?: ModalBlock[];
@@ -626,6 +628,11 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
       contextTitle: "une marque, deux manières d'acheter du jus",
       contextBody: "Concevoir le e-commerce d'une marque de jus bio qui vend à la fois aux familles et aux crèches, sans qu'un parcours n'alourdisse l'autre. Enjeu : séparer les tunnels Pro et Particulier, et réduire la commande récurrente à un réglage.",
       noHero: true,
+      noSidebar: true,
+      introImages: [
+        "/projects/pennyjuice/cover-famille.png",
+        "/projects/pennyjuice/cover-pro.png",
+      ],
       issues: [
         { tag: "Problème 1", title: "Deux acheteurs dans le même panier", desc: "Un parent veut une bouteille, paiement par carte. Une directrice de crèche veut 40 briques toutes les deux semaines, virement à 30 jours, fiche technique pour la PMI. Un tunnel unique oblige chacun à ignorer la moitié de l'interface." },
         { tag: "Problème 2", title: "La recommande mensuelle B2B est une corvée", desc: "Pour une structure, refaire la même commande chaque mois crée de la friction inutile. Aucun système de livraison planifiée ni de calcul automatique des paliers de remise." },
@@ -651,14 +658,14 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
           { value: "AA", label: "contrastes vérifiés sur chaque couleur porteuse de texte", color: "#C43D20" },
         ]},
 
-        { type: "split", title: "Le problème : deux acheteurs dans le même panier", body: "Une crèche et un parent n'achètent pas de la même façon. Un tunnel unique mélange prix HT et TTC, frais de port, remises et moyens de paiement : chaque profil doit ignorer la moitié de l'interface." },
+        { type: "split", title: "Le défi : un site, deux acheteurs très différents", body: "Une crèche et un parent n'achètent pas de la même façon. Un tunnel unique mélange prix HT et TTC, frais de port, remises et moyens de paiement : chaque profil doit ignorer la moitié de l'interface." },
         { type: "persona-cards",
           left:  { title: "Le parent",             body: "Une bouteille, paiement par carte, et une question : qu'est-ce que boit mon enfant ?" },
           right: { title: "La directrice de crèche", body: "Quarante briques toutes les deux semaines, virement à 30 jours, fiche technique pour la PMI." },
         },
         { type: "highlight", text: "Si le visiteur déclare son profil une seule fois et ne voit que ce qui le concerne, le temps de décision diminue et les erreurs de commande disparaissent." },
 
-        { type: "section-header", number: "", title: "Architecture Dual-Funnel" },
+        { type: "section-header", number: "", title: "Un en-tête, deux tunnels d'achat" },
         { type: "images-pair",
           left:  { src: "/projects/pennyjuice/cover-famille.png", alt: "Accueil en mode Ma famille : « Des vergers américains au goûter de 16 h », sélecteur Ma famille / Ma structure dans l'en-tête." },
           right: { src: "/projects/pennyjuice/cover-pro.png",    alt: "Le même accueil en mode Ma structure : « Le jus du goûter, pour 12 ou pour 120 enfants », cartons de 40 briques." },
@@ -684,23 +691,23 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
           commonDesc: "Un design system, les mêmes fiches de transparence et deux paniers séparés pour ne jamais additionner HT et TTC",
         },
 
-        { type: "split", title: "La commande récurrente comme réglage, pas comme corvée", body: "Pour une structure, la friction est de recommander chaque mois. La livraison planifiée se règle une fois : quantité, fréquence, créneau du matin. La remise volume s'applique par ligne et le panier indique combien de cartons manquent pour le palier suivant." },
+        { type: "split", title: "La commande B2B : régler une fois, ne plus y penser", body: "Pour une structure, la friction est de recommander chaque mois. La livraison planifiée se règle une fois : quantité, fréquence, créneau du matin. La remise volume s'applique par ligne et le panier indique combien de cartons manquent pour le palier suivant." },
         { type: "images-pair",
           left:  { src: "/projects/pennyjuice/b2b-pdp.png",    alt: "Fiche Carton Pomme : livraison planifiée −10 %, 26,10 € HT, fréquence 2/4/6 semaines." },
           right: { src: "/projects/pennyjuice/b2b-drawer.png",  alt: "Panier structure : 6 cartons en livraison planifiée, remise −6 %, encore 4 pour −10 %." },
           caption: "Quick-reorder UX. Le palier suivant et le produit qui débloque la livraison sont calculés en direct, sans quitter le panier.",
         },
 
-        { type: "split", title: "Des fiches produit qui répondent avant qu'on demande", body: "J'ai hiérarchisé l'information nutritionnelle comme une réponse à une inspection : ingrédients complets, ferme d'origine, tableau pour 100 ml, allergènes, conservation après ouverture. Même ordre sur chaque produit, pour qu'une PMI ou un parent vérifie en quelques secondes." },
+        { type: "split", title: "Fiches produit : lisibles pour les familles et les crèches", body: "J'ai hiérarchisé l'information nutritionnelle comme une réponse à une inspection : ingrédients complets, ferme d'origine, tableau pour 100 ml, allergènes, conservation après ouverture. Même ordre sur chaque produit, pour qu'une PMI ou un parent vérifie en quelques secondes." },
         { type: "images-pair",
           left:  { src: "/projects/pennyjuice/pdp-top.png",   alt: "Fiche Cerise & pomme : photo sur fond de la saveur, badges bio, achat unique ou abonnement 4,59 €." },
           right: { src: "/projects/pennyjuice/pdp-nutri.png", alt: "Onglet Ingrédients : composition, producteur, tableau nutritionnel pour 100 ml." },
         },
 
-        { type: "split", title: "Un tunnel pro sans frais cachés", body: "Le tunnel structure demande ce qu'une comptabilité attend : SIRET, bon de commande, créneau de livraison, virement à 30 jours ou mandat administratif. Le récapitulatif détaille remises, HT, TVA et TTC à chaque étape." },
+        { type: "split", title: "Checkout B2B : complet et transparent", body: "Le tunnel structure demande ce qu'une comptabilité attend : SIRET, bon de commande, créneau de livraison, virement à 30 jours ou mandat administratif. Le récapitulatif détaille remises, HT, TVA et TTC à chaque étape." },
         { type: "image", imageSrc: "/projects/pennyjuice/b2b-checkout.png", imageAlt: "Commande structure, étape paiement : virement 30 jours, mandat ou carte ; récapitulatif remise planifiée, remise volume, HT, TVA 5,5 % et TTC." },
 
-        { type: "section-header", number: "", title: "Un design system scalable, vitaminé sans être enfantin" },
+        { type: "section-header", number: "", title: "Design system : accessible et coloré" },
         { type: "text", body: "Aucun noir dans la palette — des aplats plutôt que des contours, une teinte par saveur. Chaque couleur porteuse de texte est vérifiée au contraste AA." },
         { type: "subheader", title: "Couleurs et contrastes" },
         { type: "color-swatches", items: [
@@ -716,7 +723,7 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
         { type: "subheader", title: "Composants" },
         { type: "text", body: "Cibles tactiles de 44 px, focus visible, animations coupées si l'utilisateur le demande." },
 
-        { type: "split", title: "Résultats et prochaine étape", body: "C'est un concept, pas encore testé auprès d'utilisateurs : je ne présente donc aucun chiffre de conversion. Le prototype, lui, est complet : parcours d'achat segmenté selon l'intention, deux tunnels fonctionnels, calcul HT, TVA et remises cumulées, formulaires conçus pour le clavier et les lecteurs d'écran.\n\nProchaine étape : cinq entretiens avec des directrices de crèche, puis un test chronométré de recommande pour mesurer le gain de la livraison planifiée." },
+        { type: "split", title: "Résultats", body: "C'est un concept, pas encore testé auprès d'utilisateurs : je ne présente donc aucun chiffre de conversion. Le prototype, lui, est complet : parcours d'achat segmenté selon l'intention, deux tunnels fonctionnels, calcul HT, TVA et remises cumulées, formulaires conçus pour le clavier et les lecteurs d'écran.\n\nProchaine étape : cinq entretiens avec des directrices de crèche, puis un test chronométré de recommande pour mesurer le gain de la livraison planifiée." },
         { type: "metrics", items: [
           { value: "2 tunnels", label: "famille et structure, parcourus de bout en bout", color: "#C43D20" },
           { value: "3 étapes",  label: "de commande, sans frais ajoutés à la fin",        color: "#C43D20" },
@@ -730,6 +737,11 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
       contextTitle: "one brand, two ways to buy juice",
       contextBody: "Designing the e-commerce for a juice brand that sells to both families and daycares, without one journey weighing down the other. The challenge: separate the Pro and Consumer funnels, and reduce the recurring order to a single setting.",
       noHero: true,
+      noSidebar: true,
+      introImages: [
+        "/projects/pennyjuice/cover-famille.png",
+        "/projects/pennyjuice/cover-pro.png",
+      ],
       issues: [
         { tag: "Issue 1", title: "Two buyers in the same cart", desc: "A parent wants a bottle, card payment. A daycare director wants 40 cartons every two weeks, 30-day bank transfer, spec sheet for the inspector. A single funnel forces each to ignore half the interface." },
         { tag: "Issue 2", title: "Monthly B2B reorder is a chore", desc: "For institutions, repeating the same order every month creates unnecessary friction. No scheduled delivery or automatic volume discount calculation." },
@@ -755,14 +767,14 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
           { value: "AA", label: "contrast verified on every text-bearing color", color: "#C43D20" },
         ]},
 
-        { type: "split", title: "The problem: two buyers in the same cart", body: "A daycare and a parent don't shop the same way. A single funnel mixes pre- and post-tax prices, shipping rules, volume discounts and payment methods — each profile has to ignore half the interface." },
+        { type: "split", title: "The challenge: one site, two very different buyers", body: "A daycare and a parent don't shop the same way. A single funnel mixes pre- and post-tax prices, shipping rules, volume discounts and payment methods — each profile has to ignore half the interface." },
         { type: "persona-cards",
           left:  { title: "The parent",           body: "A bottle, card payment, and one question: what is my child drinking?" },
           right: { title: "The daycare director", body: "Forty cartons every two weeks, 30-day bank transfer, spec sheet for the inspector." },
         },
         { type: "highlight", text: "If the visitor declares their profile once and only sees what concerns them, decision time drops and ordering mistakes disappear." },
 
-        { type: "section-header", number: "", title: "Dual-Funnel Architecture" },
+        { type: "section-header", number: "", title: "One header, two purchase funnels" },
         { type: "images-pair",
           left:  { src: "/projects/pennyjuice/cover-famille.png", alt: "Homepage in Ma famille mode: 'From American orchards to the 4pm snack', selector in the header." },
           right: { src: "/projects/pennyjuice/cover-pro.png",    alt: "Same homepage in Ma structure mode: 'The snack juice, for 12 or 120 children'." },
@@ -788,23 +800,23 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
           commonDesc: "One design system, same transparency sheets, separate carts to never mix pre- and post-tax",
         },
 
-        { type: "split", title: "Recurring orders as a setting, not a chore", body: "For institutions, the main friction is reordering every month. Scheduled delivery is set up once: quantity, frequency, morning slot. Volume discounts apply per line and the cart shows how many cartons are missing for the next tier." },
+        { type: "split", title: "B2B reorder: set once, never think about it again", body: "For institutions, the main friction is reordering every month. Scheduled delivery is set up once: quantity, frequency, morning slot. Volume discounts apply per line and the cart shows how many cartons are missing for the next tier." },
         { type: "images-pair",
           left:  { src: "/projects/pennyjuice/b2b-pdp.png",    alt: "Apple Carton product page: scheduled delivery −10%, €26.10 excl. tax, frequency 2/4/6 weeks." },
           right: { src: "/projects/pennyjuice/b2b-drawer.png",  alt: "Institution cart: 6 cartons on scheduled delivery, −6% applied, 4 more for −10%." },
           caption: "Quick-reorder UX. The next tier and the product that unlocks free shipping are calculated live, without leaving the cart.",
         },
 
-        { type: "split", title: "Product pages that answer before you ask", body: "I structured nutritional information like a response to an inspection: full ingredients, farm of origin, table per 100ml, allergens, storage after opening. Same order on every product, so an inspector or a parent can verify in seconds." },
+        { type: "split", title: "Product pages: readable for families and daycares", body: "I structured nutritional information like a response to an inspection: full ingredients, farm of origin, table per 100ml, allergens, storage after opening. Same order on every product, so an inspector or a parent can verify in seconds." },
         { type: "images-pair",
           left:  { src: "/projects/pennyjuice/pdp-top.png",   alt: "Cherry & apple product page: photo on flavor background, organic badges, one-time or subscription at €4.59." },
           right: { src: "/projects/pennyjuice/pdp-nutri.png", alt: "Ingredients tab: composition, producer, nutritional values per 100ml." },
         },
 
-        { type: "split", title: "A pro checkout with no hidden fees", body: "The institution checkout asks what an accounting department expects: SIRET, purchase order, morning delivery slot, 30-day bank transfer or administrative mandate. The summary breaks down discounts, pre-tax, VAT and total at every step." },
+        { type: "split", title: "B2B checkout: complete and transparent", body: "The institution checkout asks what an accounting department expects: SIRET, purchase order, morning delivery slot, 30-day bank transfer or administrative mandate. The summary breaks down discounts, pre-tax, VAT and total at every step." },
         { type: "image", imageSrc: "/projects/pennyjuice/b2b-checkout.png", imageAlt: "Institution checkout, payment step: 30-day transfer, mandate or card; summary with discounts, excl. tax, VAT 5.5% and total." },
 
-        { type: "section-header", number: "", title: "A scalable design system: vibrant, not childish" },
+        { type: "section-header", number: "", title: "Design system: accessible and colorful" },
         { type: "text", body: "No black in the palette — flat fills rather than outlines, one hue per flavor. Every text-bearing color is AA-verified." },
         { type: "subheader", title: "Colors and contrast" },
         { type: "color-swatches", items: [
@@ -820,7 +832,7 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
         { type: "subheader", title: "Components" },
         { type: "text", body: "44 px touch targets, visible focus ring, animations disabled on request." },
 
-        { type: "split", title: "Results and next step", body: "This is a concept, not yet tested with users — so I'm presenting no conversion figures. The prototype is complete: segmented purchase journey by intent, two functional funnels, pre-tax/VAT/discount calculation, forms designed for keyboard and screen readers.\n\nNext step: five interviews with daycare directors, then a timed reorder test to measure the gain from scheduled delivery." },
+        { type: "split", title: "Results", body: "This is a concept, not yet tested with users — so I'm presenting no conversion figures. The prototype is complete: segmented purchase journey by intent, two functional funnels, pre-tax/VAT/discount calculation, forms designed for keyboard and screen readers.\n\nNext step: five interviews with daycare directors, then a timed reorder test to measure the gain from scheduled delivery." },
         { type: "metrics", items: [
           { value: "2 funnels", label: "family and institution, end-to-end", color: "#C43D20" },
           { value: "3 steps", label: "to checkout, no fees added at the end", color: "#C43D20" },

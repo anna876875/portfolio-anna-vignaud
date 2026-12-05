@@ -17,7 +17,7 @@ const FONT_TITLE = "'Clash Display','Cabinet Grotesk',sans-serif";
 const FONT_SERIF = "var(--font-nova-accent)";
 
 /* ── renderBlock ───────────────────────────────────────────────── */
-function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: number; metricsBlockIndex: number }) {
+function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible }: { block: ModalBlock; i: number; metricsBlockIndex: number; isFirstVisible?: boolean }) {
   if (block.type === "meta") return null;
 
   if (block.type === "metrics") {
@@ -36,7 +36,7 @@ function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: nu
 
   if (block.type === "section-header") {
     return (
-      <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#171717", letterSpacing: "-0.03em", margin: i === 0 ? "0 0 20px" : "48px 0 20px", lineHeight: 1.2 }}>
+      <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 700, fontSize: 20, color: "#171717", letterSpacing: "-0.03em", margin: isFirstVisible ? "0 0 20px" : "64px 0 20px", lineHeight: 1.2 }}>
         {block.number && <span style={{ color: "#C43D20", marginRight: 8 }}>{block.number}.</span>}{block.title}
       </h2>
     );
@@ -234,7 +234,7 @@ function RenderBlock({ block, i, metricsBlockIndex }: { block: ModalBlock; i: nu
   if (block.type === "split") {
     const paragraphs = block.body.split("\n\n");
     return (
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 3fr", gap: 40, margin: i === 0 ? "0 0 24px" : "52px 0 24px", alignItems: "flex-start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "2fr 3fr", gap: 40, margin: isFirstVisible ? "0 0 24px" : "64px 0 24px", alignItems: "flex-start" }}>
         <h2 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: 24, color: "#171717", letterSpacing: "-0.035em", lineHeight: 1.25, margin: 0 }}>
           {block.title}
         </h2>
@@ -367,6 +367,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
   const metricsBlock  = content?.blocks?.find((b): b is Extract<ModalBlock, { type: "metrics" }> => b.type === "metrics");
   const metricsBlockIndex = content?.blocks?.findIndex(b => b.type === "metrics") ?? -1;
   const sidebarMetrics = metricsBlock?.items ?? content?.metrics ?? [];
+  const firstVisibleIdx = content?.blocks?.findIndex((b, bi) =>
+    b.type !== "meta" && !(b.type === "metrics" && bi === metricsBlockIndex)
+  ) ?? -1;
 
   function goBack() {
     setNavDir("left");
@@ -473,31 +476,50 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         {/* ── Hero ou intro éditoriale ─────────────────── */}
         {content.noHero ? (
           <div style={{ marginTop: 58, background: "#fff", borderBottom: "1px solid #f0f0f2" }}>
-            <div style={{ maxWidth: 1160, margin: "0 auto", padding: "72px 32px 44px" }}>
-              <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.07em", color: "#C43D20", margin: "0 0 20px", textTransform: "uppercase" }}>
-                {tile.label}
-              </p>
-              <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: "clamp(30px, 4.2vw, 52px)", color: "#171717", letterSpacing: "-0.045em", margin: "0 0 20px", lineHeight: 1.1, maxWidth: 760 }}>
-                {tile.title}{content.contextTitle ? ` : ${content.contextTitle}` : ""}
-              </h1>
-              <p style={{ fontFamily: FONT_SANS, fontSize: 15.5, color: "#5c5f66", lineHeight: 1.75, margin: "0 0 40px", maxWidth: 660 }}>
-                {content.contextBody}
-              </p>
-              {metaBlock && (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 24, paddingTop: 32, borderTop: "1px solid #f0f0f2" }}>
-                  {([
-                    { lbl: lang === "en" ? "Scope" : "Périmètre", val: metaBlock.scope },
-                    { lbl: lang === "en" ? "Role" : "Rôle", val: metaBlock.role },
-                    { lbl: "Nature", val: metaBlock.status },
-                    { lbl: lang === "en" ? "Tools" : "Outils", val: metaBlock.tools.join(", ") },
-                  ] as { lbl: string; val: string }[]).map(({ lbl, val }) => (
-                    <div key={lbl}>
-                      <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.07em", color: "#C43D20", margin: "0 0 6px", textTransform: "uppercase" }}>{lbl}</p>
-                      <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "#3c3f46", lineHeight: 1.65, margin: 0 }}>{val}</p>
+            <div style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: content.introImages?.length ? "3fr 2fr" : "1fr", gap: content.introImages?.length ? 48 : 0, alignItems: "center" }}>
+
+                {/* Texte */}
+                <div style={{ padding: "72px 0 44px" }}>
+                  <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.07em", color: "#C43D20", margin: "0 0 16px", textTransform: "uppercase" }}>
+                    {tile.label}
+                  </p>
+                  <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: "clamp(26px, 3.6vw, 46px)", color: "#171717", letterSpacing: "-0.045em", margin: "0 0 20px", lineHeight: 1.1 }}>
+                    {tile.title}{content.contextTitle ? ` : ${content.contextTitle}` : ""}
+                  </h1>
+                  <p style={{ fontFamily: FONT_SANS, fontSize: 15, color: "#5c5f66", lineHeight: 1.75, margin: "0 0 36px" }}>
+                    {content.contextBody}
+                  </p>
+                  {metaBlock && (
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20, paddingTop: 24, borderTop: "1px solid #f0f0f2" }}>
+                      {([
+                        { lbl: lang === "en" ? "Scope" : "Périmètre", val: metaBlock.scope },
+                        { lbl: lang === "en" ? "Role" : "Rôle", val: metaBlock.role },
+                        { lbl: "Nature", val: metaBlock.status },
+                        { lbl: lang === "en" ? "Tools" : "Outils", val: metaBlock.tools.join(", ") },
+                      ] as { lbl: string; val: string }[]).map(({ lbl, val }) => (
+                        <div key={lbl}>
+                          <p style={{ fontFamily: FONT_SANS, fontWeight: 700, fontSize: 10, letterSpacing: "0.07em", color: "#C43D20", margin: "0 0 5px", textTransform: "uppercase" }}>{lbl}</p>
+                          <p style={{ fontFamily: FONT_SANS, fontSize: 12, color: "#3c3f46", lineHeight: 1.55, margin: 0 }}>{val}</p>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
+
+                {/* Images */}
+                {content.introImages?.length ? (
+                  <div style={{ display: "grid", gridTemplateColumns: content.introImages.length >= 2 ? "1fr 1fr" : "1fr", gap: 10, alignSelf: "stretch", padding: "24px 0" }}>
+                    {content.introImages.slice(0, 2).map((src, imgIdx) => (
+                      <div key={imgIdx} style={{ borderRadius: 14, overflow: "hidden", background: "#F5F7FA", minHeight: 240 }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "top", display: "block" }} />
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
+              </div>
             </div>
           </div>
         ) : (
@@ -537,7 +559,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             <div style={{ flex: 1, minWidth: 0 }}>
               {content.blocks ? (
                 content.blocks.map((block, i) => (
-                  <RenderBlock key={i} block={block} i={i} metricsBlockIndex={metricsBlockIndex} />
+                  <RenderBlock key={i} block={block} i={i} metricsBlockIndex={metricsBlockIndex} isFirstVisible={i === firstVisibleIdx} />
                 ))
               ) : (
                 <>
@@ -609,7 +631,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             </div>
 
             {/* ── Sidebar ─────────────────────────── */}
-            <Sidebar content={content} metaBlock={metaBlock} sidebarMetrics={sidebarMetrics} lang={lang} hideMeta={!!content.noHero} />
+            {!content.noSidebar && (
+              <Sidebar content={content} metaBlock={metaBlock} sidebarMetrics={sidebarMetrics} lang={lang} hideMeta={!!content.noHero} />
+            )}
           </div>
 
           {/* ── Footer nav prev/next ─────────────── */}
