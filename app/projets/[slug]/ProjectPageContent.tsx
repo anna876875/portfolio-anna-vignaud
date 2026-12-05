@@ -669,28 +669,26 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             </div>
           </div>
         ) : (
-          <div style={{ marginTop: 58, background: tile.coverBg ?? "#171717", overflow: "hidden" }}>
-            <div style={{ maxWidth: 1160, margin: "0 auto", padding: "0 32px", display: "grid", gridTemplateColumns: tile.coverImage ? "1fr 1fr" : "1fr", minHeight: 320 }}>
-              {/* Left: titre + badge */}
-              <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "56px 48px 56px 0", color: "#fff" }}>
-                <p style={{ fontFamily: FONT_SANS, fontWeight: 600, fontSize: 10, letterSpacing: "0.07em", color: "rgba(255,255,255,0.5)", margin: "0 0 14px", textTransform: "uppercase" }}>
-                  {tile.label}
+          <div style={{ position: "relative", height: 360, overflow: "hidden", marginTop: 58 }}>
+            {tile.coverImage && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={tile.coverImage} alt={tile.title} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", display: "block" }} />
+            )}
+            {!tile.coverImage && (
+              <div style={{ position: "absolute", inset: 0, background: tile.coverBg ?? "#171717" }} />
+            )}
+            <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.65) 100%)" }} />
+            <div style={{ position: "absolute", bottom: 32, left: 0, right: 0, maxWidth: 1160, margin: "0 auto", padding: "0 32px" }}>
+              <p style={{ fontFamily: FONT_SANS, fontWeight: 600, fontSize: 10, letterSpacing: "0.07em", color: "rgba(255,255,255,0.55)", margin: "0 0 8px", textTransform: "uppercase" }}>
+                {tile.label}
+              </p>
+              <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: "clamp(28px, 4vw, 52px)", color: "#fff", letterSpacing: "-0.04em", margin: "0 0 8px", lineHeight: 1.1 }}>
+                {tile.title}
+              </h1>
+              {content.badge && (
+                <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "rgba(255,255,255,0.65)", margin: 0 }}>
+                  {content.badge}
                 </p>
-                <h1 style={{ fontFamily: FONT_TITLE, fontWeight: 800, fontSize: "clamp(32px, 4.5vw, 56px)", color: "#fff", letterSpacing: "-0.045em", margin: "0 0 14px", lineHeight: 1.08 }}>
-                  {tile.title}
-                </h1>
-                {content.badge && (
-                  <p style={{ fontFamily: FONT_SANS, fontSize: 13, color: "rgba(255,255,255,0.6)", margin: 0, letterSpacing: "0.01em", lineHeight: 1.5 }}>
-                    {content.badge}
-                  </p>
-                )}
-              </div>
-              {/* Right: image */}
-              {tile.coverImage && (
-                <div style={{ alignSelf: "stretch", overflow: "hidden", minHeight: 320 }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", display: "block" }} />
-                </div>
               )}
             </div>
           </div>
