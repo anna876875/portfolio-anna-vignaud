@@ -107,7 +107,7 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible, slug }: {
     return (
       <h2
         className="hig-title1"
-        style={{ color: "var(--color-label)", margin: isFirstVisible ? "0 0 20px" : "80px 0 20px", lineHeight: 1.1, letterSpacing: "-0.03em" }}
+        style={{ color: "var(--color-label)", margin: isFirstVisible ? "0 0 var(--sp-4)" : "var(--sp-10) 0 var(--sp-4)", lineHeight: 1.1, letterSpacing: "-0.03em" }}
       >
         {block.number && (
           <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 12 }}>
@@ -169,8 +169,8 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible, slug }: {
     const paragraphs = block.body.split("\n\n");
     const hasCards = block.cards && block.cards.length > 0;
     return (
-      <div style={{ margin: isFirstVisible ? "0 0 40px" : "80px 0 40px" }}>
-        <h2 className="hig-title1" style={{ color: "var(--color-label)", margin: "0 0 20px", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
+      <div style={{ margin: isFirstVisible ? "0 0 var(--sp-8)" : "var(--sp-10) 0 var(--sp-8)" }}>
+        <h2 className="hig-title1" style={{ color: "var(--color-label)", margin: "0 0 var(--sp-4)", letterSpacing: "-0.03em", lineHeight: 1.1 }}>
           {block.title}
         </h2>
         <div>
@@ -400,8 +400,8 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible, slug }: {
   /* case-summary — contexte structuré : problème / approche / résultat + cibles + contraintes */
   if (block.type === "case-summary") {
     return (
-      <div style={{ margin: isFirstVisible ? "0 0 48px" : "var(--sp-16) 0 var(--sp-12)" }}>
-        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "0 0 var(--sp-5)", lineHeight: 1.1 }}>
+      <div style={{ margin: isFirstVisible ? "0 0 var(--sp-8)" : "var(--sp-10) 0 var(--sp-8)" }}>
+        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "0 0 var(--sp-4)", lineHeight: 1.1 }}>
           <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 10 }}>01 |</span>
           Contexte
         </h2>
@@ -452,13 +452,13 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible, slug }: {
   /* decisions — liste de décisions avec titre, texte, raison, images avant/après */
   if (block.type === "decisions") {
     return (
-      <div style={{ margin: isFirstVisible ? "0 0 48px" : "0 0 var(--sp-12)" }}>
-        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-16) 0 var(--sp-8)", lineHeight: 1.1 }}>
+      <div style={{ margin: isFirstVisible ? "0 0 var(--sp-8)" : "0 0 var(--sp-8)" }}>
+        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-10) 0 var(--sp-6)", lineHeight: 1.1 }}>
           <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 10 }}>02 |</span>
           Décisions
         </h2>
         {block.items.map((item, di) => (
-          <div key={di} style={{ marginBottom: "var(--sp-16)", paddingBottom: "var(--sp-12)", borderBottom: di < block.items.length - 1 ? "1px solid var(--color-sep-opaque)" : "none" }}>
+          <div key={di} style={{ marginBottom: "var(--sp-8)", paddingBottom: "var(--sp-8)", borderBottom: di < block.items.length - 1 ? "1px solid var(--color-sep-opaque)" : "none" }}>
             {/* Numéro + titre */}
             <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 12 }}>
               <span className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--color-accent)", flexShrink: 0 }}>
@@ -499,7 +499,7 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible, slug }: {
   if (block.type === "case-recap") {
     return (
       <div style={{ margin: isFirstVisible ? "0 0 48px" : "0 0 var(--sp-12)" }}>
-        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-16) 0 var(--sp-8)", lineHeight: 1.1 }}>
+        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-10) 0 var(--sp-6)", lineHeight: 1.1 }}>
           <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 10 }}>03 |</span>
           Livrables & résultats
         </h2>
@@ -741,7 +741,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         {/* ════════════════════════════════════════════════════════
             CORPS — colonne unique centrée, variables DS
         ════════════════════════════════════════════════════════ */}
-        <div style={{ maxWidth: "var(--layout-md)", margin: "0 auto", padding: "var(--sp-16) var(--sp-5) var(--sp-8)" }}>
+        <div style={{ maxWidth: "var(--layout-md)", margin: "0 auto", padding: "var(--sp-10) var(--sp-5) var(--sp-8)" }}>
           {content.blocks ? (
             content.blocks.map((block, i) => (
               <RenderBlock key={i} block={block} i={i} metricsBlockIndex={metricsBlockIndex} isFirstVisible={i === firstVisibleIdx} slug={slug} />
@@ -760,7 +760,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               )}
               {content.issues && content.issues.length > 0 && (
                 <>
-                  <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 36, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-20) 0 var(--sp-5)", lineHeight: 1.1 }}>
+                  <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 36, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-10) 0 var(--sp-4)", lineHeight: 1.1 }}>
                     <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 12 }}>02 |</span>
                     {lang === "en" ? "Challenges" : "Défis"}
                   </h2>
@@ -777,7 +777,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               )}
               {content.retro && (
                 <>
-                  <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 36, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-20) 0 var(--sp-5)", lineHeight: 1.1 }}>
+                  <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 36, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-10) 0 var(--sp-4)", lineHeight: 1.1 }}>
                     <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 12 }}>04 |</span>
                     {lang === "en" ? "Retrospective" : "Rétrospective"}
                   </h2>
