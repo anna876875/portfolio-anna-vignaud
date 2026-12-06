@@ -160,5 +160,5 @@ const donBoscoEn: CaseContent = {
    EXPORT
 ══════════════════════════════════════════════════════════════════ */
 export const CASE_CONTENT: Record<number, { fr?: CaseContent; en?: CaseContent }> = {
-  6: { fr: donBoscoFr, en: donBoscoEn },
+  4: { fr: donBoscoFr, en: donBoscoEn },
 };
