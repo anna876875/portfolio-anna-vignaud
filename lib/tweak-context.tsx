@@ -11,12 +11,25 @@ export interface TweakOverride {
   hidden?: boolean; // hide the element
 }
 
+export interface AutoLayout {
+  direction: "row" | "column";
+  gap: number;
+  paddingH: number;
+  paddingV: number;
+  alignItems: "flex-start" | "center" | "flex-end" | "stretch";
+  justifyContent: "flex-start" | "center" | "flex-end" | "space-between";
+  wrap: boolean;
+}
+
 export interface TweakAddition {
   id: string;
-  type: "image" | "shape" | "text";
+  type: "image" | "shape" | "text" | "frame";
   style: CSSProperties;
   src?: string;
   html?: string;
+  label?: string;
+  parentId?: string;
+  autoLayout?: AutoLayout;
 }
 
 interface TweakStore {
@@ -41,6 +54,7 @@ interface TweakCtx {
   addAddition(a: TweakAddition): void;
   updateAddition(id: string, partial: Partial<TweakAddition>): void;
   removeAddition(id: string): void;
+  reparentAddition(id: string, newParentId: string | undefined): void;
   save(): Promise<{ ok: boolean; error?: string }>;
 }
 
@@ -101,6 +115,13 @@ export function TweakProvider({ children }: { children: ReactNode }) {
     setDirtySet(prev => { const n = new Set(prev); n.delete(id); return n; });
   }, []);
 
+  const reparentAddition = useCallback((id: string, newParentId: string | undefined) => {
+    setAdditions(prev => prev.map(a =>
+      a.id === id ? { ...a, parentId: newParentId } : a
+    ));
+    setDirtySet(prev => new Set(prev).add(id));
+  }, []);
+
   const setCssVar = useCallback((name: string, value: string) => {
     setCssVars(prev => ({ ...prev, [name]: value }));
     setDirtySet(prev => new Set(prev).add(`cssvar:${name}`));
@@ -129,7 +150,7 @@ export function TweakProvider({ children }: { children: ReactNode }) {
       pendingCount: dirtySet.size,
       setEditMode, setSelectedId,
       setTweak, resetTweak, setCssVar,
-      addAddition, updateAddition, removeAddition,
+      addAddition, updateAddition, removeAddition, reparentAddition,
       save,
     }}>
       {children}
