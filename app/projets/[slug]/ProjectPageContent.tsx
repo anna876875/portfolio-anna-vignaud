@@ -11,6 +11,7 @@ import {
   type Tile,
   type ProjectContent,
 } from "@/lib/projects-data";
+import { CASE_CONTENT } from "@/lib/case-content";
 
 /* ─── Faux texte ─────────────────────────────────────── */
 const LP_XS  = "Lorem ipsum dolor sit amet consectetur.";
@@ -200,62 +201,66 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
     alignItems: "start",
   };
 
-  /* ─── Données placeholder (mêmes pour tous les projets) ─ */
-  const objectives = [
+  /* ─── Contenu projet (spécifique ou lorem ipsum) ─────── */
+  const cc = CASE_CONTENT[tile.id]?.[tLang] ?? {};
+
+  const heroParagraphs    = cc.heroParagraphs    ?? [LP_M, LP_M, LP_S];
+  const missionParagraphs = cc.missionParagraphs ?? [LP_L, LP_M];
+
+  const objectives = cc.objectives ?? [
     { n: "01", title: isEn ? "Simplify User Growth Monitoring" : "Simplifier le suivi utilisateur", desc: LP_S, dark: true },
-    { n: "02", title: isEn ? "Centralize Core Information" : "Centraliser l'information clé", desc: LP_S, dark: false },
-    { n: "03", title: isEn ? "Create a Reassuring Experience" : "Créer une expérience rassurante", desc: LP_S, dark: false },
-    { n: "04", title: isEn ? "Support Between Sessions" : "Accompagner entre les sessions", desc: LP_S, dark: false },
+    { n: "02", title: isEn ? "Centralize Core Information"     : "Centraliser l'information clé",   desc: LP_S },
+    { n: "03", title: isEn ? "Create a Reassuring Experience"  : "Créer une expérience rassurante", desc: LP_S },
+    { n: "04", title: isEn ? "Support Between Sessions"        : "Accompagner entre les sessions",  desc: LP_S },
   ];
 
-  const strategicValues = [
-    { n: "01", title: isEn ? "Reduce Information Loss" : "Réduire la perte d'information", desc: LP_M },
-    { n: "02", title: isEn ? "Improve Shared Follow Up" : "Améliorer le suivi partagé", desc: LP_M },
-    { n: "03", title: isEn ? "Build Full Trust Through UX" : "Créer de la confiance par l'UX", desc: LP_M },
+  const strategicValues = cc.strategicValues ?? [
+    { n: "01", title: isEn ? "Reduce Information Loss"      : "Réduire la perte d'information",  desc: LP_M },
+    { n: "02", title: isEn ? "Improve Shared Follow Up"     : "Améliorer le suivi partagé",       desc: LP_M },
+    { n: "03", title: isEn ? "Build Full Trust Through UX"  : "Créer de la confiance par l'UX",  desc: LP_M },
   ];
 
-  const methodologies = [
-    { title: isEn ? "Benchmark Analysis" : "Analyse benchmark", desc: LP_S },
-    { title: isEn ? "User Flow" : "Parcours utilisateur", desc: LP_S },
-    { title: isEn ? "Wireframing" : "Wireframing", desc: LP_S },
-    { title: isEn ? "High-Fidelity Design" : "Design haute fidélité", desc: LP_S },
-    { title: isEn ? "User Testing" : "Tests utilisateurs", desc: LP_S },
+  const challengeParagraphs = cc.challengeParagraphs ?? [LP_L, LP_M, LP_S];
+
+  const methodologies = cc.methodologies ?? [
+    { title: isEn ? "Benchmark Analysis"    : "Analyse benchmark",        desc: LP_S },
+    { title: isEn ? "User Flow"             : "Parcours utilisateur",      desc: LP_S },
+    { title: isEn ? "Wireframing"           : "Wireframing",               desc: LP_S },
+    { title: isEn ? "High-Fidelity Design"  : "Design haute fidélité",     desc: LP_S },
+    { title: isEn ? "User Testing"          : "Tests utilisateurs",        desc: LP_S },
   ];
 
-  const userNeeds = [
-    isEn ? "Quickly access information during appointments" : "Accéder rapidement à l'information",
-    isEn ? "Keep medical notes synchronized with the team" : "Garder les notes médicales synchronisées",
-    isEn ? "Share precise information with the other party" : "Partager précisément avec l'autre parent",
-    isEn ? "Easily retrieve history and past records" : "Retrouver facilement l'historique",
+  const userNeeds          = cc.insightNeeds          ?? [LP_XS, LP_XS, LP_XS, LP_XS];
+  const designOpportunities = cc.insightOpportunities ?? [LP_XS, LP_XS, LP_XS, LP_XS];
+
+  const personas = cc.personas ?? [
+    { name: isEn ? "Persona A, 29" : "Persona A, 29", role: isEn ? "Primary User Profile"    : "Profil utilisateur principal",   desc: LP_M },
+    { name: isEn ? "Persona B, 34" : "Persona B, 34", role: isEn ? "Secondary User Profile"  : "Profil utilisateur secondaire",  desc: LP_M },
   ];
 
-  const designOpportunities = [
-    isEn ? "Make health information feel less stressful" : "Rendre l'information médicale accessible",
-    isEn ? "Allow offline access to important records" : "Permettre l'accès hors ligne",
-    isEn ? "Design a warm, trustworthy visual system" : "Concevoir un système visuel bienveillant",
-    isEn ? "Build a tool that works for both parents" : "Construire un outil pour les deux parents",
+  const features = cc.features ?? [
+    { title: isEn ? "User Profile"          : "Profil utilisateur",        desc: LP_S },
+    { title: isEn ? "Data Tracking"         : "Suivi des données",          desc: LP_S },
+    { title: isEn ? "Medical Notes"         : "Notes médicales",            desc: LP_S },
+    { title: isEn ? "Appointment Reminder"  : "Rappel de rendez-vous",      desc: LP_S },
   ];
 
-  const features = [
-    { title: isEn ? "User Profile" : "Profil utilisateur", desc: LP_S },
-    { title: isEn ? "Data Tracking" : "Suivi des données", desc: LP_S },
-    { title: isEn ? "Medical Notes" : "Notes médicales", desc: LP_S },
-    { title: isEn ? "Appointment Reminder" : "Rappel de rendez-vous", desc: LP_S },
+  const technicalParagraphs = cc.technicalParagraphs ?? [LP_M, LP_M, LP_S];
+  const designParagraphs    = cc.designParagraphs    ?? [LP_M, LP_S];
+
+  const outcomes = cc.outcomes ?? [
+    { title: isEn ? "Functional Application"   : "Application fonctionnelle", desc: LP_S },
+    { title: isEn ? "Simplified Follow Up"     : "Suivi simplifié",           desc: LP_S },
+    { title: isEn ? "Reassuring Experience"    : "Expérience rassurante",     desc: LP_S },
+    { title: isEn ? "Stronger Product Thinking": "Vision produit renforcée",  desc: LP_S },
   ];
 
-  const outcomes = [
-    { title: isEn ? "Functional Application" : "Application fonctionnelle", desc: LP_S },
-    { title: isEn ? "Simplified Follow Up" : "Suivi simplifié", desc: LP_S },
-    { title: isEn ? "Reassuring Experience" : "Expérience rassurante", desc: LP_S },
-    { title: isEn ? "Stronger Product Thinking" : "Vision produit renforcée", desc: LP_S },
-  ];
-
-  const learnings = [
-    { n: "01", title: isEn ? "Trust is a Core Part of UX" : "La confiance est au cœur de l'UX", desc: LP_M },
-    { n: "02", title: isEn ? "Navigation Must Feel Effortless" : "La navigation doit être fluide", desc: LP_M },
-    { n: "03", title: isEn ? "Design Can Make Information Approachable" : "Le design peut rendre l'info accessible", desc: LP_M },
-    { n: "04", title: isEn ? "Building Changed the Way I Designed" : "Construire a changé ma façon de designer", desc: LP_M },
-    { n: "05", title: isEn ? "A Product Requires Vision and Execution" : "Un produit demande vision et exécution", desc: LP_M },
+  const learnings = cc.learnings ?? [
+    { n: "01", title: isEn ? "Trust is a Core Part of UX"             : "La confiance est au cœur de l'UX",           desc: LP_M },
+    { n: "02", title: isEn ? "Navigation Must Feel Effortless"        : "La navigation doit être fluide",              desc: LP_M },
+    { n: "03", title: isEn ? "Design Makes Information Approachable"  : "Le design rend l'info accessible",            desc: LP_M },
+    { n: "04", title: isEn ? "Building Changed the Way I Designed"    : "Construire a changé ma façon de designer",   desc: LP_M },
+    { n: "05", title: isEn ? "A Product Requires Vision and Execution": "Un produit demande vision et exécution",      desc: LP_M },
   ];
 
   return (
@@ -311,16 +316,12 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
                 </div>
               )}
 
-              {/* Corps texte hero — 3 paragraphes */}
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 10px", maxWidth: 480 }}>
-                {content.badge || LP_M}
-              </p>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 10px", maxWidth: 480 }}>
-                {LP_M}
-              </p>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: 0, maxWidth: 480 }}>
-                {LP_S}
-              </p>
+              {/* Corps texte hero */}
+              {heroParagraphs.map((p, i) => (
+                <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < heroParagraphs.length - 1 ? "0 0 10px" : 0, maxWidth: 480 }}>
+                  {p}
+                </p>
+              ))}
             </div>
 
             {/* Droite — mockup sticky */}
@@ -355,8 +356,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           <div style={row}>
             <SectionLabel>Mission</SectionLabel>
             <div>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 12px" }}>{LP_L}</p>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: 0 }}>{LP_M}</p>
+              {missionParagraphs.map((p, i) => (
+                <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < missionParagraphs.length - 1 ? "0 0 12px" : 0 }}>{p}</p>
+              ))}
             </div>
           </div>
 
@@ -388,9 +390,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           <div style={row}>
             <SectionLabel>{isEn ? "The Challenge" : "Le défi"}</SectionLabel>
             <div>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 10px" }}>{LP_L}</p>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 10px" }}>{LP_M}</p>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: 0 }}>{LP_S}</p>
+              {challengeParagraphs.map((p, i) => (
+                <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < challengeParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
+              ))}
             </div>
           </div>
 
@@ -437,16 +439,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           <div style={row}>
             <SectionLabel>Personas</SectionLabel>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-              <PersonaCard
-                name={isEn ? "Persona A, 29" : "Persona A, 29"}
-                role={isEn ? "Primary User Profile" : "Profil utilisateur principal"}
-                desc={LP_M}
-              />
-              <PersonaCard
-                name={isEn ? "Persona B, 34" : "Persona B, 34"}
-                role={isEn ? "Secondary User Profile" : "Profil utilisateur secondaire"}
-                desc={LP_M}
-              />
+              {personas.map((p, i) => <PersonaCard key={i} {...p} />)}
             </div>
           </div>
 
@@ -469,9 +462,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               <SectionLabel>{isEn ? "Implementation" : "technique"}</SectionLabel>
             </div>
             <div>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 10px" }}>{LP_M}</p>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 10px" }}>{LP_M}</p>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: 0 }}>{LP_S}</p>
+              {technicalParagraphs.map((p, i) => (
+                <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < technicalParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
+              ))}
             </div>
           </div>
 
@@ -481,8 +474,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           <div style={row}>
             <SectionLabel>{isEn ? "Design Direction" : "Direction design"}</SectionLabel>
             <div>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 10px" }}>{LP_M}</p>
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: 0 }}>{LP_S}</p>
+              {designParagraphs.map((p, i) => (
+                <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < designParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
+              ))}
             </div>
           </div>
 
