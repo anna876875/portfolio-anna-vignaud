@@ -48,12 +48,11 @@ function Tag({ n }: { n: string }) {
   );
 }
 
-/* Carte objective / feature / outcome */
+/* Carte Objectifs — avec badge numéroté */
 function Card({ n, title, desc, dark = false }: { n: string; title: string; desc: string; dark?: boolean }) {
   return (
     <div style={{
-      background: dark ? L : F4,
-      border: dark ? "none" : S,
+      background: dark ? "#171717" : "#f5f5f5",
       borderRadius: 8,
       padding: "14px 13px",
       display: "flex",
@@ -65,6 +64,16 @@ function Card({ n, title, desc, dark = false }: { n: string; title: string; desc
       </span>
       <p style={{ fontWeight: 600, fontSize: 12, color: dark ? "#fff" : L, margin: 0, lineHeight: 1.3 }}>{title}</p>
       <p style={{ fontSize: 11, color: dark ? "rgba(255,255,255,0.65)" : L2, margin: 0, lineHeight: 1.6 }}>{desc}</p>
+    </div>
+  );
+}
+
+/* Carte simple — sans badge (Features / Outcomes) */
+function PlainCard({ title, desc }: { title: string; desc: string }) {
+  return (
+    <div style={{ background: "#f5f5f5", borderRadius: 8, padding: "14px 13px", display: "flex", flexDirection: "column", gap: 6 }}>
+      <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: 0, lineHeight: 1.3 }}>{title}</p>
+      <p style={{ fontSize: 11, color: L2, margin: 0, lineHeight: 1.6 }}>{desc}</p>
     </div>
   );
 }
@@ -83,30 +92,27 @@ function NumItem({ n, title, desc, last = false }: { n: string; title: string; d
   );
 }
 
-/* Item de méthodologie (Recherche) */
+/* Item de méthodologie — fond gris clair (comme dans le PDF) */
 function MethodItem({ title, desc, last = false }: { title: string; desc: string; last?: boolean }) {
   return (
-    <div style={{ paddingBottom: last ? 0 : 12, marginBottom: last ? 0 : 12 }}>
-      <p style={{ fontWeight: 600, fontSize: 13, color: L, margin: "0 0 4px" }}>{title}</p>
-      <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: 0 }}>{desc}</p>
+    <div style={{ background: "#f5f5f5", borderRadius: 6, padding: "10px 14px", marginBottom: last ? 0 : 6 }}>
+      <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 3px" }}>{title}</p>
+      <p style={{ fontSize: 11, color: L2, lineHeight: 1.65, margin: 0 }}>{desc}</p>
     </div>
   );
 }
 
-/* Bullet insight */
+/* Bullet insight — texte simple sans puce */
 function Bullet({ text }: { text: string }) {
   return (
-    <div style={{ display: "flex", gap: 8, marginBottom: 6, alignItems: "flex-start" }}>
-      <span style={{ color: L3, fontSize: 12, lineHeight: 1.6, flexShrink: 0 }}>–</span>
-      <p style={{ fontSize: 12, color: L2, lineHeight: 1.6, margin: 0 }}>{text}</p>
-    </div>
+    <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: "0 0 6px" }}>{text}</p>
   );
 }
 
-/* Carte Persona */
+/* Carte Persona — fond blanc, très léger */
 function PersonaCard({ name, role, desc }: { name: string; role: string; desc: string }) {
   return (
-    <div style={{ background: F4, border: S, borderRadius: 10, padding: "16px 18px" }}>
+    <div style={{ background: "#f9f9f9", borderRadius: 10, padding: "16px 18px" }}>
       <p style={{ fontWeight: 600, fontSize: 13, color: L, margin: "0 0 2px" }}>{name}</p>
       <p style={{ fontSize: 11, fontWeight: 500, color: L3, margin: "0 0 12px" }}>{role}</p>
       <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: 0 }}>{desc}</p>
@@ -190,7 +196,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
     display: "grid",
     gridTemplateColumns: "140px 1fr",
     gap: 32,
-    padding: "28px 0",
+    padding: "20px 0",
     alignItems: "start",
   };
 
@@ -231,17 +237,17 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
   ];
 
   const features = [
-    { n: "01", title: isEn ? "User Profile" : "Profil utilisateur", desc: LP_S },
-    { n: "02", title: isEn ? "Data Tracking" : "Suivi des données", desc: LP_S },
-    { n: "03", title: isEn ? "Medical Notes" : "Notes médicales", desc: LP_S },
-    { n: "04", title: isEn ? "Appointment Reminder" : "Rappel de rendez-vous", desc: LP_S },
+    { title: isEn ? "User Profile" : "Profil utilisateur", desc: LP_S },
+    { title: isEn ? "Data Tracking" : "Suivi des données", desc: LP_S },
+    { title: isEn ? "Medical Notes" : "Notes médicales", desc: LP_S },
+    { title: isEn ? "Appointment Reminder" : "Rappel de rendez-vous", desc: LP_S },
   ];
 
   const outcomes = [
-    { n: "01", title: isEn ? "Functional Application" : "Application fonctionnelle", desc: LP_S },
-    { n: "02", title: isEn ? "Simplified Follow Up" : "Suivi simplifié", desc: LP_S },
-    { n: "03", title: isEn ? "Reassuring Experience" : "Expérience rassurante", desc: LP_S },
-    { n: "04", title: isEn ? "Stronger Product Thinking" : "Vision produit renforcée", desc: LP_S },
+    { title: isEn ? "Functional Application" : "Application fonctionnelle", desc: LP_S },
+    { title: isEn ? "Simplified Follow Up" : "Suivi simplifié", desc: LP_S },
+    { title: isEn ? "Reassuring Experience" : "Expérience rassurante", desc: LP_S },
+    { title: isEn ? "Stronger Product Thinking" : "Vision produit renforcée", desc: LP_S },
   ];
 
   const learnings = [
@@ -280,7 +286,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           </div>
 
           {/* ── HERO ─────────────────────────────────────────── */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 48, alignItems: "start", paddingBottom: 32 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 56, alignItems: "start", paddingBottom: 28 }}>
 
             {/* Gauche */}
             <div>
@@ -450,7 +456,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           <div style={row}>
             <SectionLabel>{isEn ? "Core Features" : "Fonctionnalités"}</SectionLabel>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-              {features.map(f => <Card key={f.n} {...f} />)}
+              {features.map((f, i) => <PlainCard key={i} {...f} />)}
             </div>
           </div>
 
@@ -486,7 +492,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           <div style={row}>
             <SectionLabel>{isEn ? "Outcomes" : "Résultats"}</SectionLabel>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-              {outcomes.map(o => <Card key={o.n} {...o} />)}
+              {outcomes.map((o, i) => <PlainCard key={i} {...o} />)}
             </div>
           </div>
 
