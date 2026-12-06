@@ -658,21 +658,101 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               </div>
             ))
           ) : (
-            /* Fallback sans blocks structurés */
+            /* Fallback structure legacy : issues + phases + metrics + retro */
             <>
-              {content.contextTitle && (
+              {/* Métriques */}
+              {content.metrics.length > 0 && (
                 <div style={sectionRow}>
-                  <div><p className="hig-caption2" style={{ fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", color: "var(--color-label-3)", margin: 0 }}>Contexte</p></div>
-                  <div>
-                    <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 28, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "0 0 12px", lineHeight: 1.1 }}>{content.contextTitle}</h2>
-                    {content.contextBody && <p className="hig-body" style={{ color: "var(--color-label-2)", lineHeight: 1.75, margin: 0 }}>{content.contextBody}</p>}
+                  <div />
+                  <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(content.metrics.length, 4)}, 1fr)`, gap: 1, border: "1px solid var(--color-sep-opaque)", borderRadius: 10, overflow: "hidden" }}>
+                    {content.metrics.map((m, i) => (
+                      <div key={i} style={{ padding: "20px 16px", background: "#fff", borderRight: i < content.metrics.length - 1 ? "1px solid var(--color-sep-opaque)" : "none" }}>
+                        <div style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 28, letterSpacing: "-0.03em", color: m.color ?? "var(--color-accent)", lineHeight: 1, marginBottom: 4 }}>{m.value}</div>
+                        <div className="hig-caption2" style={{ color: "var(--color-label-3)" }}>{m.label}</div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
+
+              {/* Contexte */}
+              {(content.contextTitle || content.contextBody) && (
+                <div style={sectionRow}>
+                  <div style={{ paddingTop: 2 }}>
+                    <p className="hig-caption2" style={{ fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", color: "var(--color-label-3)", margin: 0 }}>
+                      {lang === "en" ? "Context" : "Contexte"}
+                    </p>
+                  </div>
+                  <div>
+                    {content.contextTitle && (
+                      <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 26, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "0 0 10px", lineHeight: 1.15 }}>
+                        {content.contextTitle}
+                      </h2>
+                    )}
+                    {content.contextBody && (
+                      <p className="hig-body" style={{ color: "var(--color-label-2)", lineHeight: 1.75, margin: 0 }}>{content.contextBody}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Enjeux */}
+              {content.issues.length > 0 && (
+                <div style={sectionRow}>
+                  <div style={{ paddingTop: 2 }}>
+                    <p className="hig-caption2" style={{ fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", color: "var(--color-label-3)", margin: 0 }}>
+                      {lang === "en" ? "Challenges" : "Enjeux"}
+                    </p>
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {content.issues.map((issue, ii) => (
+                      <div key={ii} style={{ padding: "14px 16px", background: issue.accent ? "var(--color-label)" : "var(--color-fill-4)", borderRadius: 8, border: issue.accent ? "none" : "1px solid var(--color-sep-opaque)" }}>
+                        {issue.tag && (
+                          <p className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.07em", textTransform: "uppercase", color: issue.accent ? "rgba(255,255,255,0.5)" : "var(--color-accent)", margin: "0 0 4px" }}>
+                            {issue.tag}
+                          </p>
+                        )}
+                        <p className="hig-footnote" style={{ fontWeight: 600, color: issue.accent ? "#fff" : "var(--color-label)", margin: "0 0 4px", lineHeight: 1.3 }}>{issue.title}</p>
+                        <p className="hig-footnote" style={{ color: issue.accent ? "rgba(255,255,255,0.7)" : "var(--color-label-2)", margin: 0, lineHeight: 1.6 }}>{issue.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Processus */}
+              {content.phases.length > 0 && (
+                <div style={sectionRow}>
+                  <div style={{ paddingTop: 2 }}>
+                    <p className="hig-caption2" style={{ fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", color: "var(--color-label-3)", margin: 0 }}>
+                      {lang === "en" ? "Process" : "Processus"}
+                    </p>
+                  </div>
+                  <div>
+                    {content.phases.map((phase, pi) => (
+                      <div key={pi} style={{ paddingBottom: 14, marginBottom: 14, borderBottom: pi < content.phases.length - 1 ? "1px solid var(--color-sep-opaque)" : "none" }}>
+                        <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 4 }}>
+                          <span className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-accent)", flexShrink: 0 }}>#{phase.id}</span>
+                          <span className="hig-footnote" style={{ fontWeight: 600, color: "var(--color-label)" }}>{phase.label}</span>
+                        </div>
+                        <p className="hig-footnote" style={{ color: "var(--color-label-2)", lineHeight: 1.6, margin: 0 }}>{phase.deliverables}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Rétrospective */}
               {content.retro && (
                 <div style={sectionRow}>
-                  <div><p className="hig-caption2" style={{ fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", color: "var(--color-label-3)", margin: 0 }}>Rétro</p></div>
-                  <div><p className="hig-body" style={{ fontStyle: "italic", color: "var(--color-label)", lineHeight: 1.75, margin: 0 }}>{content.retro}</p></div>
+                  <div style={{ paddingTop: 2 }}>
+                    <p className="hig-caption2" style={{ fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", color: "var(--color-label-3)", margin: 0 }}>
+                      {lang === "en" ? "Retrospective" : "Rétro"}
+                    </p>
+                  </div>
+                  <div style={{ paddingLeft: 14, borderLeft: "2px solid var(--color-accent)" }}>
+                    <p className="hig-body" style={{ fontStyle: "italic", color: "var(--color-label)", lineHeight: 1.75, margin: 0 }}>{content.retro}</p>
+                  </div>
                 </div>
               )}
             </>
