@@ -272,6 +272,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
 
       <div
         ref={scrollRef}
+        data-page-root=""
         onScroll={handleScroll}
         style={{ minHeight: "100dvh", background: "#fff", paddingBottom: 80 }}
       >
