@@ -345,6 +345,212 @@ function RenderBlock({ block, i, metricsBlockIndex, isFirstVisible, slug }: {
     );
   }
 
+  /* image-text — comparaison côte à côte */
+  if (block.type === "image-text") {
+    const hasImg = !!block.imageSrc;
+    const hasTwoTexts = !!(block.leftText && block.rightText);
+    return (
+      <div style={{ margin: "24px 0 32px" }}>
+        {hasImg && (
+          <div style={{ borderRadius: 12, overflow: "hidden", marginBottom: 12 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={block.imageSrc} alt={block.imageAlt} style={{ width: "100%", height: "auto", display: "block" }} />
+          </div>
+        )}
+        {!hasImg && (
+          <div style={{ background: "var(--color-fill-3)", borderRadius: 12, padding: "16px 20px", marginBottom: 12, minHeight: 80, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span className="hig-footnote" style={{ color: "var(--color-label-3)", textAlign: "center" }}>{block.imageAlt}</span>
+          </div>
+        )}
+        {hasTwoTexts ? (
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div style={{ background: "var(--color-fill-4)", borderRadius: 10, padding: "14px 16px", border: "1px solid var(--color-sep-opaque)" }}>
+              <p className="hig-footnote" style={{ color: "var(--color-label-2)", lineHeight: 1.65, margin: 0 }}>{block.leftText}</p>
+            </div>
+            <div style={{ background: "var(--color-fill-4)", borderRadius: 10, padding: "14px 16px", border: "1px solid var(--color-sep-opaque)" }}>
+              <p className="hig-footnote" style={{ color: "var(--color-label-2)", lineHeight: 1.65, margin: 0 }}>{block.rightText}</p>
+            </div>
+          </div>
+        ) : (block.leftText || block.rightText) ? (
+          <p className="hig-footnote" style={{ color: "var(--color-label-2)", lineHeight: 1.65, margin: 0 }}>{block.leftText ?? block.rightText}</p>
+        ) : null}
+      </div>
+    );
+  }
+
+  /* case-hero — le challenge est déjà dans le hero de page, on affiche juste les images si présentes */
+  if (block.type === "case-hero") {
+    if (!block.desktopSrc) return null;
+    return (
+      <div style={{ margin: "0 0 40px" }}>
+        <div style={{ borderRadius: 12, overflow: "hidden", boxShadow: "0 4px 24px rgba(0,0,0,0.1)" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={block.desktopSrc} alt={block.desktopAlt} style={{ width: "100%", height: "auto", display: "block" }} />
+        </div>
+        {block.mobileSrc && (
+          <div style={{ marginTop: 12, maxWidth: 240, borderRadius: 12, overflow: "hidden", boxShadow: "0 4px 24px rgba(0,0,0,0.1)" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={block.mobileSrc} alt={block.mobileAlt ?? ""} style={{ width: "100%", height: "auto", display: "block" }} />
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* case-summary — contexte structuré : problème / approche / résultat + cibles + contraintes */
+  if (block.type === "case-summary") {
+    return (
+      <div style={{ margin: isFirstVisible ? "0 0 48px" : "var(--sp-16) 0 var(--sp-12)" }}>
+        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "0 0 var(--sp-5)", lineHeight: 1.1 }}>
+          <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 10 }}>01 |</span>
+          Contexte
+        </h2>
+        {/* Ligne 3 colonnes : problème | réponse | résultat */}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginBottom: "var(--sp-8)" }}>
+          {[
+            { label: "Problème", text: block.problem },
+            { label: "Approche", text: block.answer },
+            { label: "Résultat visé", text: block.result },
+          ].map((col, ci) => (
+            <div key={ci} style={{ background: ci === 0 ? "color-mix(in srgb, var(--color-accent) 7%, transparent)" : "var(--color-fill-4)", borderRadius: 12, padding: "20px 18px", border: `1px solid ${ci === 0 ? "color-mix(in srgb, var(--color-accent) 18%, transparent)" : "var(--color-sep-opaque)"}` }}>
+              <p className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: ci === 0 ? "var(--color-accent)" : "var(--color-label-3)", margin: "0 0 8px" }}>{col.label}</p>
+              <p className="hig-footnote" style={{ color: "var(--color-label)", lineHeight: 1.65, margin: 0 }}>{col.text}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Cibles */}
+        {block.targets.length > 0 && (
+          <div style={{ marginBottom: "var(--sp-5)" }}>
+            <p className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-label-3)", margin: "0 0 10px" }}>Utilisateurs cibles</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {block.targets.map((t, ti) => (
+                <div key={ti} style={{ background: "var(--color-fill-4)", borderRadius: 10, padding: "12px 16px", border: "1px solid var(--color-sep-opaque)", display: "flex", gap: 12 }}>
+                  <span className="hig-footnote" style={{ fontWeight: 600, color: "var(--color-label)", flexShrink: 0, minWidth: 160 }}>{t.label}</span>
+                  <span className="hig-footnote" style={{ color: "var(--color-label-2)", lineHeight: 1.6 }}>{t.desc}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Contraintes */}
+        {block.constraints.length > 0 && (
+          <div style={{ background: "var(--color-fill-4)", borderRadius: 10, padding: "14px 16px", border: "1px solid var(--color-sep-opaque)" }}>
+            <p className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-label-3)", margin: "0 0 10px" }}>Contraintes</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {block.constraints.map((c, ci) => (
+                <span key={ci} className="hig-caption2" style={{ background: "#fff", border: "1px solid var(--color-sep-opaque)", borderRadius: 20, padding: "4px 12px", color: "var(--color-label-2)" }}>{c}</span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* decisions — liste de décisions avec titre, texte, raison, images avant/après */
+  if (block.type === "decisions") {
+    return (
+      <div style={{ margin: isFirstVisible ? "0 0 48px" : "0 0 var(--sp-12)" }}>
+        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-16) 0 var(--sp-8)", lineHeight: 1.1 }}>
+          <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 10 }}>02 |</span>
+          Décisions
+        </h2>
+        {block.items.map((item, di) => (
+          <div key={di} style={{ marginBottom: "var(--sp-16)", paddingBottom: "var(--sp-12)", borderBottom: di < block.items.length - 1 ? "1px solid var(--color-sep-opaque)" : "none" }}>
+            {/* Numéro + titre */}
+            <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 12 }}>
+              <span className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--color-accent)", flexShrink: 0 }}>
+                {String(di + 1).padStart(2, "0")}
+              </span>
+              <h3 className="hig-title2" style={{ fontFamily: "'Clash Display', sans-serif", color: "var(--color-label)", margin: 0, letterSpacing: "-0.02em" }}>
+                {item.title}
+              </h3>
+            </div>
+
+            {/* Description */}
+            <p className="hig-body" style={{ color: "var(--color-label-2)", lineHeight: 1.75, margin: "0 0 10px" }}>{item.text}</p>
+
+            {/* Raison — style citation */}
+            <p className="hig-footnote" style={{ color: "var(--color-accent)", fontStyle: "italic", margin: "0 0 20px" }}>→ {item.why}</p>
+
+            {/* Images */}
+            {item.images && item.images.length > 0 && (
+              <div style={{ display: item.stackedImages ? "flex" : "grid", flexDirection: item.stackedImages ? "column" : undefined, gridTemplateColumns: !item.stackedImages && item.images.length > 1 ? (item.reversed ? "1fr 1fr" : "1fr") : "1fr", gap: 10 }}>
+                {item.images.map((img, ii) => (
+                  <div key={ii} style={{ borderRadius: 10, overflow: "hidden", background: "var(--color-fill-3)" }}>
+                    {img.src
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={img.src} alt={img.alt} style={{ width: "100%", height: "auto", display: "block" }} />
+                      : <div style={{ minHeight: 120, display: "flex", alignItems: "center", justifyContent: "center" }}><span className="hig-footnote" style={{ color: "var(--color-label-3)", padding: "0 16px", textAlign: "center" }}>{img.alt}</span></div>
+                    }
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  /* case-recap — livrables, résultats et enseignements */
+  if (block.type === "case-recap") {
+    return (
+      <div style={{ margin: isFirstVisible ? "0 0 48px" : "0 0 var(--sp-12)" }}>
+        <h2 className="hig-title1" style={{ fontFamily: "'Clash Display', sans-serif", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-16) 0 var(--sp-8)", lineHeight: 1.1 }}>
+          <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 10 }}>03 |</span>
+          Livrables & résultats
+        </h2>
+        {/* Livrables */}
+        {block.deliverables.length > 0 && (
+          <div style={{ marginBottom: "var(--sp-8)" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10 }}>
+              {block.deliverables.map((d, di) => (
+                <div key={di} style={{ background: "var(--color-fill-4)", borderRadius: 10, padding: "16px 18px", border: "1px solid var(--color-sep-opaque)" }}>
+                  <p className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.07em", textTransform: "uppercase", color: "var(--color-accent)", margin: "0 0 6px" }}>{d.tag}</p>
+                  <p className="hig-footnote" style={{ color: "var(--color-label-2)", lineHeight: 1.6, margin: 0 }}>{d.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Ce que ça démontre */}
+        {block.resultsDemonstrates && (
+          <div style={{ marginBottom: "var(--sp-5)", padding: "20px 24px", background: "var(--color-fill-4)", borderRadius: 12, borderLeft: "3px solid var(--color-accent)" }}>
+            <p className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-label-3)", margin: "0 0 8px" }}>Ce que ça démontre</p>
+            <p className="hig-body" style={{ color: "var(--color-label)", lineHeight: 1.7, margin: 0 }}>{block.resultsDemonstrates}</p>
+          </div>
+        )}
+
+        {/* Ce qu'il faudrait mesurer */}
+        {block.resultsToMeasure && (
+          <div style={{ marginBottom: "var(--sp-5)", padding: "20px 24px", background: "var(--color-fill-4)", borderRadius: 12, border: "1px solid var(--color-sep-opaque)" }}>
+            <p className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--color-label-3)", margin: "0 0 8px" }}>À mesurer</p>
+            <p className="hig-body" style={{ color: "var(--color-label-2)", lineHeight: 1.7, margin: 0 }}>{block.resultsToMeasure}</p>
+          </div>
+        )}
+
+        {/* Enseignements */}
+        {block.takeaways.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {block.takeaways.map((t, ti) => (
+              <div key={ti} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                <span style={{ color: "var(--color-accent)", flexShrink: 0, marginTop: 2 }}>→</span>
+                <p className="hig-body" style={{ color: "var(--color-label)", lineHeight: 1.7, margin: 0 }}>{t}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  /* next-case — déjà géré par la nav Précédent/Suivant de la page */
+  if (block.type === "next-case") return null;
+
   return null;
 }
 
