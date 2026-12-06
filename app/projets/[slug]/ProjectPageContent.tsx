@@ -72,7 +72,7 @@ function Card({ n, title, desc, dark = false }: { n: string; title: string; desc
 /* Item numéroté (Strategic Value / Learnings) — badge | titre + description */
 function NumItem({ n, title, desc, last = false }: { n: string; title: string; desc: string; last?: boolean }) {
   return (
-    <div style={{ paddingBottom: last ? 0 : 18, marginBottom: last ? 0 : 18, borderBottom: last ? "none" : S }}>
+    <div style={{ paddingBottom: last ? 0 : 18, marginBottom: last ? 0 : 18 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
         <Tag n={n} />
         <span style={{ fontSize: 11, letterSpacing: "0.06em", textTransform: "uppercase", color: L3 }}>|</span>
@@ -86,7 +86,7 @@ function NumItem({ n, title, desc, last = false }: { n: string; title: string; d
 /* Item de méthodologie (Recherche) */
 function MethodItem({ title, desc, last = false }: { title: string; desc: string; last?: boolean }) {
   return (
-    <div style={{ paddingBottom: last ? 0 : 12, marginBottom: last ? 0 : 12, borderBottom: last ? "none" : S }}>
+    <div style={{ paddingBottom: last ? 0 : 12, marginBottom: last ? 0 : 12 }}>
       <p style={{ fontWeight: 600, fontSize: 13, color: L, margin: "0 0 4px" }}>{title}</p>
       <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: 0 }}>{desc}</p>
     </div>
@@ -191,7 +191,6 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
     gridTemplateColumns: "140px 1fr",
     gap: 32,
     padding: "28px 0",
-    borderTop: S,
     alignItems: "start",
   };
 
@@ -281,7 +280,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           </div>
 
           {/* ── HERO ─────────────────────────────────────────── */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 48, alignItems: "start", paddingBottom: 32, borderBottom: S }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 48, alignItems: "start", paddingBottom: 32 }}>
 
             {/* Gauche */}
             <div>
@@ -504,7 +503,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           </div>
 
           {/* ── Grand mockup final centré ─────────────────── */}
-          <div style={{ marginTop: 64, borderTop: S, paddingTop: 64, display: "flex", justifyContent: "center" }}>
+          <div style={{ marginTop: 64, paddingTop: 32, display: "flex", justifyContent: "center" }}>
             <div style={{ maxWidth: 360, width: "100%" }}>
               {tile.coverImage ? (
                 <div style={{ borderRadius: 32, overflow: "hidden", boxShadow: "0 40px 100px rgba(0,0,0,0.18)", transform: "rotate(-4deg)" }}>
@@ -522,7 +521,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         </div>
 
         {/* ── Prev / Next ───────────────────────────────── */}
-        <div style={{ ...wrap, borderTop: S, marginTop: 64 }}>
+        <div style={{ ...wrap, marginTop: 64 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "28px 0" }}>
             {hasPrev ? (
               <button onClick={goPrev} style={{ display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
