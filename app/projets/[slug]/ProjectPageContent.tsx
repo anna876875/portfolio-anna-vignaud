@@ -443,33 +443,35 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
       <div ref={scrollRef} onScroll={handleScroll} data-page-root="" style={{ minHeight: "100dvh", background: "#fff" }}>
 
         {/* ════════════════════════════════════════════════════════
-            HERO — colonne unique, même disposition que Chaïma B.
+            HERO — pleine largeur avec colonne de contenu centrée
         ════════════════════════════════════════════════════════ */}
         <section style={{ background: "#fff", marginTop: 58, borderBottom: "1px solid var(--color-sep-opaque)" }}>
-          <div style={{ maxWidth: 760, margin: "0 auto", padding: "72px 32px 64px" }}>
+
+          {/* Colonne de texte centrée */}
+          <div style={{ maxWidth: "var(--layout-md)", margin: "0 auto", padding: "var(--sp-10) var(--sp-5) var(--sp-8)" }}>
 
             {/* Retour */}
             <button
               onClick={goBack}
-              style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "none", border: "none", cursor: "pointer", padding: 0, marginBottom: 40 }}
+              style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "none", border: "none", cursor: "pointer", padding: 0, marginBottom: "var(--sp-8)" }}
             >
               <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--color-label-3)" strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
-              <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 13, color: "var(--color-label-3)", fontWeight: 500 }}>
+              <span className="hig-footnote" style={{ color: "var(--color-label-3)", fontWeight: 500 }}>
                 {lang === "en" ? "Back to projects" : "Retour aux projets"}
               </span>
             </button>
 
             {/* Eyebrow */}
             {projectType && (
-              <p style={{ fontFamily: "'Inter', sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--color-accent)", margin: "0 0 16px" }}>
+              <p className="hig-caption2" style={{ fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--color-accent)", margin: "0 0 var(--sp-3)" }}>
                 {tile.label} · {projectType}
               </p>
             )}
 
-            {/* Titre principal */}
+            {/* Titre principal — Clash Display, taille DS */}
             <h1
               data-tweak-id={`${slug}-title`}
-              style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(42px, 6vw, 76px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: "var(--color-label)", margin: "0 0 20px" }}
+              style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 48, letterSpacing: "-0.04em", lineHeight: 1.08, color: "var(--color-label)", margin: "0 0 var(--sp-4)" }}
             >
               {tile.title}
             </h1>
@@ -478,19 +480,21 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             {content.badge && (
               <p
                 data-tweak-id={`${slug}-badge`}
-                style={{ fontFamily: "'Inter', sans-serif", fontSize: 20, fontWeight: 400, color: "var(--color-label-2)", lineHeight: 1.55, margin: "0 0 32px" }}
+                className="hig-body"
+                style={{ color: "var(--color-label-2)", lineHeight: 1.6, margin: "0 0 var(--sp-6)" }}
               >
                 {content.badge}
               </p>
             )}
 
-            {/* Tags — style Chaïma : bold uppercase, 1 par ligne */}
+            {/* Tags — bold uppercase, 1 par ligne, style Chaïma */}
             {heroTags.length > 0 && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "0 0 40px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--sp-2)", margin: "0 0 var(--sp-8)" }}>
                 {heroTags.map((tag, i) => (
                   <p
                     key={i}
-                    style={{ fontFamily: "'Inter', sans-serif", fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--color-label)", margin: 0 }}
+                    className="hig-caption2"
+                    style={{ fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--color-label)", margin: 0 }}
                   >
                     {tag}
                   </p>
@@ -498,16 +502,15 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               </div>
             )}
 
-            {/* Séparateur */}
-            <div style={{ width: 48, height: 2, background: "var(--color-accent)", marginBottom: 0 }} />
+            {/* Séparateur accent */}
+            <div style={{ width: 40, height: 2, background: "var(--color-accent)" }} />
           </div>
 
-          {/* Image hero pleine largeur sous le texte */}
+          {/* Image hero — plus large que la colonne de texte */}
           {tile.coverImage && (
-            <div style={{ maxWidth: 1120, margin: "0 auto", padding: "0 32px" }}>
+            <div style={{ maxWidth: "var(--layout-lg)", margin: "0 auto", padding: "0 var(--sp-5)" }}>
               {tile.heroMockup ? (
                 <div style={{ borderRadius: "10px 10px 0 0", overflow: "hidden", boxShadow: "0 8px 48px rgba(0,0,0,0.12)" }}>
-                  {/* Barre browser */}
                   <div style={{ background: "#EBEBEB", padding: "8px 14px", display: "flex", alignItems: "center", gap: 6 }}>
                     <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#FF5F57" }} />
                     <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#FFBD2E" }} />
@@ -520,9 +523,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
                   <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
                 </div>
               ) : (
-                <div style={{ borderRadius: "12px 12px 0 0", overflow: "hidden" }}>
+                <div style={{ borderRadius: "10px 10px 0 0", overflow: "hidden" }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block", maxHeight: 520, objectFit: "cover", objectPosition: "center top" }} />
+                  <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block", maxHeight: 480, objectFit: "cover", objectPosition: "center top" }} />
                 </div>
               )}
             </div>
@@ -530,9 +533,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         </section>
 
         {/* ════════════════════════════════════════════════════════
-            CORPS — colonne unique centrée, max 720px
+            CORPS — colonne unique centrée, variables DS
         ════════════════════════════════════════════════════════ */}
-        <div style={{ maxWidth: 760, margin: "0 auto", padding: "72px 32px 48px" }}>
+        <div style={{ maxWidth: "var(--layout-md)", margin: "0 auto", padding: "var(--sp-16) var(--sp-5) var(--sp-8)" }}>
           {content.blocks ? (
             content.blocks.map((block, i) => (
               <RenderBlock key={i} block={block} i={i} metricsBlockIndex={metricsBlockIndex} isFirstVisible={i === firstVisibleIdx} slug={slug} />
@@ -541,7 +544,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             /* Fallback si pas de blocks structurés */
             <>
               {content.contextTitle && (
-                <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(32px, 4vw, 48px)", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "0 0 20px", lineHeight: 1.1 }}>
+                <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 36, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "0 0 20px", lineHeight: 1.1 }}>
                   <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 12 }}>01 |</span>
                   {content.contextTitle}
                 </h2>
@@ -551,7 +554,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               )}
               {content.issues && content.issues.length > 0 && (
                 <>
-                  <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(32px, 4vw, 48px)", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "80px 0 20px", lineHeight: 1.1 }}>
+                  <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 36, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-20) 0 var(--sp-5)", lineHeight: 1.1 }}>
                     <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 12 }}>02 |</span>
                     {lang === "en" ? "Challenges" : "Défis"}
                   </h2>
@@ -568,7 +571,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               )}
               {content.retro && (
                 <>
-                  <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(32px, 4vw, 48px)", letterSpacing: "-0.03em", color: "var(--color-label)", margin: "80px 0 20px", lineHeight: 1.1 }}>
+                  <h2 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 36, letterSpacing: "-0.03em", color: "var(--color-label)", margin: "var(--sp-20) 0 var(--sp-5)", lineHeight: 1.1 }}>
                     <span style={{ fontFamily: "'Inter', sans-serif", fontWeight: 400, fontSize: "0.55em", color: "var(--color-accent)", letterSpacing: "0.08em", textTransform: "uppercase", verticalAlign: "middle", marginRight: 12 }}>04 |</span>
                     {lang === "en" ? "Retrospective" : "Rétrospective"}
                   </h2>
@@ -584,7 +587,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         {/* ════════════════════════════════════════════════════════
             FOOTER NAV — Précédent / Suivant
         ════════════════════════════════════════════════════════ */}
-        <div style={{ maxWidth: 760, margin: "0 auto", padding: "0 32px 96px" }}>
+        <div style={{ maxWidth: "var(--layout-md)", margin: "0 auto", padding: "0 var(--sp-5) var(--sp-20)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 32, borderTop: "1px solid var(--color-sep-opaque)" }}>
             {hasPrev ? (
               <button onClick={goPrev} style={{ display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
