@@ -349,7 +349,7 @@ export function TweakEditor() {
         outline: 2px solid ${rouge} !important;
         box-shadow: 0 0 0 4px rgba(196,61,32,0.12) !important;
       }
-      [data-page-root] {
+      [data-page-scroll] {
         top:      44px !important;
         left:     ${left}  !important;
         right:    ${right} !important;
@@ -358,9 +358,10 @@ export function TweakEditor() {
         overflow-y: auto !important;
         background: #fff !important;
         box-shadow: 0 0 0 1px rgba(0,0,0,0.1), 0 8px 48px rgba(0,0,0,0.22) !important;
-        transform-origin: 50% top !important;
-        transform: scale(${zoom}) !important;
-        transition: transform .18s ease !important;
+      }
+      [data-page-root] {
+        zoom: ${zoom};
+        transition: zoom .18s ease !important;
       }
       html, body {
         background: #2a2a2a !important;
@@ -546,10 +547,10 @@ export function TweakEditor() {
         data-tweak-editor="1"
         onMouseDown={handleOverlayMouseDown}
         onWheel={e => {
-          const root = document.querySelector("[data-page-root]") as HTMLElement | null;
-          if (root) {
-            root.scrollTop += e.deltaY;
-            root.scrollLeft += e.deltaX;
+          const scroll = document.querySelector("[data-page-scroll]") as HTMLElement | null;
+          if (scroll) {
+            scroll.scrollTop += e.deltaY;
+            scroll.scrollLeft += e.deltaX;
           }
         }}
         style={{
@@ -641,13 +642,14 @@ export function TweakEditor() {
           <button
             title="Ajuster à l'écran"
             onClick={() => {
-              const root = document.querySelector("[data-page-root]") as HTMLElement | null;
-              if (!root) return;
-              const ch = root.scrollHeight;
-              const vh = root.clientHeight;
-              if (ch > 0) {
-                setZoom(Math.max(0.1, Math.min(1, vh / ch)));
-                root.scrollTop = 0;
+              const pageRoot  = document.querySelector("[data-page-root]")   as HTMLElement | null;
+              const scrollCon = document.querySelector("[data-page-scroll]") as HTMLElement | null;
+              if (!pageRoot || !scrollCon) return;
+              const contentH = pageRoot.scrollHeight;
+              const vh       = scrollCon.clientHeight;
+              if (contentH > 0) {
+                setZoom(Math.max(0.1, Math.min(1, vh / contentH)));
+                scrollCon.scrollTop = 0;
               }
             }}
             style={{ background: "none", border: "none", cursor: "pointer", color: muted, fontSize: 11, padding: "1px 6px", fontFamily: "'Inter',sans-serif", lineHeight: 1 }}
@@ -1442,10 +1444,19 @@ function AdditionEl({ a, editMode, onUpdate, onRemove }: {
       );
     }
     return (
-      <div data-tweak-editor="1" style={{ ...wrapStyle, overflow: "hidden" }} onMouseDown={startDrag}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={a.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-        {editMode && <DeleteBtn onRemove={onRemove} />}
+      <div data-tweak-editor="1" style={{ ...wrapStyle, overflow: "visible", position: "fixed" }} onMouseDown={startDrag}>
+        <div style={{ width: "100%", height: "100%", overflow: "hidden", borderRadius: (wrapStyle.borderRadius as number | undefined) ?? 8 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={a.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        </div>
+        {editMode && (
+          <>
+            <DeleteBtn onRemove={onRemove} />
+            {(["se", "sw", "ne", "nw"] as const).map(c => (
+              <ResizeHandle key={c} corner={c} style={a.style} onUpdate={s => onUpdate({ style: s })} />
+            ))}
+          </>
+        )}
       </div>
     );
   }
@@ -1680,6 +1691,72 @@ function FontToolBtn({ label, title, onClick, style }: {
     >
       {label}
     </button>
+  );
+}
+
+/* ── Resize Handle ────────────────────────────────────────────────── */
+function ResizeHandle({ corner, style: wStyle, onUpdate }: {
+  corner: "se" | "sw" | "ne" | "nw";
+  style: CSSProperties;
+  onUpdate(s: Partial<CSSProperties>): void;
+}) {
+  const resizing = useRef(false);
+  const origin   = useRef({ mx: 0, my: 0, top: 0, left: 0, w: 0, h: 0 });
+
+  function startResize(e: React.MouseEvent) {
+    e.stopPropagation();
+    e.preventDefault();
+    resizing.current = true;
+    const s = wStyle as Record<string, number>;
+    origin.current = {
+      mx: e.clientX, my: e.clientY,
+      top:  Number(s.top  ?? 120),
+      left: Number(s.left ??  50),
+      w:    Number(s.width  ?? 200),
+      h:    Number(s.height ?? 140),
+    };
+    function onMove(ev: MouseEvent) {
+      if (!resizing.current) return;
+      const dx = ev.clientX - origin.current.mx;
+      const dy = ev.clientY - origin.current.my;
+      const { top, left, w, h } = origin.current;
+      const MIN = 40;
+      let upd: Partial<CSSProperties> = {};
+      if (corner === "se") upd = { width: Math.max(MIN, w + dx), height: Math.max(MIN, h + dy) };
+      if (corner === "sw") upd = { left: left + dx, width: Math.max(MIN, w - dx), height: Math.max(MIN, h + dy) };
+      if (corner === "ne") upd = { top: top + dy, width: Math.max(MIN, w + dx), height: Math.max(MIN, h - dy) };
+      if (corner === "nw") upd = { top: top + dy, left: left + dx, width: Math.max(MIN, w - dx), height: Math.max(MIN, h - dy) };
+      onUpdate(upd);
+    }
+    function onUp() {
+      resizing.current = false;
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup",   onUp);
+    }
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup",   onUp);
+  }
+
+  const pos: CSSProperties =
+    corner === "se" ? { bottom: -5, right:  -5, cursor: "se-resize" } :
+    corner === "sw" ? { bottom: -5, left:   -5, cursor: "sw-resize" } :
+    corner === "ne" ? { top:    -5, right:  -5, cursor: "ne-resize" } :
+                      { top:    -5, left:   -5, cursor: "nw-resize" };
+
+  return (
+    <div
+      data-tweak-editor="1"
+      style={{
+        position: "absolute",
+        width: 10, height: 10,
+        background: "#fff",
+        border: `2px solid ${rouge}`,
+        borderRadius: 2,
+        zIndex: 9999,
+        ...pos,
+      }}
+      onMouseDown={startResize}
+    />
   );
 }
 
