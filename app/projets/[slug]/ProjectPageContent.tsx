@@ -11,7 +11,16 @@ import {
   type Tile,
   type ProjectContent,
 } from "@/lib/projects-data";
-import { CASE_CONTENT, type CaseScreenshot } from "@/lib/case-content";
+import {
+  CASE_CONTENT,
+  type CaseScreenSection,
+  type CaseMobileSection,
+  type CaseDiagnostic,
+  type CaseSpecsRow,
+  type CaseMicrocopyRow,
+  type CaseAnnotation,
+  type CaseScreenshot,
+} from "@/lib/case-content";
 
 /* ─── Design tokens ──────────────────────────────────── */
 const A  = "var(--color-accent)";
@@ -25,41 +34,66 @@ const S  = "1px solid var(--color-sep-opaque)";
 const LP_XS = "Lorem ipsum dolor sit amet consectetur.";
 const LP_S  = "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.";
 const LP_M  = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis nostrud exercitation.";
-const LP_L  = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.";
+const LP_L  = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.";
 
 /* ══════════════════════════════════════════════════════
-   SUB-COMPONENTS
+   DESIGN SYSTEM ATOMS
 ══════════════════════════════════════════════════════ */
 
 function SectionMark({ n, label }: { n: string; label: string }) {
   return (
-    <p style={{
-      fontSize: 11,
-      fontWeight: 600,
-      letterSpacing: "0.1em",
-      textTransform: "uppercase",
-      color: A,
-      margin: "0 0 24px",
-    }}>
+    <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: A, margin: "0 0 20px" }}>
       {n} — {label}
     </p>
   );
 }
 
-function Tag({ n }: { n: string }) {
+function SectionH2({ children, maxWidth = 760 }: { children: React.ReactNode; maxWidth?: number }) {
   return (
-    <span style={{ fontWeight: 700, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: A }}>
-      #{n}
-    </span>
+    <h2 style={{
+      fontFamily: "'Clash Display', sans-serif",
+      fontWeight: 700,
+      fontSize: "clamp(26px, 2.5vw, 38px)",
+      letterSpacing: "-0.03em",
+      lineHeight: 1.1,
+      color: L,
+      margin: "0 0 16px",
+      maxWidth,
+    }}>
+      {children}
+    </h2>
   );
+}
+
+function AnnotationDot({ n }: { n: string }) {
+  return (
+    <div style={{ flexShrink: 0, width: 20, height: 20, borderRadius: "50%", background: A, display: "flex", alignItems: "center", justifyContent: "center", marginTop: 2 }}>
+      <span style={{ fontSize: 8, fontWeight: 800, color: "#fff", lineHeight: 1 }}>{n}</span>
+    </div>
+  );
+}
+
+function AnnotationItem({ ann, last = false }: { ann: CaseAnnotation; last?: boolean }) {
+  return (
+    <div style={{ display: "flex", gap: 10, marginBottom: last ? 0 : 14 }}>
+      <AnnotationDot n={ann.n} />
+      <div>
+        <p style={{ fontWeight: 600, fontSize: 11, color: L, margin: "0 0 3px", lineHeight: 1.3 }}>{ann.title}</p>
+        <p style={{ fontSize: 11, color: L2, lineHeight: 1.6, margin: 0 }}>{ann.desc}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ── Cartes génériques ── */
+function Tag({ n }: { n: string }) {
+  return <span style={{ fontWeight: 700, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: A }}>#{n}</span>;
 }
 
 function Card({ n, title, desc, dark = false }: { n: string; title: string; desc: string; dark?: boolean }) {
   return (
     <div style={{ background: dark ? "#171717" : "#f5f5f5", borderRadius: 8, padding: "16px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
-      <span style={{ fontWeight: 700, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: dark ? "rgba(255,255,255,0.4)" : A }}>
-        #{n}
-      </span>
+      <span style={{ fontWeight: 700, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: dark ? "rgba(255,255,255,0.4)" : A }}>#{n}</span>
       <p style={{ fontWeight: 600, fontSize: 12, color: dark ? "#fff" : L, margin: 0, lineHeight: 1.3 }}>{title}</p>
       <p style={{ fontSize: 11, color: dark ? "rgba(255,255,255,0.65)" : L2, margin: 0, lineHeight: 1.65 }}>{desc}</p>
     </div>
@@ -79,9 +113,8 @@ function NumItem({ n, title, desc, last = false }: { n: string; title: string; d
   return (
     <div style={{ paddingBottom: last ? 0 : 20, marginBottom: last ? 0 : 20 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-        <Tag n={n} />
-        <span style={{ fontSize: 11, letterSpacing: "0.06em", textTransform: "uppercase", color: L3 }}>|</span>
-        <p style={{ fontWeight: 600, fontSize: 13, color: L, margin: 0, lineHeight: 1.3 }}>{title}</p>
+        <Tag n={n} /><span style={{ fontSize: 11, color: L3 }}>|</span>
+        <p style={{ fontWeight: 600, fontSize: 13, color: L, margin: 0 }}>{title}</p>
       </div>
       <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: 0 }}>{desc}</p>
     </div>
@@ -119,24 +152,234 @@ function ImgPlaceholder({ h = 300, label = "" }: { h?: number; label?: string })
   );
 }
 
-/* ── Screenshot renderer — les écrans mobiles consécutifs s'affichent côte à côte ── */
-function ScreenshotList({ screenshots }: { screenshots: CaseScreenshot[] }) {
+/* ══════════════════════════════════════════════════════
+   SECTIONS SPÉCIFIQUES (PATTERN LISIÈRE)
+══════════════════════════════════════════════════════ */
+
+/* 02 — Diagnostic comparison */
+function DiagnosticSection({ d }: { d: CaseDiagnostic }) {
+  const divider = "1px solid rgba(255,255,255,0.12)";
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={d.sectionN} label={d.sectionLabel} />
+      <SectionH2>{d.sectionTitle}</SectionH2>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 32 }}>
+        {/* Avant */}
+        <div style={{ background: "#f5f5f5", borderRadius: 10, padding: "20px 20px 24px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 }}>
+            <span style={{ fontWeight: 700, fontSize: 12, color: L }}>{d.before.label}</span>
+            <span style={{ fontSize: 11, color: L3 }}>{d.before.meta}</span>
+          </div>
+          <p style={{ fontFamily: "ui-monospace, monospace", fontSize: 10, color: L2, background: "#e8e8e8", borderRadius: 4, padding: "6px 10px", margin: "0 0 16px", lineHeight: 1.6 }}>
+            {d.before.flow}
+          </p>
+          <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+            {d.before.items.map((item, i) => (
+              <li key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+                <span style={{ color: A, fontSize: 11, marginTop: 1, flexShrink: 0 }}>–</span>
+                <span style={{ fontSize: 11, color: L2, lineHeight: 1.6 }}>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {/* Après */}
+        <div style={{ background: "#171717", borderRadius: 10, padding: "20px 20px 24px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 }}>
+            <span style={{ fontWeight: 700, fontSize: 12, color: "#fff" }}>{d.after.label}</span>
+            <span style={{ fontSize: 11, color: "rgba(255,255,255,0.45)" }}>{d.after.meta}</span>
+          </div>
+          <p style={{ fontFamily: "ui-monospace, monospace", fontSize: 10, color: "rgba(255,255,255,0.65)", background: "rgba(255,255,255,0.08)", borderRadius: 4, padding: "6px 10px", margin: "0 0 16px", lineHeight: 1.6 }}>
+            {d.after.flow}
+          </p>
+          <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
+            {d.after.items.map((item, i) => (
+              <li key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
+                <span style={{ color: A, fontSize: 11, marginTop: 1, flexShrink: 0 }}>–</span>
+                <span style={{ fontSize: 11, color: "rgba(255,255,255,0.72)", lineHeight: 1.6 }}>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 03-05, 07 — Screenshot + annotations côte à côte */
+function ScreenAnnotated({ s }: { s: CaseScreenSection }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={s.sectionN} label={s.sectionLabel} />
+      <SectionH2 maxWidth={700}>{s.sectionTitle}</SectionH2>
+      {s.subtitle && (
+        <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 32px", maxWidth: 640 }}>{s.subtitle}</p>
+      )}
+      <div style={{ display: "grid", gridTemplateColumns: "3fr 2fr", gap: 40, alignItems: "start" }}>
+        <div style={{ borderRadius: 10, overflow: "hidden", boxShadow: "0 4px 32px rgba(0,0,0,0.10)" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={s.src} alt={s.sectionTitle} style={{ width: "100%", height: "auto", display: "block" }} />
+        </div>
+        <div>
+          {s.annotations.map((ann, i) => (
+            <AnnotationItem key={i} ann={ann} last={i === s.annotations.length - 1} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* 06 — Mobile 3 screens + annotations */
+function MobileSectionComp({ m }: { m: CaseMobileSection }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={m.sectionN} label={m.sectionLabel} />
+      <SectionH2 maxWidth={700}>{m.sectionTitle}</SectionH2>
+      {m.subtitle && (
+        <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 36px", maxWidth: 640 }}>{m.subtitle}</p>
+      )}
+      {/* 3 écrans mobiles côte à côte */}
+      <div style={{ display: "flex", gap: 20, maxWidth: "78%", margin: "0 auto 44px" }}>
+        {m.screens.map((sc, i) => (
+          <div key={i} style={{ flex: 1 }}>
+            <div style={{ borderRadius: 20, overflow: "hidden", boxShadow: "0 8px 32px rgba(0,0,0,0.12)" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={sc.src} alt={sc.caption} style={{ width: "100%", height: "auto", display: "block" }} />
+            </div>
+            <p style={{ fontSize: 10, color: L3, margin: "10px 0 0", textAlign: "center", lineHeight: 1.5 }}>{sc.caption}</p>
+          </div>
+        ))}
+      </div>
+      {/* Annotations A-E en grille 2 colonnes */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        {m.annotations.map((ann, i) => (
+          <AnnotationItem key={i} ann={ann} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* 08 — Tableau specs technique */
+function SpecsTableSection({ st }: { st: { sectionN: string; sectionLabel: string; sectionTitle: string; subtitle?: string; rows: CaseSpecsRow[] } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={st.sectionN} label={st.sectionLabel} />
+      <SectionH2>{st.sectionTitle}</SectionH2>
+      {st.subtitle && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 24px", maxWidth: 580 }}>{st.subtitle}</p>}
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}>
+        <thead>
+          <tr style={{ background: "#f5f5f5" }}>
+            {["Sujet", "Choix retenu", "Impact sur l'expérience"].map(h => (
+              <th key={h} style={{ padding: "10px 14px", textAlign: "left", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: L3, borderBottom: S }}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {st.rows.map((row, i) => (
+            <tr key={i} style={{ borderBottom: S }}>
+              <td style={{ padding: "12px 14px", fontSize: 12, fontWeight: 600, color: L, verticalAlign: "top", width: "15%" }}>{row.subject}</td>
+              <td style={{ padding: "12px 14px", fontSize: 12, color: L2, lineHeight: 1.65, verticalAlign: "top", width: "45%" }}>{row.choice}</td>
+              <td style={{ padding: "12px 14px", fontSize: 12, color: L2, lineHeight: 1.65, verticalAlign: "top", width: "40%" }}>{row.impact}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* 09 — Tableau microcopie Avant / Après */
+function MicrocopySection({ mt }: { mt: { sectionN: string; sectionLabel: string; sectionTitle: string; rows: CaseMicrocopyRow[] } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={mt.sectionN} label={mt.sectionLabel} />
+      <SectionH2>{mt.sectionTitle}</SectionH2>
+      <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 24 }}>
+        <thead>
+          <tr style={{ background: "#f5f5f5" }}>
+            {["Emplacement", "Avant", "Après"].map(h => (
+              <th key={h} style={{ padding: "10px 14px", textAlign: "left", fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: L3, borderBottom: S }}>
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {mt.rows.map((row, i) => (
+            <tr key={i} style={{ borderBottom: S }}>
+              <td style={{ padding: "11px 14px", fontSize: 12, color: L3, verticalAlign: "top", width: "20%" }}>{row.location}</td>
+              <td style={{ padding: "11px 14px", fontSize: 12, color: A, verticalAlign: "top", width: "35%", lineHeight: 1.6 }}>{row.before}</td>
+              <td style={{ padding: "11px 14px", fontSize: 12, color: L2, verticalAlign: "top", width: "45%", lineHeight: 1.6 }}>{row.after}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* 10 + 11 — Accessibilité & Mesure côte à côte */
+function AccessibilityMeasure({
+  acc,
+  mea,
+}: {
+  acc: { sectionN: string; sectionLabel: string; title: string; items: string[] };
+  mea: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; metrics: string[] };
+}) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "start" }}>
+        {/* Accessibilité */}
+        <div>
+          <SectionMark n={acc.sectionN} label={acc.sectionLabel} />
+          <SectionH2>{acc.title}</SectionH2>
+          <ul style={{ margin: "16px 0 0", padding: 0, listStyle: "none" }}>
+            {acc.items.map((item, i) => (
+              <li key={i} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+                <span style={{ color: A, fontSize: 11, marginTop: 2, flexShrink: 0 }}>—</span>
+                <span style={{ fontSize: 12, color: L2, lineHeight: 1.65 }}>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {/* Mesure */}
+        <div>
+          <SectionMark n={mea.sectionN} label={mea.sectionLabel} />
+          <SectionH2>{mea.title}</SectionH2>
+          {mea.subtitle && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 20px" }}>{mea.subtitle}</p>}
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <tbody>
+              {mea.metrics.map((metric, i) => (
+                <tr key={i} style={{ borderBottom: S }}>
+                  <td style={{ padding: "10px 0", fontSize: 12, color: L2, lineHeight: 1.5 }}>{metric}</td>
+                  <td style={{ padding: "10px 0", fontSize: 11, color: L3, textAlign: "right", whiteSpace: "nowrap" }}>[à mesurer]</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ── Screenshots génériques (projets sans screensWithAnnotations) ── */
+function GenericScreenshots({ screenshots }: { screenshots: CaseScreenshot[] }) {
   const groups: Array<CaseScreenshot | CaseScreenshot[]> = [];
   let i = 0;
   while (i < screenshots.length) {
     if (screenshots[i].mobile) {
       const mob: CaseScreenshot[] = [screenshots[i]];
-      while (i + 1 < screenshots.length && screenshots[i + 1].mobile) {
-        i++;
-        mob.push(screenshots[i]);
-      }
+      while (i + 1 < screenshots.length && screenshots[i + 1].mobile) { i++; mob.push(screenshots[i]); }
       groups.push(mob);
     } else {
       groups.push(screenshots[i]);
     }
     i++;
   }
-
   return (
     <>
       {groups.map((item, idx) => {
@@ -161,9 +404,7 @@ function ScreenshotList({ screenshots }: { screenshots: CaseScreenshot[] }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.src} alt={item.caption} style={{ width: "100%", height: "auto", display: "block" }} />
             </div>
-            {item.caption && (
-              <p style={{ fontSize: 11, color: L3, margin: "10px 0 0", textAlign: "center" }}>{item.caption}</p>
-            )}
+            {item.caption && <p style={{ fontSize: 11, color: L3, margin: "10px 0 0", textAlign: "center" }}>{item.caption}</p>}
           </div>
         );
       })}
@@ -182,7 +423,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [scrollPct, setScrollPct] = useState(0);
 
-  const tileIdx = PROJECT_TILES.findIndex(t => t.slug === slug);
+  const tileIdx  = PROJECT_TILES.findIndex(t => t.slug === slug);
   const tile: Tile | undefined              = PROJECT_TILES[tileIdx];
   const content: ProjectContent | undefined = tile ? MODAL_CONTENT[tile.id]?.[tLang] : undefined;
 
@@ -226,61 +467,57 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
   const wrap: React.CSSProperties = { maxWidth: 1200, margin: "0 auto", padding: "0 48px" };
   const divider: React.CSSProperties = { padding: "56px 0", borderTop: S };
 
-  /* ─── Contenu projet ─────────────────────── */
   const cc = CASE_CONTENT[tile.id]?.[tLang] ?? {};
 
+  /* ─── Données ─────────────────────────── */
   const heroParagraphs    = cc.heroParagraphs    ?? [LP_M];
   const missionParagraphs = cc.missionParagraphs ?? [LP_L, LP_M];
   const meta              = cc.meta;
   const missionTitle      = cc.missionTitle;
   const conclusion        = cc.conclusion;
 
+  /* Layout custom (Lisière) quand screenSections est présent */
+  const isCustom = !!cc.screenSections;
+
+  /* ─── Données génériques ─────────────── */
   const objectives = cc.objectives ?? [
     { n: "01", title: isEn ? "Simplify User Growth Monitoring" : "Simplifier le suivi utilisateur", desc: LP_S, dark: true },
     { n: "02", title: isEn ? "Centralize Core Information"     : "Centraliser l'information clé",   desc: LP_S },
     { n: "03", title: isEn ? "Create a Reassuring Experience"  : "Créer une expérience rassurante", desc: LP_S },
     { n: "04", title: isEn ? "Support Between Sessions"        : "Accompagner entre les sessions",  desc: LP_S },
   ];
-
   const strategicValues = cc.strategicValues ?? [
     { n: "01", title: isEn ? "Reduce Information Loss"     : "Réduire la perte d'information", desc: LP_M },
     { n: "02", title: isEn ? "Improve Shared Follow Up"    : "Améliorer le suivi partagé",      desc: LP_M },
     { n: "03", title: isEn ? "Build Full Trust Through UX" : "Créer de la confiance par l'UX", desc: LP_M },
   ];
-
-  const challengeParagraphs = cc.challengeParagraphs ?? [LP_L, LP_M, LP_S];
-
+  const challengeParagraphs = cc.challengeParagraphs ?? [LP_L, LP_M];
   const methodologies = cc.methodologies ?? [
-    { title: isEn ? "Benchmark Analysis"   : "Analyse benchmark",      desc: LP_S },
-    { title: isEn ? "User Flow"            : "Parcours utilisateur",    desc: LP_S },
-    { title: isEn ? "Wireframing"          : "Wireframing",             desc: LP_S },
-    { title: isEn ? "High-Fidelity Design" : "Design haute fidélité",   desc: LP_S },
-    { title: isEn ? "User Testing"         : "Tests utilisateurs",      desc: LP_S },
+    { title: isEn ? "Benchmark Analysis"   : "Analyse benchmark",    desc: LP_S },
+    { title: isEn ? "User Flow"            : "Parcours utilisateur",  desc: LP_S },
+    { title: isEn ? "Wireframing"          : "Wireframing",           desc: LP_S },
+    { title: isEn ? "High-Fidelity Design" : "Design haute fidélité", desc: LP_S },
+    { title: isEn ? "User Testing"         : "Tests utilisateurs",    desc: LP_S },
   ];
-
-  const userNeeds           = cc.insightNeeds          ?? [LP_XS, LP_XS, LP_XS, LP_XS];
-  const designOpportunities = cc.insightOpportunities  ?? [LP_XS, LP_XS, LP_XS, LP_XS];
-  const personas            = cc.personas              ?? [];
+  const userNeeds           = cc.insightNeeds         ?? [LP_XS, LP_XS, LP_XS, LP_XS];
+  const designOpportunities = cc.insightOpportunities ?? [LP_XS, LP_XS, LP_XS, LP_XS];
+  const personas            = cc.personas             ?? [];
   const hasPersonas         = personas.length > 0;
-
   const features = cc.features ?? [
     { title: isEn ? "User Profile"         : "Profil utilisateur",   desc: LP_S },
     { title: isEn ? "Data Tracking"        : "Suivi des données",     desc: LP_S },
     { title: isEn ? "Medical Notes"        : "Notes médicales",       desc: LP_S },
     { title: isEn ? "Appointment Reminder" : "Rappel de rendez-vous", desc: LP_S },
   ];
-
   const screenshots         = cc.screenshots         ?? [];
-  const technicalParagraphs = cc.technicalParagraphs ?? [LP_M, LP_M, LP_S];
-  const designParagraphs    = cc.designParagraphs    ?? [LP_M, LP_S];
-
+  const technicalParagraphs = cc.technicalParagraphs ?? [LP_M, LP_M];
+  const designParagraphs    = cc.designParagraphs    ?? [LP_M];
   const outcomes = cc.outcomes ?? [
     { title: isEn ? "Functional Application"    : "Application fonctionnelle", desc: LP_S },
     { title: isEn ? "Simplified Follow Up"      : "Suivi simplifié",           desc: LP_S },
     { title: isEn ? "Reassuring Experience"     : "Expérience rassurante",     desc: LP_S },
     { title: isEn ? "Stronger Product Thinking" : "Vision produit renforcée",  desc: LP_S },
   ];
-
   const learnings = cc.learnings ?? [
     { n: "01", title: isEn ? "Trust is a Core Part of UX"             : "La confiance est au cœur de l'UX",         desc: LP_M },
     { n: "02", title: isEn ? "Navigation Must Feel Effortless"        : "La navigation doit être fluide",            desc: LP_M },
@@ -288,8 +525,6 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
     { n: "04", title: isEn ? "Building Changed the Way I Designed"    : "Construire a changé ma façon de designer",  desc: LP_M },
     { n: "05", title: isEn ? "A Product Requires Vision and Execution": "Un produit demande vision et exécution",    desc: LP_M },
   ];
-
-  /* Numéros de section adaptés selon présence des personas */
   const n = (base: number) => String(hasPersonas ? base : base - 1).padStart(2, "0");
 
   return (
@@ -299,12 +534,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         <div style={{ height: "100%", background: A, width: `${scrollPct * 100}%`, transition: "width 0.1s linear" }} />
       </div>
 
-      <div
-        ref={scrollRef}
-        data-page-root=""
-        onScroll={handleScroll}
-        style={{ minHeight: "100dvh", background: "#fff", paddingBottom: 80 }}
-      >
+      <div ref={scrollRef} data-page-root="" onScroll={handleScroll} style={{ minHeight: "100dvh", background: "#fff", paddingBottom: 80 }}>
         <div style={wrap}>
 
           {/* ── Nav ─────────────────────────────────────────── */}
@@ -317,12 +547,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             </button>
           </div>
 
-          {/* ══════════════════════════════════════════════════
-              HERO — titre plein-écran + meta row
-          ══════════════════════════════════════════════════ */}
+          {/* ══ HERO ══════════════════════════════════════════ */}
           <div style={{ paddingBottom: 56 }}>
-
-            {/* Chips catégorie */}
+            {/* Chips */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
               {tile.label && (
                 <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: L3, border: S, borderRadius: 20, padding: "3px 10px" }}>
@@ -336,28 +563,17 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               ))}
             </div>
 
-            {/* Titre principal */}
-            <h1 style={{
-              fontFamily: "'Clash Display', sans-serif",
-              fontWeight: 700,
-              fontSize: "clamp(48px, 5.5vw, 80px)",
-              letterSpacing: "-0.04em",
-              lineHeight: 1.05,
-              color: L,
-              margin: "0 0 24px",
-              maxWidth: 800,
-            }}>
+            {/* Grand titre */}
+            <h1 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(48px, 5.5vw, 80px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 24px", maxWidth: 800 }}>
               {tile.title}
             </h1>
 
             {/* Sous-titre */}
             {heroParagraphs.map((p, i) => (
-              <p key={i} style={{ fontSize: 15, color: L2, lineHeight: 1.75, margin: "0 0 10px", maxWidth: 660 }}>
-                {p}
-              </p>
+              <p key={i} style={{ fontSize: 15, color: L2, lineHeight: 1.75, margin: "0 0 10px", maxWidth: 660 }}>{p}</p>
             ))}
 
-            {/* Meta row — Rôle / Périmètre / Outils / Contexte */}
+            {/* Meta row */}
             {meta && (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 32, marginTop: 36, paddingTop: 24, borderTop: S }}>
                 {[
@@ -377,30 +593,18 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
 
           {/* Image de couverture plein-largeur */}
           {tile.coverImage && (
-            <div style={{ marginBottom: 0, borderRadius: 12, overflow: "hidden", boxShadow: "0 8px 48px rgba(0,0,0,0.12)" }}>
+            <div style={{ borderRadius: 12, overflow: "hidden", boxShadow: "0 8px 48px rgba(0,0,0,0.12)" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
             </div>
           )}
 
-          {/* ══════════════════════════════════════════════════
-              01 · MISSION / LE PROBLÈME
-          ══════════════════════════════════════════════════ */}
+          {/* ══ 01 — MISSION / LE PROBLÈME ════════════════════ */}
           <div style={divider}>
             <SectionMark n="01" label={isEn ? "Mission & Problem" : "Mission & Problème"} />
             {missionTitle ? (
               <div style={{ display: "grid", gridTemplateColumns: "2fr 3fr", gap: 56, alignItems: "start" }}>
-                <h2 style={{
-                  fontFamily: "'Clash Display', sans-serif",
-                  fontWeight: 700,
-                  fontSize: "clamp(28px, 2.6vw, 40px)",
-                  letterSpacing: "-0.03em",
-                  lineHeight: 1.1,
-                  color: L,
-                  margin: 0,
-                }}>
-                  {missionTitle}
-                </h2>
+                <SectionH2>{missionTitle}</SectionH2>
                 <div>
                   {missionParagraphs.map((p, i) => (
                     <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < missionParagraphs.length - 1 ? "0 0 12px" : 0 }}>{p}</p>
@@ -416,177 +620,154 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             )}
           </div>
 
-          {/* ══════════════════════════════════════════════════
-              02 · OBJECTIFS — 4 cartes
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n="02" label={isEn ? "Objectives" : "Objectifs"} />
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-              {objectives.map(o => <Card key={o.n} {...o} />)}
-            </div>
-          </div>
+          {/* ══ LAYOUT CUSTOM (Lisière) ════════════════════════ */}
+          {isCustom ? (
+            <>
+              {cc.diagnostic && <DiagnosticSection d={cc.diagnostic} />}
 
-          {/* ══════════════════════════════════════════════════
-              03 · VALEUR STRATÉGIQUE
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n="03" label={isEn ? "Strategic Value" : "Valeur stratégique"} />
-            <div style={{ maxWidth: 740 }}>
-              {strategicValues.map((v, i) => (
-                <NumItem key={v.n} {...v} last={i === strategicValues.length - 1} />
+              {cc.screenSections?.slice(0, 3).map(s => (
+                <ScreenAnnotated key={s.sectionN} s={s} />
               ))}
-            </div>
-          </div>
 
-          {/* ══════════════════════════════════════════════════
-              04 · LE DÉFI
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n="04" label={isEn ? "The Challenge" : "Le défi"} />
-            <div style={{ maxWidth: 740 }}>
-              {challengeParagraphs.map((p, i) => (
-                <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < challengeParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
+              {cc.mobileSection && <MobileSectionComp m={cc.mobileSection} />}
+
+              {cc.screenSections?.slice(3).map(s => (
+                <ScreenAnnotated key={s.sectionN} s={s} />
               ))}
-            </div>
-          </div>
 
-          {/* ══════════════════════════════════════════════════
-              05 · RECHERCHE & EXPLORATION
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n="05" label={isEn ? "Research & Exploration" : "Recherche & Exploration"} />
-            {cc.researchIntro && (
-              <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 20px", maxWidth: 640 }}>{cc.researchIntro}</p>
-            )}
-            <div>
-              {methodologies.map((m, i) => (
-                <MethodItem key={m.title} {...m} last={i === methodologies.length - 1} />
-              ))}
-            </div>
-          </div>
+              {cc.specsTable && <SpecsTableSection st={cc.specsTable} />}
 
-          {/* ══════════════════════════════════════════════════
-              06 · KEY INSIGHTS — 2 colonnes
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n="06" label={isEn ? "Key Insights" : "Insights clés"} />
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48 }}>
-              <div>
-                <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 10px" }}>
-                  {isEn ? "User Needs Identified:" : "Besoins identifiés :"}
-                </p>
-                {userNeeds.map((t, i) => <Bullet key={i} text={t} />)}
-              </div>
-              <div>
-                <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 10px" }}>
-                  {isEn ? "Design Opportunities:" : "Opportunités design :"}
-                </p>
-                {designOpportunities.map((t, i) => <Bullet key={i} text={t} />)}
-              </div>
-            </div>
-          </div>
+              {cc.microcopyTable && <MicrocopySection mt={cc.microcopyTable} />}
 
-          {/* ══════════════════════════════════════════════════
-              07 · PERSONAS (si présent)
-          ══════════════════════════════════════════════════ */}
-          {hasPersonas && (
-            <div style={divider}>
-              <SectionMark n="07" label="Personas" />
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 10 }}>
-                {personas.map((p, i) => <PersonaCard key={i} {...p} />)}
+              {cc.accessibility && cc.measure && (
+                <AccessibilityMeasure acc={cc.accessibility} mea={cc.measure} />
+              )}
+            </>
+          ) : (
+            /* ══ LAYOUT GÉNÉRIQUE ═════════════════════════════ */
+            <>
+              <div style={divider}>
+                <SectionMark n="02" label={isEn ? "Objectives" : "Objectifs"} />
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                  {objectives.map(o => <Card key={o.n} {...o} />)}
+                </div>
               </div>
-            </div>
+
+              <div style={divider}>
+                <SectionMark n="03" label={isEn ? "Strategic Value" : "Valeur stratégique"} />
+                <div style={{ maxWidth: 740 }}>
+                  {strategicValues.map((v, i) => (
+                    <NumItem key={v.n} {...v} last={i === strategicValues.length - 1} />
+                  ))}
+                </div>
+              </div>
+
+              <div style={divider}>
+                <SectionMark n="04" label={isEn ? "The Challenge" : "Le défi"} />
+                <div style={{ maxWidth: 740 }}>
+                  {challengeParagraphs.map((p, i) => (
+                    <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < challengeParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
+                  ))}
+                </div>
+              </div>
+
+              <div style={divider}>
+                <SectionMark n="05" label={isEn ? "Research & Exploration" : "Recherche & Exploration"} />
+                {cc.researchIntro && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 20px", maxWidth: 640 }}>{cc.researchIntro}</p>}
+                <div>
+                  {methodologies.map((m, i) => <MethodItem key={m.title} {...m} last={i === methodologies.length - 1} />)}
+                </div>
+              </div>
+
+              <div style={divider}>
+                <SectionMark n="06" label={isEn ? "Key Insights" : "Insights clés"} />
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48 }}>
+                  <div>
+                    <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 10px" }}>{isEn ? "User Needs Identified:" : "Besoins identifiés :"}</p>
+                    {userNeeds.map((t, i) => <Bullet key={i} text={t} />)}
+                  </div>
+                  <div>
+                    <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 10px" }}>{isEn ? "Design Opportunities:" : "Opportunités design :"}</p>
+                    {designOpportunities.map((t, i) => <Bullet key={i} text={t} />)}
+                  </div>
+                </div>
+              </div>
+
+              {hasPersonas && (
+                <div style={divider}>
+                  <SectionMark n="07" label="Personas" />
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 10 }}>
+                    {personas.map((p, i) => <PersonaCard key={i} {...p} />)}
+                  </div>
+                </div>
+              )}
+
+              <div style={divider}>
+                <SectionMark n={n(8)} label={isEn ? "Core Features" : "Fonctionnalités"} />
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                  {features.map((f, i) => <PlainCard key={i} {...f} />)}
+                </div>
+              </div>
+
+              {screenshots.length > 0 && (
+                <div style={divider}>
+                  <SectionMark n={n(9)} label={isEn ? "Screens" : "Écrans"} />
+                  <GenericScreenshots screenshots={screenshots} />
+                </div>
+              )}
+
+              <div style={divider}>
+                <SectionMark n={n(10)} label={isEn ? "Technical Implementation" : "Implémentation technique"} />
+                <div style={{ maxWidth: 740 }}>
+                  {technicalParagraphs.map((p, i) => (
+                    <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < technicalParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
+                  ))}
+                </div>
+              </div>
+
+              <div style={divider}>
+                <SectionMark n={n(11)} label={isEn ? "Design Direction" : "Direction design"} />
+                <div style={{ maxWidth: 740 }}>
+                  {designParagraphs.map((p, i) => (
+                    <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < designParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
+                  ))}
+                </div>
+              </div>
+
+              <div style={divider}>
+                <SectionMark n={n(12)} label={isEn ? "Outcomes" : "Résultats"} />
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+                  {outcomes.map((o, i) => <PlainCard key={i} {...o} />)}
+                </div>
+              </div>
+
+              <div style={divider}>
+                <SectionMark n={n(13)} label={isEn ? "My Learnings" : "Apprentissages"} />
+                <div style={{ maxWidth: 740 }}>
+                  {learnings.map((l, i) => <NumItem key={l.n} {...l} last={i === learnings.length - 1} />)}
+                </div>
+              </div>
+            </>
           )}
-
-          {/* ══════════════════════════════════════════════════
-              07/08 · FONCTIONNALITÉS — 4 cartes
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n={n(8)} label={isEn ? "Core Features" : "Fonctionnalités"} />
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-              {features.map((f, i) => <PlainCard key={i} {...f} />)}
-            </div>
-          </div>
-
-          {/* ══════════════════════════════════════════════════
-              08/09 · ÉCRANS
-          ══════════════════════════════════════════════════ */}
-          {screenshots.length > 0 && (
-            <div style={divider}>
-              <SectionMark n={n(9)} label={isEn ? "Screens" : "Écrans"} />
-              <ScreenshotList screenshots={screenshots} />
-            </div>
-          )}
-
-          {/* ══════════════════════════════════════════════════
-              09/10 · IMPLÉMENTATION TECHNIQUE
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n={n(10)} label={isEn ? "Technical Implementation" : "Implémentation technique"} />
-            <div style={{ maxWidth: 740 }}>
-              {technicalParagraphs.map((p, i) => (
-                <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < technicalParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
-              ))}
-            </div>
-          </div>
-
-          {/* ══════════════════════════════════════════════════
-              10/11 · DIRECTION DESIGN
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n={n(11)} label={isEn ? "Design Direction" : "Direction design"} />
-            <div style={{ maxWidth: 740 }}>
-              {designParagraphs.map((p, i) => (
-                <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < designParagraphs.length - 1 ? "0 0 10px" : 0 }}>{p}</p>
-              ))}
-            </div>
-          </div>
-
-          {/* ══════════════════════════════════════════════════
-              11/12 · RÉSULTATS — 4 cartes
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n={n(12)} label={isEn ? "Outcomes" : "Résultats"} />
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
-              {outcomes.map((o, i) => <PlainCard key={i} {...o} />)}
-            </div>
-          </div>
-
-          {/* ══════════════════════════════════════════════════
-              12/13 · APPRENTISSAGES
-          ══════════════════════════════════════════════════ */}
-          <div style={divider}>
-            <SectionMark n={n(13)} label={isEn ? "My Learnings" : "Apprentissages"} />
-            <div style={{ maxWidth: 740 }}>
-              {learnings.map((l, i) => (
-                <NumItem key={l.n} {...l} last={i === learnings.length - 1} />
-              ))}
-            </div>
-          </div>
-
         </div>
 
-        {/* ══════════════════════════════════════════════════
-            CONCLUSION — bande sombre si présente
-        ══════════════════════════════════════════════════ */}
+        {/* ══ CONCLUSION ════════════════════════════════════ */}
         {conclusion && (
           <div style={{ background: "#171717", padding: "80px 0", marginTop: 32 }}>
-            <div style={wrap}>
-              <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: A, margin: "0 0 20px" }}>
-                {isEn ? "What I take away" : "Ce que je retiens"}
-              </p>
-              <blockquote style={{
-                fontFamily: "'Clash Display', sans-serif",
-                fontWeight: 700,
-                fontSize: "clamp(22px, 2.8vw, 38px)",
-                letterSpacing: "-0.025em",
-                lineHeight: 1.25,
-                color: "#fff",
-                margin: 0,
-                maxWidth: 800,
-              }}>
-                {conclusion}
-              </blockquote>
+            <div style={{ ...wrap, display: "grid", gridTemplateColumns: "1fr auto", gap: 48, alignItems: "end" }}>
+              <div>
+                <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: A, margin: "0 0 20px" }}>
+                  {isEn ? "What I take away" : "Ce que je retiens"}
+                </p>
+                <blockquote style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(22px, 2.8vw, 36px)", letterSpacing: "-0.025em", lineHeight: 1.25, color: "#fff", margin: 0 }}>
+                  {conclusion}
+                </blockquote>
+              </div>
+              {cc.conclusionAttribution && (
+                <p style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", lineHeight: 1.6, margin: 0, flexShrink: 0, textAlign: "right", maxWidth: 200 }}>
+                  {cc.conclusionAttribution}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -612,9 +793,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               <button onClick={goPrev} style={{ display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={L} strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
                 <div>
-                  <p style={{ fontSize: 10, fontWeight: 600, color: L3, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 2px" }}>
-                    {isEn ? "Previous Project" : "Projet précédent"}
-                  </p>
+                  <p style={{ fontSize: 10, fontWeight: 600, color: L3, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 2px" }}>{isEn ? "Previous Project" : "Projet précédent"}</p>
                   <p style={{ fontSize: 14, fontWeight: 600, color: L, margin: 0 }}>{PROJECT_TILES[tileIdx - 1]?.title}</p>
                 </div>
               </button>
@@ -623,9 +802,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             {hasNext ? (
               <button onClick={goNext} style={{ display: "flex", alignItems: "center", gap: 12, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
                 <div style={{ textAlign: "right" }}>
-                  <p style={{ fontSize: 10, fontWeight: 600, color: L3, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 2px" }}>
-                    {isEn ? "Next Project" : "Projet suivant"}
-                  </p>
+                  <p style={{ fontSize: 10, fontWeight: 600, color: L3, letterSpacing: "0.08em", textTransform: "uppercase", margin: "0 0 2px" }}>{isEn ? "Next Project" : "Projet suivant"}</p>
                   <p style={{ fontSize: 14, fontWeight: 600, color: L, margin: 0 }}>{PROJECT_TILES[tileIdx + 1]?.title}</p>
                 </div>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={L} strokeWidth="2.2" strokeLinecap="round"><polyline points="5,2 10,7 5,12"/></svg>
