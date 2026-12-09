@@ -608,11 +608,13 @@ const ecommerceFr: CaseContent = {
   ],
 
   screenshots: [
-    { src: "/projects/lisiere/panier.png",        caption: "03 — Panier · Seuil de livraison offerte, date précise, paiement express" },
-    { src: "/projects/lisiere/livraison.png",      caption: "04 — Livraison · Commander en invité, 8 champs, autocomplétion d'adresse" },
-    { src: "/projects/lisiere/paiement.png",       caption: "05 — Paiement · Champs intégrés (iframes PSP), 6 moyens de paiement, bouton avec montant" },
-    { src: "/projects/lisiere/mobile.png",         caption: "06 — Mobile · 3-D Secure, refus, erreurs contextuelles sous chaque champ" },
-    { src: "/projects/lisiere/confirmation.png",   caption: "07 — Confirmation · Frise datée, création de compte en un seul champ après l'achat" },
+    { src: "/projects/lisiere/panier.png",          caption: "03 — Panier · Seuil de livraison offerte, date précise, paiement express" },
+    { src: "/projects/lisiere/livraison.png",       caption: "04 — Livraison · Commander en invité, 8 champs, autocomplétion d'adresse" },
+    { src: "/projects/lisiere/paiement.png",        caption: "05 — Paiement · Champs intégrés (iframes PSP), 6 moyens de paiement, bouton avec montant" },
+    { src: "/projects/lisiere/mobile-paiement.png", caption: "06A — Mobile · Portefeuille natif en tête, bouton fixe en bas" },
+    { src: "/projects/lisiere/mobile-3ds.png",      caption: "06B — Authentification 3-D Secure · Écran d'attente dans le style du site" },
+    { src: "/projects/lisiere/mobile-refus.png",    caption: "06C — Refus et erreur de saisie · Rassurer sur le débit, dire quoi faire, garder le panier" },
+    { src: "/projects/lisiere/confirmation.png",    caption: "07 — Confirmation · Frise datée, création de compte en un seul champ après l'achat" },
   ],
 
   technicalParagraphs: [
@@ -702,11 +704,13 @@ const ecommerceEn: CaseContent = {
   ],
 
   screenshots: [
-    { src: "/projects/lisiere/panier.png",        caption: "03 — Cart · Free delivery threshold, precise date, express payment" },
-    { src: "/projects/lisiere/livraison.png",      caption: "04 — Delivery · Guest checkout, 8 fields, address autocomplete" },
-    { src: "/projects/lisiere/paiement.png",       caption: "05 — Payment · Embedded PSP iframes, 6 payment methods, button with exact amount" },
-    { src: "/projects/lisiere/mobile.png",         caption: "06 — Mobile · 3-D Secure, decline, contextual field-level errors" },
-    { src: "/projects/lisiere/confirmation.png",   caption: "07 — Confirmation · Dated milestone timeline, account creation in one field after purchase" },
+    { src: "/projects/lisiere/panier.png",          caption: "03 — Cart · Free delivery threshold, precise date, express payment" },
+    { src: "/projects/lisiere/livraison.png",       caption: "04 — Delivery · Guest checkout, 8 fields, address autocomplete" },
+    { src: "/projects/lisiere/paiement.png",        caption: "05 — Payment · Embedded PSP iframes, 6 payment methods, button with exact amount" },
+    { src: "/projects/lisiere/mobile-paiement.png", caption: "06A — Mobile · Native wallet first, fixed thumb-reachable button" },
+    { src: "/projects/lisiere/mobile-3ds.png",      caption: "06B — 3-D Secure · Waiting screen in the site's style, with an escape if no notification" },
+    { src: "/projects/lisiere/mobile-refus.png",    caption: "06C — Decline & input error · Reassure on debit, say what to do, keep the cart" },
+    { src: "/projects/lisiere/confirmation.png",    caption: "07 — Confirmation · Dated milestone timeline, account creation in one field after purchase" },
   ],
 
   technicalParagraphs: [
