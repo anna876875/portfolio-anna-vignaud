@@ -28,7 +28,7 @@ export const TH = 148;
 
 /* ── Metadata ──────────────────────────────────────────────────── */
 export const TILE_TYPES: Record<number, { fr: string; en: string }> = {
-  1:  { fr: "Refonte e-commerce · UX conversion",        en: "E-commerce redesign · UX conversion"  },
+  1:  { fr: "Refonte tunnel d'achat · UX conversion",    en: "Checkout funnel redesign · UX conversion" },
   2:  { fr: "Logiciel conformité LCB-FT",                en: "LCB-FT compliance software"           },
   3:  { fr: "Refonte back-office PSP",                   en: "PSP back-office redesign"             },
   4:  { fr: "Calendrier connecté · Vibe Coding",         en: "Connected calendar · Vibe Coding"     },
@@ -41,7 +41,7 @@ export const TILE_TYPES: Record<number, { fr: string; en: string }> = {
 };
 
 export const TILE_DESCS: Record<number, { fr: string; en: string }> = {
-  1:  { fr: "Site e-commerce mode & outdoor redessiné",  en: "Fashion & outdoor e-commerce redesign" },
+  1:  { fr: "Tunnel d'achat de 5 étapes → 2 étapes de saisie · Concept personnel", en: "Checkout funnel from 5 steps → 2 input steps · Personal concept" },
   2:  { fr: "Remplacement logiciel NOTO — conformité",   en: "NOTO software replacement — compliance" },
   3:  { fr: "Dashboard SUS 51 → 84 · PSP multi-marchés", en: "Dashboard SUS 51 → 84 · multi-merchant PSP" },
   4:  { fr: "Calendrier connecté avec groupes et fil de discussion — Vibe Coding", en: "Connected calendar with groups and chat thread — Vibe Coding" },
@@ -55,7 +55,7 @@ export const TILE_DESCS: Record<number, { fr: string; en: string }> = {
 
 
 export const PROJECT_TILES: Tile[] = [
-  { id:1,  slug:"e-commerce",  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.png",  coverBg:"#7C8983" },
+  { id:1,  slug:"e-commerce",  kind:"project", label:"PROJECT 01", title:"Lisière",     desc:"Refonte du tunnel d'achat — panier, livraison, paiement", href:null, coverImage:"/thumbnails/ecommerce.png",  coverBg:"#7C8983" },
   { id:2,  slug:"lcb-ft",      kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:null, design:"lcbft", coverImage:"/projects/lcb-ft/dashboard.png", heroMockup: true },
   { id:3,  slug:"paynow",      kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:null, design:"paynow", coverImage:"/paynow-screens/dashboard.png", heroMockup: true },
   { id:4,  slug:"calendrier",  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier connecté · groupes + discussion · Vibe Coding", href:null, coverImage:"/thumbnails/calendrier.png", coverBg:"#1E1E1E" },
@@ -130,9 +130,9 @@ export interface ProjectContent {
 export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectContent }> = {
   1: {
     fr: {
-      badge: "UX/UI Designer · 4 mois",
-      contextTitle: "Un site mode & outdoor vieilli",
-      contextBody: "Boutique e-commerce avec un taux d'abandon panier de 72 % et une navigation produit fragmentée. Les pages mobiles n'étaient pas optimisées — les conversions sur smartphone étaient quasi nulles.",
+      badge: "UX/UI Designer · Concept personnel",
+      contextTitle: "Un tunnel qui faisait douter au pire moment",
+      contextBody: "Lisière vend des vêtements en ligne à un panier moyen élevé (pièces en laine, flanelle, lin). Les visiteurs ajoutaient au panier, mais une grande partie abandonnait entre le panier et le paiement. L'audit heuristique a fait ressortir trois familles de freins : l'effort, les mauvaises surprises et le manque de confiance au paiement.",
       issues: [
         { tag: "Problème 1", title: "Taux d'abandon panier 72 %", desc: "Un parcours d'achat trop long, trop de frictions entre la fiche produit et la confirmation de commande." },
         { tag: "Problème 2", title: "Navigation produits fragmentée", desc: "Filtres incohérents, catégories mal nommées, impossibilité de comparer deux articles rapidement." },
@@ -192,9 +192,9 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
       ] as ModalBlock[],
     },
     en: {
-      badge: "UX/UI Designer · 4 months",
-      contextTitle: "An outdated fashion & outdoor store",
-      contextBody: "An e-commerce site with a 72% cart abandonment rate and fragmented product navigation. Mobile pages weren't optimized — smartphone conversions were near zero.",
+      badge: "UX/UI Designer · Personal concept",
+      contextTitle: "A funnel that made customers doubt at the worst moment",
+      contextBody: "Lisière sells clothing online with a high average basket (wool, flannel, linen pieces). Visitors added to cart but a large proportion abandoned between cart and payment. The heuristic audit identified three friction families: effort, bad surprises, and lack of trust at payment.",
       issues: [
         { tag: "Issue 1", title: "72% cart abandonment rate", desc: "A checkout flow that was too long with too much friction between the product page and order confirmation." },
         { tag: "Issue 2", title: "Fragmented product navigation", desc: "Inconsistent filters, poorly named categories, no way to quickly compare two items." },
@@ -314,59 +314,63 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
   },
   3: {
     fr: {
-      badge: "Lead Product Designer · B2B · 6 mois",
-      contextTitle: "Un back-office qui perdait des deals à cause de son expérience",
-      contextBody: "PayNow est un outil B2B qui permet aux commerçants de suivre leurs transactions, gérer leurs liens de paiement et piloter leurs rapports. Quand j'ai pris le projet en main, l'interface datait des années 2010 : vocabulaire bancaire opaque, zéro self-service, aucune compatibilité mobile. L'équipe commerciale remontait le même retour partout — les prospects testaient la démo, comparaient avec Stripe ou Adyen, et allaient ailleurs. Pas à cause des fonctionnalités. À cause de l'expérience.",
+      badge: "UX/UI Designer en autonomie · 5 modules",
+      contextTitle: "Un back-office PSP qui forçait ses commerçants à appeler le support",
+      contextBody: "PayNow est un PSP destiné aux commerçants en ligne. L'interface existante cumulait du jargon bancaire brut (« Merchant entity name », « Acquiring bank reference »), des tableaux sans filtres ni tri et une navigation peu lisible, avec un score SUS initial de 51/100 — sous le seuil d'acceptabilité usuel de 68. Résultat : une forte sollicitation du support pour des actions que les commerçants auraient pu réaliser en autonomie.",
       issues: [
-        { tag: "", title: "Visuellement daté, sans cohérence", desc: "Chaque équipe avait ses propres conventions. Même les boutons primaires n'étaient pas cohérents d'un écran à l'autre. Impossible de rivaliser visuellement avec Stripe ou Adyen." },
-        { tag: "", title: "Un vocabulaire conçu pour la banque, pas pour le commerçant", desc: "« Merchant entity name », « settlement batch » — les commerçants ne comprenaient pas leur propre outil. La majorité des tickets support venait de problèmes de terminologie, pas de bugs." },
-        { tag: "", title: "Moderniser sans perdre les power users", desc: "Les commerçants expérimentés avaient construit leurs habitudes sur l'outil. L'enjeu était d'ouvrir l'interface aux nouveaux profils sans désorienter ceux qui l'utilisaient depuis des années.", accent: true },
+        { tag: "Problème 1", title: "Jargon bancaire opaque",    desc: "« Merchant entity name », « Acquiring bank reference » — des formulations inaccessibles aux commerçants qui ne sont pas des spécialistes du paiement. La majorité des demandes au support provenait de problèmes de terminologie, pas de bugs." },
+        { tag: "Problème 2", title: "Tableaux inexploitables",   desc: "Listes sans filtres ni tri : impossible de retrouver une transaction précise ou de surveiller une anomalie sans exporter les données dans un tableur." },
+        { tag: "Problème 3", title: "Navigation sans logique",   desc: "Un découpage peu intuitif entre les 5 modules forçait les commerçants à chercher les fonctionnalités plutôt qu'à les utiliser. Certains écrans étaient simplement évités." },
+        { tag: "Objectif",   title: "SUS 51 → 84 · Autonomie commerçant", desc: "Refondre les 5 modules principaux (Dashboard, Transactions, Alias, Abonnements, Personnalisation) sans modifier l'architecture technique sous-jacente, afin de porter le score SUS de 51 à 84/100.", accent: true },
       ],
       phases: [
-        { id: "01", label: "Découverte", deliverables: "Entretiens avec 8 commerçants et l'équipe support, analyse des tickets les plus fréquents, baseline SUS mesurée à 51 sur 100." },
-        { id: "02", label: "Définition", deliverables: "Personas par profil d'usage, cartographie des parcours critiques et identification des 12 points de friction prioritaires." },
-        { id: "03", label: "Prototype Vibe Coding", deliverables: "Prototype React construit avec Cursor, avec filtres transactions, états vides et tests en conditions réelles auprès de 5 commerçants." },
-        { id: "04", label: "Design system", deliverables: "Design system B2B from scratch avec tokens, composants dashboard et états d'erreur." },
-        { id: "05", label: "Livraison", deliverables: "Dashboard, transactions, liens de paiement, rapports, marque blanche et conformité WCAG AA." },
+        { id: "01", label: "Recherche",           deliverables: "Entretiens semi-directifs (4 participants · 45–60 min) · Observation terrain · Audit fonctionnel · Benchmark Stripe, Adyen, Mollie, PayPlug" },
+        { id: "02", label: "Définition",          deliverables: "Personas · Besoins & opportunités · Hiérarchisation des 5 modules à refondre" },
+        { id: "03", label: "Idéation",            deliverables: "Architecture de l'information · Wireframes · Stratégie de simplification du langage" },
+        { id: "04", label: "Design",              deliverables: "5 modules livrés · Dashboard, Transactions, Alias, Abonnements, Personnalisation · Vérification contrastes RGAA AA" },
+        { id: "05", label: "Tests utilisateurs",  deliverables: "Score SUS mesuré sur les 5 modules · Résultat : 84/100" },
       ],
       metrics: [
-        { value: "+33 pts", label: "SUS 51 → 84", color: "#C43D20" },
-        { value: "-XX %", label: "Tickets évitables", color: "#C43D20" },
-        { value: "6 mois", label: "Déployé en marque blanche", color: "#C43D20" },
+        { value: "51 → 84",   label: "Score SUS après refonte",     color: "#C43D20" },
+        { value: "5",         label: "Modules refondus",             color: "#C43D20" },
+        { value: "+33 pts",   label: "Progression SUS mesurée",      color: "#C43D20" },
       ],
-      retro: "J'aurais embarqué des power users dès la phase de recherche, pas uniquement pour les tests. Les sessions finales ont révélé des raccourcis clavier attendus que je n'avais pas mappés. Un entretien amont aurait corrigé ça en vingt minutes.",
+      retro: "Un chiffre clair facilite l'alignement : faire passer le SUS de 51 à 84 a donné un repère concret et partagé pour ancrer les décisions UX auprès des parties prenantes. L'observation terrain a révélé que les utilisateurs contournaient certains écrans par manque de confiance — un comportement que les entretiens seuls n'auraient pas capturé.",
+      liveUrl: "https://paynow.fr",
       sections: [
-        { leftText: "Interface datée. Vocabulaire bancaire opaque : 'merchant entity name', 'settlement batch'.", rightText: "SUS baseline mesuré à 51/100 auprès de 8 commerçants." },
-        { leftText: "Prototype React · Cursor · Testé sur 5 commerçants réels.", rightText: "Design system B2B from scratch · Dashboard, transactions, rapports." },
-        { leftText: "SUS 51 → 84 · +33 points · Déployé en marque blanche en 6 mois." },
+        { leftText: "Jargon bancaire brut : « Merchant entity name », « Acquiring bank reference ». Navigation sans logique.", rightText: "Score SUS initial : 51/100. Sous le seuil d'acceptabilité (68). Fort volume de demandes support évitables." },
+        { leftText: "5 modules refondus : Dashboard · Transactions · Alias · Abonnements · Personnalisation.", rightText: "Recherche terrain · Benchmark Stripe/Adyen · Design · Tests utilisateurs · RGAA AA intégré." },
+        { leftText: "SUS 51 → 84 · +33 pts · Langage clarifié · Aperçu en temps réel · 0 jargon bancaire visible." },
       ],
     },
     en: {
-      badge: "Lead Product Designer · B2B · 6 months",
-      contextTitle: "A back-office losing deals because of its experience",
-      contextBody: "PayNow is a B2B tool that lets merchants track transactions, manage payment links, and pull reports. When I took over the project, the interface dated from the 2010s: opaque banking vocabulary, no self-service, no mobile support. The sales team kept hearing the same feedback — prospects would test the demo, compare it with Stripe or Adyen, and go elsewhere. Not because of features. Because of the experience.",
+      badge: "Solo UX/UI Designer · 5 modules",
+      contextTitle: "A PSP back-office that forced merchants to call support",
+      contextBody: "PayNow is a PSP for online merchants. The existing interface stacked raw banking jargon ('Merchant entity name', 'Acquiring bank reference'), unfiltered and unsortable tables, and confusing navigation — initial SUS score: 51/100, below the standard acceptability threshold of 68. The result: a heavy support load for actions merchants could have handled themselves.",
       issues: [
-        { tag: "", title: "Visually dated, no consistency", desc: "Every team had its own conventions. Even primary buttons weren't consistent across screens. No way to compete visually with Stripe or Adyen." },
-        { tag: "", title: "Vocabulary built for the bank, not for merchants", desc: "'Merchant entity name', 'settlement batch' — merchants didn't understand their own tool. Most support tickets came from terminology confusion, not bugs." },
-        { tag: "", title: "Modernize without losing power users", desc: "Experienced merchants had built their habits around the existing tool. The challenge was opening up the interface to new profiles without disorienting those who had been using it for years.", accent: true },
+        { tag: "Issue 1", title: "Opaque banking jargon",    desc: "'Merchant entity name', 'Acquiring bank reference' — terminology inaccessible to merchants who aren't payment specialists. Most support requests came from terminology confusion, not bugs." },
+        { tag: "Issue 2", title: "Unusable tables",          desc: "Lists with no filters or sorting: impossible to find a specific transaction or spot an anomaly without exporting data to a spreadsheet." },
+        { tag: "Issue 3", title: "Navigation with no logic", desc: "An unintuitive split across 5 modules forced merchants to search for features rather than use them. Some screens were simply avoided." },
+        { tag: "Goal",    title: "SUS 51 → 84 · Merchant autonomy", desc: "Redesign the 5 main modules (Dashboard, Transactions, Aliases, Subscriptions, Customisation) without changing the underlying technical architecture, pushing the SUS score from 51 to 84/100.", accent: true },
       ],
       phases: [
-        { id: "01", label: "Discovery", deliverables: "Interviews with 8 merchants and the support team, analysis of the most common tickets, SUS baseline measured at 51 out of 100." },
-        { id: "02", label: "Definition", deliverables: "Personas by usage profile, mapping of critical flows, and identification of 12 priority friction points." },
-        { id: "03", label: "Vibe Coding prototype", deliverables: "React prototype built with Cursor, with transaction filters, empty states, and real-condition tests with 5 merchants." },
-        { id: "04", label: "Design system", deliverables: "B2B design system built from scratch with tokens, dashboard components, and error states." },
-        { id: "05", label: "Delivery", deliverables: "Dashboard, transactions, payment links, reports, white label, and WCAG AA compliance." },
+        { id: "01", label: "Research",        deliverables: "Semi-structured interviews (4 participants · 45–60 min) · Contextual observation · Functional audit · Stripe, Adyen, Mollie, PayPlug benchmark" },
+        { id: "02", label: "Definition",      deliverables: "Personas · Needs & opportunities · Prioritisation of 5 modules to redesign" },
+        { id: "03", label: "Ideation",        deliverables: "Information architecture · Wireframes · Language simplification strategy" },
+        { id: "04", label: "Design",          deliverables: "5 modules delivered · Dashboard, Transactions, Aliases, Subscriptions, Customisation · RGAA AA contrast verification" },
+        { id: "05", label: "User testing",    deliverables: "SUS score measured across 5 modules · Result: 84/100" },
       ],
       metrics: [
-        { value: "+33 pts", label: "SUS 51 → 84", color: "#C43D20" },
-        { value: "-XX%", label: "Avoidable tickets", color: "#C43D20" },
-        { value: "6 months", label: "Deployed white label", color: "#C43D20" },
+        { value: "51 → 84",   label: "SUS score after redesign",     color: "#C43D20" },
+        { value: "5",         label: "Modules redesigned",            color: "#C43D20" },
+        { value: "+33 pts",   label: "Measured SUS improvement",      color: "#C43D20" },
       ],
-      retro: "I would have involved power users from the research phase, not only during testing. Final sessions revealed expected keyboard shortcuts I hadn't mapped. One upfront interview would have fixed that in twenty minutes.",
+      retro: "A clear number makes alignment easier: moving from 51 to 84 gave a concrete, shared reference point to anchor UX decisions with stakeholders. Contextual observation revealed that users were avoiding certain screens out of distrust — behaviour that interviews alone would never have captured.",
+      liveUrl: "https://paynow.fr",
       sections: [
-        { leftText: "Outdated interface. Opaque banking jargon: 'merchant entity name', 'settlement batch'.", rightText: "SUS baseline measured at 51/100 with 8 merchants." },
-        { leftText: "React prototype · Cursor · Tested with 5 real merchants.", rightText: "B2B design system from scratch · Dashboard, transactions, reports." },
-        { leftText: "SUS 51 → 84 · +33 points · Deployed as white-label in 6 months." },
+        { leftText: "Raw banking jargon: 'Merchant entity name', 'Acquiring bank reference'. Navigation with no logic.", rightText: "Initial SUS score: 51/100. Below the acceptability threshold (68). High volume of avoidable support requests." },
+        { leftText: "5 modules redesigned: Dashboard · Transactions · Aliases · Subscriptions · Customisation.", rightText: "Field research · Stripe/Adyen benchmark · Design · User testing · RGAA AA built in." },
+        { leftText: "SUS 51 → 84 · +33 pts · Clarified language · Real-time preview · 0 visible banking jargon." },
       ],
     },
   },

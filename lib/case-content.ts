@@ -357,197 +357,382 @@ const donBoscoEn: CaseContent = {
 /* ── PayNow (id: 3) ──────────────────────────────────────────── */
 const paynowFr: CaseContent = {
   heroParagraphs: [
-    "PayNow est un PSP (payment service provider) pour commerçants en ligne. L'interface existante cumulait du jargon bancaire hérité, des tableaux non filtrables et une hiérarchie visuelle inexistante — SUS initial : 51/100, sous le seuil d'acceptabilité.",
-    "Rôle : designer UX/UI seule. Mission : refondre les 5 modules principaux pour faire passer le SUS de 51 à 80+.",
-    "Méthode : 5 phases (Recherche · Définition · Idéation · Design · Tests). Résultat final : SUS 84/100.",
+    "PayNow est un PSP (Payment Service Provider) destiné aux commerçants en ligne. L'interface existante cumulait du jargon bancaire brut, des tableaux sans filtres ni tri et une navigation peu lisible, avec un score SUS initial de 51/100 — sous le seuil d'acceptabilité usuel de 68.",
+    "Rôle : UX/UI Designer en autonomie · Périmètre : 5 modules refondus (Dashboard, Transactions, Alias, Abonnements, Personnalisation) à architecture technique inchangée.",
+    "Démarche : 5 phases (Recherche · Définition · Idéation · Design · Tests) · Résultat : score SUS passé de 51 à 84/100.",
   ],
 
   missionParagraphs: [
-    "Les commerçants utilisaient PayNow pour gérer leurs transactions, abonnements et paramétrages de paiement. L'interface accumulait du jargon bancaire (\"Merchant entity name\", \"Acquiring bank reference\"), des tableaux sans filtres ni tri, et une navigation sans logique. Le support recevait des demandes que les commerçants auraient pu traiter seuls.",
-    "Mission : refondre les 5 modules cœur (Dashboard, Transactions, Alias, Abonnements, Personnalisation) en conservant l'architecture technique existante. Priorité absolue : lisibilité immédiate, autonomie commerçant, zéro jargon.",
+    "Les commerçants utilisaient PayNow pour suivre leurs encaissements, gérer les abonnements et paramétrer leurs moyens de paiement. L'outil accumulait des formulations bancaires opaques (comme « Merchant entity name » ou « Acquiring bank reference »), des listes difficiles à exploiter et un découpage peu intuitif. Résultat : une forte sollicitation du support pour des actions qui auraient pu être réalisées en autonomie.",
+    "La mission consistait à refondre les 5 modules principaux sans modifier l'architecture technique sous-jacente : Dashboard, Transactions, Alias, Abonnements, Personnalisation.",
   ],
 
   objectives: [
-    { n: "01", title: "SUS 51 → 80+",                  desc: "Passer le score de satisfaction au-dessus du seuil d'acceptabilité (68). Le SUS initial de 51/100 signifiait que l'interface était perçue comme inutilisable." },
-    { n: "02", title: "Dashboard pilotable en 30s",     desc: "Volume, taux d'acceptation, panier moyen — sans cliquer. Un coup d'œil suffit pour détecter une anomalie." },
-    { n: "03", title: "Supprimer le jargon bancaire",   desc: "Chaque intitulé retraduit dans le langage des commerçants. Aucun terme bancaire visible en surface." },
-    { n: "04", title: "Paramétrage en self-service",    desc: "Chaque section configurable sans passer par le support ou un intégrateur." },
+    { n: "01", title: "Élever l'ergonomie mesurée",                       desc: "Faire passer le score SUS de 51 à 84+ afin d'atteindre un niveau d'usage fluide et fiable.", dark: true },
+    { n: "02", title: "Faciliter le pilotage quotidien",                  desc: "Rendre visibles d'un coup d'œil les indicateurs clés d'activité (volume, taux d'acceptation, panier moyen) pour repérer rapidement une anomalie." },
+    { n: "03", title: "Réduire les frictions et les demandes au support", desc: "Permettre aux commerçants de configurer leur compte et leur page de paiement en autonomie, tout en renforçant la lisibilité et l'attractivité de l'offre face aux acteurs du marché." },
   ],
 
   strategicValues: [
     { n: "01", title: "Réduction du volume support",    desc: "Commerçants capables de paramétrer seuls leur compte, leurs moyens de paiement et leur personnalisation. Moins de tickets pour des questions réglables en self-service." },
     { n: "02", title: "Rétention améliorée",            desc: "Une interface claire et pilotable réduit la friction. Les commerçants restent plus longtemps sur un outil qu'ils maîtrisent." },
-    { n: "03", title: "Différenciation marché",         desc: "Face à Stripe et Adyen, une interface en français, sans jargon, adaptée aux commerçants indépendants et aux TPE." },
+    { n: "03", title: "Différenciation marché",         desc: "Face à Stripe et Adyen, une interface sans jargon, adaptée aux commerçants indépendants et aux TPE." },
   ],
 
   challengeParagraphs: [
-    "Le vrai défi n'était pas de concevoir un nouveau produit — c'était de retravailler une interface existante sans toucher à l'architecture technique. Chaque terme, chaque colonne, chaque filtre avait une raison d'être liée aux contraintes bancaires.",
-    "La difficulté : simplifier le langage sans perdre la précision nécessaire aux cas avancés (alias, réconciliation, remises). Un commerçant débutant doit comprendre au premier coup d'œil ; un commerçant expert ne doit pas se sentir bridé.",
+    "Le principal enjeu n'était pas de partir d'une page blanche, mais de transformer une interface existante en respectant les contraintes techniques et les exigences du secteur du paiement. Chaque donnée ou règle avait une raison d'être ; la difficulté était de traduire l'opacité bancaire et technique en langage e-commerce clair, tout en préservant les repères utiles aux opérations plus avancées (suivi des abonnements, gestion des alias, réconciliation ou remises). Un commerçant débutant devait comprendre l'essentiel immédiatement, sans brider les utilisateurs plus expérimentés.",
   ],
 
-  researchIntro: "4 entretiens semi-directifs (45–60 min) avec des commerçants réels en situation de travail, audit fonctionnel de l'interface existante, et benchmark Stripe, Adyen, Mollie, PayPlug.",
+  researchIntro: "La phase de découverte a combiné un cadrage qualitatif rapide, de l'observation terrain et une analyse de l'existant afin de croiser les discours déclaratifs avec les usages réels.",
 
   methodologies: [
-    { title: "Entretiens semi-directifs",       desc: "4 participants, 45 à 60 min. Pain points récurrents : jargon incompréhensible, absence de filtres sur les transactions, navigation sans logique entre modules." },
-    { title: "Observation terrain",             desc: "En situation de travail réelle. Les commerçants évitaient certaines pages et appelaient le support à la place — un comportement que les entretiens seuls n'auraient pas révélé." },
-    { title: "Audit fonctionnel + Benchmark",   desc: "Cartographie complète de l'interface existante. Comparaison avec Stripe, Adyen, Mollie, PayPlug pour identifier les standards du marché et les patterns attendus." },
+    { title: "Entretiens semi-directifs (4 participants, 45 à 60 min)", desc: "Un premier cadrage ciblé pour identifier les points de blocage récurrents : termes peu explicites, absence de filtres efficaces sur les transactions et repères de navigation flous." },
+    { title: "Observation en situation réelle",                         desc: "Observer les commerçants sur leur poste de travail a mis en lumière des contournements invisibles en entretien — notamment l'évitement de certains écrans et le réflexe d'appeler le support plutôt que d'explorer l'interface." },
+    { title: "Audit fonctionnel & benchmark",                           desc: "Cartographie complète des écrans existants et comparaison avec des acteurs du paiement (Stripe, Adyen, Mollie, PayPlug) pour repérer les conventions familières aux utilisateurs et les standards de clarté." },
   ],
 
   insightNeeds: [
-    "Comprendre l'état de l'activité sans cliquer",
-    "Trouver une transaction précise rapidement",
-    "Paramétrer son compte sans appeler le support",
-    "Personnaliser la page de paiement sans risque d'erreur",
+    "Comprendre l'état de l'activité sans multiplier les clics",
+    "Retrouver une transaction précise rapidement",
+    "Paramétrer son compte sans dépendre du support",
+    "Personnaliser l'expérience de paiement sans crainte d'erreur",
   ],
 
   insightOpportunities: [
-    "Dashboard avec KPIs prioritaires visibles sans scroll",
-    "Filtres multi-critères sur toutes les listes",
-    "Remplacer le jargon bancaire par le langage commerçant",
-    "Preview live lors de la personnalisation pour éviter les abandons",
+    "Tableau de bord synthétique centré sur les indicateurs prioritaires et les alertes utiles",
+    "Filtres multi-critères, tri et hiérarchie visuelle claire dans les tableaux",
+    "Libellés clarifiés et réglages structurés autour de cas d'usage compréhensibles",
+    "Aperçu en temps réel et garde-fous de lisibilité dans la personnalisation",
   ],
 
   personas: [
-    { name: "Sophie",  role: "Commerçante indépendante",    desc: "Boutique e-commerce, 50–100 commandes/mois. Problème : incompréhension du jargon bancaire, appels support fréquents pour des questions de paramétrage basiques." },
-    { name: "Thomas",  role: "Gestionnaire de compte PSP",  desc: "Gère plusieurs comptes commerçants. Problème : impossible de détecter rapidement une anomalie de taux d'acceptation sans exporter les données dans Excel." },
+    { name: "Sophie",  role: "Commerçante indépendante",   desc: "Gère seule sa boutique e-commerce (environ 50 à 100 commandes par mois), sans équipe technique dédiée. Veut vérifier simplement que ses encaissements se passent bien et ajuster ses réglages sans déchiffrer du jargon bancaire ni ouvrir un ticket support à chaque question." },
+    { name: "Thomas",  role: "Gestionnaire de compte PSP", desc: "Suit plusieurs comptes commerçants et surveille la santé globale des opérations. A besoin de repérer vite une baisse du taux d'acceptation ou un incident sur une série de transactions sans devoir systématiquement exporter les données vers un tableur." },
   ],
 
   features: [
-    { title: "Dashboard pilotable",          desc: "5 KPIs temps réel (volume, taux d'acceptation, panier moyen, transactions, remboursements), courbe de volume J-30, alerte si transactions en attente d'action." },
-    { title: "Table transactions filtrée",   desc: "Filtres multi-critères (date, type, statut, moyen de paiement), statuts colorés (Présentée, En attente, Réussie, Refusée), context menu par ligne." },
-    { title: "Alias & Abonnements",          desc: "Vue MRR en temps réel, liste des abonnements avec prochain prélèvement, alias liés à plusieurs abonnements, pagination." },
-    { title: "Personnalisation marque",      desc: "Identité de marque, couleurs avec vérification RGAA AA (4,5:1) en temps réel, templates e-mail, traductions multi-langues." },
+    { title: "Dashboard pilotable",             desc: "Mise en avant des indicateurs clés (volume, taux d'acceptation, panier moyen, transactions, remboursements), courbe d'évolution sur 30 jours et signalement des éléments nécessitant une attention." },
+    { title: "Table des transactions structurée", desc: "Filtres multi-critères (date, type, statut, moyen de paiement), tri, largeur de colonnes maîtrisée, états vides ou de chargement soignés et actions contextuelles accessibles par ligne via un menu positionné dynamiquement dans un portail React." },
+    { title: "Alias & Abonnements",              desc: "Suivi de la récurrence (MRR), visualisation des prochains prélèvements, fréquences et liens entre alias et abonnements avec pagination lisible." },
+    { title: "Personnalisation de marque",       desc: "Gestion de l'identité visuelle, aperçu en direct et vérification des ratios de contraste (seuil RGAA AA de 4,5:1) dès le choix des couleurs, ainsi que gestion des e-mails et des langues." },
   ],
 
   screenshots: [
-    { src: "/paynow-screens/dashboard.png",       caption: "Dashboard — 5 KPIs, courbe volume J-30, taux d'acceptation par type de carte" },
-    { src: "/paynow-screens/transactions.png",    caption: "Transactions — statuts colorés, filtres multi-critères, moyens de paiement" },
-    { src: "/paynow-screens/alias.png",           caption: "Alias plateforme — liens vers abonnements, statuts, référence acheteur" },
-    { src: "/paynow-screens/abonnements.png",     caption: "Abonnements — MRR en temps réel, prochains prélèvements, fréquences" },
-    { src: "/paynow-screens/personnalisation.png", caption: "Personnalisation — identité de marque, vérification RGAA AA en temps réel" },
+    { src: "/paynow-screens/dashboard.png",        caption: "Dashboard — Vue d'ensemble : indicateurs clés, courbe d'évolution sur 30 jours et répartition des taux d'acceptation par type de carte" },
+    { src: "/paynow-screens/transactions.png",     caption: "Transactions — Filtrage et suivi : filtres multi-critères, statuts accompagnés de libellés clairs et actions par ligne" },
+    { src: "/paynow-screens/alias.png",            caption: "Alias — Liens et références : suivi des alias, références acheteur et rattachement aux abonnements" },
+    { src: "/paynow-screens/abonnements.png",      caption: "Abonnements — Récurrence et échéances : lecture du MRR, des fréquences et des prochains prélèvements" },
+    { src: "/paynow-screens/personnalisation.png", caption: "Personnalisation — Aperçu et contrastes : configuration de l'identité visuelle avec prévisualisation en temps réel et contrôle des contrastes" },
   ],
 
   technicalParagraphs: [
-    "Le dashboard intègre un graphique SVG Catmull-Rom pour la courbe de volume — doux et précis même sur de petits jeux de données. Les données sont calculées côté client à partir de points horodatés, sans dépendance à une librairie tierce.",
-    "La table des transactions gère les états vides, les états de chargement, le tri multi-colonne et un context menu positionné dynamiquement avec un portail React pour éviter les problèmes de z-index et d'overflow.",
+    "La courbe d'évolution du volume a été pensée avec un tracé SVG Catmull-Rom calculé côté client à partir de points horodatés, sans dépendance lourde externe, afin d'offrir une courbe fluide même sur des jeux de données réduits.",
+    "Sur la table de transactions, le portail React pour le menu contextuel a permis de garantir un affichage propre dans des conteneurs contraints. Ces choix ont été menés en lien étroit avec le développement afin de concilier confort d'usage et faisabilité technique.",
   ],
 
   designParagraphs: [
-    "Palette bleue PayNow (#293C7A) + vert d'alerte (#A8D400). La couleur est fonctionnelle : verte = succès, rouge = refus, ambre = en attente. Les statuts sont lisibles sans lire le texte.",
-    "Chaque colonne de tableau a une largeur fixée pour que la lecture reste stable même quand les données changent. Densité maintenue, hiérarchie renforcée par le poids typographique.",
+    "La palette repose sur le bleu PayNow (#293C7A) et des repères fonctionnels pensés pour la lecture rapide. Pour respecter les principes d'accessibilité (RGAA), la couleur n'est jamais le seul vecteur d'information : chaque statut (réussie, en attente, refusée) associe repère visuel, libellé explicite et icône ou structure claire.",
+    "Les contrastes sont vérifiés (seuil de 4,5:1 sur les textes). La densité d'information reste élevée là où elle est utile (comme dans un tableau de transactions), mais la hiérarchie typographique et la stabilité des colonnes allègent l'effort de lecture.",
   ],
 
   outcomes: [
-    { title: "SUS 51 → 84",         desc: "Score de satisfaction passé de 51 (sous le seuil d'acceptabilité) à 84 (Good). Mesuré après tests utilisateurs sur les 5 modules refondes." },
-    { title: "5 modules livrés",    desc: "Dashboard, Transactions, Alias, Abonnements, Personnalisation — couverture complète du parcours commerçant." },
-    { title: "0 jargon bancaire",   desc: "Chaque intitulé retraduit en langage commerçant. Validé avec les testeurs." },
-    { title: "RGAA AA intégré",     desc: "Vérification des ratios de contraste intégrée à la personnalisation. Chaque couleur commerçant testée à 4,5:1 minimum." },
+    { title: "SUS 51 → 84/100",              desc: "Progression mesurée lors des tests utilisateurs sur les cinq modules refondus, faisant passer l'expérience sous le seuil critique vers un niveau nettement plus fluide." },
+    { title: "5 modules refondus et alignés", desc: "Dashboard, Transactions, Alias, Abonnements et Personnalisation repensés autour du parcours commerçant." },
+    { title: "Langage clarifié",              desc: "Remplacement des termes bancaires opaques par un vocabulaire métier compréhensible. Validé avec les testeurs." },
+    { title: "Garde-fous intégrés",           desc: "Intégration du contrôle de contraste (RGAA AA, 4,5:1) dans le module de personnalisation. Chaque couleur commerçant testée en temps réel." },
   ],
 
   learnings: [
-    { n: "01", title: "Le SUS est un outil de conviction autant qu'un indicateur",   desc: "Passer de 51 à 84 est parlant pour des décideurs qui ne lisent pas les specs UX. Le score chiffré a permis de justifier les choix de refonte auprès de l'équipe produit." },
-    { n: "02", title: "Observer vaut mieux que demander",                             desc: "L'observation terrain a révélé des comportements que les entretiens n'avaient pas capturés : les commerçants évitaient certains écrans et appelaient le support plutôt que d'essayer." },
-    { n: "03", title: "La densité ne s'oppose pas à la clarté",                       desc: "Une table de transactions doit être dense. L'enjeu : que chaque colonne soit immédiatement lisible. La typographie fait ce travail mieux que l'espacement." },
-    { n: "04", title: "Le jargon est un problème systémique",                        desc: "Supprimer le jargon ne suffit pas — il faut aussi revoir la logique de regroupement. 'Clés API' et 'Webhooks' dans la même section 'Intégrations' est plus logique que l'ancien découpage par type de donnée." },
-    { n: "05", title: "Un aperçu en temps réel évite les abandons",                  desc: "Sans preview live sur la personnalisation, les tests montraient des abandons systématiques. La visualisation immédiate de l'impact transforme une tâche anxiogène en tâche sûre." },
+    { n: "01", title: "Un chiffre clair facilite l'alignement",                      desc: "Faire passer le SUS de 51 à 84 a donné un repère concret et partagé pour ancrer les décisions UX auprès des parties prenantes." },
+    { n: "02", title: "Observer révèle l'évitement",                                 desc: "L'observation en situation réelle a montré que les utilisateurs contournaient parfois l'interface par manque de confiance plutôt que de signaler un blocage formel." },
+    { n: "03", title: "Densité maîtrisée plutôt que vide artificiel",                desc: "Sur un back-office métier, la densité d'information n'est pas un défaut si la typographie, l'alignement et les filtres hiérarchisent l'essentiel." },
+    { n: "04", title: "La clarté passe aussi par l'architecture de l'information",   desc: "Reformuler un libellé ne suffit pas si les fonctions restent éparpillées ou mal regroupées ; l'organisation des rubriques doit refléter la tâche réelle de l'utilisateur." },
+    { n: "05", title: "L'aperçu en direct sécurise l'action",                        desc: "Voir immédiatement le résultat de ses réglages (couleurs, contrastes, mise en forme) réduit l'hésitation et l'abandon sur des tâches sensibles." },
   ],
 };
 
 const paynowEn: CaseContent = {
   heroParagraphs: [
-    "PayNow is a PSP (payment service provider) for online merchants. The existing interface stacked inherited banking jargon, unfiltered tables, and no visual hierarchy — initial SUS: 51/100, below the acceptability threshold.",
-    "Role: solo UX/UI designer. Mission: redesign the 5 main modules to push the SUS from 51 to 80+.",
-    "Method: 5 phases (Research · Definition · Ideation · Design · Testing). Final result: SUS 84/100.",
+    "PayNow is a PSP (Payment Service Provider) for online merchants. The existing interface stacked raw banking jargon, unfiltered and unsortable tables, and confusing navigation — initial SUS score: 51/100, below the standard acceptability threshold of 68.",
+    "Role: solo UX/UI designer · Scope: 5 redesigned modules (Dashboard, Transactions, Aliases, Subscriptions, Customisation) with technical architecture unchanged.",
+    "Approach: 5 phases (Research · Definition · Ideation · Design · Testing) · Result: SUS score raised from 51 to 84/100.",
   ],
 
   missionParagraphs: [
-    "Merchants used PayNow to manage transactions, subscriptions, and payment settings. The interface was full of banking jargon (\"Merchant entity name\", \"Acquiring bank reference\"), unfiltered tables, and navigation with no clear logic. Support received requests that merchants could have handled themselves.",
-    "Mission: redesign the 5 core modules (Dashboard, Transactions, Aliases, Subscriptions, Customisation) while keeping the existing technical architecture. Top priority: immediate readability, merchant autonomy, zero jargon.",
+    "Merchants used PayNow to track their revenue, manage subscriptions, and configure payment methods. The tool was full of opaque banking terminology ('Merchant entity name', 'Acquiring bank reference'), hard-to-use lists, and an unintuitive structure. The result: a heavy support load for actions merchants could have handled themselves.",
+    "The mission was to redesign the 5 main modules without changing the underlying technical architecture: Dashboard, Transactions, Aliases, Subscriptions, Customisation.",
   ],
 
   objectives: [
-    { n: "01", title: "SUS 51 → 80+",                  desc: "Push the satisfaction score above the acceptability threshold (68). A SUS of 51/100 means the interface is perceived as unusable." },
-    { n: "02", title: "Dashboard readable in 30s",     desc: "Volume, acceptance rate, average basket — without clicking. One glance is enough to spot an anomaly." },
-    { n: "03", title: "Remove all banking jargon",     desc: "Every label rewritten in merchant language. No banking term visible on the surface." },
-    { n: "04", title: "Self-service settings",         desc: "Every section configurable without calling support or an integrator." },
+    { n: "01", title: "Raise measured usability",                desc: "Push the SUS score from 51 to 84+ to reach a level of fluid, reliable use.", dark: true },
+    { n: "02", title: "Enable daily oversight",                  desc: "Make key activity metrics (volume, acceptance rate, average basket) visible at a glance so anomalies surface immediately." },
+    { n: "03", title: "Reduce friction and support requests",    desc: "Allow merchants to configure their account and payment page independently, while strengthening readability and market appeal." },
   ],
 
   strategicValues: [
     { n: "01", title: "Lower support volume",         desc: "Merchants able to configure their account, payment methods, and customisation on their own. Fewer tickets for questions they can resolve in self-service." },
     { n: "02", title: "Better retention",             desc: "A clear, navigable interface reduces friction. Merchants stay longer on a tool they feel in control of." },
-    { n: "03", title: "Market differentiation",       desc: "Against Stripe and Adyen, a French-language interface built for independent merchants — no jargon, no complexity." },
+    { n: "03", title: "Market differentiation",       desc: "Against Stripe and Adyen, an interface without jargon, built for independent merchants and small businesses." },
   ],
 
   challengeParagraphs: [
-    "The real challenge wasn't designing a new product — it was reworking an existing interface without touching the technical architecture. Every label, column, and filter existed for a reason tied to banking constraints.",
-    "The difficulty: simplify the language without losing the precision required for advanced cases (aliases, reconciliation, settlements). A beginner merchant must understand at a glance; an experienced one must not feel locked out.",
+    "The key challenge wasn't starting from a blank page — it was transforming an existing interface while respecting technical constraints and the requirements of the payments sector. Every piece of data and every rule existed for a reason; the difficulty was translating banking and technical opacity into clear e-commerce language, while preserving the reference points needed for more advanced operations (subscription tracking, alias management, reconciliation, settlements). A beginner merchant needed to understand the essentials immediately, without locking out more experienced users.",
   ],
 
-  researchIntro: "4 semi-structured interviews (45–60 min) with real merchants in real work situations, a functional audit of the existing interface, and a benchmark of Stripe, Adyen, Mollie, and PayPlug.",
+  researchIntro: "The discovery phase combined rapid qualitative framing, contextual observation, and an analysis of the existing interface to cross-reference declared behaviour with real usage.",
 
   methodologies: [
-    { title: "Semi-structured interviews",    desc: "4 participants, 45 to 60 min. Recurring pain points: incomprehensible jargon, no filters on transactions, navigation with no logical structure between modules." },
-    { title: "Contextual observation",        desc: "In real work conditions. Merchants avoided certain pages and called support instead — behaviour that interviews alone would not have revealed." },
-    { title: "Functional audit + Benchmark",  desc: "Full mapping of the existing interface. Compared with Stripe, Adyen, Mollie, PayPlug to identify market standards and expected patterns." },
+    { title: "Semi-structured interviews (4 participants, 45–60 min)", desc: "An initial targeted framing to identify recurring blockers: unclear labels, ineffective transaction filters, and blurry navigation landmarks." },
+    { title: "Contextual observation",                                  desc: "Watching merchants at their workstations revealed workarounds invisible in interviews — including avoiding certain screens and reflexively calling support rather than exploring the interface." },
+    { title: "Functional audit & benchmark",                            desc: "Full mapping of existing screens, compared with payment market players (Stripe, Adyen, Mollie, PayPlug) to identify patterns already familiar to users and clarity standards." },
   ],
 
   insightNeeds: [
-    "Understand the state of their business without clicking",
+    "Understand the state of their business without extra clicks",
     "Find a specific transaction quickly",
-    "Configure their account without calling support",
-    "Customise their payment page without risking errors",
+    "Configure their account without depending on support",
+    "Customise the payment experience without fear of error",
   ],
 
   insightOpportunities: [
-    "Dashboard with priority KPIs visible without scrolling",
-    "Multi-criteria filters on all lists",
-    "Replace banking jargon with merchant language",
-    "Live preview during customisation to prevent abandonments",
+    "Concise dashboard focused on priority indicators and useful alerts",
+    "Multi-criteria filters, sorting, and clear visual hierarchy in tables",
+    "Clarified labels and settings structured around understandable use cases",
+    "Real-time preview and readability safeguards in customisation",
   ],
 
   personas: [
-    { name: "Sophie",  role: "Independent merchant",   desc: "E-commerce store, 50–100 orders/month. Problem: banking jargon is incomprehensible, frequent support calls for basic configuration questions." },
-    { name: "Thomas",  role: "PSP account manager",    desc: "Manages multiple merchant accounts. Problem: cannot quickly spot an acceptance rate anomaly without exporting data to Excel." },
+    { name: "Sophie",  role: "Independent merchant",   desc: "Runs her e-commerce store solo (around 50–100 orders/month), with no dedicated tech team. Wants to quickly verify that her payments are going smoothly and adjust settings without deciphering banking jargon or opening a support ticket for every question." },
+    { name: "Thomas",  role: "PSP account manager",    desc: "Monitors several merchant accounts and watches overall operations health. Needs to quickly spot a drop in acceptance rate or an incident on a transaction series without having to export data to a spreadsheet every time." },
   ],
 
   features: [
-    { title: "Actionable dashboard",        desc: "5 real-time KPIs (volume, acceptance rate, average basket, transactions, refunds), 30-day volume chart, alert when transactions need action." },
-    { title: "Filtered transaction table",  desc: "Multi-criteria filters (date, type, status, payment method), colour-coded statuses (Presented, Pending, Successful, Refused), per-row context menu." },
-    { title: "Aliases & Subscriptions",     desc: "Real-time MRR view, subscription list with next charge date, aliases linked to multiple subscriptions, pagination." },
-    { title: "Brand customisation",         desc: "Brand identity, colours with real-time RGAA AA (4.5:1) verification, email templates, multi-language translations." },
+    { title: "Actionable dashboard",             desc: "Key metrics in focus (volume, acceptance rate, average basket, transactions, refunds), a 30-day trend curve, and flagging of items requiring attention." },
+    { title: "Structured transaction table",     desc: "Multi-criteria filters (date, type, status, payment method), sorting, controlled column widths, polished empty and loading states, and contextual per-row actions via a React-portal menu to avoid overflow and z-index issues." },
+    { title: "Aliases & Subscriptions",          desc: "Recurring revenue tracking (MRR), upcoming charge visualisation, billing frequencies, and alias-to-subscription links with readable pagination." },
+    { title: "Brand customisation",              desc: "Visual identity management, live preview, and real-time contrast ratio verification (RGAA AA threshold of 4.5:1) from the moment colours are chosen, plus email and language management." },
   ],
 
   screenshots: [
-    { src: "/paynow-screens/dashboard.png",        caption: "Dashboard — 5 KPIs, 30-day volume chart, acceptance rate by card type" },
-    { src: "/paynow-screens/transactions.png",     caption: "Transactions — colour-coded statuses, multi-criteria filters, payment methods" },
-    { src: "/paynow-screens/alias.png",            caption: "Platform aliases — links to subscriptions, statuses, buyer reference" },
-    { src: "/paynow-screens/abonnements.png",      caption: "Subscriptions — real-time MRR, upcoming charges, billing frequencies" },
-    { src: "/paynow-screens/personnalisation.png", caption: "Customisation — brand identity, real-time RGAA AA verification" },
+    { src: "/paynow-screens/dashboard.png",        caption: "Dashboard — Overview: key metrics, 30-day trend curve, acceptance rate by card type" },
+    { src: "/paynow-screens/transactions.png",     caption: "Transactions — Filtering and tracking: multi-criteria filters, clear status labels, per-row actions" },
+    { src: "/paynow-screens/alias.png",            caption: "Aliases — Links and references: alias tracking, buyer references, subscription links" },
+    { src: "/paynow-screens/abonnements.png",      caption: "Subscriptions — Recurrence and upcoming charges: MRR, billing frequencies, next payment dates" },
+    { src: "/paynow-screens/personnalisation.png", caption: "Customisation — Preview and contrast: live visual identity configuration with real-time contrast checking" },
   ],
 
   technicalParagraphs: [
-    "The dashboard uses a Catmull-Rom SVG curve for the volume chart — smooth and precise even on small datasets. Data is computed client-side from timestamped points, with no third-party chart library.",
-    "The transaction table handles empty states, loading states, multi-column sorting, and a dynamically positioned context menu using a React portal to avoid z-index and overflow issues.",
+    "The volume trend curve was designed using a client-side Catmull-Rom SVG path computed from timestamped data points, with no heavy external dependency — producing a smooth curve even on small datasets.",
+    "On the transaction table, the React portal for the context menu ensured clean rendering inside constrained containers. These choices were made in close collaboration with development to balance usability with technical feasibility.",
   ],
 
   designParagraphs: [
-    "PayNow blue palette (#293C7A) plus alert green (#A8D400). Colour is functional: green = success, red = declined, amber = pending. Statuses are readable without reading the text.",
-    "Every table column has a fixed width so the layout stays stable even when data changes. Density is maintained; hierarchy is enforced through typographic weight.",
+    "The palette is built on PayNow blue (#293C7A) and functional markers designed for fast reading. To follow accessibility principles (RGAA), colour is never the sole information carrier: every status (successful, pending, declined) combines a visual cue, an explicit label, and an icon or clear structure.",
+    "Contrast ratios are verified (4.5:1 threshold on text). Information density stays high where it is useful (such as in a transaction table), while typographic hierarchy and column stability reduce reading effort.",
   ],
 
   outcomes: [
-    { title: "SUS 51 → 84",             desc: "Satisfaction score went from 51 (below the acceptability threshold) to 84 (Good). Measured after user tests on all 5 redesigned modules." },
-    { title: "5 modules delivered",     desc: "Dashboard, Transactions, Aliases, Subscriptions, Customisation — full coverage of the merchant journey." },
-    { title: "0 banking jargon",        desc: "Every label rewritten in merchant language. Validated with testers." },
-    { title: "RGAA AA built in",        desc: "Contrast ratio checking integrated into the customisation module. Every merchant colour tested at 4.5:1 minimum." },
+    { title: "SUS 51 → 84/100",              desc: "Improvement measured during user tests on all five redesigned modules, moving the experience from below the critical threshold to a clearly fluid level." },
+    { title: "5 modules redesigned",          desc: "Dashboard, Transactions, Aliases, Subscriptions, and Customisation rethought around the merchant journey." },
+    { title: "Language clarified",            desc: "Opaque banking terms replaced by understandable business vocabulary. Validated with testers." },
+    { title: "Safeguards built in",           desc: "Contrast checking (RGAA AA, 4.5:1) integrated into the customisation module. Every merchant colour tested in real time." },
   ],
 
   learnings: [
-    { n: "01", title: "SUS is a persuasion tool as much as a metric",    desc: "Going from 51 to 84 lands with stakeholders who don't read UX specs. The score justified redesign decisions to the product team in a way qualitative findings alone couldn't." },
-    { n: "02", title: "Observation beats interviews",                    desc: "Contextual observation revealed behaviours interviews hadn't captured: merchants avoiding certain screens and calling support rather than trying." },
-    { n: "03", title: "Density and clarity are not opposites",           desc: "A transaction table needs to be dense. The challenge is making every column immediately readable. Typography does that work better than spacing." },
-    { n: "04", title: "Jargon is a systemic problem",                   desc: "Removing jargon isn't enough — you also need to rethink the grouping logic. 'API Keys' and 'Webhooks' in a single 'Integrations' section is more logical than the old split by data type." },
-    { n: "05", title: "Real-time preview prevents abandonments",        desc: "Without a live preview in customisation, tests showed systematic abandonments. Immediate visual feedback turns an anxiety-inducing task into a safe one." },
+    { n: "01", title: "A clear number makes alignment easier",                desc: "Moving from 51 to 84 gave a concrete, shared reference point to anchor UX decisions with stakeholders." },
+    { n: "02", title: "Observation reveals avoidance",                        desc: "Contextual observation showed that users were sometimes working around the interface out of distrust rather than flagging a formal blocker." },
+    { n: "03", title: "Controlled density over artificial whitespace",        desc: "In a business back-office, information density is not a flaw if typography, alignment, and filters prioritise what matters." },
+    { n: "04", title: "Clarity also depends on information architecture",     desc: "Rewriting a label is not enough if features remain scattered or poorly grouped; section organisation must reflect the user's real task." },
+    { n: "05", title: "A live preview secures the action",                    desc: "Seeing the immediate result of a setting change (colours, contrasts, formatting) reduces hesitation and abandonment on sensitive tasks." },
+  ],
+};
+
+/* ── Lisière / E-commerce (id: 1) ───────────────────────────── */
+const ecommerceFr: CaseContent = {
+  heroParagraphs: [
+    "Lisière vend des vêtements en ligne à un panier moyen élevé (pièces en laine, flanelle, lin). Concept personnel — refonte complète du parcours d'achat, du panier à la confirmation de commande : architecture du tunnel, formulaires, livraison, intégration des moyens de paiement et microcopie.",
+    "Rôle : UX/UI designer – recherche, conception, prototypage, spécifications · Périmètre : Panier, livraison, paiement, authentification 3-D Secure, confirmation – desktop et mobile · Outils : Figma, FigJam, Notion",
+    "Résultat : tunnel passé de 5 étapes et 14 champs à 2 étapes de saisie et 8 champs — un parcours où le même prix, la même date et la même URL accompagnent le client du panier à la confirmation.",
+  ],
+
+  missionParagraphs: [
+    "Les visiteurs ajoutaient au panier, mais une grande partie abandonnait entre le panier et le paiement. L'audit heuristique a fait ressortir trois familles de freins : l'effort (trop d'étapes et de champs), les mauvaises surprises (frais de port et délais révélés tard) et le manque de confiance au paiement (redirection vers une page externe, peu de moyens de paiement, messages d'erreur génériques).",
+    "Le tunnel existant comptait 5 étapes et 14 champs : Panier → Connexion obligatoire → Adresse → Livraison → Paiement (page externe). Création de compte imposée avant de pouvoir commander, frais de port révélés seulement à l'étape livraison, redirection vers le prestataire de paiement avec un design différent.",
+  ],
+
+  objectives: [
+    { n: "01", title: "Réduire l'effort",                   desc: "Passer de 5 étapes et 14 champs à 2 étapes de saisie et 8 champs. Supprimer tout champ qui ne sert pas directement à livrer (civilité, date de naissance, double saisie e-mail).", dark: true },
+    { n: "02", title: "Éliminer les mauvaises surprises",   desc: "Afficher le seuil de livraison offerte, la date précise de livraison et le total définitif dès le panier. Le montant ne change plus entre les étapes." },
+    { n: "03", title: "Renforcer la confiance au paiement", desc: "Champs carte intégrés à la page (iframes du PSP), 6 moyens de paiement, bouton « Payer 224,00 € » avec le montant exact, prévention de l'authentification 3-D Secure." },
+    { n: "04", title: "Commander sans créer de compte",     desc: "Invité par défaut, e-mail capté en premier (relance panier possible avec consentement). Compte proposé après l'achat, en un seul champ." },
+  ],
+
+  strategicValues: [
+    { n: "01", title: "Taux de passage panier → commande", desc: "Chaque friction supprimée (étape, champ, mauvaise surprise) réduit la probabilité d'abandon. L'enjeu est mesuré en test A/B sur le taux de passage et l'abandon par étape." },
+    { n: "02", title: "Accessibilité du panier élevé",     desc: "Le paiement en 3 ou 4 fois sans frais (Alma) rend accessibles les paniers supérieurs à 150 €. Les portefeuilles natifs (Apple Pay, Google Pay) réduisent le tunnel à une validation biométrique." },
+    { n: "03", title: "Confiance de marque",               desc: "L'URL qui ne change pas, le design cohérent du PSP, le bouton avec le montant exact : chaque micro-décision construit ou détruit la confiance au moment le plus sensible du parcours." },
+  ],
+
+  challengeParagraphs: [
+    "L'enjeu principal était de simplifier sans sacrifier l'information. Chaque champ supprimé devait avoir une justification claire ; chaque information cachée devait rester accessible à ceux qui en avaient besoin — le code promo replié derrière un lien discret sert ceux qui en ont un, sans créer de frustration chez les autres.",
+    "Côté technique, l'intégration du paiement sans redirection imposait de travailler avec les champs hébergés du PSP (iframes stylées) pour garder le client sur lisiere-paris.fr du début à la fin, tout en respectant les contraintes PCI DSS et la réglementation DSP2 sur l'authentification forte 3-D Secure 2.",
+  ],
+
+  researchIntro: "L'audit a combiné une analyse heuristique du tunnel existant, un benchmark de tunnels e-commerce à forte conversion et une étude des patterns de réassurance contextuelle pour identifier les points d'abandon.",
+
+  methodologies: [
+    { title: "Audit heuristique du tunnel existant", desc: "Cartographie des frictions par famille : effort cognitif, mauvaises surprises, ruptures de confiance. 5 étapes, 14 champs, connexion obligatoire, redirection externe — chaque point d'abandon identifié et hiérarchisé." },
+    { title: "Benchmark tunnels e-commerce",         desc: "Analyse de Sézane, Veja, Typology, Back Market, Vestiaire Collective, Jacquemus, Lemaire, Luisaviaroma. 3 patterns communs à forte conversion : récapitulatif sticky, disclosure progressive des formulaires, réassurance contextuelle au bon moment." },
+    { title: "Spécifications techniques paiement",   desc: "Cadrage du mode d'intégration PSP (champs hébergés vs redirection), gestion du 3-D Secure 2 avec envoi de données enrichies, détection des portefeuilles natifs (Apple Pay, Google Pay), conformité UE 2015/751 sur les cartes co-badgées." },
+  ],
+
+  insightNeeds: [
+    "Connaître le total exact (livraison incluse) avant de s'engager",
+    "Commander sans créer de compte ni subir de contrainte supplémentaire",
+    "Payer avec son moyen de paiement habituel (Apple Pay, PayPal, carte)",
+    "Avoir une date de livraison précise, pas un délai vague en jours ouvrés",
+  ],
+
+  insightOpportunities: [
+    "Seuil de livraison offerte et date précise visibles dès le panier",
+    "Invité par défaut — connexion et création de compte jamais imposées avant l'achat",
+    "Paiement express (Apple Pay, PayPal) court-circuitant le tunnel en une validation biométrique",
+    "Champs carte intégrés à la page, bouton avec le montant exact, prévention du 3-D Secure annoncée",
+  ],
+
+  features: [
+    { title: "Panier optimisé",        desc: "Seuil de livraison offerte avec barre de progression, date précise (« sam. 12 déc. »), paiement express Apple Pay / PayPal, code promo replié, modification quantité et favoris sans quitter le panier." },
+    { title: "Livraison en 8 champs",  desc: "Coordonnées et adresse sur un seul écran. Autocomplétion d'adresse via API, invité par défaut, chaque champ justifié. Livraison comparée par date et prix, option gratuite présélectionnée." },
+    { title: "Paiement intégré",       desc: "Iframes du PSP stylées aux couleurs du site : même URL, même design, PCI DSS simplifié. 6 moyens de paiement, bouton « Payer 224,00 € », détection des cartes co-badgées, paiement fractionné chiffré avant sélection." },
+    { title: "Mobile & états limites", desc: "Portefeuille natif en tête (Apple Pay / Google Pay détectés par l'API du navigateur), bouton fixe à portée de pouce. Écran d'attente 3-D Secure dans le style du site. Refus sans culpabiliser, erreur sous le bon champ, panier conservé." },
+  ],
+
+  screenshots: [
+    { src: "/projects/lisiere/panier.png",        caption: "03 — Panier · Seuil de livraison offerte, date précise, paiement express" },
+    { src: "/projects/lisiere/livraison.png",      caption: "04 — Livraison · Commander en invité, 8 champs, autocomplétion d'adresse" },
+    { src: "/projects/lisiere/paiement.png",       caption: "05 — Paiement · Champs intégrés (iframes PSP), 6 moyens de paiement, bouton avec montant" },
+    { src: "/projects/lisiere/mobile.png",         caption: "06 — Mobile · 3-D Secure, refus, erreurs contextuelles sous chaque champ" },
+    { src: "/projects/lisiere/confirmation.png",   caption: "07 — Confirmation · Frise datée, création de compte en un seul champ après l'achat" },
+  ],
+
+  technicalParagraphs: [
+    "Le paiement est intégré via les champs hébergés du PSP (iframes stylées via son API) : le client reste sur lisiere-paris.fr du début à la fin. Les données carte ne transitent jamais par les serveurs de la marque — conformité PCI DSS simplifiée. Formatage automatique par groupes de 4 chiffres, clavier numérique sur mobile.",
+    "L'authentification forte 3-D Secure 2 est mise en œuvre avec envoi des données enrichies (adresse, e-mail, appareil) et demande d'exemptions DSP2 pour maximiser les parcours sans friction. Les cartes co-badgées suivent le règlement (UE) 2015/751 : détection du BIN, réseau CB proposé par défaut, choix du réseau laissé au client.",
+    "Les portefeuilles Apple Pay et Google Pay sont détectés via l'API du navigateur et affichés uniquement si l'appareil les supporte. La tokenisation des cartes est réservée aux clients connectés, avec case à cocher décochée par défaut. Les codes de refus du PSP sont mappés à des messages contextuels (fonds insuffisants, carte expirée, authentification échouée).",
+  ],
+
+  designParagraphs: [
+    "Chaque mot du tunnel a été réécrit pour dire ce qui va se passer : « Passer commande » au lieu de « Valider mon panier », « Payer 224,00 € » au lieu de « Valider », erreurs contextuelles sous chaque champ au lieu d'un message générique en haut de page. Le téléphone mobile est justifié sous son champ : « uniquement pour le transporteur, en cas de souci de livraison. »",
+    "Accessibilité RGAA : étiquettes visibles et liées à chaque champ (critère 11.1), attributs autocomplete sur les données personnelles et de carte (critère 11.13), messages d'erreur sous le champ concerné avec indication du format attendu (critère 11.10), contrastes 4,5:1 minimum (critère 3.2), zones cliquables d'au moins 44 px sur mobile.",
+  ],
+
+  outcomes: [
+    { title: "5 → 2 étapes de saisie",      desc: "Tunnel réduit de 14 à 8 champs. Connexion obligatoire et création de compte supprimées. Paiement express disponible dès le panier pour court-circuiter le tunnel." },
+    { title: "6 moyens de paiement",         desc: "Apple Pay, Google Pay, PayPal, carte bancaire (champs hébergés PSP), paiement en 3 ou 4 fois sans frais (Alma), carte cadeau Lisière." },
+    { title: "Zéro mauvaise surprise",        desc: "Total, livraison et date visibles dès le panier. Le même montant du panier à la confirmation. Code promo accessible sans créer de distraction pour les autres." },
+    { title: "RGAA et accessibilité mobile", desc: "Contrastes 4,5:1 minimum, zones cliquables 44 px, autocomplete sur tous les champs personnels, erreurs contextuelles sous chaque champ incriminé." },
+  ],
+
+  learnings: [
+    { n: "01", title: "Une promesse tenue de bout en bout",              desc: "La plupart des gains dans un tunnel d'achat ne viennent pas d'un bouton plus visible mais d'une promesse tenue : le même prix, la même date, le même site, du panier à la confirmation." },
+    { n: "02", title: "Supprimer un champ est une décision de design",   desc: "Civilité, date de naissance, double saisie de l'e-mail : supprimés parce qu'ils ne servent pas à livrer. Le téléphone reste, avec son explication sous le champ. Chaque absence a une raison." },
+    { n: "03", title: "Le moment de créer le compte est un levier",      desc: "Imposer la création de compte avant la commande génère des abandons. Le proposer après, avec e-mail et adresse déjà remplis, en fait un service — et non un obstacle." },
+    { n: "04", title: "La confiance se construit sur chaque micro-décision", desc: "L'URL qui ne change pas, le bouton avec le montant exact, le message d'attente 3-D Secure, l'erreur sous le bon champ : aucun élément n'est spectaculaire, mais leur ensemble détermine si le client clique sur « Payer »." },
+    { n: "05", title: "La microcopie est de la conception, pas de la rédaction", desc: "Réécrire « Champ invalide » en « Il manque un chiffre : le numéro de carte en compte 16. » n'est pas une correction de formulation — c'est une décision UX qui réduit les abandons au moment le plus sensible du parcours." },
+  ],
+};
+
+const ecommerceEn: CaseContent = {
+  heroParagraphs: [
+    "Lisière sells clothing online with a high average basket (wool, flannel, linen pieces). Personal concept — full redesign of the purchase journey from cart to order confirmation: funnel architecture, forms, delivery, payment integration, and microcopy.",
+    "Role: UX/UI designer – research, design, prototyping, specifications · Scope: Cart, delivery, payment, 3-D Secure authentication, confirmation – desktop and mobile · Tools: Figma, FigJam, Notion",
+    "Result: funnel reduced from 5 steps and 14 fields to 2 input steps and 8 fields — a journey where the same price, same date and same URL follow the customer from cart to confirmation.",
+  ],
+
+  missionParagraphs: [
+    "Visitors added to cart, but a large proportion abandoned between the cart and payment. The heuristic audit identified three friction families: effort (too many steps and fields), bad surprises (delivery costs and delays revealed late), and lack of trust at payment (redirect to an external page, few payment methods, generic error messages).",
+    "The existing funnel had 5 steps and 14 fields: Cart → Mandatory sign-in → Address → Delivery → Payment (external page). Account creation was required before ordering, delivery costs only shown at the delivery step, and customers were redirected to the payment provider's page with a different design.",
+  ],
+
+  objectives: [
+    { n: "01", title: "Reduce effort",                     desc: "Cut from 5 steps and 14 fields to 2 input steps and 8 fields. Remove every field that does not directly serve delivery (title, date of birth, email confirmation).", dark: true },
+    { n: "02", title: "Eliminate bad surprises",           desc: "Show the free delivery threshold, precise delivery date, and final total from the cart. The amount never changes between steps." },
+    { n: "03", title: "Build trust at payment",            desc: "Card fields embedded in the page (PSP iframes), 6 payment methods, 'Pay €224.00' button with the exact amount, 3-D Secure authentication previewed upfront." },
+    { n: "04", title: "Order without creating an account", desc: "Guest by default, email captured first (cart recovery possible with consent). Account offered after purchase, in a single field." },
+  ],
+
+  strategicValues: [
+    { n: "01", title: "Cart-to-order conversion",  desc: "Every friction removed (step, field, bad surprise) reduces the probability of abandonment. Impact measured in A/B test on pass-through rate and per-step drop-off." },
+    { n: "02", title: "High-basket accessibility", desc: "3 or 4 interest-free instalments (Alma) makes baskets above €150 more accessible. Native wallets (Apple Pay, Google Pay) reduce the funnel to a biometric confirmation." },
+    { n: "03", title: "Brand trust",               desc: "The unchanged URL, the PSP's consistent design, the button showing the exact amount: each micro-decision builds or erodes trust at the most sensitive moment of the journey." },
+  ],
+
+  challengeParagraphs: [
+    "The main challenge was simplifying without sacrificing information. Every removed field needed a clear justification; every hidden piece of information needed to remain accessible to those who needed it — the promo code folded behind a subtle link serves those who have one, without creating frustration for others.",
+    "On the technical side, embedded payment without a redirect required working with hosted PSP fields (styled iframes) to keep the customer on lisiere-paris.fr from start to finish, while meeting PCI DSS requirements and the DSP2 regulation on strong 3-D Secure 2 authentication.",
+  ],
+
+  researchIntro: "The audit combined a heuristic analysis of the existing funnel, a benchmark of high-conversion e-commerce checkout flows, and a study of contextual reassurance patterns to identify drop-off points.",
+
+  methodologies: [
+    { title: "Heuristic audit of the existing funnel", desc: "Friction mapping by family: cognitive effort, bad surprises, trust breaks. 5 steps, 14 fields, mandatory sign-in, external redirect — every drop-off point identified and prioritised." },
+    { title: "E-commerce checkout benchmark",          desc: "Analysis of Sézane, Veja, Typology, Back Market, Vestiaire Collective, Jacquemus, Lemaire, Luisaviaroma. 3 common high-conversion patterns: sticky cart summary, progressive form disclosure, contextual reassurance at the right moment." },
+    { title: "Payment technical specifications",       desc: "Scoping the PSP integration mode (hosted fields vs redirect), 3-D Secure 2 implementation with enriched data submission, native wallet detection (Apple Pay, Google Pay), EU 2015/751 compliance for co-badged cards." },
+  ],
+
+  insightNeeds: [
+    "Know the exact total (delivery included) before committing",
+    "Order without creating an account or facing any additional hurdle",
+    "Pay with their usual method (Apple Pay, PayPal, card)",
+    "Get a precise delivery date, not a vague business-day range",
+  ],
+
+  insightOpportunities: [
+    "Free delivery threshold and precise date visible from the cart",
+    "Guest by default — sign-in and account creation never forced before purchase",
+    "Express payment (Apple Pay, PayPal) bypassing the funnel in a single biometric confirmation",
+    "Card fields embedded in the page, button showing the exact amount, 3-D Secure previewed upfront",
+  ],
+
+  features: [
+    { title: "Optimised cart",         desc: "Free delivery progress bar with precise date ('Sat 12 Dec'), express Apple Pay / PayPal payment, promo code folded behind a subtle link, quantity editing and favourites without leaving the cart." },
+    { title: "Delivery in 8 fields",   desc: "Coordinates and address on a single screen. Address autocomplete via API, guest by default, every field justified. Delivery compared by date and price, fastest free option pre-selected." },
+    { title: "Embedded payment",       desc: "PSP iframes styled to match the site: same URL, same design, simplified PCI DSS. 6 payment methods, 'Pay €224.00' button, co-badged card detection, instalment amounts shown before selection." },
+    { title: "Mobile & edge states",   desc: "Native wallet first (Apple Pay / Google Pay detected via browser API), fixed thumb-reachable button. 3-D Secure waiting screen in the site's style. Decline without guilt, error under the right field, cart preserved." },
+  ],
+
+  screenshots: [
+    { src: "/projects/lisiere/panier.png",        caption: "03 — Cart · Free delivery threshold, precise date, express payment" },
+    { src: "/projects/lisiere/livraison.png",      caption: "04 — Delivery · Guest checkout, 8 fields, address autocomplete" },
+    { src: "/projects/lisiere/paiement.png",       caption: "05 — Payment · Embedded PSP iframes, 6 payment methods, button with exact amount" },
+    { src: "/projects/lisiere/mobile.png",         caption: "06 — Mobile · 3-D Secure, decline, contextual field-level errors" },
+    { src: "/projects/lisiere/confirmation.png",   caption: "07 — Confirmation · Dated milestone timeline, account creation in one field after purchase" },
+  ],
+
+  technicalParagraphs: [
+    "Payment is embedded via hosted PSP fields (iframes styled via its API): the customer stays on lisiere-paris.fr from start to finish. Card data never passes through the brand's servers — simplified PCI DSS scope. Automatic grouping of 4 digits, numeric keyboard on mobile.",
+    "3-D Secure 2 strong authentication is implemented with enriched data submission (address, email, device) and DSP2 exemption requests when applicable, to maximise frictionless flows. Co-badged cards follow EU regulation 2015/751: BIN detection, CB network proposed by default, network choice left to the customer.",
+    "Apple Pay and Google Pay wallets are detected via the browser API and shown only if the device supports them. Card tokenisation is reserved for logged-in customers, with the opt-in checkbox unchecked by default. PSP decline codes are mapped to contextual messages (insufficient funds, expired card, failed authentication).",
+  ],
+
+  designParagraphs: [
+    "Every word in the funnel was rewritten to say what will happen: 'Place order' instead of 'Confirm my cart', 'Pay €224.00' instead of 'Confirm', contextual errors under each field instead of a generic message at the top of the page. The mobile phone field is explained below it: 'Only for the carrier, in case of a delivery issue.'",
+    "RGAA accessibility: visible labels linked to every field (criterion 11.1), autocomplete attributes on personal and card data (criterion 11.13), error messages under the relevant field with the expected format (criterion 11.10), 4.5:1 minimum contrast (criterion 3.2), clickable areas of at least 44 px on mobile.",
+  ],
+
+  outcomes: [
+    { title: "5 → 2 input steps",          desc: "Funnel cut from 14 to 8 fields. Mandatory sign-in and account creation removed. Express payment available from the cart to bypass the funnel entirely." },
+    { title: "6 payment methods",           desc: "Apple Pay, Google Pay, PayPal, bank card (hosted PSP fields), 3 or 4 interest-free instalments (Alma), Lisière gift card." },
+    { title: "Zero bad surprises",          desc: "Total, delivery, and date visible from the cart. The same amount from cart to confirmation. Promo code accessible without distracting others." },
+    { title: "RGAA & mobile accessibility", desc: "4.5:1 minimum contrast, 44 px touch targets, autocomplete on all personal fields, contextual errors under each offending field." },
+  ],
+
+  learnings: [
+    { n: "01", title: "A promise kept end to end",                desc: "Most gains in a checkout funnel don't come from a more visible button but from a kept promise: the same price, the same date, the same site, from cart to confirmation." },
+    { n: "02", title: "Removing a field is a design decision",    desc: "Title, date of birth, email confirmation: removed because they don't serve delivery. The phone field stays, with its explanation below. Every absence has a reason." },
+    { n: "03", title: "Account creation timing is a lever",       desc: "Requiring account creation before the order causes abandonment. Offering it after, with email and address already filled, turns it into a service — not an obstacle." },
+    { n: "04", title: "Trust is built in every micro-decision",   desc: "The unchanged URL, the button showing the exact amount, the 3-D Secure waiting screen, the error under the right field: none of these is spectacular, but together they determine whether the customer clicks 'Pay'." },
+    { n: "05", title: "Microcopy is design, not copywriting",     desc: "Rewriting 'Invalid field' as 'Missing a digit: a card number has 16.' is not a wording correction — it's a UX decision that reduces drop-off at the most sensitive moment in the journey." },
   ],
 };
 
@@ -555,6 +740,7 @@ const paynowEn: CaseContent = {
    EXPORT
 ══════════════════════════════════════════════════════════════════ */
 export const CASE_CONTENT: Record<number, { fr?: CaseContent; en?: CaseContent }> = {
+  1: { fr: ecommerceFr, en: ecommerceEn },
   2: { fr: lcbftFr,    en: lcbftEn    },
   3: { fr: paynowFr,  en: paynowEn  },
   4: { fr: donBoscoFr, en: donBoscoEn },
