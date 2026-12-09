@@ -548,56 +548,61 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
           </div>
 
           {/* ══ HERO ══════════════════════════════════════════ */}
-          <div style={{ paddingBottom: 56 }}>
-            {/* Chips */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
-              {tile.label && (
-                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: L3, border: S, borderRadius: 20, padding: "3px 10px" }}>
-                  {tile.label}
-                </span>
-              )}
-              {projectType.split("·").filter(Boolean).map((t, i) => (
-                <span key={i} style={{ fontSize: 10, fontWeight: 500, color: L3, border: S, borderRadius: 20, padding: "3px 10px" }}>
-                  {t.trim()}
-                </span>
-              ))}
-            </div>
+          <div style={{ paddingBottom: 64 }}>
+            <div style={{ display: "grid", gridTemplateColumns: tile.coverImage ? "1fr 1fr" : "1fr", gap: 56, alignItems: "center" }}>
+              {/* Colonne gauche — texte */}
+              <div>
+                {/* Chips */}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 20 }}>
+                  {tile.label && (
+                    <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: L3, border: S, borderRadius: 20, padding: "3px 10px" }}>
+                      {tile.label}
+                    </span>
+                  )}
+                  {projectType.split("·").filter(Boolean).map((t, i) => (
+                    <span key={i} style={{ fontSize: 10, fontWeight: 500, color: L3, border: S, borderRadius: 20, padding: "3px 10px" }}>
+                      {t.trim()}
+                    </span>
+                  ))}
+                </div>
 
-            {/* Grand titre */}
-            <h1 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(48px, 5.5vw, 80px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 24px", maxWidth: 800 }}>
-              {tile.title}
-            </h1>
+                {/* Grand titre */}
+                <h1 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(36px, 4vw, 64px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 20px" }}>
+                  {tile.title}
+                </h1>
 
-            {/* Sous-titre */}
-            {heroParagraphs.map((p, i) => (
-              <p key={i} style={{ fontSize: 15, color: L2, lineHeight: 1.75, margin: "0 0 10px", maxWidth: 660 }}>{p}</p>
-            ))}
-
-            {/* Meta row */}
-            {meta && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 32, marginTop: 36, paddingTop: 24, borderTop: S }}>
-                {[
-                  { label: isEn ? "Role"    : "Rôle",      value: meta.role },
-                  { label: isEn ? "Scope"   : "Périmètre", value: meta.scope },
-                  { label: isEn ? "Tools"   : "Outils",    value: meta.tools },
-                  { label: isEn ? "Context" : "Contexte",  value: meta.context },
-                ].map(({ label, value }) => (
-                  <div key={label}>
-                    <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: L3, margin: "0 0 6px" }}>{label}</p>
-                    <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: 0 }}>{value}</p>
-                  </div>
+                {/* Sous-titre */}
+                {heroParagraphs.map((p, i) => (
+                  <p key={i} style={{ fontSize: 14, color: L2, lineHeight: 1.75, margin: "0 0 8px" }}>{p}</p>
                 ))}
-              </div>
-            )}
-          </div>
 
-          {/* Image de couverture plein-largeur */}
-          {tile.coverImage && (
-            <div style={{ borderRadius: 12, overflow: "hidden", boxShadow: "0 8px 48px rgba(0,0,0,0.12)" }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
+                {/* Meta row */}
+                {meta && (
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "16px 24px", marginTop: 28, paddingTop: 20, borderTop: S }}>
+                    {[
+                      { label: isEn ? "Role"    : "Rôle",      value: meta.role },
+                      { label: isEn ? "Scope"   : "Périmètre", value: meta.scope },
+                      { label: isEn ? "Tools"   : "Outils",    value: meta.tools },
+                      { label: isEn ? "Context" : "Contexte",  value: meta.context },
+                    ].map(({ label, value }) => (
+                      <div key={label}>
+                        <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: L3, margin: "0 0 4px" }}>{label}</p>
+                        <p style={{ fontSize: 11, color: L2, lineHeight: 1.6, margin: 0 }}>{value}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Colonne droite — image */}
+              {tile.coverImage && (
+                <div style={{ borderRadius: 12, overflow: "hidden", boxShadow: "0 8px 48px rgba(0,0,0,0.12)" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
+                </div>
+              )}
             </div>
-          )}
+          </div>
 
           {/* ══ 01 — MISSION / LE PROBLÈME ════════════════════ */}
           <div style={divider}>
@@ -768,20 +773,6 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
                   {cc.conclusionAttribution}
                 </p>
               )}
-            </div>
-          </div>
-        )}
-
-        {/* Grand mockup final incliné — uniquement si pas de conclusion */}
-        {!conclusion && tile.coverImage && (
-          <div style={{ ...wrap, marginTop: 64 }}>
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              <div style={{ maxWidth: 360, width: "100%" }}>
-                <div style={{ borderRadius: 32, overflow: "hidden", boxShadow: "0 40px 100px rgba(0,0,0,0.18)", transform: "rotate(-4deg)" }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
-                </div>
-              </div>
             </div>
           </div>
         )}
