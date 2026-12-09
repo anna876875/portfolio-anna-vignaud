@@ -280,20 +280,17 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
         <div style={{ ...wrap, paddingTop: 72 }}>
 
           {/* ── Nav ───────────────────────────────────────────── */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 36 }}>
+          <div style={{ display: "flex", alignItems: "center", marginBottom: 36 }}>
             <button onClick={goBack} style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "none", border: "none", cursor: "pointer", padding: 0 }}>
               <span style={{ width: 28, height: 28, border: S, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center" }}>
                 <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke={L} strokeWidth="2.2" strokeLinecap="round"><polyline points="9,2 4,7 9,12"/></svg>
               </span>
               <span style={{ fontSize: 13, fontWeight: 500, color: L }}>{isEn ? "Back" : "Retour"}</span>
             </button>
-            <a href="mailto:vignaudanna87520@gmail.com" style={{ display: "inline-flex", alignItems: "center", gap: 6, border: S, borderRadius: 20, padding: "7px 16px", textDecoration: "none" }}>
-              <span style={{ fontSize: 12, fontWeight: 500, color: L }}>{isEn ? "Get In Touch" : "Me contacter"} →</span>
-            </a>
           </div>
 
           {/* ── HERO ─────────────────────────────────────────── */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 56, alignItems: "start", paddingBottom: 28 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 460px", gap: 56, alignItems: "start", paddingBottom: 28 }}>
 
             {/* Gauche */}
             <div>
@@ -329,23 +326,10 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             {/* Droite — mockup sticky */}
             <div style={{ position: "sticky", top: 80 }}>
               {tile.coverImage ? (
-                tile.heroMockup ? (
-                  <div style={{ borderRadius: "10px 10px 0 0", overflow: "hidden", boxShadow: "0 8px 48px rgba(0,0,0,0.12)" }}>
-                    <div style={{ background: "#EBEBEB", padding: "8px 14px", display: "flex", alignItems: "center", gap: 6 }}>
-                      {["#FF5F57","#FFBD2E","#28C840"].map(c => <div key={c} style={{ width: 10, height: 10, borderRadius: "50%", background: c }} />)}
-                      <div style={{ flex: 1, background: "#fff", borderRadius: 4, padding: "3px 10px", marginLeft: 8 }}>
-                        <span style={{ fontSize: 11, color: L3 }}>{slug}.fr</span>
-                      </div>
-                    </div>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
-                  </div>
-                ) : (
-                  <div style={{ borderRadius: 12, overflow: "hidden", boxShadow: "0 4px 24px rgba(0,0,0,0.08)" }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
-                  </div>
-                )
+                <div style={{ borderRadius: 12, overflow: "hidden", boxShadow: "0 8px 48px rgba(0,0,0,0.12)" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={tile.coverImage} alt={tile.title} style={{ width: "100%", height: "auto", display: "block" }} />
+                </div>
               ) : (
                 <ImgPlaceholder h={440} label="Mockup" />
               )}
@@ -464,10 +448,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
                 {screenshots.map((s, i) => (
                   <div key={i}>
-                    <div style={{ borderRadius: "10px 10px 0 0", overflow: "hidden", background: "#EBEBEB", padding: "8px 14px", display: "flex", alignItems: "center", gap: 6, boxShadow: "0 1px 0 rgba(0,0,0,0.08)" }}>
-                      {["#FF5F57","#FFBD2E","#28C840"].map(c => <div key={c} style={{ width: 10, height: 10, borderRadius: "50%", background: c }} />)}
-                    </div>
-                    <div style={{ borderRadius: "0 0 10px 10px", overflow: "hidden", boxShadow: "0 4px 24px rgba(0,0,0,0.10)" }}>
+                    <div style={{ borderRadius: 10, overflow: "hidden", boxShadow: "0 4px 24px rgba(0,0,0,0.10)" }}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={s.src} alt={s.caption} style={{ width: "100%", height: "auto", display: "block" }} />
                     </div>

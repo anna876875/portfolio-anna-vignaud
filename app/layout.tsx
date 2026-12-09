@@ -3,7 +3,6 @@ import { Inter, Caveat } from "next/font/google";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { LanguageProvider } from "@/components/ui/LanguageContext";
 import { SiteHeader } from "@/components/ui/SiteHeader";
-import { BackCta } from "@/components/ui/BackCta";
 import { TweakProvider } from "@/lib/tweak-context";
 import { TweakEditor } from "@/components/ui/TweakEditor";
 import "./globals.css";
@@ -48,7 +47,6 @@ export default function RootLayout({
         <TweakProvider>
           <LanguageProvider>
             <SiteHeader />
-            <BackCta />
             <TweakEditor />
             <PageTransition>{children}</PageTransition>
           </LanguageProvider>
