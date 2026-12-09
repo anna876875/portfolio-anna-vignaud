@@ -20,6 +20,7 @@ import {
   type CaseMicrocopyRow,
   type CaseAnnotation,
   type CaseScreenshot,
+  type KineoStat,
 } from "@/lib/case-content";
 
 /* ─── Design tokens ──────────────────────────────────── */
@@ -366,6 +367,113 @@ function AccessibilityMeasure({
   );
 }
 
+/* ══════════════════════════════════════════════════════
+   SECTIONS SPÉCIFIQUES (PATTERN KINEO)
+══════════════════════════════════════════════════════ */
+
+function KineoStatsBlock({ data }: { data: { intro: string; footnote?: string; stats: KineoStat[] } }) {
+  return (
+    <div style={{ background: "#f7f7f7", borderRadius: 12, padding: "48px 48px 40px", margin: "0 0 0" }}>
+      <p style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 600, fontSize: "clamp(16px, 1.6vw, 22px)", color: L, lineHeight: 1.3, margin: "0 0 40px", maxWidth: 580 }}>
+        {data.intro}
+      </p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 32 }}>
+        {data.stats.map((s, i) => (
+          <div key={i}>
+            <p style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(32px, 3.5vw, 52px)", letterSpacing: "-0.04em", color: L, margin: "0 0 8px", lineHeight: 1 }}>
+              {s.value}
+            </p>
+            <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: 0 }}>{s.label}</p>
+          </div>
+        ))}
+      </div>
+      {data.footnote && <p style={{ fontSize: 10, color: L3, margin: "24px 0 0", lineHeight: 1.5 }}>{data.footnote}</p>}
+    </div>
+  );
+}
+
+function KineoPointDeVue({ data }: { data: { sectionN: string; sectionLabel: string; title: string; cols: Array<{ title: string; desc: string }> } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      <SectionH2 maxWidth={720}>{data.title}</SectionH2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20, marginTop: 32 }}>
+        {data.cols.map((col, i) => (
+          <div key={i} style={{ background: "#f7f7f7", borderRadius: 10, padding: "20px 18px" }}>
+            <p style={{ fontWeight: 600, fontSize: 13, color: L, margin: "0 0 10px", lineHeight: 1.35 }}>{col.title}</p>
+            <p style={{ fontSize: 12, color: L2, lineHeight: 1.7, margin: 0 }}>{col.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function KineoPatientSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; screens: Array<{ src: string; caption: string }> } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      <SectionH2 maxWidth={720}>{data.title}</SectionH2>
+      {data.subtitle && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 40px", maxWidth: 640 }}>{data.subtitle}</p>}
+      <div style={{ display: "flex", gap: 16, overflowX: "auto", paddingBottom: 4 }}>
+        {data.screens.map((sc, i) => (
+          <div key={i} style={{ flex: "0 0 auto", width: "calc((100% - 80px) / 6)" }}>
+            <div style={{ borderRadius: 20, overflow: "hidden", boxShadow: "0 8px 24px rgba(0,0,0,0.12)" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={sc.src} alt={sc.caption} style={{ width: "100%", height: "auto", display: "block" }} />
+            </div>
+            <p style={{ fontSize: 10, color: L3, margin: "10px 0 0", textAlign: "center", lineHeight: 1.4 }}>{sc.caption}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function KineoPraticienSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; srcs: string[] } }) {
+  const [main, ...rest] = data.srcs;
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      <SectionH2 maxWidth={720}>{data.title}</SectionH2>
+      {data.subtitle && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 32px", maxWidth: 640 }}>{data.subtitle}</p>}
+      <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <div style={{ borderRadius: 10, overflow: "hidden", boxShadow: "0 4px 32px rgba(0,0,0,0.10)" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={main} alt={data.title} style={{ width: "100%", height: "auto", display: "block" }} />
+        </div>
+        {rest.length > 0 && (
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${rest.length}, 1fr)`, gap: 16 }}>
+            {rest.map((src, i) => (
+              <div key={i} style={{ borderRadius: 10, overflow: "hidden", boxShadow: "0 4px 32px rgba(0,0,0,0.10)" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" style={{ width: "100%", height: "auto", display: "block" }} />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function KineoMesureSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; metrics: string[] } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      <SectionH2 maxWidth={720}>{data.title}</SectionH2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 32 }}>
+        {data.metrics.map((metric, i) => (
+          <div key={i} style={{ background: "#f7f7f7", borderRadius: 10, padding: "18px 16px" }}>
+            <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: "0 0 12px" }}>{metric}</p>
+            <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: L3, border: S, borderRadius: 4, padding: "3px 8px" }}>[à mesurer]</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ── Screenshots génériques (projets sans screensWithAnnotations) ── */
 function GenericScreenshots({ screenshots }: { screenshots: CaseScreenshot[] }) {
   const groups: Array<CaseScreenshot | CaseScreenshot[]> = [];
@@ -478,6 +586,8 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
 
   /* Layout custom (Lisière) quand screenSections est présent */
   const isCustom = !!cc.screenSections;
+  /* Layout custom (Kineo) quand kineoStats est présent */
+  const isKineo  = !!cc.kineoStats;
 
   /* ─── Données génériques ─────────────── */
   const objectives = cc.objectives ?? [
@@ -590,6 +700,19 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               </div>
             )}
           </div>
+
+          {/* ══ LAYOUT KINEO ══════════════════════════════════ */}
+          {isKineo ? (
+            <>
+              {cc.kineoStats && <KineoStatsBlock data={cc.kineoStats} />}
+              {cc.kineoPointDeVue && <KineoPointDeVue data={cc.kineoPointDeVue} />}
+              {cc.kineoPatientSection && <KineoPatientSection data={cc.kineoPatientSection} />}
+              {cc.kineoPraticienSection && <KineoPraticienSection data={cc.kineoPraticienSection} />}
+              {cc.kineoMesure && <KineoMesureSection data={cc.kineoMesure} />}
+            </>
+          ) : (
+
+          <>
 
           {/* ══ 01 — MISSION / LE PROBLÈME ════════════════════ */}
           <div style={divider}>
@@ -741,6 +864,9 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               </div>
             </>
           )}
+
+          </>
+          )} {/* fin isKineo */}
         </div>
 
         {/* ══ CONCLUSION ════════════════════════════════════ */}

@@ -15,7 +15,46 @@ export interface CaseScreenshot { src: string; caption: string; mobile?: boolean
 
 export interface CaseMeta { role: string; scope: string; tools: string; context: string }
 
+export interface CaseAnnotation { n: string; title: string; desc: string }
+
+export interface CaseScreenSection {
+  sectionN: string;
+  sectionLabel: string;
+  sectionTitle: string;
+  subtitle?: string;
+  src: string;
+  annotations: CaseAnnotation[];
+}
+
+export interface CaseMobileSection {
+  sectionN: string;
+  sectionLabel: string;
+  sectionTitle: string;
+  subtitle?: string;
+  screens: Array<{ src: string; caption: string }>;
+  annotations: CaseAnnotation[];
+}
+
+export interface CaseDiagnostic {
+  sectionN: string;
+  sectionLabel: string;
+  sectionTitle: string;
+  before: { label: string; meta: string; flow: string; items: string[] };
+  after:  { label: string; meta: string; flow: string; items: string[] };
+}
+
+export interface CaseSpecsRow      { subject: string; choice: string; impact: string }
+export interface CaseMicrocopyRow  { location: string; before: string; after: string }
+
+export interface KineoStat { value: string; label: string; detail?: string }
+
 export interface CaseContent {
+  /* ── Sections spécifiques (Kineo pattern) ── */
+  kineoStats?:          { intro: string; footnote?: string; stats: KineoStat[] };
+  kineoPointDeVue?:     { sectionN: string; sectionLabel: string; title: string; cols: Array<{ title: string; desc: string }> };
+  kineoPatientSection?: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; screens: Array<{ src: string; caption: string }> };
+  kineoPraticienSection?: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; srcs: string[] };
+  kineoMesure?:         { sectionN: string; sectionLabel: string; title: string; metrics: string[] };
   heroParagraphs?:       string[];
   meta?:                 CaseMeta;
   missionTitle?:         string;
@@ -35,6 +74,15 @@ export interface CaseContent {
   outcomes?:             CasePlainCard[];
   learnings?:            CaseLearning[];
   conclusion?:           string;
+  conclusionAttribution?: string;
+  /* ── Sections spécifiques (Lisière pattern) ── */
+  diagnostic?:      CaseDiagnostic;
+  screenSections?:  CaseScreenSection[];
+  mobileSection?:   CaseMobileSection;
+  specsTable?:      { sectionN: string; sectionLabel: string; sectionTitle: string; subtitle?: string; rows: CaseSpecsRow[] };
+  microcopyTable?:  { sectionN: string; sectionLabel: string; sectionTitle: string; rows: CaseMicrocopyRow[] };
+  accessibility?:   { sectionN: string; sectionLabel: string; title: string; items: string[] };
+  measure?:         { sectionN: string; sectionLabel: string; title: string; subtitle?: string; metrics: string[] };
 }
 
 /* Placeholder réutilisable */
@@ -657,6 +705,166 @@ const ecommerceFr: CaseContent = {
   ],
 
   conclusion: "Dans un tunnel d'achat, la plupart des gains ne viennent pas d'un bouton plus visible mais d'une promesse tenue de bout en bout : le même prix, la même date, le même site, du panier à la confirmation.",
+  conclusionAttribution: "Lisière est une marque fictive. Concept personnel – Anna Vignaud, 2026",
+
+  diagnostic: {
+    sectionN: "02", sectionLabel: "Diagnostic",
+    sectionTitle: "Du tunnel en 5 étapes au tunnel en 2 étapes de saisie",
+    before: {
+      label: "Avant", meta: "5 étapes · 14 champs",
+      flow: "Panier → Connexion obligatoire → Adresse → Livraison → Paiement (page externe)",
+      items: [
+        "Création de compte imposée avant de pouvoir commander",
+        "Frais de port affichés seulement à l'étape livraison",
+        "Champ « Code promo » ouvert et visible dans le panier",
+        "Redirection vers la page du prestataire de paiement, au design différent",
+        "Carte bancaire et PayPal uniquement, bouton final « Valider »",
+        "Erreurs regroupées en haut de page après envoi du formulaire",
+      ],
+    },
+    after: {
+      label: "Après", meta: "2 étapes de saisie · 8 champs",
+      flow: "Panier + paiement express → 1. Livraison (invité) → 2. Paiement intégré → Confirmation + compte",
+      items: [
+        "Commande en invité par défaut, compte proposé après l'achat",
+        "Seuil de livraison offerte et date visibles dès le panier",
+        "Code promo replié derrière un lien discret",
+        "Champs carte intégrés à la page (champs hébergés du prestataire)",
+        "Apple Pay, Google Pay, PayPal, paiement en 3 ou 4 fois, carte cadeau",
+        "Bouton « Payer 224,00 € » et erreurs au niveau de chaque champ",
+      ],
+    },
+  },
+
+  screenSections: [
+    {
+      sectionN: "03", sectionLabel: "Panier",
+      sectionTitle: "Lever les doutes avant même le tunnel",
+      subtitle: "Le panier répond aux trois questions qui font abandonner : combien je paie au total, quand je reçois, et est-ce que je peux renvoyer.",
+      src: "/projects/lisiere/panier.png",
+      annotations: [
+        { n: "1", title: "Seuil de livraison offerte", desc: "Barre de progression et montant restant (« Plus que 26 € pour la livraison offerte ») : le visiteur sait où il en est sans chercher dans les CGV." },
+        { n: "2", title: "Paiement express dès le panier", desc: "Apple Pay (affiché uniquement si l'appareil le permet) et PayPal récupèrent l'adresse et le paiement en une étape : le tunnel est court-circuité." },
+        { n: "3", title: "Code promo replié", desc: "Un champ ouvert pousse à quitter le site pour chercher un code. Le lien discret sert ceux qui en ont un, sans créer de frustration chez les autres." },
+        { n: "4", title: "Une date plutôt qu'un délai", desc: "« sam. 12 déc. » se lit plus vite que « 2 à 4 jours ouvrés » et rassure sur les achats de cadeaux." },
+        { n: "5", title: "Modifier sans repartir en fiche produit", desc: "Quantité, retrait et favoris accessibles dans le panier ; « Mettre en favori » évite de perdre un article qu'on hésite à acheter." },
+      ],
+    },
+    {
+      sectionN: "04", sectionLabel: "Étape 1 : Livraison",
+      sectionTitle: "Commander sans compte, en 8 champs",
+      subtitle: "Coordonnées, adresse et mode de livraison sur un seul écran. Chaque champ demandé est justifié ; ceux qui ne servent pas à livrer ont disparu (civilité, date de naissance, double saisie de l'e-mail).",
+      src: "/projects/lisiere/livraison.png",
+      annotations: [
+        { n: "6",  title: "Invité par défaut, e-mail en premier", desc: "L'e-mail est capté dès le premier champ (relance de panier possible avec consentement). La connexion reste un lien, jamais un passage obligé." },
+        { n: "7",  title: "Autocomplétion d'adresse", desc: "Une seule saisie remplit rue, code postal et ville via une API d'adresses. Saisie manuelle et complétion d'adresse restent accessibles." },
+        { n: "8",  title: "Chaque donnée demandée est justifiée", desc: "Le téléphone est expliqué sous le champ. Les attributs autocomplete permettent au navigateur de tout préremplir." },
+        { n: "9",  title: "Livraison comparée par la date", desc: "Transporteur, date d'arrivée et prix sur une ligne. L'option gratuite la plus rapide est présélectionnée, jamais l'option payante." },
+        { n: "10", title: "Récapitulatif toujours visible", desc: "Le montant final ne bouge plus entre le panier et le paiement : aucune ligne n'apparaît en cours de route." },
+      ],
+    },
+    {
+      sectionN: "05", sectionLabel: "Étape 2 : Paiement",
+      sectionTitle: "Un paiement intégré à la page, plus de redirection",
+      subtitle: "Le client reste sur lisiere-paris.fr du début à la fin. Les champs carte sont fournis par le PSP dans des iframes stylées aux couleurs du site : les données carte ne transitent jamais par les serveurs de la marque.",
+      src: "/projects/lisiere/paiement.png",
+      annotations: [
+        { n: "11", title: "Récapitulatif modifiable", desc: "Le client vérifie e-mail et adresse sans revenir en arrière. « Modifier » rouvre l'étape 1 et conserve la saisie." },
+        { n: "12", title: "Champs hébergés (iframes du PSP)", desc: "Intégration embarquée plutôt que redirection : même design, même URL, et périmètre PCI DSS réduit pour la marque. Formatage auto par groupes de 4 chiffres et clavier numérique." },
+        { n: "13", title: "Choix du réseau sur les cartes co-badgées", desc: "La marque du réseau est détectée dès les premiers chiffres. Pour une carte CB/Visa, le client peut choisir le réseau, comme le prévoit le règlement européen 2015/751." },
+        { n: "14", title: "Seulement 3 champs carte", desc: "Pas de champ « Titulaire de la carte », qui n'est pas nécessaire au paiement. Le format attendu (MM/AA) et l'emplacement du cryptogramme sont écrits dans le libellé." },
+        { n: "15", title: "Paiement fractionné chiffré", desc: "Le montant de chaque échéance et le coût total sont affichés avant le choix, pas après une redirection." },
+        { n: "16", title: "Le montant dans le bouton", desc: "« Payer 224,00 € » dit exactement ce qui va se passer, là où « Valider » restait ambigu." },
+        { n: "17", title: "Annoncer l'authentification forte", desc: "Prévenir que la banque peut demander une validation (DSP2) évite la surprise et les abandons pendant le 3-D Secure." },
+      ],
+    },
+    {
+      sectionN: "07", sectionLabel: "Confirmation",
+      sectionTitle: "Créer le compte après l'achat, pas avant",
+      subtitle: "Une fois la commande passée, la création de compte devient un service : suivre son colis et retourner un article. Il ne reste qu'un mot de passe à choisir.",
+      src: "/projects/lisiere/confirmation.png",
+      annotations: [
+        { n: "18", title: "Confirmation personnalisée", desc: "Prénom, numéro de commande et adresse e-mail de destination : de quoi rassurer immédiatement sur la prise en compte." },
+        { n: "19", title: "Prochaines étapes datées", desc: "La frise reprend la date promise dans le panier : la promesse est tenue d'un bout à l'autre du parcours." },
+        { n: "20", title: "Compte en un champ", desc: "E-mail et adresse sont repris de la commande. La carte n'est jamais enregistrée sans un consentement explicite." },
+      ],
+    },
+  ],
+
+  mobileSection: {
+    sectionN: "06", sectionLabel: "Mobile, 3-D Secure et erreurs",
+    sectionTitle: "Les moments où l'on perd une vente sur mobile",
+    subtitle: "Sur téléphone, le portefeuille de l'appareil passe en premier, le bouton de paiement reste toujours à portée de pouce, et l'attente de validation bancaire comme le refus de paiement ont leurs propres écrans.",
+    screens: [
+      { src: "/projects/lisiere/mobile-paiement.png", caption: "Paiement mobile – portefeuille en premier, total rappelé en haut, bouton fixe en bas" },
+      { src: "/projects/lisiere/mobile-3ds.png",      caption: "Authentification 3-D Secure – écran d'attente dans le style du site, avec une issue si la notification n'arrive pas" },
+      { src: "/projects/lisiere/mobile-refus.png",    caption: "Refus et erreur de saisie – rassurer sur le débit, dire quoi faire, garder le panier" },
+    ],
+    annotations: [
+      { n: "A", title: "Portefeuille natif en tête", desc: "Sur iPhone, Apple Pay ; sur Android, Google Pay. Détection via l'API du navigateur : le bouton n'apparaît que s'il fonctionne." },
+      { n: "B", title: "Bouton fixe, montant rappelé", desc: "Barre collée en bas de l'écran, zone de 50 px de haut, accessible au pouce même clavier ouvert." },
+      { n: "C", title: "Attente 3-D Secure maîtrisée", desc: "L'authentification se fait dans l'application bancaire ; la page explique quoi faire et propose une solution si rien n'arrive." },
+      { n: "D", title: "Refus sans culpabiliser", desc: "On rassure d'abord (« aucun montant débité »), on propose ensuite une alternative en un geste." },
+      { n: "E", title: "Erreur au bon endroit", desc: "Message sous le champ, relié au champ et lu par les lecteurs d'écran, qui dit comment corriger plutôt que « Champ invalide »." },
+    ],
+  },
+
+  specsTable: {
+    sectionN: "08", sectionLabel: "Spécifications paiement",
+    sectionTitle: "Ce qui a été spécifié pour les équipes techniques",
+    subtitle: "Le design du paiement ne s'arrête pas à l'écran : le mode d'intégration conditionne l'expérience, la sécurité et le taux d'acceptation.",
+    rows: [
+      { subject: "Mode d'intégration",    choice: "Formulaire embarqué avec champs hébergés par le PSP (iframes), stylés via son API",                                                                                           impact: "Pas de redirection ni de rupture visuelle ; conformité PCI DSS simplifiée côté marque" },
+      { subject: "Authentification forte", choice: "3-D Secure 2 avec envoi des données enrichies (adresse, e-mail, appareil) ; demande d'exemptions DSP2 quand elles s'appliquent (faible montant, analyse de risque)",       impact: "Plus de paiements validés sans étape supplémentaire (parcours « frictionless »)" },
+      { subject: "Portefeuilles",          choice: "Apple Pay et Google Pay via le PSP, affichés dans le panier et à l'étape paiement selon la compatibilité de l'appareil",                                                     impact: "Paiement et adresse récupérés en une validation biométrique" },
+      { subject: "Cartes co-badgées",      choice: "Détection du BIN, réseau CB proposé par défaut, choix du réseau laissé au client",                                                                                           impact: "Conformité au règlement (UE) 2015/751 et transparence pour le client" },
+      { subject: "Paiement fractionné",    choice: "3 ou 4 fois sans frais via un partenaire (Alma dans ce concept), échéancier affiché avant sélection",                                                                       impact: "Rend accessibles les paniers élevés sans surprise sur le coût" },
+      { subject: "Carte enregistrée",      choice: "Tokenisation chez le PSP, uniquement pour les clients connectés et avec case à cocher décochée par défaut",                                                                  impact: "Paiement en un clic au prochain achat, sans stocker de données carte" },
+      { subject: "Codes de refus",         choice: "Table de correspondance entre codes renvoyés par le PSP et messages clients (fonds insuffisants, carte expirée, authentification échouée…)",                                impact: "Un message qui dit quoi faire, au lieu de « Une erreur est survenue »" },
+    ],
+  },
+
+  microcopyTable: {
+    sectionN: "09", sectionLabel: "Microcopie",
+    sectionTitle: "Chaque mot réécrit pour dire ce qui va se passer",
+    rows: [
+      { location: "Bouton du panier",     before: "Valider mon panier",                                   after: "Passer commande" },
+      { location: "Identification",       before: "Créez votre compte pour continuer",                    after: "Vos coordonnées · Déjà client ? Se connecter" },
+      { location: "Délai de livraison",   before: "Livraison standard (2 à 4 jours ouvrés)",              after: "À domicile – Colissimo · Livré sam. 12 déc. · Offerte" },
+      { location: "Code promo",           before: "Champ « Code promo » + bouton « OK »",                 after: "Vous avez un code promo ?" },
+      { location: "Bouton de paiement",   before: "Valider",                                              after: "Payer 224,00 €" },
+      { location: "Erreur de saisie",     before: "Champ invalide",                                       after: "Il manque un chiffre : le numéro de carte en compte 16." },
+      { location: "Refus de paiement",    before: "Une erreur est survenue. Veuillez réessayer.",         after: "Paiement refusé par votre banque. Aucun montant n'a été débité…" },
+      { location: "Téléphone",            before: "Téléphone *",                                          after: "Téléphone mobile – uniquement pour le transporteur" },
+    ],
+  },
+
+  accessibility: {
+    sectionN: "10", sectionLabel: "Accessibilité",
+    title: "Un tunnel utilisable par tous convertit mieux",
+    items: [
+      "Étiquettes visibles et liées à chaque champ, jamais de placeholder seul (RGAA, critère 11.1)",
+      "Attributs autocomplete sur les données personnelles et de carte (RGAA, critère 11.13)",
+      "Messages d'erreur sous le champ concerné, avec indication du format attendu (RGAA, critère 11.10)",
+      "Contrastes du texte vérifiés à 4,5:1 minimum, y compris sur les mentions grises (RGAA, critère 3.2)",
+      "Les champs hébergés du PSP sont testés au clavier et au lecteur d'écran avant la mise en production",
+      "Zones cliquables d'au moins 44 px sur mobile",
+    ],
+  },
+
+  measure: {
+    sectionN: "11", sectionLabel: "Mesure",
+    title: "Comment valider la refonte",
+    subtitle: "Déploiement progressif en test A/B (ancien tunnel contre nouveau), avec les indicateurs suivants :",
+    metrics: [
+      "Taux de passage panier → commande payée",
+      "Abandon à chaque étape du tunnel",
+      "Taux d'autorisation des paiements",
+      "Part des paiements Apple Pay / Google Pay",
+      "Abandons pendant l'authentification 3-D Secure",
+      "Temps médian entre panier et paiement",
+    ],
+  },
 };
 
 const ecommerceEn: CaseContent = {
@@ -763,14 +971,342 @@ const ecommerceEn: CaseContent = {
   ],
 
   conclusion: "In a checkout funnel, most gains come not from a more visible button but from a kept promise: the same price, the same date, the same site, from cart to confirmation.",
+  conclusionAttribution: "Lisière is a fictional brand. Personal concept – Anna Vignaud, 2026",
+
+  diagnostic: {
+    sectionN: "02", sectionLabel: "Diagnostic",
+    sectionTitle: "From a 5-step funnel to a 2-step checkout",
+    before: {
+      label: "Before", meta: "5 steps · 14 fields",
+      flow: "Cart → Mandatory sign-in → Address → Delivery → Payment (external page)",
+      items: [
+        "Account creation required before ordering",
+        "Delivery costs shown only at the delivery step",
+        "Open promo code field visible in the cart",
+        "Redirect to payment provider's page with a different design",
+        "Bank card and PayPal only, final button labelled 'Confirm'",
+        "Errors grouped at the top of the page after form submission",
+      ],
+    },
+    after: {
+      label: "After", meta: "2 input steps · 8 fields",
+      flow: "Cart + express payment → 1. Delivery (guest) → 2. Embedded payment → Confirmation + account",
+      items: [
+        "Guest by default, account offered after purchase",
+        "Free delivery threshold and date visible from the cart",
+        "Promo code folded behind a subtle link",
+        "Card fields embedded in the page (hosted PSP fields)",
+        "Apple Pay, Google Pay, PayPal, 3 or 4 instalments, gift card",
+        "'Pay €224.00' button and errors at field level",
+      ],
+    },
+  },
+
+  screenSections: [
+    {
+      sectionN: "03", sectionLabel: "Cart",
+      sectionTitle: "Removing doubt before the funnel even starts",
+      subtitle: "The cart answers the three questions that cause abandonment: how much do I pay in total, when do I receive it, and can I return it?",
+      src: "/projects/lisiere/panier.png",
+      annotations: [
+        { n: "1", title: "Free delivery threshold", desc: "A progress bar with the remaining amount ('Just €26 more for free delivery'): the visitor knows exactly where they stand without reading the T&Cs." },
+        { n: "2", title: "Express payment from the cart", desc: "Apple Pay (shown only if the device supports it) and PayPal capture address and payment in one step — bypassing the funnel entirely." },
+        { n: "3", title: "Promo code folded away", desc: "An open field pushes people to leave the site to find a code. The subtle link serves those who have one without frustrating everyone else." },
+        { n: "4", title: "A date, not a range", desc: "'Sat 12 Dec' reads faster than '2 to 4 business days' and reassures customers buying gifts." },
+        { n: "5", title: "Edit without leaving the cart", desc: "Quantity, removal and favourites are accessible in the cart; 'Save for later' prevents losing an item you're hesitant about." },
+      ],
+    },
+    {
+      sectionN: "04", sectionLabel: "Step 1: Delivery",
+      sectionTitle: "Order without an account, in 8 fields",
+      subtitle: "Contact details, address, and delivery method on a single screen. Every field is justified; those that don't serve delivery have been removed (title, date of birth, email confirmation).",
+      src: "/projects/lisiere/livraison.png",
+      annotations: [
+        { n: "6",  title: "Guest by default, email first", desc: "Email is captured from the first field (cart recovery possible with consent). Sign-in remains a link, never a required step." },
+        { n: "7",  title: "Address autocomplete", desc: "A single entry fills in street, postcode and city via an address API. Manual entry and address completion remain available." },
+        { n: "8",  title: "Every field is justified", desc: "The phone field is explained below it. Autocomplete attributes let the browser pre-fill everything." },
+        { n: "9",  title: "Delivery compared by date", desc: "Carrier, arrival date and price on one line. The fastest free option is pre-selected, never the paid one." },
+        { n: "10", title: "Summary always visible", desc: "The final amount no longer changes between cart and payment: no line appears mid-journey." },
+      ],
+    },
+    {
+      sectionN: "05", sectionLabel: "Step 2: Payment",
+      sectionTitle: "Payment embedded in the page, no redirect",
+      subtitle: "The customer stays on lisiere-paris.fr from start to finish. Card fields are provided by the PSP in iframes styled to match the site: card data never passes through the brand's servers.",
+      src: "/projects/lisiere/paiement.png",
+      annotations: [
+        { n: "11", title: "Editable summary", desc: "The customer can check email and address without going back. 'Edit' reopens step 1 and preserves the input." },
+        { n: "12", title: "Hosted fields (PSP iframes)", desc: "Embedded integration rather than a redirect: same design, same URL, and reduced PCI DSS scope for the brand. Automatic grouping of 4 digits and numeric keyboard." },
+        { n: "13", title: "Network choice for co-badged cards", desc: "The card network is detected from the first digits. For a CB/Visa card, the customer can choose the network, as required by EU regulation 2015/751." },
+        { n: "14", title: "Only 3 card fields", desc: "No 'Cardholder name' field, which is not required for payment. The expected format (MM/YY) and CVV location are written in the label." },
+        { n: "15", title: "Instalment amounts shown upfront", desc: "The amount per instalment and the total cost are shown before selection, not after a redirect." },
+        { n: "16", title: "Amount in the button", desc: "'Pay €224.00' says exactly what will happen, where 'Confirm' was ambiguous." },
+        { n: "17", title: "Announce strong authentication", desc: "Warning that the bank may request verification (DSP2) prevents surprise and abandonment during 3-D Secure." },
+      ],
+    },
+    {
+      sectionN: "07", sectionLabel: "Confirmation",
+      sectionTitle: "Create the account after the purchase, not before",
+      subtitle: "Once the order is placed, account creation becomes a service: track a parcel, return an item. Only a password remains to be chosen.",
+      src: "/projects/lisiere/confirmation.png",
+      annotations: [
+        { n: "18", title: "Personalised confirmation", desc: "First name, order number and destination email: immediate reassurance that the order has been received." },
+        { n: "19", title: "Dated next steps", desc: "The timeline repeats the date promised in the cart: the promise is kept end to end." },
+        { n: "20", title: "Account in one field", desc: "Email and address are taken from the order. The card is never stored without explicit consent." },
+      ],
+    },
+  ],
+
+  mobileSection: {
+    sectionN: "06", sectionLabel: "Mobile, 3-D Secure & errors",
+    sectionTitle: "The moments where a sale is lost on mobile",
+    subtitle: "On a phone, the device wallet comes first, the payment button is always thumb-reachable, and both the banking validation wait and payment decline have their own dedicated screens.",
+    screens: [
+      { src: "/projects/lisiere/mobile-paiement.png", caption: "Mobile payment – wallet first, total shown at top, fixed button at bottom" },
+      { src: "/projects/lisiere/mobile-3ds.png",      caption: "3-D Secure authentication – waiting screen in the site's style, with an escape if the notification doesn't arrive" },
+      { src: "/projects/lisiere/mobile-refus.png",    caption: "Decline & input error – reassure on debit, say what to do, keep the cart" },
+    ],
+    annotations: [
+      { n: "A", title: "Native wallet first", desc: "Apple Pay on iPhone; Google Pay on Android. Detected via the browser API: the button only appears if it works." },
+      { n: "B", title: "Fixed button, amount shown", desc: "Bar stuck to the bottom of the screen, 50 px tall, thumb-reachable even with the keyboard open." },
+      { n: "C", title: "3-D Secure wait under control", desc: "Authentication happens in the banking app; the page explains what to do and offers a solution if nothing arrives." },
+      { n: "D", title: "Decline without blame", desc: "Reassurance first ('no amount has been charged'), then an alternative offered in one gesture." },
+      { n: "E", title: "Error in the right place", desc: "Message under the field, linked to it and read by screen readers, saying how to fix it rather than 'Invalid field'." },
+    ],
+  },
+
+  specsTable: {
+    sectionN: "08", sectionLabel: "Payment specifications",
+    sectionTitle: "What was specified for the technical teams",
+    subtitle: "Payment design doesn't stop at the screen: the integration method shapes the experience, security, and acceptance rate.",
+    rows: [
+      { subject: "Integration mode",       choice: "Embedded form with hosted PSP fields (iframes) styled via its API",                                                                                              impact: "No redirect or visual break; simplified PCI DSS scope for the brand" },
+      { subject: "Strong authentication",  choice: "3-D Secure 2 with enriched data submission (address, email, device); DSP2 exemptions requested when applicable (low amount, risk analysis)",                 impact: "More payments validated without an extra step (frictionless flow)" },
+      { subject: "Wallets",               choice: "Apple Pay and Google Pay via PSP, shown in cart and at payment step based on device compatibility",                                                             impact: "Payment and address captured in a single biometric confirmation" },
+      { subject: "Co-badged cards",        choice: "BIN detection, CB network proposed by default, network choice left to the customer",                                                                           impact: "Compliance with EU regulation 2015/751 and transparency for the customer" },
+      { subject: "Instalment payment",     choice: "3 or 4 interest-free instalments via a partner (Alma in this concept), schedule shown before selection",                                                      impact: "Makes high baskets accessible without surprise on cost" },
+      { subject: "Stored card",            choice: "Tokenisation at the PSP, only for logged-in customers and with opt-in checkbox unchecked by default",                                                         impact: "One-click payment on next purchase without storing card data" },
+      { subject: "Decline codes",          choice: "Mapping table between PSP decline codes and customer messages (insufficient funds, expired card, failed authentication…)",                                   impact: "A message that says what to do, instead of 'An error occurred'" },
+    ],
+  },
+
+  microcopyTable: {
+    sectionN: "09", sectionLabel: "Microcopy",
+    sectionTitle: "Every word rewritten to say what will happen",
+    rows: [
+      { location: "Cart button",       before: "Confirm my cart",                                 after: "Place order" },
+      { location: "Sign-in",           before: "Create your account to continue",                 after: "Your details · Already a customer? Sign in" },
+      { location: "Delivery time",     before: "Standard delivery (2 to 4 business days)",        after: "Home – Colissimo · Delivered Sat 12 Dec · Free" },
+      { location: "Promo code",        before: "Promo code field + 'OK' button",                  after: "Do you have a promo code?" },
+      { location: "Payment button",    before: "Confirm",                                         after: "Pay €224.00" },
+      { location: "Input error",       before: "Invalid field",                                   after: "Missing a digit: a card number has 16." },
+      { location: "Payment decline",   before: "An error occurred. Please try again.",            after: "Payment declined by your bank. No amount has been charged…" },
+      { location: "Phone",             before: "Phone *",                                         after: "Mobile phone – only for the carrier" },
+    ],
+  },
+
+  accessibility: {
+    sectionN: "10", sectionLabel: "Accessibility",
+    title: "An accessible funnel converts better",
+    items: [
+      "Visible labels linked to every field, never a placeholder alone (RGAA, criterion 11.1)",
+      "Autocomplete attributes on personal and card data (RGAA, criterion 11.13)",
+      "Error messages under the relevant field, with the expected format indicated (RGAA, criterion 11.10)",
+      "Text contrasts verified at 4.5:1 minimum, including grey labels (RGAA, criterion 3.2)",
+      "Hosted PSP fields tested with keyboard and screen reader before launch",
+      "Clickable areas of at least 44 px on mobile",
+    ],
+  },
+
+  measure: {
+    sectionN: "11", sectionLabel: "Measurement",
+    title: "How to validate the redesign",
+    subtitle: "Progressive A/B test deployment (old funnel vs new), tracking:",
+    metrics: [
+      "Cart-to-paid-order pass-through rate",
+      "Drop-off at each funnel step",
+      "Payment authorisation rate",
+      "Share of Apple Pay / Google Pay payments",
+      "Drop-offs during 3-D Secure authentication",
+      "Median time between cart and payment",
+    ],
+  },
+};
+
+/* ── Kineo (id: 11) ─────────────────────────────────────────── */
+const kineoFr: CaseContent = {
+  heroParagraphs: [
+    "Une app qui guide les exercices à domicile, remonte le ressenti du patient et signale aux kinés tous les patients qui ont besoin de leur intervention.",
+  ],
+
+  meta: {
+    role:    "UX/UI designer – recherche, conception, prototypage, spécifications",
+    scope:   "App mobile patient + espace praticien web",
+    tools:   "Figma, FigJam, Notion",
+    context: "Projet ESD Toulouse – concept personnel",
+  },
+
+  kineoStats: {
+    intro: "Trop de kinés, et des séances qui commencent par « Alors, ces exercices ? »",
+    footnote: "* sources : rapport DRESS 2024, étude observance rééducation, enquête FFMKR 2023",
+    stats: [
+      { value: "15 %",     label: "des patients suivent régulièrement leurs exercices entre les séances" },
+      { value: "7,8 h/s",  label: "passées en séances directes pour un kiné à temps plein par semaine" },
+      { value: "50-70 %",  label: "des patients abandonnent leur programme avant la fin de la rééducation" },
+    ],
+  },
+
+  kineoPointDeVue: {
+    sectionN: "01", sectionLabel: "Problème ou point de vue",
+    title: "Sortir du cabinet tout ce qui n'a pas besoin du kiné",
+    cols: [
+      {
+        title: "Le patient oublie, se trompe, n'ose pas",
+        desc: "Sans guidage à domicile, les exercices sont mal exécutés ou sautés. Le kiné ne le découvre qu'à la séance suivante — trop tard pour corriger deux semaines perdues.",
+      },
+      {
+        title: "Les petites questions mangent le temps de consultation",
+        desc: "« Est-ce que j'ai bien fait ? » ou « J'ai eu une douleur pendant l'exercice » sont des questions légitimes qui n'ont pas besoin d'un rendez-vous pour trouver une réponse.",
+      },
+      {
+        title: "Le kiné découvre les abandons trop tard",
+        desc: "Sans signal entre les séances, l'abandon progresse en silence. Quand le kiné le voit à la consultation suivante, le lien thérapeutique est déjà fragilisé.",
+      },
+    ],
+  },
+
+  kineoPatientSection: {
+    sectionN: "02", sectionLabel: "Parcours patient",
+    title: "Une séance guidée, un ressenti en deux questions, une réponse immédiate",
+    subtitle: "Le patient suit son programme pas à pas, valide chaque exercice et répond à deux questions à la fin. Si quelque chose cloche, il peut contacter son kiné — ou obtenir une réponse du coach IA pour les questions courantes.",
+    screens: [
+      { src: "/projects/kineo/02-programme.png",        caption: "Programme" },
+      { src: "/projects/kineo/03-seance-guidee.png",    caption: "Séance guidée" },
+      { src: "/projects/kineo/04-fin-de-seance.png",    caption: "Fin de séance" },
+      { src: "/projects/kineo/05-ressenti.png",         caption: "Ressenti" },
+      { src: "/projects/kineo/06-a-qui-parler.png",     caption: "À qui parler ?" },
+      { src: "/projects/kineo/07-reponse-coach-ia.png", caption: "Réponse coach IA" },
+    ],
+  },
+
+  kineoPraticienSection: {
+    sectionN: "03", sectionLabel: "Espace praticien",
+    title: "De l'alerte au programme ajusté, sans attendre le prochain rendez-vous",
+    subtitle: "Le tableau de bord signale en temps réel les patients en décrochage. Un clic ouvre le profil complet : observance, historique, ressenti — avec une suggestion d'action. Le programme peut être modifié directement depuis l'interface.",
+    srcs: [
+      "/projects/kineo/01-dashboard-praticien.png",
+      "/projects/kineo/08-profil-patient-alerte.png",
+      "/projects/kineo/09-modifier-programme.png",
+    ],
+  },
+
+  kineoMesure: {
+    sectionN: "04", sectionLabel: "Ce que la conception doit faire gagner",
+    title: "Ce que la conception doit faire gagner, et comment le mesurer",
+    metrics: [
+      "Taux d'observance moyen sur l'ensemble des patients actifs",
+      "Part des patients ayant complété leur programme en totalité",
+      "Délai moyen entre alerte et première action du kiné",
+      "Réduction du nombre de messages hors-séance traités en rendez-vous",
+      "Score de satisfaction patient (NPS ou CSAT post-séance)",
+      "Temps moyen passé par le kiné sur le tableau de bord par jour",
+    ],
+  },
+
+  conclusion: "En santé, optimiser le temps du soignant ne veut pas dire automatiser le soin : chaque décision clinique reste humaine. L'app doit informer, alerter, faciliter — et le dernier mot reste au kiné.",
+  conclusionAttribution: "Kineo est un concept personnel. Anna Vignaud, 2026",
+};
+
+const kineoEn: CaseContent = {
+  heroParagraphs: [
+    "An app that guides home exercises, collects patient feedback, and alerts physios about every patient who needs their attention.",
+  ],
+
+  meta: {
+    role:    "UX/UI designer – research, design, prototyping, specifications",
+    scope:   "Patient mobile app + practitioner web dashboard",
+    tools:   "Figma, FigJam, Notion",
+    context: "ESD Toulouse school project – personal concept",
+  },
+
+  kineoStats: {
+    intro: "Too many physios, too many sessions starting with 'So… did you do the exercises?'",
+    footnote: "* sources: DRESS report 2024, rehabilitation observance study, FFMKR survey 2023",
+    stats: [
+      { value: "15%",     label: "of patients consistently do their exercises between sessions" },
+      { value: "7.8 h/w", label: "spent in direct patient sessions by a full-time physio per week" },
+      { value: "50–70%",  label: "of patients drop out before completing their rehabilitation programme" },
+    ],
+  },
+
+  kineoPointDeVue: {
+    sectionN: "01", sectionLabel: "Problem or point of view",
+    title: "Take everything out of the clinic that doesn't need a physio",
+    cols: [
+      {
+        title: "Patients forget, do it wrong, don't dare ask",
+        desc: "Without home guidance, exercises are skipped or badly executed. The physio only finds out at the next session — too late to recover two lost weeks.",
+      },
+      {
+        title: "Small questions eat up consultation time",
+        desc: "'Did I do that right?' or 'I felt pain during exercise 3' are legitimate questions that don't need an appointment to get answered.",
+      },
+      {
+        title: "Physios discover drop-outs too late",
+        desc: "Without any signal between sessions, drop-out builds silently. By the time the physio sees it at the next appointment, the therapeutic relationship is already strained.",
+      },
+    ],
+  },
+
+  kineoPatientSection: {
+    sectionN: "02", sectionLabel: "Patient journey",
+    title: "A guided session, two-question check-in, immediate response",
+    subtitle: "The patient follows their programme step by step, confirms each exercise and answers two quick questions at the end. If something feels off, they can reach out to their physio — or get an answer from the AI coach for common questions.",
+    screens: [
+      { src: "/projects/kineo/02-programme.png",        caption: "Programme" },
+      { src: "/projects/kineo/03-seance-guidee.png",    caption: "Guided session" },
+      { src: "/projects/kineo/04-fin-de-seance.png",    caption: "Session complete" },
+      { src: "/projects/kineo/05-ressenti.png",         caption: "Check-in" },
+      { src: "/projects/kineo/06-a-qui-parler.png",     caption: "Who to contact" },
+      { src: "/projects/kineo/07-reponse-coach-ia.png", caption: "AI coach response" },
+    ],
+  },
+
+  kineoPraticienSection: {
+    sectionN: "03", sectionLabel: "Practitioner space",
+    title: "From alert to adjusted programme — no need to wait for the next appointment",
+    subtitle: "The dashboard flags patients in real-time who are falling behind. One click opens the full profile: observance, history, feedback — with a suggested action. The programme can be edited directly from the interface.",
+    srcs: [
+      "/projects/kineo/01-dashboard-praticien.png",
+      "/projects/kineo/08-profil-patient-alerte.png",
+      "/projects/kineo/09-modifier-programme.png",
+    ],
+  },
+
+  kineoMesure: {
+    sectionN: "04", sectionLabel: "What the design should deliver",
+    title: "What the design should deliver, and how to measure it",
+    metrics: [
+      "Average observance rate across all active patients",
+      "Share of patients who completed their programme in full",
+      "Average time between alert and physio's first action",
+      "Reduction of between-session messages handled as appointments",
+      "Patient satisfaction score (NPS or post-session CSAT)",
+      "Average time physio spends on dashboard per day",
+    ],
+  },
+
+  conclusion: "In healthcare, optimising a practitioner's time doesn't mean automating care: every clinical decision stays human. The app should inform, alert, and facilitate — and the final word always belongs to the physio.",
+  conclusionAttribution: "Kineo is a personal concept. Anna Vignaud, 2026",
 };
 
 /* ══════════════════════════════════════════════════════════════════
    EXPORT
 ══════════════════════════════════════════════════════════════════ */
 export const CASE_CONTENT: Record<number, { fr?: CaseContent; en?: CaseContent }> = {
-  1: { fr: ecommerceFr, en: ecommerceEn },
-  2: { fr: lcbftFr,    en: lcbftEn    },
-  3: { fr: paynowFr,  en: paynowEn  },
-  4: { fr: donBoscoFr, en: donBoscoEn },
+  1:  { fr: ecommerceFr, en: ecommerceEn },
+  2:  { fr: lcbftFr,    en: lcbftEn    },
+  3:  { fr: paynowFr,  en: paynowEn  },
+  4:  { fr: donBoscoFr, en: donBoscoEn },
+  11: { fr: kineoFr,   en: kineoEn   },
 };

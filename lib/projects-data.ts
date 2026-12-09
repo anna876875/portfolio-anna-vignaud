@@ -38,6 +38,7 @@ export const TILE_TYPES: Record<number, { fr: string; en: string }> = {
   8:  { fr: "Design system & boîte à outils",            en: "Design system & toolkit"              },
   9:  { fr: "App mobile santé & suivi médical",          en: "Health & medical tracking mobile app" },
   10: { fr: "SaaS gestion de planning & équipes",        en: "Team scheduling SaaS"                 },
+  11: { fr: "App santé · Suivi patient · Mobile + Web",  en: "Health app · Patient tracking · Mobile + Web" },
 };
 
 export const TILE_DESCS: Record<number, { fr: string; en: string }> = {
@@ -51,6 +52,7 @@ export const TILE_DESCS: Record<number, { fr: string; en: string }> = {
   8:  { fr: "Kit composants + documentation design",     en: "Component kit + design documentation"  },
   9:  { fr: "Suivi santé, téléconsultation & ordonnances", en: "Health tracking, telemedicine & prescriptions" },
   10: { fr: "Gestion d'équipes, congés et plannings",    en: "Team, leave & schedule management"     },
+  11: { fr: "App kiné – suivi patient, séances guidées, alertes praticien", en: "Physio app – patient tracking, guided sessions, practitioner alerts" },
 };
 
 
@@ -65,6 +67,7 @@ export const PROJECT_TILES: Tile[] = [
   { id:8,  slug:"tool-case",   kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null, design:"toolcase" },
   { id:9,  slug:"medical-app", kind:"project", label:"PROJECT 09", title:"Medical app", desc:"Suivi santé & téléconsultation",           href:null, design:"medical"  },
   { id:10, slug:"planning",    kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null, design:"planning" },
+  { id:11, slug:"kineo",      kind:"project", label:"PROJECT 11", title:"Kineo",       desc:"App kiné – suivi patient, séances guidées, alertes praticien", href:null, coverImage:"/projects/kineo/01-dashboard-praticien.png", coverBg:"#1A1A1A" },
 ];
 
 
