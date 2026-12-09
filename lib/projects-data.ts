@@ -85,7 +85,7 @@ export interface ModalSection {
 }
 
 export type ModalBlock =
-  | { type: "meta"; status: string; role: string; scope: string; duration: string; tools: string[] }
+  | { type: "meta"; status: string; role: string; scope: string; duration: string; tools: string[]; targets?: string; deliverables?: string; note?: string }
   | { type: "section-header"; number: string; title: string }
   | { type: "subheader"; title: string }
   | { type: "text"; body: string }
@@ -101,7 +101,12 @@ export type ModalBlock =
   | { type: "split"; title: string; body: string; cards?: Array<{ title: string; body: string; color?: "pink" | "green" }> }
   | { type: "showcase"; bg: string; images: Array<{ src?: string; alt: string }>; captionLabel?: string; caption?: string }
   | { type: "process-timeline"; steps: Array<{ label: string; description: string; images?: Array<{ src?: string; alt: string }> }> }
-  | { type: "callout"; label: string; text: string };
+  | { type: "callout"; label: string; text: string }
+  | { type: "case-hero"; challenge: string; cta1?: string; cta2?: string; desktopSrc?: string; desktopAlt: string; mobileSrc?: string; mobileAlt?: string; tag?: string }
+  | { type: "case-summary"; problem: string; answer: string; result: string; targets: Array<{ label: string; desc: string }>; constraints: string[] }
+  | { type: "decisions"; items: Array<{ title: string; text: string; why: string; reversed?: boolean; stackedImages?: boolean; images: Array<{ src?: string; alt: string; width?: number; height?: number }> }> }
+  | { type: "case-recap"; deliverables: Array<{ tag: string; text: string }>; resultsDemonstrates: string; resultsToMeasure: string; takeaways: string[] }
+  | { type: "next-case"; nextTitle: string; nextSlug: string; nextDesc: string; nextCTA: string };
 
 export interface ProjectContent {
   badge: string;
@@ -477,150 +482,206 @@ export const MODAL_CONTENT: Record<number, { fr: ProjectContent; en: ProjectCont
   },
   6: {
     fr: {
-      badge: "Lead UX/UI Designer · Architecture de l'Information",
-      contextTitle: "Un site vitrine qui servait aussi d'intranet",
-      contextBody: "L'Ensemble Scolaire Don Bosco gérait tout sur une même interface : accès Pronote, circulaires, actualités internes — et quelque part dans ce flux opérationnel, le contenu censé convaincre un futur lycéen de choisir cet établissement. Objectif business : augmenter le taux de transformation des journées portes ouvertes et les demandes d'inscription.",
+      badge: "Conception UX/UI · Concept personnel",
+      contextTitle: "Lycée Don Bosco, du site vitrine au site qui inscrit",
+      contextBody: "Garder l'identité du lycée et faire de son accueil un parcours : trouver, visiter, s'inscrire.",
       issues: [],
       phases: [],
       metrics: [],
       blocks: [
         {
-          type: "meta",
-          status: "Projet fictif",
-          role: "Lead UX/UI Designer · UX Research, Personas, Architecture de l'Information, UI",
-          scope: "Site institutionnel · Mobile & Desktop",
-          duration: "10 semaines",
-          tools: ["Figma", "FigJam", "Maze", "Optimal Workshop"],
+          type: "case-hero",
+          challenge: "Garder l'identité du lycée et faire de son accueil un parcours : trouver, visiter, s'inscrire.",
+          cta1: "Voir les écrans",
+          cta2: "Lire en 30 secondes",
+          desktopSrc: "/projects/don-bosco/db-home-top.png",
+          desktopAlt: "Accueil du lycée : logotype, devise, boutons Pré-inscription et Venir aux portes ouvertes.",
+          mobileSrc: "/projects/don-bosco/db-m-home.png",
+          mobileAlt: "Accueil sur mobile.",
+          tag: "concept personnel",
         },
         {
-          type: "metrics",
-          items: [
-            { value: "3 personas", label: "Définis et validés en research", color: "#C43D20" },
-            { value: "3 clics", label: "Pour accéder à n'importe quelle formation", color: "#C43D20" },
-            { value: "÷ 2", label: "Temps de recherche d'une filière", color: "#C43D20" },
+          type: "meta",
+          role: "Conception UX/UI",
+          status: "Concept personnel",
+          scope: "Accueil, formations, fiche, inscription",
+          duration: "",
+          tools: ["Figma", "Claude"],
+          targets: "Familles et élèves",
+          deliverables: "Audit, prototype, écrans, étude",
+          note: "Concept non testé auprès d'utilisateurs : aucun chiffre de conversion n'est présenté.",
+        },
+        {
+          type: "case-summary",
+          problem: "L'accueil présentait le lycée mais ne guidait personne.",
+          answer: "Un parcours par intention, construit dans l'identité existante.",
+          result: "Chaque engagement part de l'accueil, en un ou deux écrans.",
+          targets: [
+            { label: "Le parent d'élève de 3e", desc: "Cherche la bonne voie, veut visiter avant de choisir." },
+            { label: "L'élève en reprise d'études", desc: "Cherche une alternance et un interlocuteur." },
+          ],
+          constraints: [
+            "Typo, couleurs et illustrations d'origine",
+            "Chiffres vérifiés",
+            "Formulaires au clavier",
+            "Aucune donnée du personnel",
           ],
         },
-        { type: "section-header", number: "01", title: "Le Problème" },
         {
-          type: "text",
-          body: "Le site servait deux maîtres à la fois : l'outil de gestion quotidienne des familles existantes (accès Pronote, circulaires, planning) et la vitrine pour les futurs inscrits. Un parent qui découvrait l'établissement pour la première fois se retrouvait sur la même page d'entrée que les familles en poste depuis trois ans. Incompatible avec un objectif d'inscription.",
+          type: "decisions",
+          items: [
+            {
+              title: "Aiguiller par niveau",
+              text: "Quatre cartes identiques deviennent quatre chemins : 3e, lycée, après le bac, rentrée.",
+              why: "même composant, même place : seule la destination change.",
+              stackedImages: true,
+              images: [
+                { src: "/projects/don-bosco/db-avant-cartes.png", alt: "Première version : quatre cartes au texte identique.", width: 1160, height: 155 },
+                { src: "/projects/don-bosco/db-el-paths.png", alt: "Refonte : quatre cartes vers quatre destinations.", width: 1600, height: 156 },
+              ],
+            },
+            {
+              title: "Rendre la visite réservable",
+              text: "Les dates de portes ouvertes deviennent des choix, suivis de deux champs.",
+              why: "le bouton reprend la date : on sait à quoi on s'engage.",
+              reversed: true,
+              images: [
+                { src: "/projects/don-bosco/db-el-jpo.png", alt: "Section portes ouvertes avec dates à choisir et formulaire.", width: 1600, height: 894 },
+              ],
+            },
+            {
+              title: "Structurer la fiche formation",
+              text: "Accès, durée, diplôme et stage sous le titre, inscription toujours visible.",
+              why: "les questions posées au téléphone trouvent leur réponse dans la page.",
+              images: [
+                { src: "/projects/don-bosco/db-detail-top.png", alt: "Fiche CAP Menuisier Fabricant avec repères clés et bloc d'inscription.", width: 1600, height: 1000 },
+              ],
+            },
+          ],
         },
         {
-          type: "highlight",
-          text: "Quand un site vitrine sert aussi d'intranet, la conversion tombe à zéro. Il faut choisir.",
+          type: "case-recap",
+          deliverables: [
+            { tag: "Audit", text: "Frictions de la première version" },
+            { tag: "Prototype", text: "Site du lycée codé" },
+            { tag: "Écrans", text: "Refonte fidèle aux maquettes" },
+            { tag: "Étude de cas", text: "Page web et PDF" },
+          ],
+          resultsDemonstrates: "Chaque engagement part de l'accueil, filtres et formulaires fonctionnent, l'identité est respectée.",
+          resultsToMeasure: "Un test avec des parents d'élèves de 4e et de 3e : trouver, réserver, se pré-inscrire.",
+          takeaways: [
+            "Améliorer un parcours n'oblige pas à changer une identité.",
+            "Les leviers de conversion étaient déjà dans le contenu : il fallait les rendre actionnables.",
+          ],
         },
         {
-          type: "image-text",
-          imageAlt: "Comparaison — ancienne arborescence vs. nouvelle architecture découplée",
-          leftText: "Avant : 4 publics, 1 entrée. L'élève, le parent, le prof et le prospect empruntent le même chemin.",
-          rightText: "Après : 2 portails distincts. L'ENT pour les usagers actuels, le site vitrine pour les prospects.",
-        },
-        { type: "section-header", number: "02", title: "Démarche UX" },
-        {
-          type: "text",
-          body: "Trois personas structurent la démarche : le parent qui évalue la sécurité du cadre avant tout, le futur lycéen qui cherche une option ou une spécialité précise, et l'élève actuel qui veut accéder à son espace sans navigation inutile. Ces trois profils ont des objectifs, des niveaux d'urgence et des vocabulaires différents — ils ne peuvent pas partager la même page d'entrée.",
-        },
-        {
-          type: "text",
-          body: "Premier chantier : scinder l'architecture. Le portail ENT (Pronote, messagerie, notes) est découplé du site institutionnel. Les deux coexistent sur le même domaine, mais avec des chemins d'entrée distincts. Deuxième chantier : refondre l'arborescence du site vitrine autour des deux priorités identifiées en research : la sécurité du cadre d'apprentissage et l'orientation des enfants. Les filières, les options, le projet pédagogique et le formulaire de pré-inscription deviennent accessibles en 3 clics depuis la page d'accueil.",
-        },
-        {
-          type: "image",
-          imageAlt: "Sitemap repensé — arborescence à 3 niveaux, card sorting et fiches personas",
-        },
-        {
-          type: "microcopy",
-          label: "Fil directeur stratégique",
-          text: "Une arborescence repensée autour de 2 priorités parents : la sécurité du cadre et l'orientation des enfants.",
-          note: "Toute décision d'architecture en découle.",
-        },
-        { type: "section-header", number: "03", title: "Résultats" },
-        {
-          type: "text",
-          body: "L'arborescence repensée divise par deux le temps nécessaire pour trouver une filière. Le tunnel de pré-inscription passe de sept étapes éparpillées à un formulaire guidé en trois étapes claires. La direction graphique repositionne l'établissement au niveau de son enseignement : typographie modernisée, palette cohérente, photographies valorisantes. Une école qui prend soin de sa communication prend aussi soin de ses élèves.",
-        },
-        {
-          type: "image",
-          imageAlt: "Composants UI — typographie, carte de formation, boutons et palette",
-        },
-        { type: "section-header", number: "04", title: "Rétrospective" },
-        {
-          type: "text",
-          body: "Travailler pour un établissement scolaire, c'est naviguer entre trois parties prenantes aux intérêts distincts : l'administration (efficacité opérationnelle), les parents (réassurance) et les élèves (accessibilité rapide). La vraie décision UX était de choisir lequel de ces trois publics servirait de fil conducteur pour le site vitrine. La réponse : le prospect, pas l'usager actuel. Cette priorisation a rendu toutes les autres décisions de design plus claires.",
+          type: "next-case",
+          nextTitle: "Étude de cas suivante",
+          nextSlug: "pennyjuice",
+          nextDesc: "PennyJuice, un e-commerce pour deux types d'acheteurs",
+          nextCTA: "Lire l'étude PennyJuice",
         },
       ] as ModalBlock[],
     },
     en: {
-      badge: "Lead UX/UI Designer · Information Architecture",
-      contextTitle: "A marketing site that doubled as an intranet",
-      contextBody: "The Don Bosco school was managing everything on one interface: Pronote access, circulars, internal news — and somewhere in that operational noise, the content that should convince a prospective student to choose the school. Business goal: increase the conversion rate of open days and enrollment requests.",
+      badge: "UX/UI Design · Personal concept",
+      contextTitle: "Don Bosco School, from brochure site to enrollment site",
+      contextBody: "Keep the school's identity and turn its home page into a journey: find, visit, enroll.",
       issues: [],
       phases: [],
       metrics: [],
       blocks: [
         {
-          type: "meta",
-          status: "Fictional project",
-          role: "Lead UX/UI Designer · UX Research, Personas, Information Architecture, UI",
-          scope: "Institutional website · Mobile & Desktop",
-          duration: "10 weeks",
-          tools: ["Figma", "FigJam", "Maze", "Optimal Workshop"],
+          type: "case-hero",
+          challenge: "Keep the school's identity and turn its home page into a journey: find, visit, enroll.",
+          cta1: "See the screens",
+          cta2: "Read in 30 seconds",
+          desktopSrc: "/projects/don-bosco/db-home-top.png",
+          desktopAlt: "School home page: logo, motto, Pre-enrollment and Open Day buttons.",
+          mobileSrc: "/projects/don-bosco/db-m-home.png",
+          mobileAlt: "Home page on mobile.",
+          tag: "personal concept",
         },
         {
-          type: "metrics",
-          items: [
-            { value: "3 personas", label: "Defined and validated in research", color: "#C43D20" },
-            { value: "3 clicks", label: "To reach any program", color: "#C43D20" },
-            { value: "÷ 2", label: "Time to find a program", color: "#C43D20" },
+          type: "meta",
+          role: "UX/UI Design",
+          status: "Personal concept",
+          scope: "Home, programs, program page, enrollment",
+          duration: "",
+          tools: ["Figma", "Claude"],
+          targets: "Families and students",
+          deliverables: "Audit, prototype, screens, case study",
+          note: "Concept not tested with users: no conversion figures are presented.",
+        },
+        {
+          type: "case-summary",
+          problem: "The home page introduced the school but guided no one.",
+          answer: "An intent-based journey built within the existing identity.",
+          result: "Every conversion action starts from the home page, in one or two screens.",
+          targets: [
+            { label: "The year-10 student's parent", desc: "Looking for the right path, wants to visit before choosing." },
+            { label: "The adult returning to education", desc: "Looking for an apprenticeship and a contact." },
+          ],
+          constraints: [
+            "Original typeface, colours and illustrations",
+            "Verified figures",
+            "Keyboard-accessible forms",
+            "No staff data",
           ],
         },
-        { type: "section-header", number: "01", title: "The Problem" },
         {
-          type: "text",
-          body: "The site served two masters at once: a daily management tool for existing families (Pronote access, circulars, schedules) and a marketing site for prospective students. A parent discovering the school for the first time landed on the same entry page as families who had been there for three years. That's incompatible with an enrollment goal.",
+          type: "decisions",
+          items: [
+            {
+              title: "Route by level",
+              text: "Four identical cards become four paths: year 10, high school, post-bac, re-entry.",
+              why: "same component, same place: only the destination changes.",
+              stackedImages: true,
+              images: [
+                { src: "/projects/don-bosco/db-avant-cartes.png", alt: "First version: four cards with identical text.", width: 1160, height: 155 },
+                { src: "/projects/don-bosco/db-el-paths.png", alt: "Redesign: four cards leading to four destinations.", width: 1600, height: 156 },
+              ],
+            },
+            {
+              title: "Make the visit bookable",
+              text: "Open day dates become choices, followed by two fields.",
+              why: "the button echoes the date: you know what you're committing to.",
+              reversed: true,
+              images: [
+                { src: "/projects/don-bosco/db-el-jpo.png", alt: "Open day section with selectable dates and a form.", width: 1600, height: 894 },
+              ],
+            },
+            {
+              title: "Structure the program page",
+              text: "Access, duration, qualification and placement under the title, enrollment always visible.",
+              why: "the questions asked by phone find their answer in the page.",
+              images: [
+                { src: "/projects/don-bosco/db-detail-top.png", alt: "CAP Carpenter program page with key facts and enrollment block.", width: 1600, height: 1000 },
+              ],
+            },
+          ],
         },
         {
-          type: "highlight",
-          text: "When a marketing site doubles as an intranet, conversion drops to zero. You have to choose.",
+          type: "case-recap",
+          deliverables: [
+            { tag: "Audit", text: "Friction points in the first version" },
+            { tag: "Prototype", text: "Coded school site" },
+            { tag: "Screens", text: "Redesign faithful to the mockups" },
+            { tag: "Case study", text: "Web page and PDF" },
+          ],
+          resultsDemonstrates: "Every conversion action starts from the home page, filters and forms work, the identity is preserved.",
+          resultsToMeasure: "A test with parents of year-9 and year-10 students: find, book, pre-enroll.",
+          takeaways: [
+            "Improving a journey doesn't require changing an identity.",
+            "The conversion levers were already in the content: they just needed to be made actionable.",
+          ],
         },
         {
-          type: "image-text",
-          imageAlt: "Comparison — old sitemap vs. new decoupled architecture",
-          leftText: "Before: 4 audiences, 1 entry. Students, parents, teachers, and prospects all take the same path.",
-          rightText: "After: 2 distinct portals. The LMS for current users, the institutional site for prospects.",
-        },
-        { type: "section-header", number: "02", title: "UX Process" },
-        {
-          type: "text",
-          body: "Three personas structure the work: the parent who evaluates the safety of the environment first, the prospective student looking for a specific program or elective, and the current student who needs to reach their space without unnecessary steps. These three profiles have different goals, urgency levels, and vocabularies — they can't share the same entry point.",
-        },
-        {
-          type: "text",
-          body: "First step: split the architecture. The LMS portal (Pronote, messaging, grades) is decoupled from the institutional site. Both coexist on the same domain, but with distinct entry paths. Second step: rebuild the marketing site's sitemap around the two priorities identified in research: safety of the learning environment and guidance on programs. Programs, electives, the educational project, and the pre-enrollment form all become reachable in 3 clicks from the home page.",
-        },
-        {
-          type: "image",
-          imageAlt: "Redesigned sitemap — 3-level architecture, card sorting, and persona sheets",
-        },
-        {
-          type: "microcopy",
-          label: "Strategic thread",
-          text: "A sitemap rebuilt around 2 parent priorities: safety of the learning framework and guidance on programs.",
-          note: "Every architecture decision follows from this.",
-        },
-        { type: "section-header", number: "03", title: "Results" },
-        {
-          type: "text",
-          body: "The redesigned sitemap cuts in half the time needed to find a program. The pre-enrollment flow goes from seven scattered steps to a guided three-step form. The visual direction repositions the school at the level of its teaching: updated typography, consistent palette, flattering photography. A school that takes care of its communication takes care of its students.",
-        },
-        {
-          type: "image",
-          imageAlt: "UI components — typography, program card, buttons and palette",
-        },
-        { type: "section-header", number: "04", title: "Retrospective" },
-        {
-          type: "text",
-          body: "Working for a school means navigating between three stakeholders with different interests: administration (operational efficiency), parents (reassurance), and students (quick access). The real UX decision was choosing which of these three audiences would be the guiding thread for the marketing site. The answer: the prospect, not the current user. That prioritization made every other design decision much clearer.",
+          type: "next-case",
+          nextTitle: "Next case study",
+          nextSlug: "pennyjuice",
+          nextDesc: "PennyJuice, an e-commerce for two types of buyers",
+          nextCTA: "Read the PennyJuice case study",
         },
       ] as ModalBlock[],
     },
