@@ -11,10 +11,14 @@ export interface CasePersona    { name: string; role: string; desc: string }
 export interface CasePlainCard  { title: string; desc: string }
 export interface CaseLearning   { n: string; title: string; desc: string }
 
-export interface CaseScreenshot { src: string; caption: string }
+export interface CaseScreenshot { src: string; caption: string; mobile?: boolean }
+
+export interface CaseMeta { role: string; scope: string; tools: string; context: string }
 
 export interface CaseContent {
   heroParagraphs?:       string[];
+  meta?:                 CaseMeta;
+  missionTitle?:         string;
   missionParagraphs?:    string[];
   objectives?:           CaseObjective[];
   strategicValues?:      CaseValueItem[];
@@ -30,6 +34,7 @@ export interface CaseContent {
   designParagraphs?:     string[];
   outcomes?:             CasePlainCard[];
   learnings?:            CaseLearning[];
+  conclusion?:           string;
 }
 
 /* Placeholder réutilisable */
@@ -550,10 +555,18 @@ const paynowEn: CaseContent = {
 /* ── Lisière / E-commerce (id: 1) ───────────────────────────── */
 const ecommerceFr: CaseContent = {
   heroParagraphs: [
-    "Lisière vend des vêtements en ligne à un panier moyen élevé (pièces en laine, flanelle, lin). Concept personnel — refonte complète du parcours d'achat, du panier à la confirmation de commande : architecture du tunnel, formulaires, livraison, intégration des moyens de paiement et microcopie.",
-    "Rôle : UX/UI designer – recherche, conception, prototypage, spécifications · Périmètre : Panier, livraison, paiement, authentification 3-D Secure, confirmation – desktop et mobile · Outils : Figma, FigJam, Notion",
+    "Refonte complète du parcours d'achat d'une marque de prêt-à-porter française, du panier à la confirmation de commande : architecture du tunnel, formulaires, livraison, intégration des moyens de paiement et microcopie.",
     "Résultat : tunnel passé de 5 étapes et 14 champs à 2 étapes de saisie et 8 champs — un parcours où le même prix, la même date et la même URL accompagnent le client du panier à la confirmation.",
   ],
+
+  meta: {
+    role:    "UX/UI designer – recherche, conception, prototypage, spécifications",
+    scope:   "Panier, livraison, paiement, authentification 3-D Secure, confirmation – desktop et mobile",
+    tools:   "Figma, FigJam, Notion",
+    context: "Concept personnel – marque et site fictifs",
+  },
+
+  missionTitle: "Un tunnel qui faisait douter au pire moment",
 
   missionParagraphs: [
     "Les visiteurs ajoutaient au panier, mais une grande partie abandonnait entre le panier et le paiement. L'audit heuristique a fait ressortir trois familles de freins : l'effort (trop d'étapes et de champs), les mauvaises surprises (frais de port et délais révélés tard) et le manque de confiance au paiement (redirection vers une page externe, peu de moyens de paiement, messages d'erreur génériques).",
@@ -611,9 +624,9 @@ const ecommerceFr: CaseContent = {
     { src: "/projects/lisiere/panier.png",          caption: "03 — Panier · Seuil de livraison offerte, date précise, paiement express" },
     { src: "/projects/lisiere/livraison.png",       caption: "04 — Livraison · Commander en invité, 8 champs, autocomplétion d'adresse" },
     { src: "/projects/lisiere/paiement.png",        caption: "05 — Paiement · Champs intégrés (iframes PSP), 6 moyens de paiement, bouton avec montant" },
-    { src: "/projects/lisiere/mobile-paiement.png", caption: "06A — Mobile · Portefeuille natif en tête, bouton fixe en bas" },
-    { src: "/projects/lisiere/mobile-3ds.png",      caption: "06B — Authentification 3-D Secure · Écran d'attente dans le style du site" },
-    { src: "/projects/lisiere/mobile-refus.png",    caption: "06C — Refus et erreur de saisie · Rassurer sur le débit, dire quoi faire, garder le panier" },
+    { src: "/projects/lisiere/mobile-paiement.png", caption: "06A — Mobile · Portefeuille natif en tête, bouton fixe en bas", mobile: true },
+    { src: "/projects/lisiere/mobile-3ds.png",      caption: "06B — Authentification 3-D Secure · Écran d'attente dans le style du site", mobile: true },
+    { src: "/projects/lisiere/mobile-refus.png",    caption: "06C — Refus et erreur de saisie · Rassurer sur le débit, dire quoi faire, garder le panier", mobile: true },
     { src: "/projects/lisiere/confirmation.png",    caption: "07 — Confirmation · Frise datée, création de compte en un seul champ après l'achat" },
   ],
 
@@ -642,14 +655,24 @@ const ecommerceFr: CaseContent = {
     { n: "04", title: "La confiance se construit sur chaque micro-décision", desc: "L'URL qui ne change pas, le bouton avec le montant exact, le message d'attente 3-D Secure, l'erreur sous le bon champ : aucun élément n'est spectaculaire, mais leur ensemble détermine si le client clique sur « Payer »." },
     { n: "05", title: "La microcopie est de la conception, pas de la rédaction", desc: "Réécrire « Champ invalide » en « Il manque un chiffre : le numéro de carte en compte 16. » n'est pas une correction de formulation — c'est une décision UX qui réduit les abandons au moment le plus sensible du parcours." },
   ],
+
+  conclusion: "Dans un tunnel d'achat, la plupart des gains ne viennent pas d'un bouton plus visible mais d'une promesse tenue de bout en bout : le même prix, la même date, le même site, du panier à la confirmation.",
 };
 
 const ecommerceEn: CaseContent = {
   heroParagraphs: [
-    "Lisière sells clothing online with a high average basket (wool, flannel, linen pieces). Personal concept — full redesign of the purchase journey from cart to order confirmation: funnel architecture, forms, delivery, payment integration, and microcopy.",
-    "Role: UX/UI designer – research, design, prototyping, specifications · Scope: Cart, delivery, payment, 3-D Secure authentication, confirmation – desktop and mobile · Tools: Figma, FigJam, Notion",
+    "Full redesign of the purchase journey for a French ready-to-wear brand, from cart to order confirmation: funnel architecture, forms, delivery, payment method integration, and microcopy.",
     "Result: funnel reduced from 5 steps and 14 fields to 2 input steps and 8 fields — a journey where the same price, same date and same URL follow the customer from cart to confirmation.",
   ],
+
+  meta: {
+    role:    "UX/UI designer – research, design, prototyping, specifications",
+    scope:   "Cart, delivery, payment, 3-D Secure authentication, confirmation – desktop and mobile",
+    tools:   "Figma, FigJam, Notion",
+    context: "Personal concept – fictional brand and website",
+  },
+
+  missionTitle: "A funnel that made customers doubt at the worst moment",
 
   missionParagraphs: [
     "Visitors added to cart, but a large proportion abandoned between the cart and payment. The heuristic audit identified three friction families: effort (too many steps and fields), bad surprises (delivery costs and delays revealed late), and lack of trust at payment (redirect to an external page, few payment methods, generic error messages).",
@@ -707,9 +730,9 @@ const ecommerceEn: CaseContent = {
     { src: "/projects/lisiere/panier.png",          caption: "03 — Cart · Free delivery threshold, precise date, express payment" },
     { src: "/projects/lisiere/livraison.png",       caption: "04 — Delivery · Guest checkout, 8 fields, address autocomplete" },
     { src: "/projects/lisiere/paiement.png",        caption: "05 — Payment · Embedded PSP iframes, 6 payment methods, button with exact amount" },
-    { src: "/projects/lisiere/mobile-paiement.png", caption: "06A — Mobile · Native wallet first, fixed thumb-reachable button" },
-    { src: "/projects/lisiere/mobile-3ds.png",      caption: "06B — 3-D Secure · Waiting screen in the site's style, with an escape if no notification" },
-    { src: "/projects/lisiere/mobile-refus.png",    caption: "06C — Decline & input error · Reassure on debit, say what to do, keep the cart" },
+    { src: "/projects/lisiere/mobile-paiement.png", caption: "06A — Mobile · Native wallet first, fixed thumb-reachable button", mobile: true },
+    { src: "/projects/lisiere/mobile-3ds.png",      caption: "06B — 3-D Secure · Waiting screen in the site's style, with an escape if no notification", mobile: true },
+    { src: "/projects/lisiere/mobile-refus.png",    caption: "06C — Decline & input error · Reassure on debit, say what to do, keep the cart", mobile: true },
     { src: "/projects/lisiere/confirmation.png",    caption: "07 — Confirmation · Dated milestone timeline, account creation in one field after purchase" },
   ],
 
@@ -738,6 +761,8 @@ const ecommerceEn: CaseContent = {
     { n: "04", title: "Trust is built in every micro-decision",   desc: "The unchanged URL, the button showing the exact amount, the 3-D Secure waiting screen, the error under the right field: none of these is spectacular, but together they determine whether the customer clicks 'Pay'." },
     { n: "05", title: "Microcopy is design, not copywriting",     desc: "Rewriting 'Invalid field' as 'Missing a digit: a card number has 16.' is not a wording correction — it's a UX decision that reduces drop-off at the most sensitive moment in the journey." },
   ],
+
+  conclusion: "In a checkout funnel, most gains come not from a more visible button but from a kept promise: the same price, the same date, the same site, from cart to confirmation.",
 };
 
 /* ══════════════════════════════════════════════════════════════════
