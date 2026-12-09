@@ -11,6 +11,8 @@ export interface CasePersona    { name: string; role: string; desc: string }
 export interface CasePlainCard  { title: string; desc: string }
 export interface CaseLearning   { n: string; title: string; desc: string }
 
+export interface CaseScreenshot { src: string; caption: string }
+
 export interface CaseContent {
   heroParagraphs?:       string[];
   missionParagraphs?:    string[];
@@ -23,6 +25,7 @@ export interface CaseContent {
   insightOpportunities?: string[];
   personas?:             CasePersona[];
   features?:             CasePlainCard[];
+  screenshots?:          CaseScreenshot[];
   technicalParagraphs?:  string[];
   designParagraphs?:     string[];
   outcomes?:             CasePlainCard[];
@@ -97,6 +100,12 @@ const lcbftFr: CaseContent = {
     { title: "Gestion des alertes",    desc: "Score de risque coloré, statuts clairs et actionnables, table dense à 6 colonnes. Audit trail enregistré automatiquement à chaque action." },
     { title: "Règles de détection",    desc: "Vue et paramétrage des règles déclenchant les alertes. Taux de faux positifs et volume par règle — identifier les règles à recalibrer." },
     { title: "Analyse du risque",      desc: "Répartition portefeuille risque client, motifs de clôture, alertes par secteur MCC. Vue superviseur pour détecter les dérives à haut niveau." },
+  ],
+
+  screenshots: [
+    { src: "/projects/lcb-ft/dashboard.png",  caption: "Tableau de bord — 4 KPIs, performance des règles, alertes par MCC" },
+    { src: "/projects/lcb-ft/alertes.png",    caption: "Gestion des alertes — score de risque coloré, table dense, audit trail automatique" },
+    { src: "/projects/lcb-ft/regles.png",     caption: "Règles de détection — 7/9 règles actives, taux de faux positifs, toggles" },
   ],
 
   technicalParagraphs: [
@@ -188,6 +197,12 @@ const lcbftEn: CaseContent = {
     { title: "Alert management",      desc: "Colour-coded risk score, clear and actionable statuses, dense 6-column table. Audit trail logged automatically at every action." },
     { title: "Detection rules",       desc: "View and configure the rules that trigger alerts. False-positive rate and alert volume per rule — identify rules that need recalibrating." },
     { title: "Risk analysis",         desc: "Client risk portfolio breakdown, closure reasons, alerts by MCC sector. Supervisor view to detect drifts and steer compliance from above." },
+  ],
+
+  screenshots: [
+    { src: "/projects/lcb-ft/dashboard.png",  caption: "Dashboard — 4 KPIs, rule performance, alerts by MCC" },
+    { src: "/projects/lcb-ft/alertes.png",    caption: "Alert management — colour-coded risk score, dense table, automatic audit trail" },
+    { src: "/projects/lcb-ft/regles.png",     caption: "Detection rules — 7/9 active rules, false-positive rate, toggles" },
   ],
 
   technicalParagraphs: [

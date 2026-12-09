@@ -56,7 +56,7 @@ export const TILE_DESCS: Record<number, { fr: string; en: string }> = {
 
 export const PROJECT_TILES: Tile[] = [
   { id:1,  slug:"e-commerce",  kind:"project", label:"PROJECT 01", title:"E-commerce",  desc:"Site e-commerce mode & outdoor redessiné", href:null, coverImage:"/thumbnails/ecommerce.png",  coverBg:"#7C8983" },
-  { id:2,  slug:"lcb-ft",      kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:null, design:"lcbft"   },
+  { id:2,  slug:"lcb-ft",      kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:null, design:"lcbft", coverImage:"/projects/lcb-ft/dashboard.png", heroMockup: true },
   { id:3,  slug:"paynow",      kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:null, design:"paynow"  },
   { id:4,  slug:"calendrier",  kind:"project", label:"PROJECT 04", title:"Calendrier",  desc:"Calendrier connecté · groupes + discussion · Vibe Coding", href:null, coverImage:"/thumbnails/calendrier.png", coverBg:"#1E1E1E" },
   { id:5,  slug:"rgaa",        kind:"project", label:"PROJECT 05", title:"RGAA",        desc:"Audit RGAA 4.1 · Score 94/100",            href:null, design:"rgaa"    },

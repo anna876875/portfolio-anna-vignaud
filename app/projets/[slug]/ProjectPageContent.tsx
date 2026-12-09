@@ -245,6 +245,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
     { title: isEn ? "Appointment Reminder"  : "Rappel de rendez-vous",      desc: LP_S },
   ];
 
+  const screenshots         = cc.screenshots         ?? [];
   const technicalParagraphs = cc.technicalParagraphs ?? [LP_M, LP_M, LP_S];
   const designParagraphs    = cc.designParagraphs    ?? [LP_M, LP_S];
 
@@ -453,6 +454,31 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               {features.map((f, i) => <PlainCard key={i} {...f} />)}
             </div>
           </div>
+
+          {/* ══════════════════════════════════════════════════
+              08b · ÉCRANS — screenshots si disponibles
+          ══════════════════════════════════════════════════ */}
+          {screenshots.length > 0 && (
+            <div style={row}>
+              <SectionLabel>{isEn ? "Screens" : "Écrans"}</SectionLabel>
+              <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                {screenshots.map((s, i) => (
+                  <div key={i}>
+                    <div style={{ borderRadius: "10px 10px 0 0", overflow: "hidden", background: "#EBEBEB", padding: "8px 14px", display: "flex", alignItems: "center", gap: 6, boxShadow: "0 1px 0 rgba(0,0,0,0.08)" }}>
+                      {["#FF5F57","#FFBD2E","#28C840"].map(c => <div key={c} style={{ width: 10, height: 10, borderRadius: "50%", background: c }} />)}
+                    </div>
+                    <div style={{ borderRadius: "0 0 10px 10px", overflow: "hidden", boxShadow: "0 4px 24px rgba(0,0,0,0.10)" }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={s.src} alt={s.caption} style={{ width: "100%", height: "auto", display: "block" }} />
+                    </div>
+                    {s.caption && (
+                      <p style={{ fontSize: 11, color: L3, margin: "8px 0 0", textAlign: "center" }}>{s.caption}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* ══════════════════════════════════════════════════
               09 · IMPLÉMENTATION TECHNIQUE
