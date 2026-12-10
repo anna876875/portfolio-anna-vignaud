@@ -36,6 +36,7 @@ interface TweakStore {
   overrides: Record<string, TweakOverride>;
   additions: TweakAddition[];
   cssVars?: Record<string, string>;
+  blockOrder?: Record<string, string[]>;
 }
 
 interface TweakCtx {
@@ -48,6 +49,8 @@ interface TweakCtx {
   pendingCount: number;
   setEditMode(v: boolean): void;
   setSelectedId(id: string | null): void;
+  blockOrder: Record<string, string[]>;
+  setBlockOrder(o: Record<string, string[]>): void;
   setTweak(id: string, partial: TweakOverride): void;
   resetTweak(id: string): void;
   setCssVar(name: string, value: string): void;
@@ -61,20 +64,22 @@ interface TweakCtx {
 const Ctx = createContext<TweakCtx | null>(null);
 
 export function TweakProvider({ children }: { children: ReactNode }) {
-  const [tweaks, setTweaks]       = useState<Record<string, TweakOverride>>({});
-  const [additions, setAdditions] = useState<TweakAddition[]>([]);
-  const [cssVars, setCssVars]     = useState<Record<string, string>>({});
-  const [editMode, setEditMode]   = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [dirtySet, setDirtySet]   = useState<Set<string>>(new Set());
+  const [tweaks, setTweaks]           = useState<Record<string, TweakOverride>>({});
+  const [additions, setAdditions]     = useState<TweakAddition[]>([]);
+  const [cssVars, setCssVars]         = useState<Record<string, string>>({});
+  const [blockOrder, setBlockOrderSt] = useState<Record<string, string[]>>({});
+  const [editMode, setEditMode]       = useState(false);
+  const [selectedId, setSelectedId]   = useState<string | null>(null);
+  const [dirtySet, setDirtySet]       = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetch("/api/tweaks")
       .then(r => r.json())
       .then((data: Partial<TweakStore>) => {
-        if (data.overrides) setTweaks(data.overrides);
-        if (data.additions) setAdditions(data.additions);
-        if (data.cssVars)   setCssVars(data.cssVars);
+        if (data.overrides)   setTweaks(data.overrides);
+        if (data.additions)   setAdditions(data.additions);
+        if (data.cssVars)     setCssVars(data.cssVars);
+        if (data.blockOrder)  setBlockOrderSt(data.blockOrder);
       })
       .catch(() => {});
   }, []);
@@ -127,8 +132,13 @@ export function TweakProvider({ children }: { children: ReactNode }) {
     setDirtySet(prev => new Set(prev).add(`cssvar:${name}`));
   }, []);
 
+  const setBlockOrder = useCallback((o: Record<string, string[]>) => {
+    setBlockOrderSt(o);
+    setDirtySet(prev => new Set(prev).add("blockOrder"));
+  }, []);
+
   const save = useCallback(async () => {
-    const store: TweakStore = { overrides: tweaks, additions, cssVars };
+    const store: TweakStore = { overrides: tweaks, additions, cssVars, blockOrder };
     try {
       const res  = await fetch("/api/tweaks", {
         method: "POST",
@@ -141,15 +151,15 @@ export function TweakProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       return { ok: false, error: String(e) };
     }
-  }, [tweaks, additions]);
+  }, [tweaks, additions, cssVars, blockOrder]);
 
   return (
     <Ctx.Provider value={{
-      tweaks, additions, cssVars, editMode, selectedId,
+      tweaks, additions, cssVars, blockOrder, editMode, selectedId,
       dirty: dirtySet.size > 0,
       pendingCount: dirtySet.size,
       setEditMode, setSelectedId,
-      setTweak, resetTweak, setCssVar,
+      setTweak, resetTweak, setCssVar, setBlockOrder,
       addAddition, updateAddition, removeAddition, reparentAddition,
       save,
     }}>

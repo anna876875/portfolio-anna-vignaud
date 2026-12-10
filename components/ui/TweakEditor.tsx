@@ -260,22 +260,36 @@ export function TweakEditor() {
     tweaks, setTweak, resetTweak, dirty, pendingCount, save,
     additions, addAddition, updateAddition, removeAddition,
     cssVars, setCssVar,
+    blockOrder, setBlockOrder,
   } = ctx;
   const router  = useRouter();
   const pathname = usePathname();
 
-  const [saving, setSaving]       = useState(false);
-  const [toast, setToast]         = useState<{ msg: string; ok: boolean } | null>(null);
-  const [showLayers, setShowLayers] = useState(true);
-  const [zoom, setZoom]           = useState(1);
-  const [selRect, setSelRect]     = useState<{ top: number; left: number; width: number; height: number } | null>(null);
-  const overlayRef                  = useRef<HTMLDivElement>(null);
-  const editingIdRef                = useRef<string | null>(null);
-  const dragRef                     = useRef<{
+  const [saving, setSaving]           = useState(false);
+  const [toast, setToast]             = useState<{ msg: string; ok: boolean } | null>(null);
+  const [showLayers, setShowLayers]   = useState(true);
+  const [zoom, setZoom]               = useState(1);
+  const [reorderMode, setReorderMode] = useState(false);
+  const [selRect, setSelRect]         = useState<{ top: number; left: number; width: number; height: number } | null>(null);
+  const overlayRef                    = useRef<HTMLDivElement>(null);
+  const editingIdRef                  = useRef<string | null>(null);
+  const dragRef                       = useRef<{
     id: string; startMx: number; startMy: number;
     startTx: number; startTy: number;
     currentTx: number; currentTy: number;
     moved: boolean;
+  } | null>(null);
+  const reorderRef = useRef<{
+    el: HTMLElement;
+    id: string;
+    ghost: HTMLElement;
+    indicator: HTMLElement;
+    offsetX: number;
+    offsetY: number;
+    targetEl: HTMLElement | null;
+    insertBefore: boolean;
+    originParent: Element;
+    originNext: Element | null;
   } | null>(null);
 
   /* Track bounding rect of selected element (rAF loop — stays in sync while dragging) */
@@ -330,6 +344,178 @@ export function TweakEditor() {
     return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
   }, [editMode, setTweak, setSelectedId]);
 
+  /* ── Reorder drag (block-level DOM reordering) ─────────────────── */
+  useEffect(() => {
+    if (!reorderMode) return;
+
+    function onPointerDown(e: PointerEvent) {
+      if (e.button !== 0) return;
+      const hit = e.target as HTMLElement;
+      if (hit.closest("[data-tweak-editor]")) return;
+
+      const el = hit.closest("[data-tweak-id]") as HTMLElement | null;
+      if (!el) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const id = el.dataset.tweakId!;
+      const rect = el.getBoundingClientRect();
+
+      // Ensure parent has an ID so we can record order
+      const parent = el.parentElement!;
+      if (parent && parent !== document.body && !parent.getAttribute("data-tweak-id")) {
+        const parentId = genStableId(parent);
+        parent.setAttribute("data-tweak-id", parentId);
+      }
+
+      // Ghost — outline box following cursor
+      const ghost = document.createElement("div");
+      ghost.setAttribute("data-tweak-editor", "1");
+      ghost.style.cssText = [
+        "position:fixed",
+        `top:${rect.top}px`,
+        `left:${rect.left}px`,
+        `width:${rect.width}px`,
+        `height:${rect.height}px`,
+        "opacity:0.55",
+        "pointer-events:none",
+        "z-index:100000",
+        `border:2px solid ${rouge}`,
+        "border-radius:4px",
+        "box-sizing:border-box",
+        `background:rgba(196,61,32,0.06)`,
+        "backdrop-filter:blur(2px)",
+        "transition:top .06s,left .06s",
+      ].join(";");
+      document.body.appendChild(ghost);
+
+      // Drop indicator line
+      const indicator = document.createElement("div");
+      indicator.setAttribute("data-tweak-editor", "1");
+      indicator.style.cssText = [
+        "position:fixed",
+        "height:3px",
+        `background:${rouge}`,
+        "border-radius:2px",
+        "pointer-events:none",
+        "z-index:100001",
+        "display:none",
+        `box-shadow:0 0 8px rgba(196,61,32,0.6)`,
+      ].join(";");
+      document.body.appendChild(indicator);
+
+      el.setAttribute("data-reorder-dragging", "true");
+
+      reorderRef.current = {
+        el, id, ghost, indicator,
+        offsetX: e.clientX - rect.left,
+        offsetY: e.clientY - rect.top,
+        targetEl: null,
+        insertBefore: true,
+        originParent: parent,
+        originNext: el.nextElementSibling,
+      };
+    }
+
+    function onPointerMove(e: PointerEvent) {
+      const d = reorderRef.current;
+      if (!d) return;
+
+      // Move ghost
+      d.ghost.style.left = `${e.clientX - d.offsetX}px`;
+      d.ghost.style.top  = `${e.clientY - d.offsetY}px`;
+
+      // Find element under cursor (ghost is pointer-events:none so no need to hide)
+      d.ghost.style.visibility = "hidden";
+      const hit = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+      d.ghost.style.visibility = "visible";
+
+      if (!hit || hit.closest("[data-tweak-editor]")) {
+        d.indicator.style.display = "none";
+        d.targetEl = null;
+        return;
+      }
+
+      const target = hit.closest("[data-tweak-id]") as HTMLElement | null;
+      if (!target || target === d.el || d.el.contains(target)) {
+        d.indicator.style.display = "none";
+        d.targetEl = null;
+        return;
+      }
+
+      const targetRect = target.getBoundingClientRect();
+      d.insertBefore = e.clientY < targetRect.top + targetRect.height / 2;
+      d.targetEl = target;
+
+      const y = d.insertBefore ? targetRect.top - 2 : targetRect.bottom + 2;
+      d.indicator.style.left    = `${targetRect.left}px`;
+      d.indicator.style.width   = `${targetRect.width}px`;
+      d.indicator.style.top     = `${y}px`;
+      d.indicator.style.display = "block";
+    }
+
+    function onPointerUp() {
+      const d = reorderRef.current;
+      reorderRef.current = null;
+      if (!d) return;
+
+      d.ghost.remove();
+      d.indicator.remove();
+      d.el.removeAttribute("data-reorder-dragging");
+
+      if (!d.targetEl) return;
+
+      const target    = d.targetEl;
+      const newParent = target.parentElement!;
+
+      // DOM move
+      if (d.insertBefore) {
+        newParent.insertBefore(d.el, target);
+      } else {
+        newParent.insertBefore(d.el, target.nextElementSibling);
+      }
+
+      // Record new order for affected parents
+      const recordParentOrder = (p: Element) => {
+        let pid = p.getAttribute("data-tweak-id");
+        if (!pid && p !== document.body) {
+          pid = genStableId(p as HTMLElement);
+          p.setAttribute("data-tweak-id", pid);
+        }
+        if (!pid) return;
+        const childIds = Array.from(
+          p.querySelectorAll(":scope > [data-tweak-id]")
+        ).map(c => c.getAttribute("data-tweak-id")!);
+        return { [pid]: childIds };
+      };
+
+      const newOrder = {
+        ...blockOrder,
+        ...recordParentOrder(newParent),
+        ...(d.originParent !== newParent ? recordParentOrder(d.originParent) : {}),
+      };
+      setBlockOrder(newOrder);
+    }
+
+    document.addEventListener("pointerdown", onPointerDown, { capture: true });
+    document.addEventListener("pointermove", onPointerMove);
+    document.addEventListener("pointerup",   onPointerUp);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, { capture: true });
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerup",   onPointerUp);
+      // Clean up any dangling ghost/indicator if mode is toggled off mid-drag
+      const d = reorderRef.current;
+      if (d) {
+        d.ghost.remove();
+        d.indicator.remove();
+        d.el.removeAttribute("data-reorder-dragging");
+        reorderRef.current = null;
+      }
+    };
+  }, [reorderMode, blockOrder, setBlockOrder]);
+
   /* Inject outline / selection / page-resize / canvas CSS */
   useEffect(() => {
     const EL_ID = "tweak-editor-css";
@@ -339,7 +525,36 @@ export function TweakEditor() {
     const right = selectedId ? "264px" : "0px";
     const s = document.createElement("style");
     s.id = EL_ID;
-    s.textContent = `
+    s.textContent = reorderMode ? `
+      [data-tweak-id] {
+        outline: 2px dashed rgba(196,61,32,0.5) !important;
+        outline-offset: 3px;
+        pointer-events: auto !important;
+        cursor: grab !important;
+        position: relative !important;
+      }
+      [data-tweak-id]:hover {
+        outline: 2px solid ${rouge} !important;
+        background: rgba(196,61,32,0.03) !important;
+        cursor: grab !important;
+      }
+      [data-tweak-id][data-reorder-dragging] {
+        opacity: 0.2 !important;
+        outline: 2px solid ${rouge} !important;
+      }
+      [data-page-scroll] {
+        top:      44px !important;
+        left:     ${left}  !important;
+        right:    ${right} !important;
+        bottom:   0 !important;
+        position: fixed !important;
+        overflow-y: auto !important;
+        background: #fff !important;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.1), 0 8px 48px rgba(0,0,0,0.22) !important;
+      }
+      [data-page-root] { zoom: ${zoom}; transition: zoom .18s ease !important; }
+      html, body { background: #2a2a2a !important; overflow: hidden !important; }
+    ` : `
       [data-tweak-id] {
         outline: 1.5px dashed rgba(196,61,32,0.4) !important;
         outline-offset: 2px;
@@ -364,18 +579,12 @@ export function TweakEditor() {
         background: #fff !important;
         box-shadow: 0 0 0 1px rgba(0,0,0,0.1), 0 8px 48px rgba(0,0,0,0.22) !important;
       }
-      [data-page-root] {
-        zoom: ${zoom};
-        transition: zoom .18s ease !important;
-      }
-      html, body {
-        background: #2a2a2a !important;
-        overflow: hidden !important;
-      }
+      [data-page-root] { zoom: ${zoom}; transition: zoom .18s ease !important; }
+      html, body { background: #2a2a2a !important; overflow: hidden !important; }
     `;
     document.head.appendChild(s);
     return () => { document.getElementById(EL_ID)?.remove(); };
-  }, [editMode, showLayers, selectedId, zoom]);
+  }, [editMode, showLayers, selectedId, zoom, reorderMode]);
 
   /* Inject CSS vars overrides — useLayoutEffect for immediate paint */
   useLayoutEffect(() => {
@@ -451,6 +660,19 @@ export function TweakEditor() {
       }
     }
   }, [tweaks, pathname]);
+
+  /* Apply stored blockOrder to DOM after every navigation */
+  useEffect(() => {
+    if (Object.keys(blockOrder).length === 0) return;
+    for (const [parentId, childIds] of Object.entries(blockOrder)) {
+      const parent = document.querySelector(`[data-tweak-id="${parentId}"]`);
+      if (!parent) continue;
+      for (const childId of childIds) {
+        const child = parent.querySelector(`:scope > [data-tweak-id="${childId}"]`);
+        if (child) parent.appendChild(child);
+      }
+    }
+  }, [blockOrder, pathname]);
 
   /* Apply text tweaks live to all DOM elements — after every render so React can't revert */
   useLayoutEffect(() => {
@@ -596,8 +818,9 @@ export function TweakEditor() {
         }}
         style={{
           position: "fixed", inset: 0, zIndex: 9995,
-          cursor: "crosshair",
-          pointerEvents: "auto",
+          cursor: reorderMode ? "grab" : "crosshair",
+          // In reorder mode, let pointer events reach the actual DOM elements
+          pointerEvents: reorderMode ? "none" : "auto",
         }}
       />
 
@@ -665,8 +888,12 @@ export function TweakEditor() {
           fontFamily: "'Inter',sans-serif",
         }}
       >
-        <TopBtn onClick={() => setEditMode(false)}>✕</TopBtn>
+        <TopBtn onClick={() => { setEditMode(false); setReorderMode(false); }}>✕</TopBtn>
         <TopBtn active={showLayers} onClick={() => setShowLayers(v => !v)}>≡ Calques</TopBtn>
+        <TopBtn
+          active={reorderMode}
+          onClick={() => setReorderMode(v => !v)}
+        >⠿ Réorganiser</TopBtn>
 
         {/* Zoom controls */}
         <div style={{ display: "flex", alignItems: "center", gap: 1, background: "rgba(0,0,0,0.05)", border: panelBd, borderRadius: 7, padding: "2px 2px" }}>
