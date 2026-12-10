@@ -102,6 +102,71 @@
       "label": "P \"02 — Objectifs\"",
       "style": {},
       "text": "Objectifs"
+    },
+    "auto-p-diff-renciation-march": {
+      "label": "P \"Différenciation marché\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-03-valeur-strat-gique": {
+      "label": "P \"03 — Valeur stratégique\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-commer-ants-capables-de": {
+      "label": "P \"Commerçants capables de paramétrer s…\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-face-stripe-et-adyen": {
+      "label": "P \"Face à Stripe et Adyen, une interfac…\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-span-03": {
+      "label": "SPAN \"#03\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-span": {
+      "label": "SPAN \"|\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-une-interface-claire-et": {
+      "label": "P \"Une interface claire et pilotable ré…\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-r-tention-am-lior-e": {
+      "label": "P \"Rétention améliorée\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-r-duction-du-volume-supp": {
+      "label": "P \"Réduction du volume support\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-span-01": {
+      "label": "SPAN \"#01\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-span-2": {
+      "label": "SPAN \"|\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-span-3": {
+      "label": "SPAN \"|\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-span-02": {
+      "label": "SPAN \"#02\"",
+      "style": {},
+      "hidden": true
     }
   },
   "additions": [],
