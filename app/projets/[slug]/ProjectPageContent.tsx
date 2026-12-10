@@ -22,6 +22,7 @@ import {
   type CaseScreenshot,
   type KineoStat,
   type ToolboxPhase,
+  type CaseContent,
 } from "@/lib/case-content";
 
 /* ─── Design tokens ──────────────────────────────────── */
@@ -592,6 +593,176 @@ function GenericScreenshots({ screenshots }: { screenshots: CaseScreenshot[] }) 
 }
 
 /* ══════════════════════════════════════════════════════
+   PAYNOW LAYOUT
+══════════════════════════════════════════════════════ */
+function PaynowSections({ cc, isEn }: { cc: CaseContent; isEn: boolean }) {
+  const div: React.CSSProperties = { padding: "56px 0", borderTop: S };
+  const challenges  = cc.paynowChallenges       ?? [];
+  const insights    = cc.paynowInsights          ?? [];
+  const principles  = cc.paynowDesignPrinciples  ?? [];
+  const flows       = cc.userFlows               ?? [];
+  const modules     = cc.paynowModules           ?? [];
+  const objectives  = cc.objectives              ?? [];
+  const methods     = cc.methodologies           ?? [];
+  const personas    = cc.personas                ?? [];
+  const outcomes    = cc.outcomes                ?? [];
+  const learnings   = cc.learnings               ?? [];
+
+  return (
+    <>
+      {/* 02 Context & Challenge */}
+      <div style={div}>
+        <SectionMark n="02" label={isEn ? "Context & Challenge" : "Contexte & Défi"} />
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 3fr", gap: 56, alignItems: "start" }}>
+          <SectionH2>{cc.missionTitle}</SectionH2>
+          <div>
+            {(cc.missionParagraphs ?? []).map((p, i, arr) => (
+              <p key={i} style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: i < arr.length - 1 ? "0 0 12px" : 0 }}>{p}</p>
+            ))}
+          </div>
+        </div>
+        {challenges.length > 0 && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginTop: 32 }}>
+            {challenges.map(ch => <Card key={ch.n} {...ch} />)}
+          </div>
+        )}
+      </div>
+
+      {/* 03 Objectives */}
+      <div style={div}>
+        <SectionMark n="03" label={isEn ? "Objectives" : "Objectifs"} />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+          {objectives.map(o => <Card key={o.n} {...o} />)}
+        </div>
+      </div>
+
+      {/* 04 Research */}
+      <div style={div}>
+        <SectionMark n="04" label={isEn ? "Research & Exploration" : "Recherche & Exploration"} />
+        {cc.researchIntro && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 20px", maxWidth: 640 }}>{cc.researchIntro}</p>}
+        <div>
+          {methods.map((m, i) => <MethodItem key={m.title} {...m} last={i === methods.length - 1} />)}
+        </div>
+      </div>
+
+      {/* 05 Key Findings */}
+      {insights.length > 0 && (
+        <div style={div}>
+          <SectionMark n="05" label={isEn ? "Key Findings" : "Insights clés"} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {insights.map(ins => (
+              <div key={ins.n} style={{ background: "#f5f5f5", borderRadius: 8, padding: "18px 16px" }}>
+                <span style={{ fontWeight: 700, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: A, display: "block", marginBottom: 8 }}>#{ins.n}</span>
+                <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 12px", lineHeight: 1.4 }}>{ins.title}</p>
+                <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: A, margin: "0 0 4px" }}>
+                  {isEn ? "Design Opportunity" : "Opportunité design"}
+                </p>
+                <p style={{ fontSize: 11, color: L2, lineHeight: 1.65, margin: 0 }}>{ins.opportunity}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 06 Personas */}
+      {personas.length > 0 && (
+        <div style={div}>
+          <SectionMark n="06" label="Personas" />
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 10 }}>
+            {personas.map((p, i) => <PersonaCard key={i} {...p} />)}
+          </div>
+        </div>
+      )}
+
+      {/* 07 Design Strategy */}
+      {principles.length > 0 && (
+        <div style={div}>
+          <SectionMark n="07" label={isEn ? "Design Strategy" : "Stratégie design"} />
+          <div style={{ maxWidth: 740 }}>
+            {principles.map((pr, i) => <NumItem key={pr.n} {...pr} last={i === principles.length - 1} />)}
+          </div>
+        </div>
+      )}
+
+      {/* 08 IA & User Flows */}
+      {flows.length > 0 && (
+        <div style={div}>
+          <SectionMark n="08" label={isEn ? "IA & User Flows" : "AI & User Flows"} />
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+            {flows.map((flow, fi) => (
+              <div key={fi} style={{ background: "#f5f5f5", borderRadius: 8, padding: "18px 16px" }}>
+                <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 14px" }}>{flow.title}</p>
+                <ol style={{ margin: 0, padding: 0, listStyle: "none" }}>
+                  {flow.steps.map((step, si) => (
+                    <li key={si} style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: si < flow.steps.length - 1 ? 10 : 0 }}>
+                      <span style={{ flexShrink: 0, width: 18, height: 18, borderRadius: "50%", background: A, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 8, fontWeight: 800, color: "#fff", marginTop: 1 }}>{si + 1}</span>
+                      <p style={{ fontSize: 11, color: L2, lineHeight: 1.65, margin: 0 }}>{step}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 09 Final Solution */}
+      {modules.length > 0 && (
+        <div style={div}>
+          <SectionMark n="09" label={isEn ? "Final Solution" : "Solution finale"} />
+          {modules.map((mod, mi) => (
+            <div
+              key={mi}
+              style={{
+                marginBottom: mi < modules.length - 1 ? 48 : 0,
+                paddingBottom: mi < modules.length - 1 ? 48 : 0,
+                borderBottom: mi < modules.length - 1 ? "1px solid var(--color-sep-opaque)" : "none",
+              }}
+            >
+              <div style={{ marginBottom: 20 }}>
+                <p style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 18, color: L, margin: "0 0 4px", letterSpacing: "-0.02em" }}>{mod.title}</p>
+                <p style={{ fontSize: 13, color: L3, margin: 0 }}>{mod.subtitle}</p>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8, marginBottom: 24 }}>
+                <div style={{ background: "#f5f5f5", borderRadius: 8, padding: "14px 14px" }}>
+                  <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: L3, margin: "0 0 6px" }}>{isEn ? "Problem" : "Problème"}</p>
+                  <p style={{ fontSize: 11, color: L2, lineHeight: 1.65, margin: 0 }}>{mod.problem}</p>
+                </div>
+                <div style={{ background: "#171717", borderRadius: 8, padding: "14px 14px" }}>
+                  <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", margin: "0 0 6px" }}>{isEn ? "UX Decision" : "Décision UX"}</p>
+                  <p style={{ fontSize: 11, color: "rgba(255,255,255,0.72)", lineHeight: 1.65, margin: 0 }}>{mod.decision}</p>
+                </div>
+                <div style={{ background: "#f5f5f5", borderRadius: 8, padding: "14px 14px" }}>
+                  <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: L3, margin: "0 0 6px" }}>Solution</p>
+                  <p style={{ fontSize: 11, color: L2, lineHeight: 1.65, margin: 0 }}>{mod.solution}</p>
+                </div>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={mod.src}
+                alt={mod.title}
+                style={{ width: "100%", maxWidth: 900, borderRadius: 10, border: "1px solid var(--color-sep-opaque)", display: "block" }}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 10 Results & Learnings */}
+      <div style={div}>
+        <SectionMark n="10" label={isEn ? "Results & Learnings" : "Résultats & Apprentissages"} />
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}>
+          {outcomes.map((o, i) => <PlainCard key={i} {...o} />)}
+        </div>
+        <div style={{ maxWidth: 740, marginTop: 40 }}>
+          {learnings.map((l, i) => <NumItem key={l.n} {...l} last={i === learnings.length - 1} />)}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ══════════════════════════════════════════════════════
    MAIN COMPONENT
 ══════════════════════════════════════════════════════ */
 export default function ProjectPageContent({ slug }: { slug: string }) {
@@ -664,6 +835,8 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
   const isKineo    = !!cc.kineoStats;
   /* Layout custom (Toolbox) quand toolboxPhases est présent */
   const isToolbox  = !!cc.toolboxPhases;
+  /* Layout custom (PayNow) quand paynowModules est présent */
+  const isPaynow   = !!cc.paynowModules;
   /* Titre de page surchargé */
   const pageTitle  = cc.heroTitle ?? tile.title;
 
@@ -810,6 +983,10 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               {cc.kineoPraticienSection && <KineoPraticienSection data={cc.kineoPraticienSection} />}
               {cc.kineoMesure && <KineoMesureSection data={cc.kineoMesure} />}
             </>
+          ) : isPaynow ? (
+
+            <PaynowSections cc={cc} isEn={isEn} />
+
           ) : (
 
           <>

@@ -54,6 +54,16 @@ export interface ToolboxPhase  {
   methods: ToolboxMethod[]; tools: string[];
 }
 
+export interface PaynowChallenge  { n: string; title: string; desc: string }
+export interface PaynowInsight    { n: string; title: string; opportunity: string }
+export interface PaynowPrinciple  { n: string; title: string; desc: string }
+export interface UserFlow         { title: string; steps: string[] }
+export interface PaynowModule     {
+  title: string; subtitle: string
+  problem: string; decision: string; solution: string
+  src: string
+}
+
 export interface CaseContent {
   heroTitle?: string;
   /* ── Sections spécifiques (Kineo pattern) ── */
@@ -93,6 +103,12 @@ export interface CaseContent {
   microcopyTable?:  { sectionN: string; sectionLabel: string; sectionTitle: string; rows: CaseMicrocopyRow[] };
   accessibility?:   { sectionN: string; sectionLabel: string; title: string; items: string[] };
   measure?:         { sectionN: string; sectionLabel: string; title: string; subtitle?: string; metrics: string[] };
+  /* ── Sections spécifiques (PayNow pattern) ── */
+  paynowChallenges?:       PaynowChallenge[]
+  paynowInsights?:         PaynowInsight[]
+  paynowDesignPrinciples?: PaynowPrinciple[]
+  userFlows?:              UserFlow[]
+  paynowModules?:          PaynowModule[]
 }
 
 /* Placeholder réutilisable */
@@ -420,193 +436,247 @@ const donBoscoEn: CaseContent = {
 /* ── PayNow (id: 3) ──────────────────────────────────────────── */
 const paynowFr: CaseContent = {
   heroParagraphs: [
-    "PayNow est un PSP (Payment Service Provider) destiné aux commerçants en ligne. L'interface existante cumulait du jargon bancaire brut, des tableaux sans filtres ni tri et une navigation peu lisible, avec un score SUS initial de 51/100 — sous le seuil d'acceptabilité usuel de 68.",
-    "UX/UI designer en autonomie — 5 modules refondus (Dashboard, Transactions, Alias, Abonnements, Personnalisation), architecture technique inchangée.",
-    "Projet conduit en cinq phases : recherche, définition, idéation, design et tests. Score SUS passé de 51 à 84/100.",
+    "PayNow est une plateforme de paiement B2B permettant aux commerçants en ligne de piloter leurs encaissements, gérer leurs transactions et configurer leurs moyens de paiement. Avec un score SUS initial de 51/100, l'interface révélait un besoin important de simplification.",
   ],
 
+  meta: {
+    role:    "UX/UI Designer — conception en autonomie",
+    scope:   "5 modules : Dashboard, Transactions, Alias, Abonnements, Personnalisation",
+    tools:   "Figma, FigJam, Notion",
+    context: "Architecture technique existante, sans modification structurelle",
+  },
+
+  missionTitle: "Un outil métier puissant, mais difficile à prendre en main.",
+
   missionParagraphs: [
-    "Les commerçants utilisaient PayNow pour suivre leurs encaissements, gérer les abonnements et paramétrer leurs moyens de paiement. L'outil accumulait des formulations bancaires opaques (comme « Merchant entity name » ou « Acquiring bank reference »), des listes difficiles à exploiter et un découpage peu intuitif. Résultat : une forte sollicitation du support pour des actions qui auraient pu être réalisées en autonomie.",
-    "La mission consistait à refondre les 5 modules principaux sans modifier l'architecture technique sous-jacente : Dashboard, Transactions, Alias, Abonnements, Personnalisation.",
+    "PayNow centralisait des opérations essentielles à l'activité quotidienne des commerçants : suivi des encaissements, consultation des transactions, gestion des abonnements et configuration des moyens de paiement. Pourtant, l'interface ne facilitait pas suffisamment ces usages.",
+    "Le véritable enjeu : transformer une interface technique, pensée autour des fonctionnalités du système de paiement, en un outil métier pensé autour des tâches quotidiennes des commerçants — sans modifier l'architecture technique existante.",
+  ],
+
+  paynowChallenges: [
+    { n: "01", title: "Une complexité terminologique", desc: "Des libellés issus du vocabulaire bancaire, comme « Merchant entity name » ou « Acquiring bank reference », rendaient certaines informations difficiles à comprendre sans connaissance préalable du secteur." },
+    { n: "02", title: "Un manque de contrôle sur les données", desc: "Les tableaux de transactions ne proposaient pas suffisamment de possibilités de tri et de filtrage. Retrouver une opération précise devenait fastidieux." },
+    { n: "03", title: "Une organisation peu intuitive", desc: "La hiérarchie des informations et la navigation ne reflétaient pas toujours les besoins réels des utilisateurs, ce qui compliquait l'accès aux fonctionnalités." },
   ],
 
   objectives: [
-    { n: "01", title: "Élever l'ergonomie mesurée",                       desc: "Faire passer le score SUS de 51 à 84+. Sous 68, l'outil est rejeté ; au-dessus de 80, il s'intègre dans les usages.", dark: true },
-    { n: "02", title: "Faciliter le pilotage quotidien",                  desc: "Rendre visibles d'un coup d'œil les indicateurs clés d'activité (volume, taux d'acceptation, panier moyen) pour repérer rapidement une anomalie." },
-    { n: "03", title: "Réduire les frictions et les demandes au support", desc: "Permettre aux commerçants de configurer leur compte seuls. Moins de tickets support, une interface sans jargon face à Stripe et Adyen." },
+    { n: "01", title: "Améliorer l'utilisabilité globale", desc: "Faire progresser le score SUS de 51 à 84+, afin de rapprocher l'expérience d'un niveau d'utilisabilité jugé excellent. Indicateur : score SUS.", dark: true },
+    { n: "02", title: "Faciliter le pilotage de l'activité", desc: "Donner une vision immédiate des performances et des éventuelles anomalies grâce à une hiérarchie claire des indicateurs clés. Indicateurs : temps d'identification d'une anomalie, compréhension du dashboard." },
+    { n: "03", title: "Renforcer l'autonomie des commerçants", desc: "Simplifier la recherche d'informations et la configuration du compte pour limiter les situations nécessitant l'intervention du support. Indicateurs : réussite des tâches, recours au support." },
+    { n: "04", title: "Moderniser l'expérience d'utilisation", desc: "Adopter des conventions d'interface familières aux utilisateurs des plateformes modernes, tout en respectant les contraintes techniques existantes. Indicateur : cohérence et compréhension de l'interface." },
   ],
 
-  strategicValues: [
-    { n: "01", title: "Réduction du volume support",    desc: "Commerçants capables de paramétrer seuls leur compte, leurs moyens de paiement et leur personnalisation. Moins de tickets pour des questions réglables en self-service." },
-    { n: "02", title: "Rétention améliorée",            desc: "Une interface claire et pilotable réduit la friction. Les commerçants restent plus longtemps sur un outil qu'ils maîtrisent." },
-    { n: "03", title: "Différenciation marché",         desc: "Face à Stripe et Adyen, une interface sans jargon, adaptée aux commerçants indépendants et aux TPE." },
-  ],
-
-  challengeParagraphs: [
-    "Le principal enjeu n'était pas de partir d'une page blanche, mais de transformer une interface existante en respectant les contraintes techniques et les exigences du secteur du paiement. Chaque donnée ou règle avait une raison d'être ; la difficulté était de traduire l'opacité bancaire et technique en langage e-commerce clair, tout en préservant les repères utiles aux opérations plus avancées (suivi des abonnements, gestion des alias, réconciliation ou remises). Un commerçant débutant devait comprendre l'essentiel immédiatement, sans brider les utilisateurs plus expérimentés.",
-  ],
-
-  researchIntro: "La phase de découverte a combiné un cadrage qualitatif rapide, de l'observation terrain et une analyse de l'existant afin de croiser les discours déclaratifs avec les usages réels.",
+  researchIntro: "La phase de recherche avait pour objectif de comprendre comment les commerçants utilisaient réellement PayNow, d'identifier leurs principaux points de friction et de confronter leurs besoins à l'organisation actuelle de la plateforme.",
 
   methodologies: [
-    { title: "Entretiens semi-directifs (4 participants, 45 à 60 min)", desc: "Un premier cadrage ciblé pour identifier les points de blocage récurrents : termes peu explicites, absence de filtres efficaces sur les transactions et repères de navigation flous." },
-    { title: "Observation en situation réelle",                         desc: "Observer les commerçants sur leur poste de travail a mis en lumière des contournements invisibles en entretien — notamment l'évitement de certains écrans et le réflexe d'appeler le support plutôt que d'explorer l'interface." },
-    { title: "Audit fonctionnel & benchmark",                           desc: "Cartographie complète des écrans existants et comparaison avec des acteurs du paiement (Stripe, Adyen, Mollie, PayPlug) pour repérer les conventions familières aux utilisateurs et les standards de clarté." },
+    { title: "Entretiens semi-directifs (4 participants, 45 à 60 min)", desc: "Identifier les difficultés rencontrées, les attentes et les besoins récurrents dans l'utilisation de la plateforme. Les échanges ont fait ressortir les difficultés liées au vocabulaire bancaire, à la recherche de transactions et à la compréhension de la navigation." },
+    { title: "Observation en situation réelle", desc: "Observer les utilisateurs dans leur environnement de travail pour identifier les comportements que les entretiens ne permettent pas toujours de révéler. Cette approche a mis en évidence des stratégies de contournement : évitement de certains écrans et recours au support plutôt qu'à l'exploration de l'interface." },
+    { title: "Audit fonctionnel & benchmark", desc: "Cartographier les écrans et les fonctionnalités existantes, puis comparer l'expérience à celles de Stripe, Adyen, Mollie et PayPlug. Identifier les conventions d'interface pertinentes, les bonnes pratiques de lisibilité et les opportunités d'amélioration." },
   ],
 
-  insightNeeds: [
-    "Comprendre l'état de l'activité sans multiplier les clics",
-    "Retrouver une transaction précise rapidement",
-    "Paramétrer son compte sans dépendre du support",
-    "Personnaliser l'expérience de paiement sans crainte d'erreur",
-  ],
-
-  insightOpportunities: [
-    "Tableau de bord synthétique centré sur les indicateurs prioritaires et les alertes utiles",
-    "Filtres multi-critères, tri et hiérarchie visuelle claire dans les tableaux",
-    "Libellés clarifiés et réglages structurés autour de cas d'usage compréhensibles",
-    "Aperçu en temps réel et garde-fous de lisibilité dans la personnalisation",
+  paynowInsights: [
+    { n: "01", title: "Les utilisateurs veulent comprendre leur activité sans avoir à interpréter les données.", opportunity: "Créer un dashboard synthétique qui priorise les indicateurs essentiels et facilite la détection des anomalies." },
+    { n: "02", title: "Retrouver une transaction ne devrait pas nécessiter de connaître précisément sa référence.", opportunity: "Structurer les tableaux autour de filtres multi-critères, d'une recherche accessible et d'une hiérarchie d'informations claire." },
+    { n: "03", title: "Les utilisateurs ne devraient pas avoir besoin de connaissances bancaires pour configurer leur compte.", opportunity: "Simplifier les libellés, organiser les réglages par intention et rendre les conséquences des actions plus compréhensibles." },
+    { n: "04", title: "La personnalisation doit être suffisamment prévisible pour inspirer confiance.", opportunity: "Intégrer un aperçu en temps réel et des garde-fous visuels pour sécuriser les modifications." },
   ],
 
   personas: [
-    { name: "Sophie",  role: "Commerçante indépendante",   desc: "Gère seule sa boutique e-commerce (environ 50 à 100 commandes par mois), sans équipe technique dédiée. Veut vérifier simplement que ses encaissements se passent bien et ajuster ses réglages sans déchiffrer du jargon bancaire ni ouvrir un ticket support à chaque question." },
-    { name: "Thomas",  role: "Gestionnaire de compte PSP", desc: "Suit plusieurs comptes commerçants et surveille la santé globale des opérations. A besoin de repérer vite une baisse du taux d'acceptation ou un incident sur une série de transactions sans devoir systématiquement exporter les données vers un tableur." },
+    { name: "Sophie", role: "Commerçante indépendante", desc: "Gère seule sa boutique e-commerce et ses opérations quotidiennes. Objectif : vérifier rapidement ses encaissements. Frustration : comprendre des termes techniques. Besoin : une interface simple et rassurante." },
+    { name: "Thomas", role: "Gestionnaire de comptes PSP", desc: "Supervise plusieurs comptes commerçants et leurs performances. Objectif : détecter rapidement les anomalies. Frustration : devoir exporter les données pour les analyser. Besoin : des outils de suivi et de filtrage efficaces." },
   ],
 
-  features: [
-    { title: "Dashboard pilotable",             desc: "Mise en avant des indicateurs clés (volume, taux d'acceptation, panier moyen, transactions, remboursements), courbe d'évolution sur 30 jours et signalement des éléments nécessitant une attention." },
-    { title: "Table des transactions structurée", desc: "Filtres multi-critères (date, type, statut, moyen de paiement), tri, largeur de colonnes maîtrisée, états vides ou de chargement soignés et actions contextuelles accessibles par ligne via un menu positionné dynamiquement dans un portail React." },
-    { title: "Alias & Abonnements",              desc: "Suivi de la récurrence (MRR), visualisation des prochains prélèvements, fréquences et liens entre alias et abonnements avec pagination lisible." },
-    { title: "Personnalisation de marque",       desc: "Gestion de l'identité visuelle, aperçu en direct et vérification des ratios de contraste (seuil RGAA AA de 4,5:1) dès le choix des couleurs, ainsi que gestion des e-mails et des langues." },
+  paynowDesignPrinciples: [
+    { n: "01", title: "Rendre l'information immédiatement compréhensible", desc: "Prioriser les données essentielles, simplifier les libellés et réduire la charge cognitive." },
+    { n: "02", title: "Donner le contrôle sur les données", desc: "Faciliter la recherche, le tri, le filtrage et l'analyse des transactions." },
+    { n: "03", title: "Favoriser l'autonomie", desc: "Organiser les fonctionnalités selon les intentions des utilisateurs plutôt que selon la logique technique du système." },
+    { n: "04", title: "Rendre les actions prévisibles", desc: "Fournir des aperçus, des retours visuels et des mécanismes de prévention des erreurs." },
   ],
 
-  screenshots: [
-    { src: "/paynow-screens/dashboard.png",        caption: "Dashboard — Vue d'ensemble : indicateurs clés, courbe d'évolution sur 30 jours et répartition des taux d'acceptation par type de carte" },
-    { src: "/paynow-screens/transactions.png",     caption: "Transactions — Filtrage et suivi : filtres multi-critères, statuts accompagnés de libellés clairs et actions par ligne" },
-    { src: "/paynow-screens/alias.png",            caption: "Alias — Liens et références : suivi des alias, références acheteur et rattachement aux abonnements" },
-    { src: "/paynow-screens/abonnements.png",      caption: "Abonnements — Récurrence et échéances : lecture du MRR, des fréquences et des prochains prélèvements" },
-    { src: "/paynow-screens/personnalisation.png", caption: "Personnalisation — Aperçu et contrastes : configuration de l'identité visuelle avec prévisualisation en temps réel et contrôle des contrastes" },
+  userFlows: [
+    { title: "Retrouver une transaction", steps: ["Accéder au module Transactions", "Renseigner un critère de recherche ou plusieurs filtres", "Identifier la transaction dans la liste", "Consulter ses détails et son statut"] },
+    { title: "Personnaliser sa page de paiement", steps: ["Accéder aux paramètres de personnalisation", "Modifier les éléments de marque", "Visualiser le rendu en temps réel", "Valider les modifications"] },
   ],
 
-  technicalParagraphs: [
-    "La courbe d'évolution du volume a été pensée avec un tracé SVG Catmull-Rom calculé côté client à partir de points horodatés, sans dépendance lourde externe — courbe lisse même sur des jeux de données réduits.",
-    "Sur la table de transactions, le portail React pour le menu contextuel a permis de garantir un affichage propre dans des conteneurs contraints. Ces choix ont été menés en lien étroit avec le développement afin de concilier confort d'usage et faisabilité technique.",
-  ],
-
-  designParagraphs: [
-    "La palette repose sur le bleu PayNow (#293C7A) et des repères fonctionnels pensés pour la lecture rapide. Pour respecter les principes d'accessibilité (RGAA), la couleur n'est jamais le seul vecteur d'information : chaque statut (réussie, en attente, refusée) associe repère visuel, libellé explicite et icône ou structure claire.",
-    "Les contrastes sont vérifiés (seuil de 4,5:1 sur les textes). La densité d'information reste élevée là où elle est utile (comme dans un tableau de transactions), mais la hiérarchie typographique et la stabilité des colonnes allègent l'effort de lecture.",
+  paynowModules: [
+    {
+      title: "Dashboard",
+      subtitle: "Piloter son activité en un coup d'œil",
+      problem: "Les utilisateurs devaient parcourir plusieurs sections pour comprendre l'état de leur activité.",
+      decision: "Hiérarchiser les indicateurs selon leur importance opérationnelle et rapprocher les données essentielles.",
+      solution: "Un tableau de bord organisé autour des volumes d'encaissement, du taux d'acceptation et du panier moyen, complété par des visualisations permettant de suivre les évolutions sur 30 jours.",
+      src: "/paynow-screens/dashboard.png",
+    },
+    {
+      title: "Transactions",
+      subtitle: "Retrouver rapidement une opération",
+      problem: "Les listes de transactions étaient difficiles à parcourir et ne permettaient pas de retrouver efficacement une opération précise.",
+      decision: "Donner davantage de contrôle aux utilisateurs sur l'exploration des données.",
+      solution: "Une table structurée avec recherche, filtres multi-critères, tri et informations hiérarchisées. Les actions contextuelles sont accessibles directement par ligne via un menu positionné dynamiquement.",
+      src: "/paynow-screens/transactions.png",
+    },
+    {
+      title: "Alias",
+      subtitle: "Comprendre les liens entre alias et abonnements",
+      problem: "Les fonctionnalités de gestion des alias étaient difficiles à appréhender dans leur organisation et leur vocabulaire.",
+      decision: "Organiser les informations autour des besoins opérationnels et clarifier les liens entre alias et abonnements.",
+      solution: "Une interface structurée avec des libellés explicites, une meilleure hiérarchie des informations et une pagination lisible.",
+      src: "/paynow-screens/alias.png",
+    },
+    {
+      title: "Abonnements",
+      subtitle: "Suivre la récurrence et les prochains prélèvements",
+      problem: "La gestion des abonnements manquait de clarté sur les montants récurrents et les échéances à venir.",
+      decision: "Mettre en avant les indicateurs de récurrence et faciliter la lecture des prochains prélèvements.",
+      solution: "Suivi du revenu récurrent (MRR), visualisation des prochains prélèvements et des fréquences, avec une pagination claire.",
+      src: "/paynow-screens/abonnements.png",
+    },
+    {
+      title: "Personnalisation",
+      subtitle: "Configurer en toute confiance",
+      problem: "Les utilisateurs manquaient de visibilité sur le rendu final de leurs modifications.",
+      decision: "Réduire l'incertitude en rapprochant les réglages de leur résultat visuel.",
+      solution: "Une interface de personnalisation intégrant un aperçu en temps réel et des contrôles de contraste RGAA (seuil 4,5:1) dès le choix des couleurs.",
+      src: "/paynow-screens/personnalisation.png",
+    },
   ],
 
   outcomes: [
-    { title: "SUS 51 → 84/100",              desc: "Progression mesurée lors des tests utilisateurs sur les cinq modules refondus, faisant passer l'expérience sous le seuil critique vers un niveau nettement plus fluide." },
-    { title: "5 modules refondus et alignés", desc: "Dashboard, Transactions, Alias, Abonnements et Personnalisation repensés autour du parcours commerçant." },
-    { title: "Langage clarifié",              desc: "Remplacement des termes bancaires opaques par un vocabulaire métier compréhensible. Validé avec les testeurs." },
-    { title: "Garde-fous intégrés",           desc: "Intégration du contrôle de contraste (RGAA AA, 4,5:1) dans le module de personnalisation. Chaque couleur commerçant testée en temps réel." },
+    { title: "SUS 51 → 84/100", desc: "Progression mesurée lors des tests utilisateurs sur les cinq modules refondus, faisant passer l'expérience sous le seuil critique vers un niveau nettement plus fluide." },
+    { title: "5 modules refondus", desc: "Dashboard, Transactions, Alias, Abonnements et Personnalisation repensés autour du parcours commerçant réel." },
+    { title: "Langage clarifié", desc: "Remplacement des termes bancaires opaques par un vocabulaire métier compréhensible. Validé avec les testeurs." },
+    { title: "Garde-fous intégrés", desc: "Contrôle de contraste RGAA (4,5:1) dans le module de personnalisation. Chaque couleur commerçant testée en temps réel." },
   ],
 
   learnings: [
-    { n: "01", title: "Un chiffre clair facilite l'alignement",                      desc: "Faire passer le SUS de 51 à 84 a donné un repère concret et partagé pour ancrer les décisions UX auprès des parties prenantes." },
-    { n: "02", title: "Observer révèle l'évitement",                                 desc: "L'observation en situation réelle a montré que les utilisateurs contournaient parfois l'interface par manque de confiance plutôt que de signaler un blocage formel." },
-    { n: "03", title: "Densité maîtrisée plutôt que vide artificiel",                desc: "Sur un back-office métier, la densité d'information n'est pas un défaut si la typographie, l'alignement et les filtres hiérarchisent l'essentiel." },
-    { n: "04", title: "La clarté passe aussi par l'architecture de l'information",   desc: "Reformuler un libellé ne suffit pas si les fonctions restent éparpillées ou mal regroupées ; l'organisation des rubriques doit refléter la tâche réelle de l'utilisateur." },
-    { n: "05", title: "L'aperçu en direct sécurise l'action",                        desc: "Voir immédiatement le résultat de ses réglages (couleurs, contrastes, mise en forme) réduit l'hésitation et l'abandon sur des tâches sensibles." },
+    { n: "01", title: "Un chiffre clair facilite l'alignement", desc: "Faire passer le SUS de 51 à 84 a donné un repère concret et partagé pour ancrer les décisions UX auprès des parties prenantes." },
+    { n: "02", title: "Observer révèle l'évitement", desc: "L'observation en situation réelle a montré que les utilisateurs contournaient parfois l'interface par manque de confiance plutôt que de signaler un blocage formel." },
+    { n: "03", title: "Densité maîtrisée plutôt que vide artificiel", desc: "Sur un back-office métier, la densité d'information n'est pas un défaut si la typographie, l'alignement et les filtres hiérarchisent l'essentiel." },
+    { n: "04", title: "La clarté passe aussi par l'architecture de l'information", desc: "Reformuler un libellé ne suffit pas si les fonctions restent éparpillées ou mal regroupées ; l'organisation des rubriques doit refléter la tâche réelle de l'utilisateur." },
+    { n: "05", title: "L'aperçu en direct sécurise l'action", desc: "Voir immédiatement le résultat de ses réglages réduit l'hésitation et l'abandon sur des tâches sensibles." },
   ],
 };
 
 const paynowEn: CaseContent = {
   heroParagraphs: [
-    "PayNow is a PSP (Payment Service Provider) for online merchants. The existing interface stacked raw banking jargon, unfiltered and unsortable tables, and confusing navigation — initial SUS score: 51/100, below the standard acceptability threshold of 68.",
-    "Solo UX/UI designer — 5 redesigned modules (Dashboard, Transactions, Aliases, Subscriptions, Customisation), technical architecture unchanged.",
-    "Project conducted through five phases: research, definition, ideation, design and testing. SUS score from 51 to 84/100.",
+    "PayNow is a B2B payment platform enabling online merchants to monitor their revenue, manage transactions, and configure their payment methods. With an initial SUS score of 51/100, the interface called for significant simplification.",
   ],
 
+  meta: {
+    role:    "UX/UI Designer — solo ownership",
+    scope:   "5 modules: Dashboard, Transactions, Aliases, Subscriptions, Customisation",
+    tools:   "Figma, FigJam, Notion",
+    context: "Existing technical architecture, no structural changes",
+  },
+
+  missionTitle: "A powerful business tool, but hard to get into.",
+
   missionParagraphs: [
-    "Merchants used PayNow to track their revenue, manage subscriptions, and configure payment methods. The tool was full of opaque banking terminology ('Merchant entity name', 'Acquiring bank reference'), hard-to-use lists, and an unintuitive structure. The result: a heavy support load for actions merchants could have handled themselves.",
-    "The mission was to redesign the 5 main modules without changing the underlying technical architecture: Dashboard, Transactions, Aliases, Subscriptions, Customisation.",
+    "PayNow centralised operations essential to merchants' day-to-day activity: tracking revenue, consulting transactions, managing subscriptions, and configuring payment methods. Yet the interface didn't support these tasks well enough.",
+    "The real challenge: transforming a technical interface — built around payment system features — into a business tool designed around merchants' actual daily tasks, without changing the underlying technical architecture.",
+  ],
+
+  paynowChallenges: [
+    { n: "01", title: "Terminology complexity", desc: "Labels drawn from banking vocabulary — such as 'Merchant entity name' or 'Acquiring bank reference' — made certain information difficult to understand without prior sector knowledge." },
+    { n: "02", title: "Lack of control over data", desc: "Transaction tables didn't offer enough sorting and filtering options. Finding a specific operation was tedious." },
+    { n: "03", title: "Unintuitive organisation", desc: "The information hierarchy and navigation didn't always reflect actual user needs, which made accessing features harder than it needed to be." },
   ],
 
   objectives: [
-    { n: "01", title: "Raise measured usability",                desc: "Push the SUS score from 51 to 84+ to reach a level of fluid, reliable use.", dark: true },
-    { n: "02", title: "Enable daily oversight",                  desc: "Make key activity metrics (volume, acceptance rate, average basket) visible at a glance so anomalies surface immediately." },
-    { n: "03", title: "Reduce friction and support requests",    desc: "Allow merchants to configure their account and payment page independently, while strengthening readability and market appeal." },
+    { n: "01", title: "Improve overall usability", desc: "Move the SUS score from 51 to 84+, bringing the experience close to what's considered excellent usability. Metric: SUS score.", dark: true },
+    { n: "02", title: "Simplify activity monitoring", desc: "Give an immediate view of performance and potential anomalies through a clear hierarchy of key indicators. Metrics: time to identify an anomaly, dashboard comprehension." },
+    { n: "03", title: "Strengthen merchant autonomy", desc: "Simplify information search and account configuration to reduce situations requiring support intervention. Metrics: task success rate, support requests." },
+    { n: "04", title: "Modernise the experience", desc: "Adopt interface conventions familiar to users of modern platforms, while respecting existing technical constraints. Metric: interface consistency and comprehension." },
   ],
 
-  strategicValues: [
-    { n: "01", title: "Lower support volume",         desc: "Merchants able to configure their account, payment methods, and customisation on their own. Fewer tickets for questions they can resolve in self-service." },
-    { n: "02", title: "Better retention",             desc: "A clear, navigable interface reduces friction. Merchants stay longer on a tool they feel in control of." },
-    { n: "03", title: "Market differentiation",       desc: "Against Stripe and Adyen, an interface without jargon, built for independent merchants and small businesses." },
-  ],
-
-  challengeParagraphs: [
-    "The key challenge wasn't starting from a blank page — it was transforming an existing interface while respecting technical constraints and the requirements of the payments sector. Every piece of data and every rule existed for a reason; the difficulty was translating banking and technical opacity into clear e-commerce language, while preserving the reference points needed for more advanced operations (subscription tracking, alias management, reconciliation, settlements). A beginner merchant needed to understand the essentials immediately, without locking out more experienced users.",
-  ],
-
-  researchIntro: "The discovery phase combined rapid qualitative framing, contextual observation, and an analysis of the existing interface to cross-reference declared behaviour with real usage.",
+  researchIntro: "The research phase aimed to understand how merchants actually used PayNow, identify their main friction points, and compare their needs against the platform's current organisation.",
 
   methodologies: [
-    { title: "Semi-structured interviews (4 participants, 45–60 min)", desc: "An initial targeted framing to identify recurring blockers: unclear labels, ineffective transaction filters, and blurry navigation landmarks." },
-    { title: "Contextual observation",                                  desc: "Watching merchants at their workstations revealed workarounds invisible in interviews — including avoiding certain screens and reflexively calling support rather than exploring the interface." },
-    { title: "Functional audit & benchmark",                            desc: "Full mapping of existing screens, compared with payment market players (Stripe, Adyen, Mollie, PayPlug) to identify patterns already familiar to users and clarity standards." },
+    { title: "Semi-structured interviews (4 participants, 45–60 min)", desc: "Identify recurring difficulties, expectations, and needs in platform use. Conversations highlighted issues with banking vocabulary, transaction search, and navigation comprehension." },
+    { title: "Contextual observation", desc: "Observing users in their work environment to identify behaviours that interviews don't always surface. This approach revealed workaround strategies: avoiding certain screens and calling support rather than exploring the interface." },
+    { title: "Functional audit & benchmark", desc: "Mapping existing screens and features, then comparing the experience with Stripe, Adyen, Mollie, and PayPlug. Identifying relevant interface conventions, readability best practices, and improvement opportunities." },
   ],
 
-  insightNeeds: [
-    "Understand the state of their business without extra clicks",
-    "Find a specific transaction quickly",
-    "Configure their account without depending on support",
-    "Customise the payment experience without fear of error",
-  ],
-
-  insightOpportunities: [
-    "Concise dashboard focused on priority indicators and useful alerts",
-    "Multi-criteria filters, sorting, and clear visual hierarchy in tables",
-    "Clarified labels and settings structured around understandable use cases",
-    "Real-time preview and readability safeguards in customisation",
+  paynowInsights: [
+    { n: "01", title: "Users want to understand their activity without having to interpret data.", opportunity: "Create a concise dashboard that prioritises essential indicators and makes anomaly detection easy." },
+    { n: "02", title: "Finding a transaction shouldn't require knowing its exact reference.", opportunity: "Structure tables around multi-criteria filters, accessible search, and a clear information hierarchy." },
+    { n: "03", title: "Users shouldn't need banking knowledge to configure their account.", opportunity: "Simplify labels, organise settings by intent, and make the consequences of actions clearer." },
+    { n: "04", title: "Customisation must be predictable enough to inspire confidence.", opportunity: "Build in a real-time preview and visual safeguards to secure modifications." },
   ],
 
   personas: [
-    { name: "Sophie",  role: "Independent merchant",   desc: "Runs her e-commerce store solo (around 50–100 orders/month), with no dedicated tech team. Wants to quickly verify that her payments are going smoothly and adjust settings without deciphering banking jargon or opening a support ticket for every question." },
-    { name: "Thomas",  role: "PSP account manager",    desc: "Monitors several merchant accounts and watches overall operations health. Needs to quickly spot a drop in acceptance rate or an incident on a transaction series without having to export data to a spreadsheet every time." },
+    { name: "Sophie", role: "Independent merchant", desc: "Runs her e-commerce shop alone and handles all daily operations. Goal: quickly verify her revenue. Frustration: understanding technical terms. Need: a simple, reassuring interface." },
+    { name: "Thomas", role: "PSP account manager", desc: "Oversees multiple merchant accounts and their performance. Goal: quickly detect anomalies. Frustration: having to export data to analyse it. Need: effective monitoring and filtering tools." },
   ],
 
-  features: [
-    { title: "Actionable dashboard",             desc: "Key metrics in focus (volume, acceptance rate, average basket, transactions, refunds), a 30-day trend curve, and flagging of items requiring attention." },
-    { title: "Structured transaction table",     desc: "Multi-criteria filters (date, type, status, payment method), sorting, controlled column widths, polished empty and loading states, and contextual per-row actions via a React-portal menu to avoid overflow and z-index issues." },
-    { title: "Aliases & Subscriptions",          desc: "Recurring revenue tracking (MRR), upcoming charge visualisation, billing frequencies, and alias-to-subscription links with readable pagination." },
-    { title: "Brand customisation",              desc: "Visual identity management, live preview, and real-time contrast ratio verification (RGAA AA threshold of 4.5:1) from the moment colours are chosen, plus email and language management." },
+  paynowDesignPrinciples: [
+    { n: "01", title: "Make information immediately understandable", desc: "Prioritise essential data, simplify labels, and reduce cognitive load." },
+    { n: "02", title: "Give control over data", desc: "Make searching, sorting, filtering, and analysing transactions easy." },
+    { n: "03", title: "Support autonomy", desc: "Organise features around user intentions rather than the system's technical logic." },
+    { n: "04", title: "Make actions predictable", desc: "Provide previews, visual feedback, and error prevention mechanisms." },
   ],
 
-  screenshots: [
-    { src: "/paynow-screens/dashboard.png",        caption: "Dashboard — Overview: key metrics, 30-day trend curve, acceptance rate by card type" },
-    { src: "/paynow-screens/transactions.png",     caption: "Transactions — Filtering and tracking: multi-criteria filters, clear status labels, per-row actions" },
-    { src: "/paynow-screens/alias.png",            caption: "Aliases — Links and references: alias tracking, buyer references, subscription links" },
-    { src: "/paynow-screens/abonnements.png",      caption: "Subscriptions — Recurrence and upcoming charges: MRR, billing frequencies, next payment dates" },
-    { src: "/paynow-screens/personnalisation.png", caption: "Customisation — Preview and contrast: live visual identity configuration with real-time contrast checking" },
+  userFlows: [
+    { title: "Find a transaction", steps: ["Access the Transactions module", "Enter a search term or apply filters", "Identify the transaction in the list", "View its details and status"] },
+    { title: "Customise the payment page", steps: ["Access the customisation settings", "Edit brand elements", "Preview the result in real time", "Confirm the changes"] },
   ],
 
-  technicalParagraphs: [
-    "The volume trend curve was designed using a client-side Catmull-Rom SVG path computed from timestamped data points, with no heavy external dependency — producing a smooth curve even on small datasets.",
-    "On the transaction table, the React portal for the context menu ensured clean rendering inside constrained containers. These choices were made in close collaboration with development to balance usability with technical feasibility.",
-  ],
-
-  designParagraphs: [
-    "The palette is built on PayNow blue (#293C7A) and functional markers designed for fast reading. To follow accessibility principles (RGAA), colour is never the sole information carrier: every status (successful, pending, declined) combines a visual cue, an explicit label, and an icon or clear structure.",
-    "Contrast ratios are verified (4.5:1 threshold on text). Information density stays high where it is useful (such as in a transaction table), while typographic hierarchy and column stability reduce reading effort.",
+  paynowModules: [
+    {
+      title: "Dashboard",
+      subtitle: "Monitor activity at a glance",
+      problem: "Users had to browse multiple sections to understand the state of their activity.",
+      decision: "Prioritise indicators by operational importance and surface essential data upfront.",
+      solution: "A dashboard organised around revenue volume, acceptance rate, and average basket — complemented by visualisations tracking 30-day trends.",
+      src: "/paynow-screens/dashboard.png",
+    },
+    {
+      title: "Transactions",
+      subtitle: "Find an operation quickly",
+      problem: "Transaction lists were hard to browse and didn't make it easy to locate a specific operation.",
+      decision: "Give users more control over data exploration.",
+      solution: "A structured table with search, multi-criteria filters, sorting, and hierarchical information. Contextual actions are accessible per row via a dynamically positioned menu.",
+      src: "/paynow-screens/transactions.png",
+    },
+    {
+      title: "Aliases",
+      subtitle: "Understand the links between aliases and subscriptions",
+      problem: "Alias management features were hard to grasp in their organisation and vocabulary.",
+      decision: "Organise information around operational needs and clarify the links between aliases and subscriptions.",
+      solution: "A structured interface with explicit labels, improved information hierarchy, and readable pagination.",
+      src: "/paynow-screens/alias.png",
+    },
+    {
+      title: "Subscriptions",
+      subtitle: "Track recurrence and upcoming charges",
+      problem: "Subscription management lacked clarity on recurring amounts and upcoming payment dates.",
+      decision: "Highlight recurrence indicators and make upcoming charge reading easier.",
+      solution: "Recurring revenue tracking (MRR), visualisation of upcoming charges and frequencies, with clear pagination.",
+      src: "/paynow-screens/abonnements.png",
+    },
+    {
+      title: "Customisation",
+      subtitle: "Configure with confidence",
+      problem: "Users lacked visibility over the final result of their modifications.",
+      decision: "Reduce uncertainty by bringing settings closer to their visual outcome.",
+      solution: "A customisation interface with real-time preview and RGAA contrast checks (4.5:1 threshold) built directly into colour selection.",
+      src: "/paynow-screens/personnalisation.png",
+    },
   ],
 
   outcomes: [
-    { title: "SUS 51 → 84/100",              desc: "Improvement measured during user tests on all five redesigned modules, moving the experience from below the critical threshold to a clearly fluid level." },
-    { title: "5 modules redesigned",          desc: "Dashboard, Transactions, Aliases, Subscriptions, and Customisation rethought around the merchant journey." },
-    { title: "Language clarified",            desc: "Opaque banking terms replaced by understandable business vocabulary. Validated with testers." },
-    { title: "Safeguards built in",           desc: "Contrast checking (RGAA AA, 4.5:1) integrated into the customisation module. Every merchant colour tested in real time." },
+    { title: "SUS 51 → 84/100", desc: "Improvement measured during user testing across all five redesigned modules, moving the experience from below the critical threshold to a clearly fluid level." },
+    { title: "5 modules redesigned", desc: "Dashboard, Transactions, Aliases, Subscriptions, and Customisation rethought around the real merchant journey." },
+    { title: "Language clarified", desc: "Opaque banking terms replaced by understandable business vocabulary. Validated with testers." },
+    { title: "Safeguards built in", desc: "RGAA contrast checking (4.5:1) integrated into the customisation module. Every merchant colour tested in real time." },
   ],
 
   learnings: [
-    { n: "01", title: "A clear number makes alignment easier",                desc: "Moving from 51 to 84 gave a concrete, shared reference point to anchor UX decisions with stakeholders." },
-    { n: "02", title: "Observation reveals avoidance",                        desc: "Contextual observation showed that users were sometimes working around the interface out of distrust rather than flagging a formal blocker." },
-    { n: "03", title: "Controlled density over artificial whitespace",        desc: "In a business back-office, information density is not a flaw if typography, alignment, and filters prioritise what matters." },
-    { n: "04", title: "Clarity also depends on information architecture",     desc: "Rewriting a label is not enough if features remain scattered or poorly grouped; section organisation must reflect the user's real task." },
-    { n: "05", title: "A live preview secures the action",                    desc: "Seeing the immediate result of a setting change (colours, contrasts, formatting) reduces hesitation and abandonment on sensitive tasks." },
+    { n: "01", title: "A clear number makes alignment easier", desc: "Moving from 51 to 84 gave a concrete, shared reference point to anchor UX decisions with stakeholders." },
+    { n: "02", title: "Observation reveals avoidance", desc: "Contextual observation showed that users sometimes worked around the interface out of distrust rather than flagging a formal blocker." },
+    { n: "03", title: "Controlled density over artificial whitespace", desc: "In a business back-office, information density isn't a flaw if typography, alignment, and filters prioritise what matters." },
+    { n: "04", title: "Clarity also depends on information architecture", desc: "Rewriting a label isn't enough if features remain scattered or poorly grouped; section organisation must reflect the user's real task." },
+    { n: "05", title: "A live preview secures the action", desc: "Seeing the immediate result of a setting change reduces hesitation and abandonment on sensitive tasks." },
   ],
 };
 
