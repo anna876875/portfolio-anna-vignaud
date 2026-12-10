@@ -97,6 +97,11 @@
       "label": "P \"01 — Mission & Problème\"",
       "style": {},
       "text": "Problématique"
+    },
+    "auto-p-02-objectifs": {
+      "label": "P \"02 — Objectifs\"",
+      "style": {},
+      "text": "Objectifs"
     }
   },
   "additions": [],
