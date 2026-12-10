@@ -564,7 +564,12 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
     setScrollPct(max > 0 ? el.scrollTop / max : 0);
   }
 
-  if (!tile || !content) {
+  const cc = CASE_CONTENT[tile.id]?.[tLang] ?? {};
+
+  /* Un projet existe s'il a un tile ET soit un MODAL_CONTENT soit un CASE_CONTENT */
+  const hasCaseContent = Object.keys(cc).length > 0;
+
+  if (!tile || (!content && !hasCaseContent)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <p style={{ fontSize: 14, color: L3 }}>Projet introuvable.</p>
@@ -574,8 +579,6 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
 
   const wrap: React.CSSProperties = { maxWidth: 1200, margin: "0 auto", padding: "0 48px" };
   const divider: React.CSSProperties = { padding: "56px 0", borderTop: S };
-
-  const cc = CASE_CONTENT[tile.id]?.[tLang] ?? {};
 
   /* ─── Données ─────────────────────────── */
   const heroParagraphs    = cc.heroParagraphs    ?? [LP_M];
