@@ -49,13 +49,37 @@
       "style": {}
     },
     "paynow-badge": {
-      "text": "<span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\">PayNow est une plateforme de paiement B2B permettant aux commerçants en ligne de piloter leurs encaissements, gérer leurs transactions et configurer leurs moyens de paiement. </span></span></span>",
+      "text": "<span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\">PayNow est une plateforme de paiement B2B permettant aux commerçants en ligne de piloter leurs encaissements, gérer leurs transactions et configurer leurs moyens de paiement. L'outil était performant mais datait des années 2010.</span></span></span>",
       "style": {}
     },
     "auto-p-ux-ui-designer-concept": {
       "label": "P \"UX/UI Designer — conception en auton…\"",
       "style": {},
       "text": "<span style=\"color: rgb(23, 23, 23);\">UX/UI Designer  et </span>ergonomie"
+    },
+    "auto-p-5-modules-dashboard-t": {
+      "label": "P \"5 modules : Dashboard, Transactions,…\"",
+      "style": {},
+      "text": "<span style=\"color: rgb(23, 23, 23);\">Dashboard, Transactions, Alias, Abonnements, Personnalisation</span>"
+    },
+    "auto-p-figma-figjam-notion": {
+      "label": "P \"Figma, FigJam, Notion\"",
+      "style": {},
+      "text": "<span style=\"color: rgb(23, 23, 23);\">Figma, FigJam, Notion, Maze</span>"
+    },
+    "auto-p-architecture-technique-e": {
+      "label": "P \"Architecture technique existante, sa…\"",
+      "style": {},
+      "text": "<span style=\"color: rgb(23, 23, 23);\">Architecture technique existante, sans modification structurelle</span>"
+    },
+    "auto-p-p-rim-tre": {
+      "label": "P \"Périmètre\"",
+      "style": {},
+      "text": "Écrans"
+    },
+    "auto-p-contexte": {
+      "label": "P \"Contexte\"",
+      "style": {}
     }
   },
   "additions": [],
