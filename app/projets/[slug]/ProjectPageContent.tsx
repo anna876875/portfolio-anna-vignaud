@@ -43,13 +43,7 @@ const LP_L  = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do e
    DESIGN SYSTEM ATOMS
 ══════════════════════════════════════════════════════ */
 
-function SectionMark({ n, label }: { n: string; label: string }) {
-  return (
-    <p style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: A, margin: "0 0 20px" }}>
-      {n} — {label}
-    </p>
-  );
-}
+function SectionMark(_: { n: string; label: string }) { return null; }
 
 function SectionH2({ children, maxWidth = 760 }: { children: React.ReactNode; maxWidth?: number }) {
   return (
@@ -93,10 +87,9 @@ function Tag({ n }: { n: string }) {
   return <span style={{ fontWeight: 700, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: A }}>#{n}</span>;
 }
 
-function Card({ n, title, desc, dark = false }: { n: string; title: string; desc: string; dark?: boolean }) {
+function Card({ n: _, title, desc, dark = false }: { n: string; title: string; desc: string; dark?: boolean }) {
   return (
     <div style={{ background: dark ? "#171717" : "#f5f5f5", borderRadius: 8, padding: "16px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
-      <span style={{ fontWeight: 700, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: dark ? "rgba(255,255,255,0.4)" : A }}>#{n}</span>
       <p style={{ fontWeight: 600, fontSize: 12, color: dark ? "#fff" : L, margin: 0, lineHeight: 1.3 }}>{title}</p>
       <p style={{ fontSize: 11, color: dark ? "rgba(255,255,255,0.65)" : L2, margin: 0, lineHeight: 1.65 }}>{desc}</p>
     </div>
@@ -112,13 +105,10 @@ function PlainCard({ title, desc }: { title: string; desc: string }) {
   );
 }
 
-function NumItem({ n, title, desc, last = false }: { n: string; title: string; desc: string; last?: boolean }) {
+function NumItem({ n: _, title, desc, last = false }: { n: string; title: string; desc: string; last?: boolean }) {
   return (
-    <div style={{ paddingBottom: last ? 0 : 20, marginBottom: last ? 0 : 20 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-        <Tag n={n} /><span style={{ fontSize: 11, color: L3 }}>|</span>
-        <p style={{ fontWeight: 600, fontSize: 13, color: L, margin: 0 }}>{title}</p>
-      </div>
+    <div style={{ paddingBottom: last ? 0 : 20, marginBottom: last ? 0 : 20, borderBottom: last ? "none" : "1px solid rgba(0,0,0,0.06)" }}>
+      <p style={{ fontWeight: 600, fontSize: 13, color: L, margin: "0 0 6px" }}>{title}</p>
       <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: 0 }}>{desc}</p>
     </div>
   );
@@ -652,7 +642,6 @@ function PaynowSections({ cc, isEn }: { cc: CaseContent; isEn: boolean }) {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {insights.map(ins => (
               <div key={ins.n} style={{ background: "#f5f5f5", borderRadius: 8, padding: "18px 16px" }}>
-                <span style={{ fontWeight: 700, fontSize: 10, letterSpacing: "0.1em", textTransform: "uppercase", color: A, display: "block", marginBottom: 8 }}>#{ins.n}</span>
                 <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 12px", lineHeight: 1.4 }}>{ins.title}</p>
                 <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: A, margin: "0 0 4px" }}>
                   {isEn ? "Design Opportunity" : "Opportunité design"}
