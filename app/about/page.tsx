@@ -1,4 +1,5 @@
-import { ArrowRight, MessageSquare } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, MessageSquare } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import _C from "@/data/content.json";
 const CA = _C.about;
@@ -46,6 +47,28 @@ export default function AboutPage() {
         style={{ backgroundColor: "#FFFFFF" }}
         aria-labelledby="hero-name"
       >
+        {/* Retour accueil */}
+        <Link
+          href="/"
+          className="hig-footnote"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            color: "var(--color-label-2)",
+            textDecoration: "underline",
+            textUnderlineOffset: 3,
+            textDecorationColor: "var(--color-sep-opaque)",
+            marginBottom: "var(--sp-10)",
+            transition: "color 0.15s",
+          }}
+          onMouseOver={e => (e.currentTarget.style.color = "var(--color-label)")}
+          onMouseOut={e => (e.currentTarget.style.color = "var(--color-label-2)")}
+        >
+          <ArrowLeft size={14} strokeWidth={1.8} />
+          Revenir à la page d'accueil
+        </Link>
+
         {/* Eyebrow */}
         <p
           className="hig-caption2 font-semibold uppercase tracking-[0.12em] mb-[var(--sp-5)]"
