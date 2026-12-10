@@ -177,8 +177,7 @@ function DiagnosticSection({ d }: { d: CaseDiagnostic }) {
           </p>
           <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
             {d.before.items.map((item, i) => (
-              <li key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
-                <span style={{ color: A, fontSize: 11, marginTop: 1, flexShrink: 0 }}>–</span>
+              <li key={i} style={{ marginBottom: 6, paddingLeft: 2 }}>
                 <span style={{ fontSize: 11, color: L2, lineHeight: 1.6 }}>{item}</span>
               </li>
             ))}
@@ -195,8 +194,7 @@ function DiagnosticSection({ d }: { d: CaseDiagnostic }) {
           </p>
           <ul style={{ margin: 0, padding: 0, listStyle: "none" }}>
             {d.after.items.map((item, i) => (
-              <li key={i} style={{ display: "flex", gap: 8, marginBottom: 6 }}>
-                <span style={{ color: A, fontSize: 11, marginTop: 1, flexShrink: 0 }}>–</span>
+              <li key={i} style={{ marginBottom: 6, paddingLeft: 2 }}>
                 <span style={{ fontSize: 11, color: "rgba(255,255,255,0.72)", lineHeight: 1.6 }}>{item}</span>
               </li>
             ))}
@@ -340,8 +338,7 @@ function AccessibilityMeasure({
           <SectionH2>{acc.title}</SectionH2>
           <ul style={{ margin: "16px 0 0", padding: 0, listStyle: "none" }}>
             {acc.items.map((item, i) => (
-              <li key={i} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-                <span style={{ color: A, fontSize: 11, marginTop: 2, flexShrink: 0 }}>—</span>
+              <li key={i} style={{ marginBottom: 8, paddingLeft: 2 }}>
                 <span style={{ fontSize: 12, color: L2, lineHeight: 1.65 }}>{item}</span>
               </li>
             ))}

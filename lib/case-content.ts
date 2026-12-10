@@ -422,7 +422,7 @@ const paynowFr: CaseContent = {
   heroParagraphs: [
     "PayNow est un PSP (Payment Service Provider) destiné aux commerçants en ligne. L'interface existante cumulait du jargon bancaire brut, des tableaux sans filtres ni tri et une navigation peu lisible, avec un score SUS initial de 51/100 — sous le seuil d'acceptabilité usuel de 68.",
     "UX/UI designer en autonomie — 5 modules refondus (Dashboard, Transactions, Alias, Abonnements, Personnalisation), architecture technique inchangée.",
-    "Recherche · Définition · Idéation · Design · Tests. Score SUS : 51 → 84/100.",
+    "Projet conduit en cinq phases : recherche, définition, idéation, design et tests. Score SUS passé de 51 à 84/100.",
   ],
 
   missionParagraphs: [
@@ -518,7 +518,7 @@ const paynowEn: CaseContent = {
   heroParagraphs: [
     "PayNow is a PSP (Payment Service Provider) for online merchants. The existing interface stacked raw banking jargon, unfiltered and unsortable tables, and confusing navigation — initial SUS score: 51/100, below the standard acceptability threshold of 68.",
     "Solo UX/UI designer — 5 redesigned modules (Dashboard, Transactions, Aliases, Subscriptions, Customisation), technical architecture unchanged.",
-    "Research · Definition · Ideation · Design · Testing. SUS score: 51 → 84/100.",
+    "Project conducted through five phases: research, definition, ideation, design and testing. SUS score from 51 to 84/100.",
   ],
 
   missionParagraphs: [
@@ -679,13 +679,13 @@ const ecommerceFr: CaseContent = {
   ],
 
   screenshots: [
-    { src: "/projects/lisiere/panier.png",          caption: "03 — Panier · Seuil de livraison offerte, date précise, paiement express" },
-    { src: "/projects/lisiere/livraison.png",       caption: "04 — Livraison · Commander en invité, 8 champs, autocomplétion d'adresse" },
-    { src: "/projects/lisiere/paiement.png",        caption: "05 — Paiement · Champs intégrés (iframes PSP), 6 moyens de paiement, bouton avec montant" },
-    { src: "/projects/lisiere/mobile-paiement.png", caption: "06A — Mobile · Portefeuille natif en tête, bouton fixe en bas", mobile: true },
-    { src: "/projects/lisiere/mobile-3ds.png",      caption: "06B — Authentification 3-D Secure · Écran d'attente dans le style du site", mobile: true },
-    { src: "/projects/lisiere/mobile-refus.png",    caption: "06C — Refus et erreur de saisie · Rassurer sur le débit, dire quoi faire, garder le panier", mobile: true },
-    { src: "/projects/lisiere/confirmation.png",    caption: "07 — Confirmation · Frise datée, création de compte en un seul champ après l'achat" },
+    { src: "/projects/lisiere/panier.png",          caption: "Panier — seuil de livraison offerte, date précise, paiement express" },
+    { src: "/projects/lisiere/livraison.png",       caption: "Livraison — commander en invité, 8 champs, autocomplétion d'adresse" },
+    { src: "/projects/lisiere/paiement.png",        caption: "Paiement — champs intégrés (iframes PSP), 6 moyens de paiement, bouton avec montant" },
+    { src: "/projects/lisiere/mobile-paiement.png", caption: "Mobile — portefeuille natif en tête, bouton fixe en bas", mobile: true },
+    { src: "/projects/lisiere/mobile-3ds.png",      caption: "3-D Secure — écran d'attente dans le style du site", mobile: true },
+    { src: "/projects/lisiere/mobile-refus.png",    caption: "Refus — rassurer sur le débit, dire quoi faire, garder le panier", mobile: true },
+    { src: "/projects/lisiere/confirmation.png",    caption: "Confirmation — frise datée, création de compte en un seul champ après l'achat" },
   ],
 
   technicalParagraphs: [
@@ -721,7 +721,7 @@ const ecommerceFr: CaseContent = {
     sectionN: "02", sectionLabel: "Diagnostic",
     sectionTitle: "Du tunnel en 5 étapes au tunnel en 2 étapes de saisie",
     before: {
-      label: "Avant", meta: "5 étapes · 14 champs",
+      label: "Avant", meta: "5 étapes, 14 champs",
       flow: "Panier → Connexion obligatoire → Adresse → Livraison → Paiement (page externe)",
       items: [
         "Création de compte imposée avant de pouvoir commander",
@@ -733,7 +733,7 @@ const ecommerceFr: CaseContent = {
       ],
     },
     after: {
-      label: "Après", meta: "2 étapes de saisie · 8 champs",
+      label: "Après", meta: "2 étapes de saisie, 8 champs",
       flow: "Panier + paiement express → 1. Livraison (invité) → 2. Paiement intégré → Confirmation + compte",
       items: [
         "Commande en invité par défaut, compte proposé après l'achat",
@@ -839,8 +839,8 @@ const ecommerceFr: CaseContent = {
     sectionTitle: "Chaque mot réécrit pour dire ce qui va se passer",
     rows: [
       { location: "Bouton du panier",     before: "Valider mon panier",                                   after: "Passer commande" },
-      { location: "Identification",       before: "Créez votre compte pour continuer",                    after: "Vos coordonnées · Déjà client ? Se connecter" },
-      { location: "Délai de livraison",   before: "Livraison standard (2 à 4 jours ouvrés)",              after: "À domicile – Colissimo · Livré sam. 12 déc. · Offerte" },
+      { location: "Identification",       before: "Créez votre compte pour continuer",                    after: "Vos coordonnées — Déjà client ? Se connecter" },
+      { location: "Délai de livraison",   before: "Livraison standard (2 à 4 jours ouvrés)",              after: "À domicile – Colissimo, livré sam. 12 déc., offerte" },
       { location: "Code promo",           before: "Champ « Code promo » + bouton « OK »",                 after: "Vous avez un code promo ?" },
       { location: "Bouton de paiement",   before: "Valider",                                              after: "Payer 224,00 €" },
       { location: "Erreur de saisie",     before: "Champ invalide",                                       after: "Il manque un chiffre : le numéro de carte en compte 16." },
@@ -945,13 +945,13 @@ const ecommerceEn: CaseContent = {
   ],
 
   screenshots: [
-    { src: "/projects/lisiere/panier.png",          caption: "03 — Cart · Free delivery threshold, precise date, express payment" },
-    { src: "/projects/lisiere/livraison.png",       caption: "04 — Delivery · Guest checkout, 8 fields, address autocomplete" },
-    { src: "/projects/lisiere/paiement.png",        caption: "05 — Payment · Embedded PSP iframes, 6 payment methods, button with exact amount" },
-    { src: "/projects/lisiere/mobile-paiement.png", caption: "06A — Mobile · Native wallet first, fixed thumb-reachable button", mobile: true },
-    { src: "/projects/lisiere/mobile-3ds.png",      caption: "06B — 3-D Secure · Waiting screen in the site's style, with an escape if no notification", mobile: true },
-    { src: "/projects/lisiere/mobile-refus.png",    caption: "06C — Decline & input error · Reassure on debit, say what to do, keep the cart", mobile: true },
-    { src: "/projects/lisiere/confirmation.png",    caption: "07 — Confirmation · Dated milestone timeline, account creation in one field after purchase" },
+    { src: "/projects/lisiere/panier.png",          caption: "Cart — free delivery threshold, precise date, express payment" },
+    { src: "/projects/lisiere/livraison.png",       caption: "Delivery — guest checkout, 8 fields, address autocomplete" },
+    { src: "/projects/lisiere/paiement.png",        caption: "Payment — embedded PSP iframes, 6 payment methods, button with exact amount" },
+    { src: "/projects/lisiere/mobile-paiement.png", caption: "Mobile — native wallet first, fixed thumb-reachable button", mobile: true },
+    { src: "/projects/lisiere/mobile-3ds.png",      caption: "3-D Secure — waiting screen in the site's style, with an escape if no notification", mobile: true },
+    { src: "/projects/lisiere/mobile-refus.png",    caption: "Decline — reassure on debit, say what to do, keep the cart", mobile: true },
+    { src: "/projects/lisiere/confirmation.png",    caption: "Confirmation — dated milestone timeline, account creation in one field after purchase" },
   ],
 
   technicalParagraphs: [
@@ -987,7 +987,7 @@ const ecommerceEn: CaseContent = {
     sectionN: "02", sectionLabel: "Diagnostic",
     sectionTitle: "From a 5-step funnel to a 2-step checkout",
     before: {
-      label: "Before", meta: "5 steps · 14 fields",
+      label: "Before", meta: "5 steps, 14 fields",
       flow: "Cart → Mandatory sign-in → Address → Delivery → Payment (external page)",
       items: [
         "Account creation required before ordering",
@@ -999,7 +999,7 @@ const ecommerceEn: CaseContent = {
       ],
     },
     after: {
-      label: "After", meta: "2 input steps · 8 fields",
+      label: "After", meta: "2 input steps, 8 fields",
       flow: "Cart + express payment → 1. Delivery (guest) → 2. Embedded payment → Confirmation + account",
       items: [
         "Guest by default, account offered after purchase",
@@ -1105,8 +1105,8 @@ const ecommerceEn: CaseContent = {
     sectionTitle: "Every word rewritten to say what will happen",
     rows: [
       { location: "Cart button",       before: "Confirm my cart",                                 after: "Place order" },
-      { location: "Sign-in",           before: "Create your account to continue",                 after: "Your details · Already a customer? Sign in" },
-      { location: "Delivery time",     before: "Standard delivery (2 to 4 business days)",        after: "Home – Colissimo · Delivered Sat 12 Dec · Free" },
+      { location: "Sign-in",           before: "Create your account to continue",                 after: "Your details — Already a customer? Sign in" },
+      { location: "Delivery time",     before: "Standard delivery (2 to 4 business days)",        after: "Home – Colissimo, delivered Sat 12 Dec, free" },
       { location: "Promo code",        before: "Promo code field + 'OK' button",                  after: "Do you have a promo code?" },
       { location: "Payment button",    before: "Confirm",                                         after: "Pay €224.00" },
       { location: "Input error",       before: "Invalid field",                                   after: "Missing a digit: a card number has 16." },
