@@ -205,8 +205,9 @@ function toHex(v: string) {
   return "#000000";
 }
 
-function parsePxNum(v: string): number | null {
-  const m = v.trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/);
+function parsePxNum(v: string | number | null | undefined): number | null {
+  if (v == null) return null;
+  const m = String(v).trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/);
   return m ? Number(m[1]) : null;
 }
 
