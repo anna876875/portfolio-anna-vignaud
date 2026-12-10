@@ -115,8 +115,18 @@
     "auto-p-la-hi-rarchie-des-inform": {
       "label": "P \"La hiérarchie des informations et la…\"",
       "style": {}
+    },
+    "auto-p-la-phase-de-recherche-av": {
+      "label": "P \"La phase de recherche avait pour obj…\"",
+      "style": {},
+      "text": "<span style=\"font-size: 21px;\"><span style=\"font-size: 21px;\"><span style=\"font-family: &quot;Clash Display&quot;, sans-serif; font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"color: rgb(23, 23, 23);\">Phase de Recherche utilisateur </span></span></span></span></span><span style=\"font-family: Inter, sans-serif; font-weight: 400;\"><span style=\"font-family: Inter, sans-serif; font-weight: 400;\"><span style=\"font-family: Inter, sans-serif; font-weight: 400;\"><span style=\"font-family: Inter, sans-serif; font-weight: 400;\"><span style=\"font-size: 21px;\"><span style=\"font-size: 21px;\"><span style=\"font-family: &quot;Clash Display&quot;, sans-serif; font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"color: rgb(23, 23, 23);\"></span></span></span></span></span><span style=\"font-size: 16px;\"><span style=\"font-size: 16px;\"><span style=\"font-size: 21px;\"><span style=\"font-size: 21px;\"><span style=\"font-size: 21px;\"><span style=\"font-size: 21px;\"><span style=\"font-family: &quot;Clash Display&quot;, sans-serif; font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"color: rgb(23, 23, 23);\">Comprendre le besoin réel au delà de l'interface </span></span></span></span></span><font face=\"Clash Display, sans-serif\"><span style=\"font-size: 21px;\"><b>vieillissante </b></span></font></span></span></span></span></span></span></span></span><span style=\"font-size: 16px;\"><span style=\"font-size: 16px;\"><span style=\"font-size: 21px;\"><span style=\"font-size: 21px;\"><font face=\"Clash Display, sans-serif\"><span style=\"font-size: 21px;\"><b></b></span></font></span></span></span></span><font face=\"Clash Display, sans-serif\"><span style=\"font-size: 21px;\"><b></b></span></font>"
+    },
+    "auto-div-la-phase-de-recherche-av": {
+      "label": "DIV \"La phase de recherche avait pour obj…\"",
+      "style": {}
     }
   },
   "additions": [],
-  "cssVars": {}
+  "cssVars": {},
+  "blockOrder": {}
 }
