@@ -184,6 +184,8 @@ const PAGE_REGISTRY = [
   { id: "medical-app", label: "Medical app",   path: "/projets/medical-app", icon: "▸", elements: [] },
   { id: "planning",    label: "Planning",      path: "/projets/planning",    icon: "▸", elements: [] },
   { id: "kineo",       label: "Kineo",         path: "/projets/kineo",       icon: "▸", elements: [] },
+  { id: "rgaa",        label: "RGAA",          path: "/projets/rgaa",        icon: "▸", elements: [] },
+  { id: "lcb-ft-demo", label: "LCB-FT démo",  path: "/lcb-ft",              icon: "▸", elements: [] },
 ];
 
 /* Flat registry for backwards compat */

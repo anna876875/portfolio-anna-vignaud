@@ -931,7 +931,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
 
             {/* Sous-titre */}
             {heroParagraphs.map((p, i) => (
-              <p key={i} style={{ fontSize: 15, color: L2, lineHeight: 1.75, margin: "0 0 8px", maxWidth: 580 }}>{p}</p>
+              <p key={i} data-tweak-id={i === 0 ? `${tile.slug}-badge` : undefined} style={{ fontSize: 15, color: L2, lineHeight: 1.75, margin: "0 0 8px", maxWidth: 580 }}>{p}</p>
             ))}
 
             {/* Meta 4 colonnes */}
