@@ -82,6 +82,21 @@
       "label": "P \"04 — Le défi\"",
       "style": {},
       "hidden": true
+    },
+    "auto-p-recherche-d-finition": {
+      "label": "P \"Recherche · Définition · Idéation · …\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-span-refonte-back-office-psp": {
+      "label": "SPAN \"Refonte back-office PSP\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-01-mission-probl-me": {
+      "label": "P \"01 — Mission & Problème\"",
+      "style": {},
+      "text": "Problématique"
     }
   },
   "additions": [],
