@@ -50,7 +50,7 @@ export default function AboutPage() {
         {/* Retour accueil */}
         <Link
           href="/"
-          className="hig-footnote"
+          className="hig-footnote about-back-link"
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -62,8 +62,6 @@ export default function AboutPage() {
             marginBottom: "var(--sp-10)",
             transition: "color 0.15s",
           }}
-          onMouseOver={e => (e.currentTarget.style.color = "var(--color-label)")}
-          onMouseOut={e => (e.currentTarget.style.color = "var(--color-label-2)")}
         >
           <ArrowLeft size={14} strokeWidth={1.8} />
           Revenir à la page d'accueil

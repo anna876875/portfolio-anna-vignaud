@@ -2252,3 +2252,5 @@ body {
 
 /* PayNow BO — ancien banner (legacy, gardé au cas où) */
 .pn-desktop-only-banner { display: none !important; }
+
+.about-back-link:hover { color: var(--color-label) !important; }
