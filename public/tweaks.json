@@ -94,8 +94,18 @@
     },
     "auto-p-le-v-ritable-enjeu-tra": {
       "label": "P \"Le véritable enjeu : transformer une…\"",
-      "style": {},
-      "text": "<br>"
+      "style": {
+        "lineHeight": "1"
+      },
+      "text": "<span style=\"font-family: Inter, sans-serif; font-weight: 400;\"><span style=\"font-family: &quot;Clash Display&quot;, sans-serif; font-weight: 700;\"><span style=\"font-family: &quot;Clash Display&quot;, sans-serif; font-weight: 700;\"><span style=\"font-family: Caveat, cursive; font-weight: 400;\"><span style=\"font-size: 24px;\"><span style=\"color: rgb(23, 23, 23);\"><span style=\"font-size: 16px;\"><span style=\"font-family: Inter, sans-serif; font-weight: 400;\"><span style=\"font-family: Inter, sans-serif; font-weight: 400;\">\"Le support est surchargé d'appels concernant l'utilisation du back-office\"</span></span></span></span></span></span></span></span></span>"
+    },
+    "auto-p-des-libell-s-issus-du-vo": {
+      "label": "P \"Des libellés issus du vocabulaire ba…\"",
+      "style": {}
+    },
+    "auto-p-am-liorer-l-utilisabilit": {
+      "label": "P \"Améliorer l'utilisabilité globale\"",
+      "style": {}
     }
   },
   "additions": [],
