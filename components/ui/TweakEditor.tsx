@@ -1256,31 +1256,44 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
     const cs = window.getComputedStyle(el);
     const round = (v: string) => v.replace(/(\d+\.\d{3,})/g, m => String(Math.round(Number(m) * 100) / 100));
     setComp({
-      padding:        round(cs.padding),
-      margin:         round(cs.margin),
-      gap:            cs.gap !== "normal" ? cs.gap : "",
-      width:          round(cs.width),
-      height:         round(cs.height),
-      maxWidth:       cs.maxWidth !== "none" ? round(cs.maxWidth) : "",
-      minWidth:       cs.minWidth !== "0px" ? round(cs.minWidth) : "",
-      borderRadius:   round(cs.borderRadius),
-      opacity:        cs.opacity,
-      fontSize:       round(cs.fontSize),
-      fontWeight:     cs.fontWeight,
-      fontFamily:     cs.fontFamily.split(",")[0].replace(/['"]/g, "").trim(),
-      color:          toHex(cs.color),
-      letterSpacing:  cs.letterSpacing,
-      lineHeight:     round(cs.lineHeight),
-      textAlign:      cs.textAlign,
-      background:     toHex(cs.backgroundColor),
-      border:         cs.border !== "0px none rgba(0, 0, 0, 0)" ? cs.border : "",
-      boxShadow:      cs.boxShadow !== "none" ? cs.boxShadow : "",
-      display:        cs.display,
-      flexDirection:  cs.flexDirection,
-      alignItems:     cs.alignItems,
-      justifyContent: cs.justifyContent,
+      padding:              round(cs.padding),
+      paddingTop:           round(cs.paddingTop),
+      paddingRight:         round(cs.paddingRight),
+      paddingBottom:        round(cs.paddingBottom),
+      paddingLeft:          round(cs.paddingLeft),
+      margin:               round(cs.margin),
+      gap:                  cs.gap !== "normal" ? cs.gap : "",
+      width:                round(cs.width),
+      height:               round(cs.height),
+      maxWidth:             cs.maxWidth !== "none" ? round(cs.maxWidth) : "",
+      minWidth:             cs.minWidth !== "0px" ? round(cs.minWidth) : "",
+      borderRadius:         round(cs.borderRadius),
+      opacity:              cs.opacity,
+      fontSize:             round(cs.fontSize),
+      fontWeight:           cs.fontWeight,
+      fontFamily:           cs.fontFamily.split(",")[0].replace(/['"]/g, "").trim(),
+      color:                toHex(cs.color),
+      letterSpacing:        cs.letterSpacing,
+      lineHeight:           round(cs.lineHeight),
+      textAlign:            cs.textAlign,
+      background:           toHex(cs.backgroundColor),
+      border:               cs.border !== "0px none rgba(0, 0, 0, 0)" ? cs.border : "",
+      borderTop:            cs.borderTop !== "0px none rgba(0, 0, 0, 0)" ? cs.borderTop : "",
+      borderBottom:         cs.borderBottom !== "0px none rgba(0, 0, 0, 0)" ? cs.borderBottom : "",
+      boxShadow:            cs.boxShadow !== "none" ? cs.boxShadow : "",
+      display:              cs.display,
+      flexDirection:        cs.flexDirection,
+      alignItems:           cs.alignItems,
+      justifyContent:       cs.justifyContent,
+      overflow:             cs.overflow,
+      gridTemplateColumns:  cs.gridTemplateColumns !== "none" ? cs.gridTemplateColumns : "",
     });
   }, [id]);
+
+  /* Extra open/closed state for expandable sections */
+  const [fillOpen,    setFillOpen]    = useState(false);
+  const [strokeOpen,  setStrokeOpen]  = useState(false);
+  const [effectsOpen, setEffectsOpen] = useState(false);
 
   /* ── Apply style change: DOM direct + state ────────────────────── */
   function set(prop: string, value: string | number) {
@@ -1307,402 +1320,448 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
     onUpdate({ style: styleUpdate as CSSProperties });
   }
 
-  const initHtml = tweak.text ?? (isReactManaged ? "" : getCurrentHtml(id));
+  const initHtml  = tweak.text ?? (isReactManaged ? "" : getCurrentHtml(id));
   const isFlexGrid = String(s.display || comp.display || "").match(/^(flex|grid|inline-flex|inline-grid)$/);
+  const isAL      = !!isFlexGrid;
+  const curDir    = String(s.flexDirection  || comp.flexDirection  || "column");
+  const curAI     = String(s.alignItems     || comp.alignItems     || "flex-start");
+  const curJC     = String(s.justifyContent || comp.justifyContent || "flex-start");
+  const opaPct    = Math.round(Number(s.opacity ?? comp.opacity ?? 1) * 100);
+  const radius    = parsePxNum(String(s.borderRadius ?? comp.borderRadius ?? "")) ?? 0;
+  const pt = parsePxNum(String(s.paddingTop    ?? comp.paddingTop    ?? "")) ?? 0;
+  const pr = parsePxNum(String(s.paddingRight  ?? comp.paddingRight  ?? "")) ?? 0;
+  const pb = parsePxNum(String(s.paddingBottom ?? comp.paddingBottom ?? "")) ?? 0;
+  const pl = parsePxNum(String(s.paddingLeft   ?? comp.paddingLeft   ?? "")) ?? 0;
+
+  /* Alignment grid: map CSS values to row/col index */
+  const aiRows: Record<string, number> = { "flex-start": 0, "start": 0, "center": 1, "flex-end": 2, "end": 2, "stretch": 1 };
+  const jcCols: Record<string, number> = { "flex-start": 0, "start": 0, "center": 1, "flex-end": 2, "end": 2, "space-between": 1, "space-around": 1 };
+  const activeRow = aiRows[curAI]  ?? 0;
+  const activeCol = jcCols[curJC]  ?? 0;
+
+  /* Shared input style (Figma-like) */
+  const fi: CSSProperties = {
+    background: "rgba(0,0,0,0.05)", border: "1px solid rgba(0,0,0,0.08)",
+    borderRadius: 6, padding: "5px 8px", fontSize: 12, color: ink,
+    fontFamily: "'Inter',sans-serif", width: "100%", outline: "none",
+    boxSizing: "border-box",
+  };
+  const niStyle: CSSProperties = { ...fi, textAlign: "center", padding: "5px 4px" };
+  const FILL_SWATCHES = [
+    { hex: "#ffffff", label: "Blanc" }, { hex: "#f5f5f5", label: "Gris clair" },
+    { hex: "#efefef", label: "Gris" }, { hex: "#171717", label: "Noir" },
+    { hex: "#C43D20", label: "Accent" }, { hex: "transparent", label: "Transparent" },
+  ];
 
   return (
     <div
       data-tweak-editor="1"
       style={{
         position: "fixed", right: 0, top: 44, bottom: 0, width: 264, zIndex: 9997,
-        background: panelBg, backdropFilter: "blur(16px)",
-        borderLeft: panelBd, fontFamily: "'Inter',sans-serif",
-        display: "flex", flexDirection: "column", overflow: "hidden",
+        background: "#fff", borderLeft: "1px solid rgba(0,0,0,0.09)",
+        fontFamily: "'Inter',sans-serif", display: "flex", flexDirection: "column", overflow: "hidden",
       }}
     >
-      {/* Panel header */}
-      <div style={{
-        padding: "10px 12px", borderBottom: panelBd,
-        display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6,
-      }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      {/* ── HEADER ───────────────────────────────────────────────── */}
+      <div style={{ padding: "9px 12px", borderBottom: "1px solid rgba(0,0,0,0.09)",
+        display: "flex", alignItems: "center", gap: 6 }}>
+        <span style={{ flex: 1, fontSize: 12, fontWeight: 600, color: ink,
+          overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {label}
         </span>
-        <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
-          <button
-            onClick={() => {
-              const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-              const rect = domEl?.getBoundingClientRect();
-              if (rect) onAddTitle(rect);
-            }}
-            title="Insérer un titre H2 avant cet élément"
-            style={{ ...iconBtnStyle, fontSize: 10 }}
-          >T+</button>
-          <button
-            onClick={onHide}
-            title={tweak.hidden ? "Afficher" : "Masquer"}
-            style={{ ...iconBtnStyle, color: tweak.hidden ? rouge : muted }}
-          >
-            {tweak.hidden ? "🙈" : "👁"}
-          </button>
-          <button onClick={onReset} title="Réinitialiser" style={iconBtnStyle}>↺</button>
-        </div>
+        <button onClick={() => { const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null; const rect = domEl?.getBoundingClientRect(); if (rect) onAddTitle(rect); }}
+          title="Titre" style={iconBtnStyle}>T+</button>
+        <button onClick={onHide} title={tweak.hidden ? "Afficher" : "Masquer"}
+          style={{ ...iconBtnStyle, color: tweak.hidden ? rouge : muted }}>
+          {tweak.hidden ? "🙈" : "👁"}
+        </button>
+        <button onClick={onReset} title="Réinitialiser" style={iconBtnStyle}>↺</button>
       </div>
 
-      <div style={{ flex: 1, overflowY: "auto", paddingBottom: 24 }}>
+      <div style={{ flex: 1, overflowY: "auto", paddingBottom: 32 }}>
 
-        {/* AUTO LAYOUT */}
-        <div style={{ padding: "10px 12px", borderBottom: panelBd }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
-            <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: muted }}>Auto Layout</span>
-            <button
-              onClick={() => {
-                const hasFL = String(s.display || comp.display || "").startsWith("flex");
-                if (hasFL) {
-                  setMulti({ display: "", flexDirection: "", gap: "", alignItems: "", justifyContent: "", flexWrap: "" });
-                } else {
-                  setMulti({ display: "flex", flexDirection: "column", gap: "24px", alignItems: "stretch", justifyContent: "flex-start" });
-                }
-              }}
-              style={{
-                fontSize: 10, fontWeight: 700, padding: "3px 10px",
-                borderRadius: 5, cursor: "pointer", fontFamily: "'Inter',sans-serif",
-                background: String(s.display || comp.display || "").startsWith("flex") ? "rgba(196,61,32,0.1)" : "rgba(0,0,0,0.05)",
-                border: `1px solid ${String(s.display || comp.display || "").startsWith("flex") ? rouge : "rgba(0,0,0,0.1)"}`,
-                color: String(s.display || comp.display || "").startsWith("flex") ? rouge : muted,
-              }}
-            >
-              {String(s.display || comp.display || "").startsWith("flex") ? "✓ Actif" : "+ Activer"}
-            </button>
-          </div>
-          {/* Presets */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 4 }}>
-            {[
-              { label: "↓ Col", style: { display: "flex", flexDirection: "column", gap: "16px", alignItems: "stretch" } },
-              { label: "→ Row", style: { display: "flex", flexDirection: "row",    gap: "16px", alignItems: "center" } },
-              { label: "▦ 2", style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" } },
-              { label: "▦ 3", style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" } },
-            ].map(preset => (
-              <button
-                key={preset.label}
-                onClick={() => setMulti(preset.style as unknown as Record<string, string>)}
-                style={{
-                  background: "rgba(0,0,0,0.04)", border: "1px solid rgba(0,0,0,0.1)",
-                  borderRadius: 5, fontSize: 10, color: ink, cursor: "pointer",
-                  padding: "5px 0", fontFamily: "'Inter',sans-serif", fontWeight: 500,
-                }}
-              >{preset.label}</button>
+        {/* ══ POSITION ══════════════════════════════════════════════ */}
+        <FigSec title="Position">
+          {/* X Y */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 8 }}>
+            {[{ label: "X", val: tx, onChange: (v: number) => set("transform", buildTransform(v, ty)) },
+              { label: "Y", val: ty, onChange: (v: number) => set("transform", buildTransform(tx, v)) }
+            ].map(f => (
+              <div key={f.label}>
+                <div style={{ fontSize: 10, color: muted, marginBottom: 3 }}>{f.label}</div>
+                <input type="number" style={niStyle} value={f.val}
+                  onChange={e => f.onChange(Number(e.target.value))} />
+              </div>
             ))}
           </div>
-          {/* Gap slider (visible if flex or grid active) */}
-          {isFlexGrid && (
-            <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 10, color: muted, minWidth: 24 }}>Gap</span>
-              <input type="range" min={0} max={80} step={4}
-                value={parsePxNum(String(s.gap ?? comp.gap ?? "")) ?? 16}
-                onChange={e => set("gap", e.target.value + "px")}
-                style={{ flex: 1, accentColor: rouge }} />
-              <span style={{ fontSize: 10, color: muted, minWidth: 28, textAlign: "right" }}>
-                {parsePxNum(String(s.gap ?? comp.gap ?? "")) ?? 16}px
-              </span>
-            </div>
-          )}
-          {isFlexGrid && (
-            <div style={{ marginTop: 6, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
-              <select
-                style={{ ...inputBase, fontSize: 10, padding: "3px 6px" }}
-                value={String(s.alignItems ?? "")}
-                onChange={e => set("alignItems", e.target.value)}
-              >
-                <option value="">Align: {comp.alignItems || "stretch"}</option>
-                {["flex-start","center","flex-end","stretch","baseline"].map(v => <option key={v} value={v}>{v}</option>)}
-              </select>
-              <select
-                style={{ ...inputBase, fontSize: 10, padding: "3px 6px" }}
-                value={String(s.justifyContent ?? "")}
-                onChange={e => set("justifyContent", e.target.value)}
-              >
-                <option value="">Justify: {comp.justifyContent || "start"}</option>
-                {["flex-start","center","flex-end","space-between","space-around"].map(v => <option key={v} value={v}>{v}</option>)}
-              </select>
-            </div>
-          )}
-        </div>
+          {/* Largeur / Hauteur */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 8 }}>
+            {[{ label: "L", prop: "width", cur: comp.width }, { label: "H", prop: "height", cur: comp.height }].map(f => (
+              <div key={f.prop}>
+                <div style={{ fontSize: 10, color: muted, marginBottom: 3 }}>{f.label}</div>
+                <div style={{ display: "flex", gap: 3 }}>
+                  <input type="text" style={{ ...fi, flex: 1, textAlign: "center", padding: "5px 4px" }}
+                    value={String(s[f.prop] ?? "")} placeholder={parsePxNum(f.cur) != null ? String(parsePxNum(f.cur)) : "auto"}
+                    onChange={e => set(f.prop, e.target.value)} />
+                  <select style={{ ...fi, width: "auto", padding: "5px 2px", fontSize: 10 }}
+                    value={String(s[f.prop] ?? "")}
+                    onChange={e => set(f.prop, e.target.value)}>
+                    <option value="">—</option>
+                    <option value="100%">Fill</option>
+                    <option value="fit-content">Hug</option>
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+          {/* Max-W */}
+          <div>
+            <div style={{ fontSize: 10, color: muted, marginBottom: 3 }}>Max-W</div>
+            <input type="text" style={fi} value={String(s.maxWidth ?? "")} placeholder={comp.maxWidth || "none"}
+              onChange={e => set("maxWidth", e.target.value)} />
+          </div>
+        </FigSec>
 
-        {/* TEXT / RICH TEXT */}
-        <PropSection label="Contenu">
+        {/* ══ AUTO LAYOUT ═══════════════════════════════════════════ */}
+        <FigSec title="Auto layout" action={
+          <button
+            onClick={() => {
+              if (isAL) setMulti({ display: "", flexDirection: "", gap: "", alignItems: "", justifyContent: "", flexWrap: "" });
+              else       setMulti({ display: "flex", flexDirection: "column", gap: "16px", alignItems: "stretch", justifyContent: "flex-start" });
+            }}
+            style={{ background: isAL ? "rgba(13,153,255,0.1)" : "rgba(0,0,0,0.05)",
+              border: `1px solid ${isAL ? "#0d99ff" : "rgba(0,0,0,0.1)"}`,
+              color: isAL ? "#0d99ff" : muted, fontSize: 10, fontWeight: 700,
+              borderRadius: 5, padding: "2px 9px", cursor: "pointer", fontFamily: "'Inter',sans-serif" }}
+          >{isAL ? "✓" : "+"}</button>
+        }>
+          {/* Flow direction icons */}
+          <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
+            {([
+              { dir: "column",         icon: <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="5" rx="1.5" fill="currentColor" opacity=".7"/><rect x="2" y="9" width="12" height="5" rx="1.5" fill="currentColor" opacity=".7"/></svg> },
+              { dir: "row",            icon: <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="12" rx="1.5" fill="currentColor" opacity=".7"/><rect x="9" y="2" width="5" height="12" rx="1.5" fill="currentColor" opacity=".7"/></svg> },
+              { dir: "column-reverse", icon: <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="9" width="12" height="5" rx="1.5" fill="currentColor" opacity=".7"/><rect x="2" y="2" width="12" height="5" rx="1.5" fill="currentColor" opacity=".3"/><path d="M8 11.5L6 9.5h4L8 11.5z" fill="currentColor"/></svg> },
+              { dir: "row-reverse",    icon: <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="9" y="2" width="5" height="12" rx="1.5" fill="currentColor" opacity=".7"/><rect x="2" y="2" width="5" height="12" rx="1.5" fill="currentColor" opacity=".3"/><path d="M11.5 8L9.5 6v4L11.5 8z" fill="currentColor"/></svg> },
+            ] as { dir: string; icon: React.ReactNode }[]).map(f => (
+              <button key={f.dir} onClick={() => setMulti({ display: "flex", flexDirection: f.dir })}
+                title={f.dir}
+                style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center",
+                  background: curDir === f.dir ? "rgba(13,153,255,0.12)" : "rgba(0,0,0,0.04)",
+                  border: `1px solid ${curDir === f.dir ? "#0d99ff" : "rgba(0,0,0,0.1)"}`,
+                  borderRadius: 6, cursor: "pointer", color: curDir === f.dir ? "#0d99ff" : ink, padding: 0 }}>
+                {f.icon}
+              </button>
+            ))}
+            {/* Grid preset */}
+            <button onClick={() => setMulti({ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" })}
+              title="Grid 2 colonnes"
+              style={{ width: 28, height: 28, display: "flex", alignItems: "center", justifyContent: "center",
+                background: String(s.display || comp.display || "").startsWith("grid") ? "rgba(13,153,255,0.12)" : "rgba(0,0,0,0.04)",
+                border: `1px solid ${String(s.display || comp.display || "").startsWith("grid") ? "#0d99ff" : "rgba(0,0,0,0.1)"}`,
+                borderRadius: 6, cursor: "pointer", color: String(s.display || comp.display || "").startsWith("grid") ? "#0d99ff" : ink, padding: 0 }}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/>
+                <rect x="9" y="2" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/>
+                <rect x="2" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/>
+                <rect x="9" y="9" width="5" height="5" rx="1" fill="currentColor" opacity=".7"/>
+              </svg>
+            </button>
+          </div>
+
+          {/* Alignment grid + Gap (only for flex) */}
+          {isAL && !String(s.display || comp.display || "").startsWith("grid") && (
+            <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 10, marginBottom: 8 }}>
+              {/* 9-point alignment grid */}
+              <div>
+                <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Alignment</div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 18px)", gridTemplateRows: "repeat(3, 18px)", gap: 3 }}>
+                  {[0, 1, 2].flatMap(row => [0, 1, 2].map(col => {
+                    const aiVals  = ["flex-start", "center", "flex-end"];
+                    const jcVals  = ["flex-start", "center", "flex-end"];
+                    const active  = row === activeRow && col === activeCol;
+                    return (
+                      <button key={`${row}-${col}`}
+                        onClick={() => setMulti({ alignItems: aiVals[row], justifyContent: jcVals[col] })}
+                        style={{ width: 18, height: 18, borderRadius: 4, padding: 0, border: "none",
+                          background: "rgba(0,0,0,0.05)", cursor: "pointer",
+                          display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <div style={{ width: 8, height: 8, borderRadius: "50%",
+                          background: active ? "#0d99ff" : "rgba(0,0,0,0.25)" }} />
+                      </button>
+                    );
+                  }))}
+                </div>
+              </div>
+              {/* Gap */}
+              <div>
+                <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Gap</div>
+                <input type="number" min={0} max={200} style={niStyle}
+                  value={parsePxNum(String(s.gap ?? comp.gap ?? "")) ?? 0}
+                  onChange={e => set("gap", e.target.value + "px")} />
+              </div>
+            </div>
+          )}
+
+          {/* Grid columns */}
+          {String(s.display || comp.display || "").startsWith("grid") && (
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Colonnes</div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                <input type="text" style={fi}
+                  value={String(s.gridTemplateColumns ?? "")}
+                  placeholder={comp.gridTemplateColumns || "1fr 1fr"}
+                  onChange={e => set("gridTemplateColumns", e.target.value)} />
+                <div>
+                  <div style={{ fontSize: 9, color: muted, marginBottom: 2 }}>Gap</div>
+                  <input type="number" min={0} max={200} style={niStyle}
+                    value={parsePxNum(String(s.gap ?? comp.gap ?? "")) ?? 0}
+                    onChange={e => set("gap", e.target.value + "px")} />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Padding 4 fields */}
+          <div style={{ marginBottom: 8 }}>
+            <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Padding</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
+              {[
+                { label: "↑", val: pt, onChange: (v: number) => set("paddingTop", v + "px") },
+                { label: "→", val: pr, onChange: (v: number) => set("paddingRight", v + "px") },
+                { label: "↓", val: pb, onChange: (v: number) => set("paddingBottom", v + "px") },
+                { label: "←", val: pl, onChange: (v: number) => set("paddingLeft", v + "px") },
+              ].map(f => (
+                <div key={f.label} style={{ display: "flex", alignItems: "center", gap: 4,
+                  background: "rgba(0,0,0,0.04)", borderRadius: 6, padding: "4px 8px" }}>
+                  <span style={{ fontSize: 10, color: muted, minWidth: 10 }}>{f.label}</span>
+                  <input type="number" min={0} max={200}
+                    value={f.val}
+                    onChange={e => f.onChange(Number(e.target.value))}
+                    style={{ background: "none", border: "none", outline: "none", fontSize: 12,
+                      color: ink, fontFamily: "'Inter',sans-serif", width: "100%", textAlign: "center" }} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Clip content */}
+          <label style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 11,
+            color: muted, cursor: "pointer", userSelect: "none" }}>
+            <input type="checkbox" checked={(s.overflow ?? comp.overflow) === "hidden"}
+              onChange={e => set("overflow", e.target.checked ? "hidden" : "")}
+              style={{ accentColor: "#0d99ff", width: 13, height: 13 }} />
+            Clip content
+          </label>
+        </FigSec>
+
+        {/* ══ APPEARANCE ════════════════════════════════════════════ */}
+        <FigSec title="Appearance">
+          {/* Opacity + Corner radius */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 10 }}>
+            <div>
+              <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Opacity</div>
+              <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+                <input type="number" min={0} max={100} style={{ ...niStyle, flex: 1 }}
+                  value={opaPct}
+                  onChange={e => set("opacity", String(Number(e.target.value) / 100))} />
+                <span style={{ fontSize: 11, color: muted }}>%</span>
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Corner radius</div>
+              <input type="number" min={0} max={200} style={niStyle}
+                value={radius}
+                onChange={e => set("borderRadius", e.target.value + "px")} />
+            </div>
+          </div>
+
+          {/* Fill */}
+          <ExpandRow label="Fill" open={fillOpen}
+            onToggle={() => setFillOpen(o => !o)}
+            onAdd={() => { setFillOpen(true); if (!s.background) set("background", "#ffffff"); }}>
+            {fillOpen && (
+              <div style={{ marginTop: 6 }}>
+                <div style={{ display: "flex", gap: 3, marginBottom: 6 }}>
+                  {FILL_SWATCHES.map(c => (
+                    <button key={c.hex} title={c.label} onClick={() => set("background", c.hex)}
+                      style={{ width: 22, height: 22, borderRadius: 4, flexShrink: 0, cursor: "pointer",
+                        background: c.hex === "transparent" ? "repeating-conic-gradient(#ccc 0% 25%,#fff 0% 50%) 0 0/8px 8px" : c.hex,
+                        border: `2px solid ${(s.background || comp.background) === c.hex ? rouge : "rgba(0,0,0,0.12)"}` }} />
+                  ))}
+                </div>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <input type="color"
+                    value={toHex(String(s.background || comp.background || "#ffffff"))}
+                    onChange={e => set("background", e.target.value)}
+                    style={{ width: 28, height: 28, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
+                  <input type="text" style={{ ...fi, flex: 1 }}
+                    value={String(s.background ?? "")} placeholder={comp.background || "transparent"}
+                    onChange={e => set("background", e.target.value)} />
+                </div>
+              </div>
+            )}
+          </ExpandRow>
+
+          {/* Stroke */}
+          <ExpandRow label="Stroke" open={strokeOpen}
+            onToggle={() => setStrokeOpen(o => !o)}
+            onAdd={() => { setStrokeOpen(true); if (!s.border) set("border", "1px solid #e2e8f0"); }}>
+            {strokeOpen && (
+              <div style={{ marginTop: 6, display: "flex", flexDirection: "column", gap: 6 }}>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <input type="color"
+                    value={toHex(String(String(s.border ?? "").match(/#[0-9a-f]{3,6}/i)?.[0] || "#e2e8f0"))}
+                    onChange={e => { const cur = String(s.border ?? "1px solid #e2e8f0"); set("border", cur.replace(/#[0-9a-f]{3,6}/i, e.target.value) || `1px solid ${e.target.value}`); }}
+                    style={{ width: 28, height: 28, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
+                  <input type="text" style={{ ...fi, flex: 1 }}
+                    value={String(s.border ?? "")} placeholder={comp.border || "1px solid #e2e8f0"}
+                    onChange={e => set("border", e.target.value)} />
+                </div>
+                {(comp.border || comp.borderBottom || comp.borderTop) && (
+                  <button onClick={() => setMulti({ border: "none", borderTop: "none", borderBottom: "none", borderLeft: "none", borderRight: "none" })}
+                    style={{ background: "rgba(196,61,32,0.08)", border: `1px solid ${rouge}`, borderRadius: 5,
+                      color: rouge, fontSize: 10, fontWeight: 600, padding: "4px 8px", cursor: "pointer",
+                      fontFamily: "'Inter',sans-serif", width: "100%" }}>
+                    ✕ Supprimer séparateur
+                  </button>
+                )}
+              </div>
+            )}
+          </ExpandRow>
+
+          {/* Effects */}
+          <ExpandRow label="Effects" open={effectsOpen}
+            onToggle={() => setEffectsOpen(o => !o)}
+            onAdd={() => { setEffectsOpen(true); if (!s.boxShadow) set("boxShadow", "0 4px 14px rgba(0,0,0,0.1)"); }}>
+            {effectsOpen && (
+              <div style={{ marginTop: 6 }}>
+                <input type="text" style={fi}
+                  value={String(s.boxShadow ?? "")} placeholder={comp.boxShadow || "0 4px 14px rgba(0,0,0,0.1)"}
+                  onChange={e => set("boxShadow", e.target.value)} />
+              </div>
+            )}
+          </ExpandRow>
+        </FigSec>
+
+        {/* ══ CONTENU ═══════════════════════════════════════════════ */}
+        <FigSec title="Contenu">
           <RichTextEditor
             id={id}
             initialHtml={initHtml}
             editingIdRef={editingIdRef}
             onChange={html => onUpdate({ text: html })}
           />
-        </PropSection>
+        </FigSec>
 
-        {/* TYPOGRAPHIE */}
-        <PropSection label="Typographie">
-          <PropRow label="Taille" current={comp.fontSize}>
-            <FontSizeControl
-              value={String(s.fontSize ?? "")}
-              onChange={v => set("fontSize", v)}
-              fallback={comp.fontSize}
-            />
-          </PropRow>
-          <PropRow label="Graisse" current={comp.fontWeight}>
-            <select style={{ ...inputBase, cursor: "pointer" }}
-              value={String(s.fontWeight ?? "")}
-              onChange={e => set("fontWeight", e.target.value)}>
-              <option value="">— actuel : {comp.fontWeight || "400"}</option>
-              {[400, 500, 600, 700, 800, 900].map(w => <option key={w} value={w}>{w}</option>)}
-            </select>
-          </PropRow>
-          <PropRow label="Famille" current={comp.fontFamily}>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
-              {DS_FONTS.map(f => (
-                <button key={f.value} onClick={() => set("fontFamily", f.value)}
-                  style={{
-                    display: "flex", alignItems: "baseline", justifyContent: "space-between",
-                    background: s.fontFamily === f.value ? "rgba(196,61,32,0.1)" : "#fff",
-                    border: `1px solid ${s.fontFamily === f.value ? rouge : "rgba(0,0,0,0.1)"}`,
-                    borderRadius: 5, padding: "5px 8px", cursor: "pointer", textAlign: "left", width: "100%",
-                  }}
-                >
-                  <span style={{ fontFamily: f.value, fontWeight: f.weight as "400"|"700", fontSize: 13, color: ink }}>{f.label}</span>
-                  <span style={{ fontSize: 9, color: muted, fontFamily: "'Inter',sans-serif" }}>{f.hint}</span>
-                </button>
-              ))}
-            </div>
-          </PropRow>
-          <PropRow label="Couleur" current={comp.color}>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ display: "flex", gap: 4 }}>
-                {DS_COLORS.map(c => (
-                  <button key={c.hex} title={`${c.label} ${c.hex}`}
-                    onClick={() => set("color", c.hex)}
-                    style={{
-                      width: 22, height: 22, borderRadius: 4,
-                      background: c.hex === "#FFFFFF" ? "#fff" : c.hex,
-                      border: `2px solid ${s.color === c.hex ? rouge : "rgba(255,255,255,0.2)"}`,
-                      cursor: "pointer", flexShrink: 0,
-                    }} />
-                ))}
-              </div>
-              <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                <input type="color"
-                  value={toHex(String(s.color || comp.color || "#000000"))}
-                  onChange={e => set("color", e.target.value)}
-                  style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
-                <input type="text" style={{ ...inputBase, flex: 1 }}
-                  value={String(s.color ?? "")} placeholder={comp.color || "#171717"}
-                  onChange={e => set("color", e.target.value)} />
-              </div>
-            </div>
-          </PropRow>
-          <PropRow label="Tracking" current={comp.letterSpacing}>
-            <input type="text" style={inputBase}
-              value={String(s.letterSpacing ?? "")} placeholder={comp.letterSpacing || "-0.05em"}
-              onChange={e => set("letterSpacing", e.target.value)} />
-          </PropRow>
-          <PropRow label="Interligne" current={comp.lineHeight}>
-            <input type="text" style={inputBase}
-              value={String(s.lineHeight ?? "")} placeholder={comp.lineHeight || "1.6"}
-              onChange={e => set("lineHeight", e.target.value)} />
-          </PropRow>
-          <PropRow label="Aligner" current={comp.textAlign}>
-            {(["left", "center", "right"] as const).map(a => (
-              <button key={a}
-                onClick={() => set("textAlign", a)}
-                style={{
-                  flex: 1,
-                  background: (s.textAlign || comp.textAlign) === a ? "rgba(196,61,32,0.1)" : "#fff",
-                  border: `1px solid ${(s.textAlign || comp.textAlign) === a ? rouge : "rgba(0,0,0,0.1)"}`,
-                  borderRadius: 4, color: ink, fontSize: 11, cursor: "pointer", padding: "3px 0",
-                }}
-              >
-                {a === "left" ? "⬅" : a === "center" ? "⬛" : "➡"}
+        {/* ══ TYPOGRAPHIE ═══════════════════════════════════════════ */}
+        <FigSec title="Typographie">
+          {/* Font family */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 3, marginBottom: 8 }}>
+            {DS_FONTS.map(f => (
+              <button key={f.value} onClick={() => set("fontFamily", f.value)}
+                style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between",
+                  background: s.fontFamily === f.value ? "rgba(196,61,32,0.08)" : "rgba(0,0,0,0.03)",
+                  border: `1px solid ${s.fontFamily === f.value ? rouge : "rgba(0,0,0,0.08)"}`,
+                  borderRadius: 6, padding: "5px 10px", cursor: "pointer", textAlign: "left", width: "100%" }}>
+                <span style={{ fontFamily: f.value, fontWeight: f.weight as "400"|"700", fontSize: 13, color: ink }}>{f.label}</span>
+                <span style={{ fontSize: 9, color: muted, fontFamily: "'Inter',sans-serif" }}>{f.hint}</span>
               </button>
             ))}
-          </PropRow>
-        </PropSection>
-
-        {/* ESPACEMENT */}
-        <PropSection label="Espacement">
-          <PropRow label="Padding" current={comp.padding}>
-            <input type="text" style={inputBase}
-              value={String(s.padding ?? "")} placeholder={comp.padding || "8px 16px"}
-              onChange={e => set("padding", e.target.value)} />
-          </PropRow>
-          <PropRow label="Marge" current={comp.margin}>
-            <input type="text" style={inputBase}
-              value={String(s.margin ?? "")} placeholder={comp.margin || "0 0 14px"}
-              onChange={e => set("margin", e.target.value)} />
-          </PropRow>
-          <PropRow label="Gap" current={comp.gap || undefined}>
-            <input type="text" style={inputBase}
-              value={String(s.gap ?? "")} placeholder={comp.gap || "8px"}
-              onChange={e => set("gap", e.target.value)} />
-          </PropRow>
-          <PropRow label="Largeur" current={comp.width}>
-            <input type="text" style={inputBase}
-              value={String(s.width ?? "")} placeholder={comp.width || "auto"}
-              onChange={e => set("width", e.target.value)} />
-          </PropRow>
-          <PropRow label="Max-W" current={comp.maxWidth || undefined}>
-            <input type="text" style={inputBase}
-              value={String(s.maxWidth ?? "")} placeholder={comp.maxWidth || "none"}
-              onChange={e => set("maxWidth", e.target.value)} />
-          </PropRow>
-          <PropRow label="Hauteur" current={comp.height}>
-            <input type="text" style={inputBase}
-              value={String(s.height ?? "")} placeholder={comp.height || "auto"}
-              onChange={e => set("height", e.target.value)} />
-          </PropRow>
-        </PropSection>
-
-        {/* APPARENCE */}
-        <PropSection label="Apparence">
-          <PropRow label="Fond bloc" current={comp.background}>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-              {/* Swatches blocs courants */}
-              <div style={{ display: "flex", gap: 3 }}>
-                {[
-                  { hex: "#ffffff", label: "Blanc" },
-                  { hex: "#f5f5f5", label: "Gris clair" },
-                  { hex: "#efefef", label: "Gris" },
-                  { hex: "#171717", label: "Noir" },
-                  { hex: "#C43D20", label: "Accent" },
-                  { hex: "transparent", label: "Transparent" },
-                ].map(c => (
-                  <button key={c.hex} title={c.label}
-                    onClick={() => set("background", c.hex)}
-                    style={{
-                      width: 24, height: 24, borderRadius: 5, flexShrink: 0, cursor: "pointer",
-                      background: c.hex === "transparent" ? "repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 0 0 / 8px 8px" : c.hex,
-                      border: `2px solid ${(s.background || comp.background) === c.hex ? rouge : "rgba(0,0,0,0.12)"}`,
-                    }} />
-                ))}
-              </div>
-              <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                <input type="color"
-                  value={toHex(String(s.background || comp.background || "#ffffff"))}
-                  onChange={e => set("background", e.target.value)}
-                  style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
-                <input type="text" style={{ ...inputBase, flex: 1 }}
-                  value={String(s.background ?? "")} placeholder={comp.background || "transparent"}
-                  onChange={e => set("background", e.target.value)} />
-              </div>
+          </div>
+          {/* Size + Weight */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 8 }}>
+            <div>
+              <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Taille</div>
+              <FontSizeControl value={String(s.fontSize ?? "")} onChange={v => set("fontSize", v)} fallback={comp.fontSize} />
             </div>
-          </PropRow>
-          <PropRow label="Bordure" current={comp.border || undefined}>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-              <input type="text" style={inputBase}
-                value={String(s.border ?? "")} placeholder={comp.border || "1px solid #e2e8f0"}
-                onChange={e => set("border", e.target.value)} />
-              {/* Bouton supprimer séparateur — visible si l'élément a des bordures */}
-              {(comp.border || comp.borderBottom || comp.borderTop) && (
-                <button
-                  onClick={() => setMulti({ border: "none", borderTop: "none", borderBottom: "none", borderLeft: "none", borderRight: "none" })}
-                  style={{
-                    background: "rgba(196,61,32,0.08)", border: `1px solid ${rouge}`, borderRadius: 5,
-                    color: rouge, fontSize: 10, fontWeight: 600, padding: "4px 8px", cursor: "pointer",
-                    fontFamily: "'Inter',sans-serif", letterSpacing: "0.04em", width: "100%",
-                  }}
-                >
-                  ✕ Supprimer séparateur
-                </button>
-              )}
+            <div>
+              <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Graisse</div>
+              <select style={{ ...fi, cursor: "pointer" }} value={String(s.fontWeight ?? "")}
+                onChange={e => set("fontWeight", e.target.value)}>
+                <option value="">— {comp.fontWeight || "400"}</option>
+                {[400, 500, 600, 700, 800, 900].map(w => <option key={w} value={w}>{w}</option>)}
+              </select>
             </div>
-          </PropRow>
-          <PropRow label="Ombre" current={comp.boxShadow || undefined}>
-            <input type="text" style={inputBase}
-              value={String(s.boxShadow ?? "")} placeholder={comp.boxShadow || "0 4px 14px rgba(0,0,0,0.1)"}
-              onChange={e => set("boxShadow", e.target.value)} />
-          </PropRow>
-          <PropRow label="Rayon" current={comp.borderRadius}>
-            <input type="range" min={0} max={64} step={1}
-              value={parsePxNum(String(s.borderRadius ?? "")) ?? parsePxNum(comp.borderRadius ?? "") ?? 0}
-              onChange={e => set("borderRadius", e.target.value + "px")}
-              style={{ flex: 1, accentColor: rouge }} />
-            <span style={{ fontSize: 11, color: muted, minWidth: 36, textAlign: "right" }}>
-              {parsePxNum(String(s.borderRadius ?? "")) ?? parsePxNum(comp.borderRadius ?? "") ?? 0}px
-            </span>
-          </PropRow>
-          <PropRow label="Opacité" current={comp.opacity ? `${Math.round(Number(comp.opacity) * 100)}%` : undefined}>
-            <input type="range" min="0" max="1" step="0.01"
-              value={Number(s.opacity ?? comp.opacity ?? 1)}
-              onChange={e => set("opacity", e.target.value)}
-              style={{ flex: 1, accentColor: rouge }} />
-            <span style={{ fontSize: 11, color: muted, minWidth: 32, textAlign: "right" }}>
-              {Math.round(Number(s.opacity ?? comp.opacity ?? 1) * 100)}%
-            </span>
-          </PropRow>
-        </PropSection>
-
-        {/* LAYOUT */}
-        <PropSection label="Layout">
-          <PropRow label="Display" current={comp.display}>
-            <select style={{ ...inputBase, cursor: "pointer" }}
-              value={String(s.display ?? "")}
-              onChange={e => set("display", e.target.value)}>
-              <option value="">— actuel : {comp.display || "block"}</option>
-              {["block", "flex", "inline-flex", "grid", "inline-block", "inline", "none"].map(v => (
-                <option key={v} value={v}>{v}</option>
+          </div>
+          {/* Color */}
+          <div style={{ marginBottom: 8 }}>
+            <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Couleur</div>
+            <div style={{ display: "flex", gap: 4, marginBottom: 5 }}>
+              {DS_COLORS.map(c => (
+                <button key={c.hex} title={`${c.label} ${c.hex}`} onClick={() => set("color", c.hex)}
+                  style={{ width: 22, height: 22, borderRadius: 4, cursor: "pointer", flexShrink: 0,
+                    background: c.hex === "#FFFFFF" ? "#fff" : c.hex,
+                    border: `2px solid ${s.color === c.hex ? rouge : "rgba(0,0,0,0.12)"}` }} />
               ))}
-            </select>
-          </PropRow>
-          {isFlexGrid && (
-            <>
-              <PropRow label="Direction" current={comp.flexDirection}>
-                {(["row", "column"] as const).map(d => (
-                  <button key={d} onClick={() => set("flexDirection", d)}
-                    style={{
-                      flex: 1, background: (s.flexDirection || comp.flexDirection) === d ? "rgba(196,61,32,0.1)" : "#fff",
-                      border: `1px solid ${(s.flexDirection || comp.flexDirection) === d ? rouge : "rgba(0,0,0,0.1)"}`,
-                      borderRadius: 4, color: ink, fontSize: 10, cursor: "pointer", padding: "4px 0",
-                    }}>{d}</button>
-                ))}
-              </PropRow>
-              <PropRow label="Align" current={comp.alignItems}>
-                <select style={{ ...inputBase, cursor: "pointer" }}
-                  value={String(s.alignItems ?? "")}
-                  onChange={e => set("alignItems", e.target.value)}>
-                  <option value="">— {comp.alignItems || "stretch"}</option>
-                  {["flex-start", "center", "flex-end", "stretch", "baseline"].map(v => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
-              </PropRow>
-              <PropRow label="Justify" current={comp.justifyContent}>
-                <select style={{ ...inputBase, cursor: "pointer" }}
-                  value={String(s.justifyContent ?? "")}
-                  onChange={e => set("justifyContent", e.target.value)}>
-                  <option value="">— {comp.justifyContent || "flex-start"}</option>
-                  {["flex-start", "center", "flex-end", "space-between", "space-around"].map(v => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
-              </PropRow>
-            </>
-          )}
-        </PropSection>
+            </div>
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <input type="color"
+                value={toHex(String(s.color || comp.color || "#000000"))}
+                onChange={e => set("color", e.target.value)}
+                style={{ width: 28, height: 28, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
+              <input type="text" style={{ ...fi, flex: 1 }}
+                value={String(s.color ?? "")} placeholder={comp.color || "#171717"}
+                onChange={e => set("color", e.target.value)} />
+            </div>
+          </div>
+          {/* Text align */}
+          <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
+            {(["left", "center", "right"] as const).map(a => (
+              <button key={a} onClick={() => set("textAlign", a)}
+                style={{ flex: 1, background: (s.textAlign || comp.textAlign) === a ? "rgba(196,61,32,0.1)" : "rgba(0,0,0,0.04)",
+                  border: `1px solid ${(s.textAlign || comp.textAlign) === a ? rouge : "rgba(0,0,0,0.1)"}`,
+                  borderRadius: 5, color: ink, fontSize: 14, cursor: "pointer", padding: "3px 0" }}>
+                {a === "left" ? "⇤" : a === "center" ? "⇔" : "⇥"}
+              </button>
+            ))}
+          </div>
+          {/* Tracking + Line-height */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+            <div>
+              <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Tracking</div>
+              <input type="text" style={fi} value={String(s.letterSpacing ?? "")}
+                placeholder={comp.letterSpacing || "0em"} onChange={e => set("letterSpacing", e.target.value)} />
+            </div>
+            <div>
+              <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>Interligne</div>
+              <input type="text" style={fi} value={String(s.lineHeight ?? "")}
+                placeholder={comp.lineHeight || "1.6"} onChange={e => set("lineHeight", e.target.value)} />
+            </div>
+          </div>
+        </FigSec>
 
-        {/* DÉCALAGE */}
-        <PropSection label="Décalage">
-          <PropRow label="X">
-            <input type="range" min={-300} max={300}
-              value={tx}
-              onChange={e => set("transform", buildTransform(Number(e.target.value), ty))}
-              style={{ flex: 1, accentColor: rouge }} />
-            <span style={{ fontSize: 11, color: muted, minWidth: 36, textAlign: "right" }}>{tx}px</span>
-          </PropRow>
-          <PropRow label="Y">
-            <input type="range" min={-300} max={300}
-              value={ty}
-              onChange={e => set("transform", buildTransform(tx, Number(e.target.value)))}
-              style={{ flex: 1, accentColor: rouge }} />
-            <span style={{ fontSize: 11, color: muted, minWidth: 36, textAlign: "right" }}>{ty}px</span>
-          </PropRow>
-        </PropSection>
+        {/* ══ DÉCALAGE / TRANSFORM ═══════════════════════════════════ */}
+        <FigSec title="Décalage">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+            {[{ label: "X", val: tx, onChange: (v: number) => set("transform", buildTransform(v, ty)) },
+              { label: "Y", val: ty, onChange: (v: number) => set("transform", buildTransform(tx, v)) }
+            ].map(f => (
+              <div key={f.label}>
+                <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>{f.label}</div>
+                <input type="range" min={-300} max={300} value={f.val}
+                  onChange={e => f.onChange(Number(e.target.value))}
+                  style={{ width: "100%", accentColor: rouge }} />
+                <div style={{ fontSize: 10, color: muted, textAlign: "right" }}>{f.val}px</div>
+              </div>
+            ))}
+          </div>
+        </FigSec>
+
+        {/* ══ ESPACEMENT ════════════════════════════════════════════ */}
+        <FigSec title="Espacement avancé">
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+            {[
+              { label: "Marge", prop: "margin",   cur: comp.margin },
+              { label: "Max-H", prop: "maxHeight", cur: comp.height },
+            ].map(f => (
+              <div key={f.prop}>
+                <div style={{ fontSize: 10, color: muted, marginBottom: 4 }}>{f.label}</div>
+                <input type="text" style={fi} value={String(s[f.prop] ?? "")}
+                  placeholder={f.cur || "auto"} onChange={e => set(f.prop, e.target.value)} />
+              </div>
+            ))}
+          </div>
+        </FigSec>
 
       </div>
     </div>
@@ -2340,5 +2399,50 @@ function PenIcon() {
       <path d="M12 20h9"/>
       <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
     </svg>
+  );
+}
+
+function FigSec({ title, children, action }: {
+  title: string;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div style={{ padding: "10px 12px", borderBottom: "1px solid rgba(0,0,0,0.07)" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em",
+          textTransform: "uppercase", color: muted, fontFamily: "'Inter',sans-serif" }}>
+          {title}
+        </span>
+        {action}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function ExpandRow({ label, open, onToggle, onAdd, children }: {
+  label: string;
+  open: boolean;
+  onToggle(): void;
+  onAdd(): void;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div style={{ marginBottom: 4 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between",
+        padding: "5px 0", cursor: "pointer" }} onClick={onToggle}>
+        <span style={{ fontSize: 11, color: ink, fontFamily: "'Inter',sans-serif" }}>{label}</span>
+        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+          <button
+            onClick={e => { e.stopPropagation(); onAdd(); }}
+            style={{ background: "none", border: "none", cursor: "pointer",
+              color: muted, fontSize: 15, lineHeight: 1, padding: "0 2px" }}>+</button>
+          <span style={{ fontSize: 10, color: muted, transform: open ? "rotate(90deg)" : "none",
+            display: "inline-block", transition: "transform 0.15s" }}>▶</span>
+        </div>
+      </div>
+      {children}
+    </div>
   );
 }
