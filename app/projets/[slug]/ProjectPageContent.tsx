@@ -21,6 +21,7 @@ import {
   type CaseAnnotation,
   type CaseScreenshot,
   type KineoStat,
+  type ToolboxPhase,
 } from "@/lib/case-content";
 
 /* ─── Design tokens ──────────────────────────────────── */
@@ -368,6 +369,79 @@ function AccessibilityMeasure({
 }
 
 /* ══════════════════════════════════════════════════════
+   SECTIONS SPÉCIFIQUES (PATTERN TOOLBOX)
+══════════════════════════════════════════════════════ */
+
+function DoubleDiamond() {
+  const cx = 180; const cy = 160;
+  const pts = { L: [0, cy], T: [cx, 0], R: [cx * 2, cy], B: [cx, cy * 2] } as const;
+  const p = (arr: readonly number[]) => arr.join(",");
+  const phases = [
+    { name: "Découvrir",   color: "#C2693F", poly: `${p(pts.L)} ${p(pts.T)} ${p([cx, cy])}`, tx: 60,  ty: 70  },
+    { name: "Développer",  color: "#3D7AB5", poly: `${p(pts.T)} ${p(pts.R)} ${p([cx, cy])}`, tx: cx*1.4, ty: 70  },
+    { name: "Livrer",      color: "#3D9B72", poly: `${p(pts.R)} ${p(pts.B)} ${p([cx, cy])}`, tx: cx*1.4, ty: cy*1.6 },
+    { name: "Définir",     color: "#B08830", poly: `${p(pts.L)} ${p([cx, cy])} ${p(pts.B)}`, tx: 60,  ty: cy*1.6 },
+  ];
+  const labels = [
+    { text: "Explorer", x: 14,     y: cy + 14, anchor: "start"  },
+    { text: "Problème défini", x: cx, y: 14,     anchor: "middle" },
+    { text: "Bonne solution", x: cx * 2 - 14, y: cy + 14, anchor: "end" },
+    { text: "Idées générées", x: cx, y: cy * 2 + 18, anchor: "middle" },
+  ];
+  return (
+    <svg viewBox={`-20 -20 ${cx*2+40} ${cy*2+40}`} style={{ width: "100%", maxWidth: 400, margin: "32px auto 0", display: "block" }}>
+      {phases.map(ph => (
+        <polygon key={ph.name} points={ph.poly} fill={ph.color} fillOpacity={0.15} stroke={ph.color} strokeWidth={1.5} />
+      ))}
+      {/* Grid lines */}
+      <line x1={pts.L[0]} y1={pts.L[1]} x2={pts.R[0]} y2={pts.R[1]} stroke="#ccc" strokeWidth={0.5} />
+      <line x1={pts.T[0]} y1={pts.T[1]} x2={pts.B[0]} y2={pts.B[1]} stroke="#ccc" strokeWidth={0.5} />
+      {/* Phase labels */}
+      {phases.map(ph => (
+        <text key={ph.name} x={ph.tx} y={ph.ty} textAnchor="middle" fill={ph.color} fontSize={10} fontWeight={700} fontFamily="'Clash Display', sans-serif">
+          {ph.name}
+        </text>
+      ))}
+      {/* Corner labels */}
+      {labels.map((lb, i) => (
+        <text key={i} x={lb.x} y={lb.y} textAnchor={lb.anchor as "start"|"middle"|"end"} fill="#999" fontSize={8} fontFamily="'Inter', sans-serif">
+          {lb.text}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+function ToolboxPhaseSection({ phase }: { phase: ToolboxPhase }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: S }}>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 20 }}>
+        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: phase.color }}>{phase.n} — {phase.name}</span>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 56, alignItems: "start" }}>
+        <SectionH2 maxWidth={340}>{phase.name}</SectionH2>
+        <p style={{ fontSize: 13, color: L2, lineHeight: 1.8, margin: 0 }}>{phase.intro}</p>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 32 }}>
+        {phase.methods.map((m, i) => (
+          <div key={i} style={{ background: "#f7f7f7", borderRadius: 10, padding: "18px 16px", borderTop: `3px solid ${phase.color}` }}>
+            <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 8px", lineHeight: 1.35 }}>{m.title}</p>
+            <p style={{ fontSize: 11, color: L2, lineHeight: 1.7, margin: 0 }}>{m.desc}</p>
+          </div>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 20 }}>
+        {phase.tools.map(t => (
+          <span key={t} style={{ fontSize: 10, fontWeight: 500, color: phase.color, background: `${phase.color}14`, borderRadius: 20, padding: "3px 10px" }}>{t}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ══════════════════════════════════════════════════════
    SECTIONS SPÉCIFIQUES (PATTERN KINEO)
 ══════════════════════════════════════════════════════ */
 
@@ -588,9 +662,13 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
   const conclusion        = cc.conclusion;
 
   /* Layout custom (Lisière) quand screenSections est présent */
-  const isCustom = !!cc.screenSections;
+  const isCustom   = !!cc.screenSections;
   /* Layout custom (Kineo) quand kineoStats est présent */
-  const isKineo  = !!cc.kineoStats;
+  const isKineo    = !!cc.kineoStats;
+  /* Layout custom (Toolbox) quand toolboxPhases est présent */
+  const isToolbox  = !!cc.toolboxPhases;
+  /* Titre de page surchargé */
+  const pageTitle  = cc.heroTitle ?? tile.title;
 
   /* ─── Données génériques ─────────────── */
   const objectives = cc.objectives ?? [
@@ -678,7 +756,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
 
             {/* Titre plein largeur */}
             <h1 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(52px, 6.5vw, 88px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 24px", maxWidth: 820 }}>
-              {tile.title}
+              {pageTitle}
             </h1>
 
             {/* Sous-titre */}
@@ -704,8 +782,30 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             )}
           </div>
 
-          {/* ══ LAYOUT KINEO ══════════════════════════════════ */}
-          {isKineo ? (
+          {/* ══ LAYOUT TOOLBOX ════════════════════════════════ */}
+          {isToolbox ? (
+            <>
+              <DoubleDiamond />
+              {cc.toolboxPhases?.map(phase => (
+                <ToolboxPhaseSection key={phase.n} phase={phase} />
+              ))}
+              {cc.toolboxCompanions && cc.toolboxCompanions.length > 0 && (
+                <div style={{ padding: "56px 0", borderTop: S }}>
+                  <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: L3, margin: "0 0 24px" }}>
+                    {isEn ? "What accompanies every phase" : "Ce qui accompagne chaque phase"}
+                  </p>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
+                    {cc.toolboxCompanions.map((c, i) => (
+                      <div key={i} style={{ background: "#f7f7f7", borderRadius: 10, padding: "18px 16px" }}>
+                        <p style={{ fontWeight: 600, fontSize: 12, color: L, margin: "0 0 8px" }}>{c.title}</p>
+                        <p style={{ fontSize: 11, color: L2, lineHeight: 1.7, margin: 0 }}>{c.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          ) : isKineo ? (
             <>
               {cc.kineoStats && <KineoStatsBlock data={cc.kineoStats} />}
               {cc.kineoPointDeVue && <KineoPointDeVue data={cc.kineoPointDeVue} />}

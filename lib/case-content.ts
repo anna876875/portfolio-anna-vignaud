@@ -48,8 +48,18 @@ export interface CaseMicrocopyRow  { location: string; before: string; after: st
 
 export interface KineoStat { value: string; label: string; detail?: string }
 
+export interface ToolboxMethod { title: string; desc: string }
+export interface ToolboxPhase  {
+  n: string; name: string; color: string; intro: string;
+  methods: ToolboxMethod[]; tools: string[];
+}
+
 export interface CaseContent {
+  heroTitle?: string;
   /* ── Sections spécifiques (Kineo pattern) ── */
+  toolboxIntro?:        string;
+  toolboxPhases?:       ToolboxPhase[];
+  toolboxCompanions?:   Array<{ title: string; desc: string }>;
   kineoStats?:          { intro: string; footnote?: string; stats: KineoStat[] };
   kineoPointDeVue?:     { sectionN: string; sectionLabel: string; title: string; cols: Array<{ title: string; desc: string }> };
   kineoPatientSection?: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; screens: Array<{ src: string; caption: string }> };
@@ -1300,6 +1310,147 @@ const kineoEn: CaseContent = {
   conclusionAttribution: "Kineo is a personal concept. Anna Vignaud, 2026",
 };
 
+/* ── Tool-case / Boîte à outils (id: 8) ─────────────────────── */
+const toolCaseFr: CaseContent = {
+  heroTitle: "Mes méthodes et mes outils UX, phase par phase.",
+  heroParagraphs: [
+    "Je structure mes projets avec le double diamant du design thinking : explorer large, trouver le vrai problème, resserrer avant de concevoir la bonne solution.",
+  ],
+
+  toolboxIntro: "Je ne déroule pas toutes les méthodes à chaque projet : je choisis celles qui répondent à la question du moment, avec le temps et le budget disponibles.",
+
+  toolboxPhases: [
+    {
+      n: "01", name: "Découvrir", color: "#C2693F",
+      intro: "Aller sur le terrain, écouter, observer, itérer. Comprendre en immersion que les utilisateurs, eux aussi, participent à trouver la solution.",
+      methods: [
+        { title: "Entretiens utilisateurs",           desc: "Semi-directifs, 45 à 60 min avec des participants recrutés selon les critères du projet. Enregistrement, retranscription, analyse des verbatims." },
+        { title: "Observation terrain",               desc: "Observer les utilisateurs dans leur contexte réel pour révéler des comportements invisibles en entretien — contournements, hésitations, usages détournés." },
+        { title: "Benchmark",                         desc: "Analyser ce que font les concurrents et les références du secteur. Identifier les patterns familiers aux utilisateurs et les opportunités de différenciation." },
+        { title: "Audit heuristique & accessibilité", desc: "Évaluer l'interface existante selon les 10 heuristiques de Nielsen et les critères RGAA. Prioriser les frictions par impact et fréquence." },
+        { title: "Analyse de données d'usage",        desc: "Lire les analytics, heatmaps et enregistrements de sessions pour quantifier ce que les entretiens révèlent — et révéler ce que les entretiens n'ont pas dit." },
+      ],
+      tools: ["Figma", "Notion", "Miro", "Microsoft Designer", "FigJam"],
+    },
+    {
+      n: "02", name: "Définir", color: "#B08830",
+      intro: "Trier, synthétiser, prioriser. La problem statement doit être validée — et partagée avec l'équipe avant d'ouvrir Figma.",
+      methods: [
+        { title: "Diagramme d'affinité",         desc: "Regrouper les verbatims et observations par thèmes. Faire émerger les patterns, les contradictions, les besoins récurrents." },
+        { title: "Empathy map",                   desc: "Synthétiser ce que l'utilisateur dit, pense, fait et ressent. Poser le problème du bon point de vue avant de chercher des solutions." },
+        { title: "How Might We... ?",             desc: "Reformuler les problèmes en opportunités de design. HMW ouvre le champ des possibles sans présupposer de solution." },
+        { title: "User Journey map",              desc: "Cartographier l'expérience actuelle étape par étape : actions, pensées, émotions, points de douleur et opportunités d'amélioration." },
+        { title: "Comment saurions-nous... ?",    desc: "Définir les critères de succès avant de concevoir. Chaque décision de design doit pouvoir être testée." },
+        { title: "Cost scoring",                  desc: "Prioriser les opportunités selon leur impact utilisateur et leur coût de réalisation. Éviter de concevoir ce qui ne sera jamais livré." },
+      ],
+      tools: ["Figma", "FigJam", "Notion", "Optimal Workshop"],
+    },
+    {
+      n: "03", name: "Développer", color: "#3D7AB5",
+      intro: "Générer des idées, les tester vite, les affiner. Partager souvent avant que ce soit parfait — se confronter à la réalité tôt coûte moins cher que tard.",
+      methods: [
+        { title: "Atelier d'idéation — Crazy 8", desc: "8 idées en 8 minutes. Dépasser les premières réponses évidentes pour explorer des solutions inattendues, sans autocensure." },
+        { title: "User flows",                    desc: "Cartographier les parcours dans l'interface. Identifier les points de friction avant de poser le premier composant." },
+        { title: "Wireframes",                    desc: "Cadrer la structure et les fonctions avant d'aller dans les détails visuels. Tester l'architecture de l'information rapidement." },
+        { title: "Prototype interactif",          desc: "Simuler le produit dans Figma pour le tester avec des utilisateurs. Du wireframe cliquable au prototype haute fidélité." },
+        { title: "Design System",                 desc: "Composants réutilisables, tokens de design, documentation. Concevoir une fois, déployer partout, maintenir facilement." },
+      ],
+      tools: ["Figma", "React", "Storybook", "Vite", "Tailwind", "HTML", "CSS", "JavaScript"],
+    },
+    {
+      n: "04", name: "Livrer", color: "#3D9B72",
+      intro: "Tester, confronter aux développeurs et à l'enjeu réel. Recueillir les retours, les intégrer, recommencer.",
+      methods: [
+        { title: "Tests utilisateurs modérés",    desc: "Sessions guidées 1-to-1 avec un facilitateur. Poser des tâches, observer sans intervenir, collecter des verbatims qualifiés." },
+        { title: "Tests non modérés",             desc: "Tests en autonomie via Maze ou Hotjar. Volume plus grand, moins de profondeur — idéal pour valider une hypothèse rapidement." },
+        { title: "A/B tests",                     desc: "Comparer deux versions d'un écran sur un même échantillon. Mesurer l'impact d'une décision de design sur un indicateur précis." },
+        { title: "Checklist accessibilité RGAA",  desc: "Vérifier critère par critère la conformité RGAA 4.1. Contrastes, navigation clavier, lecteurs d'écran, alternatives textuelles." },
+        { title: "Spécifications de production",  desc: "Annoter les maquettes pour les développeurs : comportements, états, tokens, espacements, cas limites." },
+        { title: "Itération",                     desc: "Intégrer les retours des tests, ajuster, retester. Le design n'est jamais terminé — il est livré à un instant T." },
+      ],
+      tools: ["Figma", "Maze", "Hotjar", "Notion", "Zeroheight", "ProtoPie"],
+    },
+  ],
+
+  toolboxCompanions: [
+    { title: "Méthode Agile",              desc: "Sprints de 2 semaines, rituels allégés, priorisation continue. Je m'adapte aux cadences de l'équipe produit sans imposer un process figé." },
+    { title: "Accessibilité WCAG / RGAA",  desc: "L'accessibilité n'est pas une phase — c'est un fil rouge. Contrastes, navigation clavier, alternatives textuelles : vérifiés à chaque étape, pas en fin de projet." },
+    { title: "IA générative, avec un cadre", desc: "Claude, ChatGPT, Midjourney : pour explorer, synthétiser, générer des variantes. Jamais pour remplacer la recherche terrain ou la décision de design." },
+  ],
+
+  conclusion: "Je ne déroule pas toutes les méthodes à chaque projet : je choisis celles qui répondent à la question du moment, avec le temps et le budget disponibles.",
+};
+
+const toolCaseEn: CaseContent = {
+  heroTitle: "My UX methods and tools, phase by phase.",
+  heroParagraphs: [
+    "I structure my projects around the double diamond design thinking process: explore wide, find the real problem, narrow down before designing the right solution.",
+  ],
+
+  toolboxIntro: "I don't run every method on every project: I pick the ones that answer the question at hand, given the time and budget available.",
+
+  toolboxPhases: [
+    {
+      n: "01", name: "Discover", color: "#C2693F",
+      intro: "Get into the field, listen, observe, iterate. Understanding in immersion that users themselves are part of finding the solution.",
+      methods: [
+        { title: "User interviews",              desc: "Semi-structured, 45–60 min with participants recruited to the project's criteria. Recording, transcription, verbatim analysis." },
+        { title: "Field observation",            desc: "Watch users in their real context to reveal behaviours invisible in interviews — workarounds, hesitations, unintended uses." },
+        { title: "Benchmark",                    desc: "Analyse what competitors and sector references are doing. Identify patterns familiar to users and opportunities for differentiation." },
+        { title: "Heuristic & accessibility audit", desc: "Evaluate the existing interface against Nielsen's 10 heuristics and WCAG criteria. Prioritise frictions by impact and frequency." },
+        { title: "Usage data analysis",          desc: "Read analytics, heatmaps and session recordings to quantify what interviews reveal — and uncover what they didn't." },
+      ],
+      tools: ["Figma", "Notion", "Miro", "Microsoft Designer", "FigJam"],
+    },
+    {
+      n: "02", name: "Define", color: "#B08830",
+      intro: "Sort, synthesise, prioritise. The problem statement must be validated — and shared with the team before opening Figma.",
+      methods: [
+        { title: "Affinity diagram",         desc: "Cluster verbatims and observations by theme. Surface patterns, contradictions, recurring needs." },
+        { title: "Empathy map",              desc: "Synthesise what the user says, thinks, does and feels. Frame the problem from the right perspective before looking for solutions." },
+        { title: "How Might We... ?",        desc: "Reframe problems as design opportunities. HMW opens the field of possibilities without presupposing a solution." },
+        { title: "User Journey map",         desc: "Map the current experience step by step: actions, thoughts, emotions, pain points and improvement opportunities." },
+        { title: "How would we know... ?",   desc: "Define success criteria before designing. Every design decision must be testable." },
+        { title: "Cost scoring",             desc: "Prioritise opportunities by user impact and implementation cost. Avoid designing what will never be shipped." },
+      ],
+      tools: ["Figma", "FigJam", "Notion", "Optimal Workshop"],
+    },
+    {
+      n: "03", name: "Develop", color: "#3D7AB5",
+      intro: "Generate ideas, test them fast, refine them. Share often before it's perfect — confronting reality early costs less than confronting it late.",
+      methods: [
+        { title: "Ideation workshop — Crazy 8", desc: "8 ideas in 8 minutes. Push past the first obvious answers to explore unexpected solutions, without self-censorship." },
+        { title: "User flows",                  desc: "Map journeys through the interface. Identify friction points before placing the first component." },
+        { title: "Wireframes",                  desc: "Frame structure and functions before diving into visual detail. Test information architecture quickly." },
+        { title: "Interactive prototype",        desc: "Simulate the product in Figma for user testing. From clickable wireframe to high-fidelity prototype." },
+        { title: "Design System",               desc: "Reusable components, design tokens, documentation. Design once, deploy everywhere, maintain easily." },
+      ],
+      tools: ["Figma", "React", "Storybook", "Vite", "Tailwind", "HTML", "CSS", "JavaScript"],
+    },
+    {
+      n: "04", name: "Deliver", color: "#3D9B72",
+      intro: "Test, confront developers and the real challenge. Collect feedback, integrate it, start again.",
+      methods: [
+        { title: "Moderated user tests",       desc: "1-to-1 guided sessions with a facilitator. Set tasks, observe without interfering, collect qualified verbatims." },
+        { title: "Unmoderated tests",          desc: "Autonomous tests via Maze or Hotjar. Larger volume, less depth — ideal for quickly validating a hypothesis." },
+        { title: "A/B tests",                  desc: "Compare two versions of a screen on the same sample. Measure the impact of a design decision on a specific indicator." },
+        { title: "WCAG / RGAA accessibility checklist", desc: "Check compliance criterion by criterion. Contrast, keyboard navigation, screen readers, text alternatives." },
+        { title: "Production specifications",  desc: "Annotate mockups for developers: behaviours, states, tokens, spacing, edge cases." },
+        { title: "Iteration",                  desc: "Integrate test feedback, adjust, retest. Design is never finished — it's shipped at a point in time." },
+      ],
+      tools: ["Figma", "Maze", "Hotjar", "Notion", "Zeroheight", "ProtoPie"],
+    },
+  ],
+
+  toolboxCompanions: [
+    { title: "Agile methodology",         desc: "2-week sprints, lightweight rituals, continuous prioritisation. I adapt to the product team's cadence without imposing a rigid process." },
+    { title: "WCAG / RGAA accessibility", desc: "Accessibility isn't a phase — it's a throughline. Contrast, keyboard navigation, text alternatives: checked at every step, not at the end." },
+    { title: "Generative AI, with a frame", desc: "Claude, ChatGPT, Midjourney: to explore, synthesise, generate variations. Never to replace field research or design decisions." },
+  ],
+
+  conclusion: "I don't run every method on every project: I pick the ones that answer the question at hand, given the time and budget available.",
+};
+
 /* ══════════════════════════════════════════════════════════════════
    EXPORT
 ══════════════════════════════════════════════════════════════════ */
@@ -1308,5 +1459,6 @@ export const CASE_CONTENT: Record<number, { fr?: CaseContent; en?: CaseContent }
   2:  { fr: lcbftFr,    en: lcbftEn    },
   3:  { fr: paynowFr,  en: paynowEn  },
   4:  { fr: donBoscoFr, en: donBoscoEn },
+  8:  { fr: toolCaseFr, en: toolCaseEn },
   11: { fr: kineoFr,   en: kineoEn   },
 };
