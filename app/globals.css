@@ -2252,9 +2252,3 @@ body {
 
 /* PayNow BO — ancien banner (legacy, gardé au cas où) */
 .pn-desktop-only-banner { display: none !important; }
-
-/* Mascot — dizzy shake */
-@keyframes mascot-shake {
-  0%   { transform: rotate(-2deg) translate(-2px, 1px); }
-  100% { transform: rotate(2deg)  translate(2px, -1px); }
-}

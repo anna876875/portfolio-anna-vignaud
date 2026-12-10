@@ -1,7 +1,6 @@
 import { ArrowRight, MessageSquare } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import _C from "@/data/content.json";
-import MascotLoader from "@/components/3d/mascot/MascotLoader";
 const CA = _C.about;
 
 /* ══════════════════════════════════════════════════════════════════
@@ -47,11 +46,6 @@ export default function AboutPage() {
         style={{ backgroundColor: "#FFFFFF" }}
         aria-labelledby="hero-name"
       >
-        {/* Avatar 3D — mascotte interactive */}
-        <div className="mb-[var(--sp-8)]">
-          <MascotLoader size={220} />
-        </div>
-
         {/* Eyebrow */}
         <p
           className="hig-caption2 font-semibold uppercase tracking-[0.12em] mb-[var(--sp-5)]"
