@@ -107,6 +107,14 @@
     "auto-p-am-liorer-l-utilisabilit": {
       "label": "P \"Améliorer l'utilisabilité globale\"",
       "style": {}
+    },
+    "auto-p-les-tableaux-de-transact": {
+      "label": "P \"Les tableaux de transactions ne prop…\"",
+      "style": {}
+    },
+    "auto-p-la-hi-rarchie-des-inform": {
+      "label": "P \"La hiérarchie des informations et la…\"",
+      "style": {}
     }
   },
   "additions": [],
