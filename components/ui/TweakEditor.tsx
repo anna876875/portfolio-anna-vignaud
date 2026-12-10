@@ -200,6 +200,8 @@ function toHex(v: string) {
   if (/^#[0-9a-f]{6}$/i.test(v)) return v;
   if (/^#[0-9a-f]{3}$/i.test(v)) return v;
   if (v.length > 7 && v.startsWith("#")) return v.slice(0, 7);
+  const m = v.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (m) return "#" + [m[1], m[2], m[3]].map(x => Number(x).toString(16).padStart(2, "0")).join("");
   return "#000000";
 }
 
@@ -969,12 +971,46 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
   const tx = parseTX(String(s.transform ?? ""));
   const ty = parseTY(String(s.transform ?? ""));
 
+  /* ── Computed styles (read once when element is selected) ─────── */
+  const [comp, setComp] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const el = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
+    if (!el) { setComp({}); return; }
+    const cs = window.getComputedStyle(el);
+    const round = (v: string) => v.replace(/(\d+\.\d{3,})/g, m => String(Math.round(Number(m) * 100) / 100));
+    setComp({
+      padding:       round(cs.padding),
+      margin:        round(cs.margin),
+      gap:           cs.gap !== "normal" ? cs.gap : "",
+      width:         round(cs.width),
+      height:        round(cs.height),
+      maxWidth:      cs.maxWidth !== "none" ? round(cs.maxWidth) : "",
+      minWidth:      cs.minWidth !== "0px" ? round(cs.minWidth) : "",
+      borderRadius:  round(cs.borderRadius),
+      opacity:       cs.opacity,
+      fontSize:      round(cs.fontSize),
+      fontWeight:    cs.fontWeight,
+      fontFamily:    cs.fontFamily.split(",")[0].replace(/['"]/g, "").trim(),
+      color:         toHex(cs.color),
+      letterSpacing: cs.letterSpacing,
+      lineHeight:    round(cs.lineHeight),
+      textAlign:     cs.textAlign,
+      background:    toHex(cs.backgroundColor),
+      border:        cs.border !== "0px none rgba(0, 0, 0, 0)" ? cs.border : "",
+      boxShadow:     cs.boxShadow !== "none" ? cs.boxShadow : "",
+      display:       cs.display,
+      flexDirection: cs.flexDirection,
+      alignItems:    cs.alignItems,
+      justifyContent: cs.justifyContent,
+    });
+  }, [id]);
+
   function set(prop: string, value: string | number) {
     onUpdate({ style: { [prop]: value || undefined } });
   }
 
-  // Initial HTML for the rich text editor
   const initHtml = tweak.text ?? (isReactManaged ? "" : getCurrentHtml(id));
+  const isFlexGrid = String(s.display || comp.display || "").match(/^(flex|grid|inline-flex|inline-grid)$/);
 
   return (
     <div
@@ -1018,99 +1054,24 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
           />
         </PropSection>
 
-        {/* SPACING — remonté en 2e position pour accès rapide */}
-        <PropSection label="Espacement">
-          <PropRow label="Padding">
-            <input type="text" style={inputBase}
-              value={String(s.padding ?? "")} placeholder="8px 16px"
-              onChange={e => set("padding", e.target.value)} />
-          </PropRow>
-          <PropRow label="Marge">
-            <input type="text" style={inputBase}
-              value={String(s.margin ?? "")} placeholder="0 0 14px"
-              onChange={e => set("margin", e.target.value)} />
-          </PropRow>
-          <PropRow label="Gap">
-            <input type="text" style={inputBase}
-              value={String(s.gap ?? "")} placeholder="8px"
-              onChange={e => set("gap", e.target.value)} />
-          </PropRow>
-          <PropRow label="Largeur">
-            <input type="text" style={inputBase}
-              value={String(s.width ?? "")} placeholder="auto"
-              onChange={e => set("width", e.target.value)} />
-          </PropRow>
-          <PropRow label="Hauteur">
-            <input type="text" style={inputBase}
-              value={String(s.height ?? "")} placeholder="auto"
-              onChange={e => set("height", e.target.value)} />
-          </PropRow>
-        </PropSection>
-
-        {/* APPEARANCE — remonté en 3e position */}
-        <PropSection label="Apparence">
-          <PropRow label="Fond">
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ display: "flex", gap: 4 }}>
-                {DS_COLORS.map(c => (
-                  <button key={c.hex} title={`${c.label} ${c.hex}`}
-                    onClick={() => set("background", c.hex)}
-                    style={{
-                      width: 22, height: 22, borderRadius: 4,
-                      background: c.hex === "#FFFFFF" ? "#fff" : c.hex,
-                      border: `2px solid ${s.background === c.hex ? rouge : "rgba(255,255,255,0.2)"}`,
-                      cursor: "pointer", flexShrink: 0,
-                    }} />
-                ))}
-              </div>
-              <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                <input type="color"
-                  value={toHex(String(s.background ?? "#ffffff"))}
-                  onChange={e => set("background", e.target.value)}
-                  style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
-                <input type="text" style={{ ...inputBase, flex: 1 }}
-                  value={String(s.background ?? "")} placeholder="transparent"
-                  onChange={e => set("background", e.target.value)} />
-              </div>
-            </div>
-          </PropRow>
-          <PropRow label="Rayon">
-            <input type="range" min={0} max={64} step={1}
-              value={parsePxNum(String(s.borderRadius ?? "")) ?? 0}
-              onChange={e => set("borderRadius", e.target.value + "px")}
-              style={{ flex: 1, accentColor: rouge }} />
-            <span style={{ fontSize: 11, color: muted, minWidth: 36, textAlign: "right" }}>
-              {parsePxNum(String(s.borderRadius ?? "")) ?? 0}px
-            </span>
-          </PropRow>
-          <PropRow label="Opacité">
-            <input type="range" min="0" max="1" step="0.01"
-              value={Number(s.opacity ?? 1)}
-              onChange={e => set("opacity", e.target.value)}
-              style={{ flex: 1, accentColor: rouge }} />
-            <span style={{ fontSize: 11, color: muted, minWidth: 32, textAlign: "right" }}>
-              {Math.round(Number(s.opacity ?? 1) * 100)}%
-            </span>
-          </PropRow>
-        </PropSection>
-
-        {/* TYPOGRAPHY */}
+        {/* TYPOGRAPHIE */}
         <PropSection label="Typographie">
-          <PropRow label="Taille">
+          <PropRow label="Taille" current={comp.fontSize}>
             <FontSizeControl
               value={String(s.fontSize ?? "")}
               onChange={v => set("fontSize", v)}
+              fallback={comp.fontSize}
             />
           </PropRow>
-          <PropRow label="Graisse">
+          <PropRow label="Graisse" current={comp.fontWeight}>
             <select style={{ ...inputBase, cursor: "pointer" }}
               value={String(s.fontWeight ?? "")}
               onChange={e => set("fontWeight", e.target.value)}>
-              <option value="">—</option>
+              <option value="">— actuel : {comp.fontWeight || "400"}</option>
               {[400, 500, 600, 700, 800, 900].map(w => <option key={w} value={w}>{w}</option>)}
             </select>
           </PropRow>
-          <PropRow label="Famille">
+          <PropRow label="Famille" current={comp.fontFamily}>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 3 }}>
               {DS_FONTS.map(f => (
                 <button key={f.value} onClick={() => set("fontFamily", f.value)}
@@ -1127,9 +1088,8 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
               ))}
             </div>
           </PropRow>
-          <PropRow label="Couleur">
+          <PropRow label="Couleur" current={comp.color}>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-              {/* Design system swatches */}
               <div style={{ display: "flex", gap: 4 }}>
                 {DS_COLORS.map(c => (
                   <button key={c.hex} title={`${c.label} ${c.hex}`}
@@ -1144,32 +1104,33 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
               </div>
               <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
                 <input type="color"
-                  value={toHex(String(s.color ?? "#000000"))}
+                  value={toHex(String(s.color || comp.color || "#000000"))}
                   onChange={e => set("color", e.target.value)}
                   style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
                 <input type="text" style={{ ...inputBase, flex: 1 }}
-                  value={String(s.color ?? "")} placeholder="#171717"
+                  value={String(s.color ?? "")} placeholder={comp.color || "#171717"}
                   onChange={e => set("color", e.target.value)} />
               </div>
             </div>
           </PropRow>
-          <PropRow label="Tracking">
+          <PropRow label="Tracking" current={comp.letterSpacing}>
             <input type="text" style={inputBase}
-              value={String(s.letterSpacing ?? "")} placeholder="-0.05em"
+              value={String(s.letterSpacing ?? "")} placeholder={comp.letterSpacing || "-0.05em"}
               onChange={e => set("letterSpacing", e.target.value)} />
           </PropRow>
-          <PropRow label="Interligne">
+          <PropRow label="Interligne" current={comp.lineHeight}>
             <input type="text" style={inputBase}
-              value={String(s.lineHeight ?? "")} placeholder="1.6"
+              value={String(s.lineHeight ?? "")} placeholder={comp.lineHeight || "1.6"}
               onChange={e => set("lineHeight", e.target.value)} />
           </PropRow>
-          <PropRow label="Aligner">
+          <PropRow label="Aligner" current={comp.textAlign}>
             {(["left", "center", "right"] as const).map(a => (
               <button key={a}
                 onClick={() => set("textAlign", a)}
                 style={{
-                  flex: 1, background: s.textAlign === a ? "rgba(196,61,32,0.1)" : "#fff",
-                  border: `1px solid ${s.textAlign === a ? rouge : "rgba(0,0,0,0.1)"}`,
+                  flex: 1,
+                  background: (s.textAlign || comp.textAlign) === a ? "rgba(196,61,32,0.1)" : "#fff",
+                  border: `1px solid ${(s.textAlign || comp.textAlign) === a ? rouge : "rgba(0,0,0,0.1)"}`,
                   borderRadius: 4, color: ink, fontSize: 11, cursor: "pointer", padding: "3px 0",
                 }}
               >
@@ -1179,7 +1140,146 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
           </PropRow>
         </PropSection>
 
-        {/* POSITION */}
+        {/* ESPACEMENT */}
+        <PropSection label="Espacement">
+          <PropRow label="Padding" current={comp.padding}>
+            <input type="text" style={inputBase}
+              value={String(s.padding ?? "")} placeholder={comp.padding || "8px 16px"}
+              onChange={e => set("padding", e.target.value)} />
+          </PropRow>
+          <PropRow label="Marge" current={comp.margin}>
+            <input type="text" style={inputBase}
+              value={String(s.margin ?? "")} placeholder={comp.margin || "0 0 14px"}
+              onChange={e => set("margin", e.target.value)} />
+          </PropRow>
+          <PropRow label="Gap" current={comp.gap || undefined}>
+            <input type="text" style={inputBase}
+              value={String(s.gap ?? "")} placeholder={comp.gap || "8px"}
+              onChange={e => set("gap", e.target.value)} />
+          </PropRow>
+          <PropRow label="Largeur" current={comp.width}>
+            <input type="text" style={inputBase}
+              value={String(s.width ?? "")} placeholder={comp.width || "auto"}
+              onChange={e => set("width", e.target.value)} />
+          </PropRow>
+          <PropRow label="Max-W" current={comp.maxWidth || undefined}>
+            <input type="text" style={inputBase}
+              value={String(s.maxWidth ?? "")} placeholder={comp.maxWidth || "none"}
+              onChange={e => set("maxWidth", e.target.value)} />
+          </PropRow>
+          <PropRow label="Hauteur" current={comp.height}>
+            <input type="text" style={inputBase}
+              value={String(s.height ?? "")} placeholder={comp.height || "auto"}
+              onChange={e => set("height", e.target.value)} />
+          </PropRow>
+        </PropSection>
+
+        {/* APPARENCE */}
+        <PropSection label="Apparence">
+          <PropRow label="Fond" current={comp.background}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
+              <div style={{ display: "flex", gap: 4 }}>
+                {DS_COLORS.map(c => (
+                  <button key={c.hex} title={`${c.label} ${c.hex}`}
+                    onClick={() => set("background", c.hex)}
+                    style={{
+                      width: 22, height: 22, borderRadius: 4,
+                      background: c.hex === "#FFFFFF" ? "#fff" : c.hex,
+                      border: `2px solid ${s.background === c.hex ? rouge : "rgba(255,255,255,0.2)"}`,
+                      cursor: "pointer", flexShrink: 0,
+                    }} />
+                ))}
+              </div>
+              <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                <input type="color"
+                  value={toHex(String(s.background || comp.background || "#ffffff"))}
+                  onChange={e => set("background", e.target.value)}
+                  style={{ width: 28, height: 26, padding: 0, border: "none", borderRadius: 4, cursor: "pointer", flexShrink: 0 }} />
+                <input type="text" style={{ ...inputBase, flex: 1 }}
+                  value={String(s.background ?? "")} placeholder={comp.background || "transparent"}
+                  onChange={e => set("background", e.target.value)} />
+              </div>
+            </div>
+          </PropRow>
+          <PropRow label="Bordure" current={comp.border || undefined}>
+            <input type="text" style={inputBase}
+              value={String(s.border ?? "")} placeholder={comp.border || "1px solid #e2e8f0"}
+              onChange={e => set("border", e.target.value)} />
+          </PropRow>
+          <PropRow label="Ombre" current={comp.boxShadow || undefined}>
+            <input type="text" style={inputBase}
+              value={String(s.boxShadow ?? "")} placeholder={comp.boxShadow || "0 4px 14px rgba(0,0,0,0.1)"}
+              onChange={e => set("boxShadow", e.target.value)} />
+          </PropRow>
+          <PropRow label="Rayon" current={comp.borderRadius}>
+            <input type="range" min={0} max={64} step={1}
+              value={parsePxNum(String(s.borderRadius ?? "")) ?? parsePxNum(comp.borderRadius ?? "") ?? 0}
+              onChange={e => set("borderRadius", e.target.value + "px")}
+              style={{ flex: 1, accentColor: rouge }} />
+            <span style={{ fontSize: 11, color: muted, minWidth: 36, textAlign: "right" }}>
+              {parsePxNum(String(s.borderRadius ?? "")) ?? parsePxNum(comp.borderRadius ?? "") ?? 0}px
+            </span>
+          </PropRow>
+          <PropRow label="Opacité" current={comp.opacity ? `${Math.round(Number(comp.opacity) * 100)}%` : undefined}>
+            <input type="range" min="0" max="1" step="0.01"
+              value={Number(s.opacity ?? comp.opacity ?? 1)}
+              onChange={e => set("opacity", e.target.value)}
+              style={{ flex: 1, accentColor: rouge }} />
+            <span style={{ fontSize: 11, color: muted, minWidth: 32, textAlign: "right" }}>
+              {Math.round(Number(s.opacity ?? comp.opacity ?? 1) * 100)}%
+            </span>
+          </PropRow>
+        </PropSection>
+
+        {/* LAYOUT */}
+        <PropSection label="Layout">
+          <PropRow label="Display" current={comp.display}>
+            <select style={{ ...inputBase, cursor: "pointer" }}
+              value={String(s.display ?? "")}
+              onChange={e => set("display", e.target.value)}>
+              <option value="">— actuel : {comp.display || "block"}</option>
+              {["block", "flex", "inline-flex", "grid", "inline-block", "inline", "none"].map(v => (
+                <option key={v} value={v}>{v}</option>
+              ))}
+            </select>
+          </PropRow>
+          {isFlexGrid && (
+            <>
+              <PropRow label="Direction" current={comp.flexDirection}>
+                {(["row", "column"] as const).map(d => (
+                  <button key={d} onClick={() => set("flexDirection", d)}
+                    style={{
+                      flex: 1, background: (s.flexDirection || comp.flexDirection) === d ? "rgba(196,61,32,0.1)" : "#fff",
+                      border: `1px solid ${(s.flexDirection || comp.flexDirection) === d ? rouge : "rgba(0,0,0,0.1)"}`,
+                      borderRadius: 4, color: ink, fontSize: 10, cursor: "pointer", padding: "4px 0",
+                    }}>{d}</button>
+                ))}
+              </PropRow>
+              <PropRow label="Align" current={comp.alignItems}>
+                <select style={{ ...inputBase, cursor: "pointer" }}
+                  value={String(s.alignItems ?? "")}
+                  onChange={e => set("alignItems", e.target.value)}>
+                  <option value="">— {comp.alignItems || "stretch"}</option>
+                  {["flex-start", "center", "flex-end", "stretch", "baseline"].map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </select>
+              </PropRow>
+              <PropRow label="Justify" current={comp.justifyContent}>
+                <select style={{ ...inputBase, cursor: "pointer" }}
+                  value={String(s.justifyContent ?? "")}
+                  onChange={e => set("justifyContent", e.target.value)}>
+                  <option value="">— {comp.justifyContent || "flex-start"}</option>
+                  {["flex-start", "center", "flex-end", "space-between", "space-around"].map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </select>
+              </PropRow>
+            </>
+          )}
+        </PropSection>
+
+        {/* DÉCALAGE */}
         <PropSection label="Décalage">
           <PropRow label="X">
             <input type="range" min={-300} max={300}
@@ -1682,19 +1782,25 @@ function PropSection({ label, children }: { label: string; children: React.React
   );
 }
 
-function PropRow({ label, children }: { label: string; children: React.ReactNode }) {
+function PropRow({ label, current, children }: { label: string; current?: string; children: React.ReactNode }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-      <span style={{ fontSize: 11, color: muted, minWidth: 56, flexShrink: 0 }}>{label}</span>
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
+      <div style={{ minWidth: 56, flexShrink: 0, paddingTop: 3 }}>
+        <span style={{ fontSize: 11, color: muted, display: "block", lineHeight: 1.2 }}>{label}</span>
+        {current && (
+          <span style={{ fontSize: 9, color: muted, opacity: 0.65, lineHeight: 1.1, display: "block", marginTop: 1 }}>{current}</span>
+        )}
+      </div>
       <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 4 }}>{children}</div>
     </div>
   );
 }
 
-function FontSizeControl({ value, onChange }: { value: string; onChange(v: string): void }) {
+function FontSizeControl({ value, onChange, fallback }: { value: string; onChange(v: string): void; fallback?: string }) {
   const pxNum = parsePxNum(value);
   if (pxNum !== null || value === "") {
-    const num = pxNum ?? 16;
+    const fbNum = parsePxNum(fallback ?? "") ?? 16;
+    const num = pxNum ?? fbNum;
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 5, width: "100%" }}>
         <input type="range" min={8} max={140} step={1} value={num}
@@ -1709,7 +1815,7 @@ function FontSizeControl({ value, onChange }: { value: string; onChange(v: strin
   }
   return (
     <input type="text" style={inputBase} value={value}
-      placeholder="clamp(48px, 4.5vw, 88px)"
+      placeholder={fallback || "clamp(48px, 4.5vw, 88px)"}
       onChange={e => onChange(e.target.value)} />
   );
 }
