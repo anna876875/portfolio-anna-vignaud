@@ -665,7 +665,7 @@ export function TweakEditor() {
         .map(el => el.getAttribute("data-tweak-id")!)
     );
 
-    const SEL = "p,h1,h2,h3,h4,h5,h6,span,a,li,label,figcaption,blockquote,button,div,section,article";
+    const SEL = "p,h1,h2,h3,h4,h5,h6,span,a,li,label,figcaption,blockquote,button,div,section,article,hr";
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(SEL))) {
       if (el.closest("[data-tweak-editor]")) continue;
       if (el.getAttribute("data-tweak-id")) continue;
@@ -761,7 +761,8 @@ export function TweakEditor() {
       );
     // Styled container: div with inline background / border-radius / padding — matches Card, PlainCard, NumItem etc.
     const STYLED_SEL = "[style*='background'],[style*='border-radius'],[style*='border-top'],[style*='border-bottom'],[style*='padding']";
-    const TEXT_SEL = "p, h1, h2, h3, h4, h5, h6, span, a, li, label, figcaption, blockquote";
+    // hr is a separator element — always selectable even with no text/style
+    const TEXT_SEL = "p, h1, h2, h3, h4, h5, h6, span, a, li, label, figcaption, blockquote, hr";
     let candidate: HTMLElement | null =
       (hit.closest(TEXT_SEL) as HTMLElement | null) ??
       (hasDirectText(hit) ? hit : null) ??
@@ -1556,7 +1557,18 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
         </FigSec>
 
         {/* ══ APPEARANCE ════════════════════════════════════════════ */}
-        <FigSec title="Appearance">
+        <FigSec title="Appearance" action={
+          (comp.border || comp.borderBottom || comp.borderTop) ? (
+            <button
+              onClick={() => setMulti({ border: "none", borderTop: "none", borderBottom: "none", borderLeft: "none", borderRight: "none" })}
+              title="Supprimer le séparateur (mise à none de toutes les bordures)"
+              style={{ background: "rgba(196,61,32,0.08)", border: `1px solid ${rouge}`, borderRadius: 5,
+                color: rouge, fontSize: 9, fontWeight: 700, padding: "2px 7px", cursor: "pointer",
+                fontFamily: "'Inter',sans-serif", letterSpacing: "0.04em", whiteSpace: "nowrap" }}>
+              ✕ sep.
+            </button>
+          ) : undefined
+        }>
           {/* Opacity + Corner radius */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 10 }}>
             <div>
@@ -1618,14 +1630,12 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
                     value={String(s.border ?? "")} placeholder={comp.border || "1px solid #e2e8f0"}
                     onChange={e => set("border", e.target.value)} />
                 </div>
-                {(comp.border || comp.borderBottom || comp.borderTop) && (
-                  <button onClick={() => setMulti({ border: "none", borderTop: "none", borderBottom: "none", borderLeft: "none", borderRight: "none" })}
-                    style={{ background: "rgba(196,61,32,0.08)", border: `1px solid ${rouge}`, borderRadius: 5,
-                      color: rouge, fontSize: 10, fontWeight: 600, padding: "4px 8px", cursor: "pointer",
-                      fontFamily: "'Inter',sans-serif", width: "100%" }}>
-                    ✕ Supprimer séparateur
-                  </button>
-                )}
+                <button onClick={() => setMulti({ border: "none", borderTop: "none", borderBottom: "none", borderLeft: "none", borderRight: "none" })}
+                  style={{ background: "rgba(196,61,32,0.08)", border: `1px solid ${rouge}`, borderRadius: 5,
+                    color: rouge, fontSize: 10, fontWeight: 600, padding: "4px 8px", cursor: "pointer",
+                    fontFamily: "'Inter',sans-serif", width: "100%" }}>
+                  ✕ Supprimer séparateur
+                </button>
               </div>
             )}
           </ExpandRow>
