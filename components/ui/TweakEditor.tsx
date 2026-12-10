@@ -346,14 +346,15 @@ export function TweakEditor() {
 
   /* ── Reorder drag (block-level DOM reordering) ─────────────────── */
   useEffect(() => {
-    if (!reorderMode) return;
+    // Reorder drag is always active in edit mode (reorderMode just changes the visuals)
+    if (!editMode) return;
 
     function onPointerDown(e: PointerEvent) {
       if (e.button !== 0) return;
       const hit = e.target as HTMLElement;
       if (hit.closest("[data-tweak-editor]")) return;
 
-      // Prefer existing tagged element, otherwise auto-discover styled containers (cards, blocs)
+      // Only intercept if the hit element is inside a flex/grid parent OR we're in explicit reorderMode
       const STYLED = "[style*='background'],[style*='border-radius'],[style*='border-top'],[style*='border-bottom'],[style*='padding']";
       let el = hit.closest("[data-tweak-id]") as HTMLElement | null;
       if (!el) {
@@ -364,6 +365,11 @@ export function TweakEditor() {
         }
       }
       if (!el) return;
+
+      const parentDisplay = getComputedStyle(el.parentElement ?? document.body).display;
+      const isFlowChild = ["flex", "grid", "inline-flex", "inline-grid"].includes(parentDisplay);
+      // Only intercept with reorder drag when parent is a flex/grid container OR explicitly in reorderMode
+      if (!isFlowChild && !reorderMode) return;
 
       e.preventDefault();
       e.stopPropagation();
@@ -507,11 +513,11 @@ export function TweakEditor() {
       setBlockOrder(newOrder);
     }
 
-    document.addEventListener("pointerdown", onPointerDown, { capture: true });
+    document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("pointermove", onPointerMove);
     document.addEventListener("pointerup",   onPointerUp);
     return () => {
-      document.removeEventListener("pointerdown", onPointerDown, { capture: true });
+      document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup",   onPointerUp);
       // Clean up any dangling ghost/indicator if mode is toggled off mid-drag
@@ -523,7 +529,7 @@ export function TweakEditor() {
         reorderRef.current = null;
       }
     };
-  }, [reorderMode, blockOrder, setBlockOrder]);
+  }, [editMode, reorderMode, blockOrder, setBlockOrder]);
 
   /* Inject outline / selection / page-resize / canvas CSS */
   useEffect(() => {
@@ -630,6 +636,17 @@ export function TweakEditor() {
       })
       .filter(Boolean).join("\n");
     el.textContent = rules;
+
+    // Auto-layout visual indicator: violet outline on containers with flex/grid applied via tweaks
+    const EL_AL = "tweak-al-css";
+    let alEl = document.getElementById(EL_AL) as HTMLStyleElement | null;
+    if (!alEl) { alEl = document.createElement("style"); alEl.id = EL_AL; document.head.appendChild(alEl); }
+    const alRules = Object.entries(tweaks)
+      .filter(([_, tw]) => /^(flex|grid|inline-flex|inline-grid)$/.test(String(tw.style?.display ?? "")))
+      .map(([id]) => `[data-tweak-id="${id}"][data-tweak-selected] { outline-color: #8B5CF6 !important; }
+[data-tweak-id="${id}"] { outline: 1.5px dashed rgba(139,92,246,0.5) !important; outline-offset: 3px; }`)
+      .join("\n");
+    alEl.textContent = alRules;
   }, [tweaks]);
 
   /* Re-hydrate auto-IDs after every route change so saved tweaks apply on fresh page loads */
@@ -720,11 +737,16 @@ export function TweakEditor() {
     const tagged = hit.closest("[data-tweak-id]") as HTMLElement | null;
     if (tagged?.dataset.tweakId) {
       const id = tagged.dataset.tweakId;
-      const tw = tweaks[id] ?? {};
-      const s = (tw.style ?? {}) as Record<string, string>;
-      const tx0 = parseTX(String(s.transform ?? ""));
-      const ty0 = parseTY(String(s.transform ?? ""));
-      dragRef.current = { id, startMx: e.clientX, startMy: e.clientY, startTx: tx0, startTy: ty0, currentTx: tx0, currentTy: ty0, moved: false };
+      // If parent is flex/grid: skip translate drag → reorder drag (always-on) handles movement
+      const parentDisplay = getComputedStyle(tagged.parentElement ?? document.body).display;
+      const isFlowChild = ["flex", "grid", "inline-flex", "inline-grid"].includes(parentDisplay);
+      if (!isFlowChild) {
+        const tw = tweaks[id] ?? {};
+        const s = (tw.style ?? {}) as Record<string, string>;
+        const tx0 = parseTX(String(s.transform ?? ""));
+        const ty0 = parseTY(String(s.transform ?? ""));
+        dragRef.current = { id, startMx: e.clientX, startMy: e.clientY, startTx: tx0, startTy: ty0, currentTx: tx0, currentTy: ty0, moved: false };
+      }
       // Pre-select visually
       setSelectedId(id);
       editingIdRef.current = null;
@@ -1328,6 +1350,84 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", paddingBottom: 24 }}>
+
+        {/* AUTO LAYOUT */}
+        <div style={{ padding: "10px 12px", borderBottom: panelBd }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+            <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: muted }}>Auto Layout</span>
+            <button
+              onClick={() => {
+                const hasFL = String(s.display || comp.display || "").startsWith("flex");
+                if (hasFL) {
+                  setMulti({ display: "", flexDirection: "", gap: "", alignItems: "", justifyContent: "", flexWrap: "" });
+                } else {
+                  setMulti({ display: "flex", flexDirection: "column", gap: "24px", alignItems: "stretch", justifyContent: "flex-start" });
+                }
+              }}
+              style={{
+                fontSize: 10, fontWeight: 700, padding: "3px 10px",
+                borderRadius: 5, cursor: "pointer", fontFamily: "'Inter',sans-serif",
+                background: String(s.display || comp.display || "").startsWith("flex") ? "rgba(196,61,32,0.1)" : "rgba(0,0,0,0.05)",
+                border: `1px solid ${String(s.display || comp.display || "").startsWith("flex") ? rouge : "rgba(0,0,0,0.1)"}`,
+                color: String(s.display || comp.display || "").startsWith("flex") ? rouge : muted,
+              }}
+            >
+              {String(s.display || comp.display || "").startsWith("flex") ? "✓ Actif" : "+ Activer"}
+            </button>
+          </div>
+          {/* Presets */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 4 }}>
+            {[
+              { label: "↓ Col", style: { display: "flex", flexDirection: "column", gap: "16px", alignItems: "stretch" } },
+              { label: "→ Row", style: { display: "flex", flexDirection: "row",    gap: "16px", alignItems: "center" } },
+              { label: "▦ 2", style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" } },
+              { label: "▦ 3", style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" } },
+            ].map(preset => (
+              <button
+                key={preset.label}
+                onClick={() => setMulti(preset.style as unknown as Record<string, string>)}
+                style={{
+                  background: "rgba(0,0,0,0.04)", border: "1px solid rgba(0,0,0,0.1)",
+                  borderRadius: 5, fontSize: 10, color: ink, cursor: "pointer",
+                  padding: "5px 0", fontFamily: "'Inter',sans-serif", fontWeight: 500,
+                }}
+              >{preset.label}</button>
+            ))}
+          </div>
+          {/* Gap slider (visible if flex or grid active) */}
+          {isFlexGrid && (
+            <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 10, color: muted, minWidth: 24 }}>Gap</span>
+              <input type="range" min={0} max={80} step={4}
+                value={parsePxNum(String(s.gap ?? comp.gap ?? "")) ?? 16}
+                onChange={e => set("gap", e.target.value + "px")}
+                style={{ flex: 1, accentColor: rouge }} />
+              <span style={{ fontSize: 10, color: muted, minWidth: 28, textAlign: "right" }}>
+                {parsePxNum(String(s.gap ?? comp.gap ?? "")) ?? 16}px
+              </span>
+            </div>
+          )}
+          {isFlexGrid && (
+            <div style={{ marginTop: 6, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
+              <select
+                style={{ ...inputBase, fontSize: 10, padding: "3px 6px" }}
+                value={String(s.alignItems ?? "")}
+                onChange={e => set("alignItems", e.target.value)}
+              >
+                <option value="">Align: {comp.alignItems || "stretch"}</option>
+                {["flex-start","center","flex-end","stretch","baseline"].map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+              <select
+                style={{ ...inputBase, fontSize: 10, padding: "3px 6px" }}
+                value={String(s.justifyContent ?? "")}
+                onChange={e => set("justifyContent", e.target.value)}
+              >
+                <option value="">Justify: {comp.justifyContent || "start"}</option>
+                {["flex-start","center","flex-end","space-between","space-around"].map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </div>
+          )}
+        </div>
 
         {/* TEXT / RICH TEXT */}
         <PropSection label="Contenu">
