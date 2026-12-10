@@ -49,7 +49,7 @@
       "style": {}
     },
     "paynow-badge": {
-      "text": "<span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\">PayNow est une plateforme de paiement B2B permettant aux commerçants en ligne de piloter leurs encaissements, gérer leurs transactions et configurer leurs moyens de paiement. L'outil était performant mais datait des années 2010.</span></span></span>",
+      "text": "<span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\">PayNow est un back-office paiement B2B permettant aux commerçants en ligne de piloter leurs encaissements, gérer leurs transactions et configurer leurs moyens de paiement. L'outil était performant mais datait des années 2010.</span></span></span>",
       "style": {}
     },
     "auto-p-ux-ui-designer-concept": {
@@ -80,6 +80,22 @@
     "auto-p-contexte": {
       "label": "P \"Contexte\"",
       "style": {}
+    },
+    "auto-h2-un-outil-m-tier-puissant": {
+      "label": "H2 \"Un outil métier puissant, mais diffi…\"",
+      "style": {},
+      "text": "Problématique"
+    },
+    "auto-p-paynow-centralisait-des": {
+      "label": "P \"PayNow centralisait des opérations e…\"",
+      "style": {},
+      "text": "<span style=\"color: rgb(23, 23, 23);\">PayNow centralisait des opérations essentielles à l'activité quotidienne des commerçants : suivi des encaissements, consultation des transactions, gestion des abonnements et configuration des moyens de paiement. Pourtant, l'interface ne facilitait pas suffisamment ces usages.</span>",
+      "hidden": true
+    },
+    "auto-p-le-v-ritable-enjeu-tra": {
+      "label": "P \"Le véritable enjeu : transformer une…\"",
+      "style": {},
+      "text": "<br>"
     }
   },
   "additions": [],
