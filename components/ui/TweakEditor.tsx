@@ -923,6 +923,23 @@ export function TweakEditor() {
             setSelectedId(null);
           }}
           onHide={() => setTweak(selectedId, { hidden: !selectedTweak.hidden, style: {} })}
+          onAddTitle={(rect) => addAddition({
+            id: `h2-${Date.now()}`,
+            type: "text",
+            html: "Nouveau titre",
+            style: {
+              position: "fixed",
+              top: rect.top - 44,
+              left: rect.left,
+              fontFamily: "'Clash Display', sans-serif",
+              fontWeight: "700",
+              fontSize: "32px",
+              letterSpacing: "-0.02em",
+              color: "#171717",
+              lineHeight: "1.1",
+              zIndex: 100,
+            },
+          })}
         />
       )}
 
@@ -955,7 +972,7 @@ export function TweakEditor() {
 /* ══════════════════════════════════════════════════════════════════
    PROPERTIES PANEL
 ══════════════════════════════════════════════════════════════════ */
-function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpdate, onReset, onHide }: {
+function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpdate, onReset, onHide, onAddTitle }: {
   id: string;
   label: string;
   tweak: { text?: string; style?: CSSProperties; hidden?: boolean };
@@ -964,6 +981,7 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
   onUpdate(p: { text?: string; style?: CSSProperties; hidden?: boolean; label?: string }): void;
   onReset(): void;
   onHide(): void;
+  onAddTitle(rect: DOMRect): void;
 }) {
   const s = (tweak.style ?? {}) as Record<string, string | number | undefined>;
   const tx = parseTX(String(s.transform ?? ""));
@@ -1005,18 +1023,27 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
 
   /* ── Apply style change: DOM direct + state ────────────────────── */
   function set(prop: string, value: string | number) {
-    /* 1. Direct DOM manipulation for instant visual feedback */
     const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
     if (domEl) {
       const cssProp = prop.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
-      if (value) {
-        domEl.style.setProperty(cssProp, String(value), "important");
-      } else {
-        domEl.style.removeProperty(cssProp);
-      }
+      if (value) domEl.style.setProperty(cssProp, String(value), "important");
+      else        domEl.style.removeProperty(cssProp);
     }
-    /* 2. State update → CSS injection → persistence */
     onUpdate({ style: { [prop]: value || undefined } });
+  }
+
+  function setMulti(patches: Record<string, string>) {
+    const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
+    const styleUpdate: Record<string, string | undefined> = {};
+    for (const [prop, value] of Object.entries(patches)) {
+      const cssProp = prop.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
+      if (domEl) {
+        if (value) domEl.style.setProperty(cssProp, value, "important");
+        else        domEl.style.removeProperty(cssProp);
+      }
+      styleUpdate[prop] = value || undefined;
+    }
+    onUpdate({ style: styleUpdate as CSSProperties });
   }
 
   const initHtml = tweak.text ?? (isReactManaged ? "" : getCurrentHtml(id));
@@ -1041,6 +1068,15 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
           {label}
         </span>
         <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+          <button
+            onClick={() => {
+              const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
+              const rect = domEl?.getBoundingClientRect();
+              if (rect) onAddTitle(rect);
+            }}
+            title="Insérer un titre H2 avant cet élément"
+            style={{ ...iconBtnStyle, fontSize: 10 }}
+          >T+</button>
           <button
             onClick={onHide}
             title={tweak.hidden ? "Afficher" : "Masquer"}
@@ -1186,17 +1222,24 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
 
         {/* APPARENCE */}
         <PropSection label="Apparence">
-          <PropRow label="Fond" current={comp.background}>
+          <PropRow label="Fond bloc" current={comp.background}>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
-              <div style={{ display: "flex", gap: 4 }}>
-                {DS_COLORS.map(c => (
-                  <button key={c.hex} title={`${c.label} ${c.hex}`}
+              {/* Swatches blocs courants */}
+              <div style={{ display: "flex", gap: 3 }}>
+                {[
+                  { hex: "#ffffff", label: "Blanc" },
+                  { hex: "#f5f5f5", label: "Gris clair" },
+                  { hex: "#efefef", label: "Gris" },
+                  { hex: "#171717", label: "Noir" },
+                  { hex: "#C43D20", label: "Accent" },
+                  { hex: "transparent", label: "Transparent" },
+                ].map(c => (
+                  <button key={c.hex} title={c.label}
                     onClick={() => set("background", c.hex)}
                     style={{
-                      width: 22, height: 22, borderRadius: 4,
-                      background: c.hex === "#FFFFFF" ? "#fff" : c.hex,
-                      border: `2px solid ${s.background === c.hex ? rouge : "rgba(255,255,255,0.2)"}`,
-                      cursor: "pointer", flexShrink: 0,
+                      width: 24, height: 24, borderRadius: 5, flexShrink: 0, cursor: "pointer",
+                      background: c.hex === "transparent" ? "repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 0 0 / 8px 8px" : c.hex,
+                      border: `2px solid ${(s.background || comp.background) === c.hex ? rouge : "rgba(0,0,0,0.12)"}`,
                     }} />
                 ))}
               </div>
@@ -1212,9 +1255,24 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
             </div>
           </PropRow>
           <PropRow label="Bordure" current={comp.border || undefined}>
-            <input type="text" style={inputBase}
-              value={String(s.border ?? "")} placeholder={comp.border || "1px solid #e2e8f0"}
-              onChange={e => set("border", e.target.value)} />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
+              <input type="text" style={inputBase}
+                value={String(s.border ?? "")} placeholder={comp.border || "1px solid #e2e8f0"}
+                onChange={e => set("border", e.target.value)} />
+              {/* Bouton supprimer séparateur — visible si l'élément a des bordures */}
+              {(comp.border || comp.borderBottom || comp.borderTop) && (
+                <button
+                  onClick={() => setMulti({ border: "none", borderTop: "none", borderBottom: "none", borderLeft: "none", borderRight: "none" })}
+                  style={{
+                    background: "rgba(196,61,32,0.08)", border: `1px solid ${rouge}`, borderRadius: 5,
+                    color: rouge, fontSize: 10, fontWeight: 600, padding: "4px 8px", cursor: "pointer",
+                    fontFamily: "'Inter',sans-serif", letterSpacing: "0.04em", width: "100%",
+                  }}
+                >
+                  ✕ Supprimer séparateur
+                </button>
+              )}
+            </div>
           </PropRow>
           <PropRow label="Ombre" current={comp.boxShadow || undefined}>
             <input type="text" style={inputBase}
