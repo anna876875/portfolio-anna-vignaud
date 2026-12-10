@@ -260,6 +260,7 @@ export function TweakEditor() {
     selectedId, setSelectedId,
     tweaks, setTweak, resetTweak, dirty, pendingCount, save,
     additions, addAddition, updateAddition, removeAddition,
+    domInsertions, addDomInsertion, removeDomInsertion,
     cssVars, setCssVar,
     blockOrder, setBlockOrder,
   } = ctx;
@@ -270,8 +271,9 @@ export function TweakEditor() {
   const [toast, setToast]             = useState<{ msg: string; ok: boolean } | null>(null);
   const [showLayers, setShowLayers]   = useState(true);
   const [zoom, setZoom]               = useState(1);
-  const [reorderMode, setReorderMode] = useState(false);
-  const [selRect, setSelRect]         = useState<{ top: number; left: number; width: number; height: number } | null>(null);
+  const [reorderMode, setReorderMode]   = useState(false);
+  const [insertMenu, setInsertMenu]     = useState(false);
+  const [selRect, setSelRect]           = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   const overlayRef                    = useRef<HTMLDivElement>(null);
   const editingIdRef                  = useRef<string | null>(null);
   const dragRef                       = useRef<{
@@ -701,6 +703,28 @@ export function TweakEditor() {
     }
   }, [blockOrder, pathname]);
 
+  /* Apply domInsertions — insert real DOM elements before target siblings */
+  useEffect(() => {
+    if (domInsertions.length === 0) return;
+    for (const ins of domInsertions) {
+      // Skip if already in DOM
+      if (document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
+      const beforeEl = document.querySelector(`[data-tweak-id="${ins.before}"]`);
+      if (!beforeEl || !beforeEl.parentElement) continue;
+      const el = document.createElement(ins.tag);
+      el.setAttribute("data-tweak-id", ins.id);
+      el.innerHTML = ins.html;
+      // Apply any saved style tweaks
+      const tw = tweaks[ins.id];
+      if (tw?.style) {
+        for (const [k, v] of Object.entries(tw.style ?? {})) {
+          if (v != null) (el.style as unknown as Record<string, string>)[k] = String(v);
+        }
+      }
+      beforeEl.parentElement.insertBefore(el, beforeEl);
+    }
+  }, [domInsertions, tweaks, pathname]);
+
   /* Apply text tweaks live to all DOM elements — after every render so React can't revert */
   useLayoutEffect(() => {
     for (const [id, tw] of Object.entries(tweaks)) {
@@ -893,10 +917,17 @@ export function TweakEditor() {
             data-tweak-editor="1"
             onClick={e => {
               e.stopPropagation();
-              setTweak(selectedId, { hidden: true, style: {} });
+              // If it's a dom-inserted element: remove from DOM + list; otherwise just hide
+              const isInserted = domInsertions.some(i => i.id === selectedId);
+              if (isInserted) {
+                document.querySelector(`[data-tweak-id="${selectedId}"]`)?.remove();
+                removeDomInsertion(selectedId);
+              } else {
+                setTweak(selectedId, { hidden: true, style: {} });
+              }
               setSelectedId(null);
             }}
-            title="Supprimer (masquer) l'élément"
+            title="Supprimer l'élément"
             style={{
               position: "absolute", top: -12, right: -12,
               width: 24, height: 24, borderRadius: "50%",
@@ -930,6 +961,59 @@ export function TweakEditor() {
           active={reorderMode}
           onClick={() => setReorderMode(v => !v)}
         >⠿ Réorganiser</TopBtn>
+
+        {/* Insert menu */}
+        <div style={{ position: "relative" }}>
+          <TopBtn active={insertMenu} onClick={() => setInsertMenu(v => !v)}>+ Insérer</TopBtn>
+          {insertMenu && (
+            <div
+              data-tweak-editor="1"
+              style={{
+                position: "absolute", top: "calc(100% + 6px)", left: 0,
+                background: "#fff", border: "1px solid rgba(0,0,0,0.12)",
+                borderRadius: 10, boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
+                padding: "6px", zIndex: 10001,
+                display: "flex", flexDirection: "column", gap: 2, minWidth: 170,
+              }}
+            >
+              {[
+                { label: "H2 — Titre section",    tag: "h2",  html: "Nouveau titre",      style: { fontFamily: "'Clash Display', sans-serif", fontWeight: "700", fontSize: "32px", letterSpacing: "-0.02em", color: "#171717", lineHeight: "1.1", marginBottom: "8px" } },
+                { label: "H3 — Sous-titre",        tag: "h3",  html: "Sous-titre",         style: { fontFamily: "'Clash Display', sans-serif", fontWeight: "600", fontSize: "22px", color: "#171717", marginBottom: "6px" } },
+                { label: "P — Paragraphe",         tag: "p",   html: "Nouveau paragraphe", style: { fontFamily: "'Inter', sans-serif", fontSize: "16px", lineHeight: "1.6", color: "#171717" } },
+                { label: "— Séparateur",           tag: "hr",  html: "",                   style: { border: "none", borderTop: "1px solid rgba(0,0,0,0.1)", margin: "16px 0" } },
+                { label: "▭ Bloc conteneur",       tag: "div", html: "",                   style: { padding: "24px", background: "#f5f5f5", borderRadius: "12px" } },
+              ].map(opt => (
+                <button
+                  key={opt.tag + opt.label}
+                  onClick={() => {
+                    const targetId = selectedId ?? undefined;
+                    if (!targetId) { setInsertMenu(false); return; }
+                    const id = `ins-${opt.tag}-${Date.now()}`;
+                    addDomInsertion({ id, tag: opt.tag, html: opt.html, before: targetId });
+                    setTweak(id, { label: opt.label, style: opt.style as CSSProperties });
+                    setSelectedId(id);
+                    setInsertMenu(false);
+                  }}
+                  style={{
+                    background: "none", border: "none", borderRadius: 7,
+                    padding: "7px 10px", textAlign: "left", cursor: "pointer",
+                    fontSize: 12, color: ink, fontFamily: "'Inter',sans-serif",
+                    display: "flex", alignItems: "center", gap: 8,
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,0,0,0.05)")}
+                  onMouseLeave={e => (e.currentTarget.style.background = "none")}
+                >
+                  {opt.label}
+                </button>
+              ))}
+              {!selectedId && (
+                <p style={{ fontSize: 10, color: muted, padding: "4px 10px", margin: 0, fontFamily: "'Inter',sans-serif" }}>
+                  Sélectionne d'abord un élément
+                </p>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Zoom controls */}
         <div style={{ display: "flex", alignItems: "center", gap: 1, background: "rgba(0,0,0,0.05)", border: panelBd, borderRadius: 7, padding: "2px 2px" }}>
@@ -1186,23 +1270,23 @@ export function TweakEditor() {
             setSelectedId(null);
           }}
           onHide={() => setTweak(selectedId, { hidden: !selectedTweak.hidden, style: {} })}
-          onAddTitle={(rect) => addAddition({
-            id: `h2-${Date.now()}`,
-            type: "text",
-            html: "Nouveau titre",
-            style: {
-              position: "fixed",
-              top: rect.top - 44,
-              left: rect.left,
-              fontFamily: "'Clash Display', sans-serif",
-              fontWeight: "700",
-              fontSize: "32px",
-              letterSpacing: "-0.02em",
-              color: "#171717",
-              lineHeight: "1.1",
-              zIndex: 100,
-            },
-          })}
+          onAddTitle={() => {
+            const id = `ins-h2-${Date.now()}`;
+            addDomInsertion({ id, tag: "h2", html: "Nouveau titre", before: selectedId });
+            setTweak(id, {
+              label: 'H2 "Nouveau titre"',
+              style: {
+                fontFamily: "'Clash Display', sans-serif",
+                fontWeight: "700",
+                fontSize: "32px",
+                letterSpacing: "-0.02em",
+                color: "#171717",
+                lineHeight: "1.1",
+                marginBottom: "8px",
+              },
+            });
+            setSelectedId(id);
+          }}
         />
       )}
 
@@ -1244,7 +1328,7 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
   onUpdate(p: { text?: string; style?: CSSProperties; hidden?: boolean; label?: string }): void;
   onReset(): void;
   onHide(): void;
-  onAddTitle(rect: DOMRect): void;
+  onAddTitle(): void;
 }) {
   const s = (tweak.style ?? {}) as Record<string, string | number | undefined>;
   const tx = parseTX(String(s.transform ?? ""));
@@ -1371,8 +1455,8 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
           overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           {label}
         </span>
-        <button onClick={() => { const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null; const rect = domEl?.getBoundingClientRect(); if (rect) onAddTitle(rect); }}
-          title="Titre" style={iconBtnStyle}>T+</button>
+        <button onClick={() => onAddTitle()}
+          title="Insérer un titre H2 avant cet élément" style={iconBtnStyle}>T+</button>
         <button onClick={onHide} title={tweak.hidden ? "Afficher" : "Masquer"}
           style={{ ...iconBtnStyle, color: tweak.hidden ? rouge : muted }}>
           {tweak.hidden ? "🙈" : "👁"}

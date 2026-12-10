@@ -7,8 +7,8 @@ import {
 export interface TweakOverride {
   text?: string;
   style?: CSSProperties;
-  label?: string;   // display name in layer panel
-  hidden?: boolean; // hide the element
+  label?: string;
+  hidden?: boolean;
 }
 
 export interface AutoLayout {
@@ -32,16 +32,26 @@ export interface TweakAddition {
   autoLayout?: AutoLayout;
 }
 
+/** Element inséré physiquement dans le DOM, avant un élément existant. */
+export interface DomInsertion {
+  id: string;        // unique, used as data-tweak-id
+  tag: string;       // "h2" | "p" | "div" | "hr"
+  html: string;      // initial inner HTML
+  before: string;    // data-tweak-id of the sibling before which to insert
+}
+
 interface TweakStore {
   overrides: Record<string, TweakOverride>;
   additions: TweakAddition[];
   cssVars?: Record<string, string>;
   blockOrder?: Record<string, string[]>;
+  domInsertions?: DomInsertion[];
 }
 
 interface TweakCtx {
   tweaks: Record<string, TweakOverride>;
   additions: TweakAddition[];
+  domInsertions: DomInsertion[];
   cssVars: Record<string, string>;
   editMode: boolean;
   selectedId: string | null;
@@ -58,28 +68,32 @@ interface TweakCtx {
   updateAddition(id: string, partial: Partial<TweakAddition>): void;
   removeAddition(id: string): void;
   reparentAddition(id: string, newParentId: string | undefined): void;
+  addDomInsertion(ins: DomInsertion): void;
+  removeDomInsertion(id: string): void;
   save(): Promise<{ ok: boolean; error?: string }>;
 }
 
 const Ctx = createContext<TweakCtx | null>(null);
 
 export function TweakProvider({ children }: { children: ReactNode }) {
-  const [tweaks, setTweaks]           = useState<Record<string, TweakOverride>>({});
-  const [additions, setAdditions]     = useState<TweakAddition[]>([]);
-  const [cssVars, setCssVars]         = useState<Record<string, string>>({});
-  const [blockOrder, setBlockOrderSt] = useState<Record<string, string[]>>({});
-  const [editMode, setEditMode]       = useState(false);
-  const [selectedId, setSelectedId]   = useState<string | null>(null);
-  const [dirtySet, setDirtySet]       = useState<Set<string>>(new Set());
+  const [tweaks, setTweaks]               = useState<Record<string, TweakOverride>>({});
+  const [additions, setAdditions]         = useState<TweakAddition[]>([]);
+  const [domInsertions, setDomInsertions] = useState<DomInsertion[]>([]);
+  const [cssVars, setCssVars]             = useState<Record<string, string>>({});
+  const [blockOrder, setBlockOrderSt]     = useState<Record<string, string[]>>({});
+  const [editMode, setEditMode]           = useState(false);
+  const [selectedId, setSelectedId]       = useState<string | null>(null);
+  const [dirtySet, setDirtySet]           = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetch("/api/tweaks")
       .then(r => r.json())
       .then((data: Partial<TweakStore>) => {
-        if (data.overrides)   setTweaks(data.overrides);
-        if (data.additions)   setAdditions(data.additions);
-        if (data.cssVars)     setCssVars(data.cssVars);
-        if (data.blockOrder)  setBlockOrderSt(data.blockOrder);
+        if (data.overrides)      setTweaks(data.overrides);
+        if (data.additions)      setAdditions(data.additions);
+        if (data.cssVars)        setCssVars(data.cssVars);
+        if (data.blockOrder)     setBlockOrderSt(data.blockOrder);
+        if (data.domInsertions)  setDomInsertions(data.domInsertions);
       })
       .catch(() => {});
   }, []);
@@ -127,6 +141,16 @@ export function TweakProvider({ children }: { children: ReactNode }) {
     setDirtySet(prev => new Set(prev).add(id));
   }, []);
 
+  const addDomInsertion = useCallback((ins: DomInsertion) => {
+    setDomInsertions(prev => [...prev, ins]);
+    setDirtySet(prev => new Set(prev).add("domInsertions"));
+  }, []);
+
+  const removeDomInsertion = useCallback((id: string) => {
+    setDomInsertions(prev => prev.filter(i => i.id !== id));
+    setDirtySet(prev => new Set(prev).add("domInsertions"));
+  }, []);
+
   const setCssVar = useCallback((name: string, value: string) => {
     setCssVars(prev => ({ ...prev, [name]: value }));
     setDirtySet(prev => new Set(prev).add(`cssvar:${name}`));
@@ -138,9 +162,9 @@ export function TweakProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const save = useCallback(async () => {
-    const store: TweakStore = { overrides: tweaks, additions, cssVars, blockOrder };
+    const store: TweakStore = { overrides: tweaks, additions, cssVars, blockOrder, domInsertions };
     try {
-      const res  = await fetch("/api/tweaks", {
+      const res    = await fetch("/api/tweaks", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(store),
@@ -151,16 +175,17 @@ export function TweakProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       return { ok: false, error: String(e) };
     }
-  }, [tweaks, additions, cssVars, blockOrder]);
+  }, [tweaks, additions, cssVars, blockOrder, domInsertions]);
 
   return (
     <Ctx.Provider value={{
-      tweaks, additions, cssVars, blockOrder, editMode, selectedId,
+      tweaks, additions, domInsertions, cssVars, blockOrder, editMode, selectedId,
       dirty: dirtySet.size > 0,
       pendingCount: dirtySet.size,
       setEditMode, setSelectedId,
       setTweak, resetTweak, setCssVar, setBlockOrder,
       addAddition, updateAddition, removeAddition, reparentAddition,
+      addDomInsertion, removeDomInsertion,
       save,
     }}>
       {children}
