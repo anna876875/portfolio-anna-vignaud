@@ -377,19 +377,19 @@ export function TweakEditor() {
     return () => { document.getElementById(EL_ID)?.remove(); };
   }, [editMode, showLayers, selectedId, zoom]);
 
-  /* Inject CSS vars overrides (design system) */
-  useEffect(() => {
+  /* Inject CSS vars overrides — useLayoutEffect for immediate paint */
+  useLayoutEffect(() => {
     const EL_ID = "tweak-css-vars";
-    let el = document.getElementById(EL_ID);
+    let el = document.getElementById(EL_ID) as HTMLStyleElement | null;
     if (!el) { el = document.createElement("style"); el.id = EL_ID; document.head.appendChild(el); }
     const rules = Object.entries(cssVars).map(([k, v]) => `${k}: ${v};`).join("\n");
     el.textContent = rules ? `:root { ${rules} }` : "";
   }, [cssVars]);
 
-  /* Inject CSS for style tweaks (all elements, including auto-discovered) */
-  useEffect(() => {
+  /* Inject CSS for style tweaks — useLayoutEffect so changes apply before the browser paints */
+  useLayoutEffect(() => {
     const EL_ID = "tweak-styles";
-    let el = document.getElementById(EL_ID);
+    let el = document.getElementById(EL_ID) as HTMLStyleElement | null;
     if (!el) {
       el = document.createElement("style");
       el.id = EL_ID;
@@ -402,7 +402,6 @@ export function TweakEditor() {
         for (const [k, v] of Object.entries(tw.style ?? {})) {
           if (!v && v !== 0) continue;
           const key = k.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
-          // bare number strings like "50" or "54" are treated as px
           const raw = String(v);
           const val = (typeof v === "number" || /^\d+(?:\.\d+)?$/.test(raw))
             ? `${raw}px`
@@ -413,7 +412,6 @@ export function TweakEditor() {
       })
       .filter(Boolean).join("\n");
     el.textContent = rules;
-    return () => { document.getElementById(EL_ID)?.remove(); };
   }, [tweaks]);
 
   /* Re-hydrate auto-IDs after every route change so saved tweaks apply on fresh page loads */
