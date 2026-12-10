@@ -353,7 +353,16 @@ export function TweakEditor() {
       const hit = e.target as HTMLElement;
       if (hit.closest("[data-tweak-editor]")) return;
 
-      const el = hit.closest("[data-tweak-id]") as HTMLElement | null;
+      // Prefer existing tagged element, otherwise auto-discover styled containers (cards, blocs)
+      const STYLED = "[style*='background'],[style*='border-radius'],[style*='border-top'],[style*='border-bottom'],[style*='padding']";
+      let el = hit.closest("[data-tweak-id]") as HTMLElement | null;
+      if (!el) {
+        const styled = hit.closest(STYLED) as HTMLElement | null;
+        if (styled && !styled.closest("[data-tweak-editor]")) {
+          styled.setAttribute("data-tweak-id", genStableId(styled));
+          el = styled;
+        }
+      }
       if (!el) return;
 
       e.preventDefault();
@@ -727,10 +736,13 @@ export function TweakEditor() {
       Array.from(el.childNodes).some(n =>
         n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim().length > 0
       );
+    // Styled container: div with inline background / border-radius / padding — matches Card, PlainCard, NumItem etc.
+    const STYLED_SEL = "[style*='background'],[style*='border-radius'],[style*='border-top'],[style*='border-bottom'],[style*='padding']";
     const TEXT_SEL = "p, h1, h2, h3, h4, h5, h6, span, a, li, label, figcaption, blockquote";
     let candidate: HTMLElement | null =
       (hit.closest(TEXT_SEL) as HTMLElement | null) ??
       (hasDirectText(hit) ? hit : null) ??
+      (hit.closest(STYLED_SEL) as HTMLElement | null) ??
       (hit.closest("div[class], section, article, button") as HTMLElement | null);
 
     if (!candidate) {
