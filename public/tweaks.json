@@ -101,7 +101,8 @@
     },
     "auto-p-des-libell-s-issus-du-vo": {
       "label": "P \"Des libellés issus du vocabulaire ba…\"",
-      "style": {}
+      "style": {},
+      "text": "Des libellés complexes issus du vocabulaire bancaire, comme « Merchant entity name » ou « Acquiring bank reference », rendaient certaines informations difficiles à comprendre."
     },
     "auto-p-am-liorer-l-utilisabilit": {
       "label": "P \"Améliorer l'utilisabilité globale\"",
