@@ -969,41 +969,53 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
   const tx = parseTX(String(s.transform ?? ""));
   const ty = parseTY(String(s.transform ?? ""));
 
-  /* ── Computed styles (read once when element is selected) ─────── */
+  /* ── Computed styles — useLayoutEffect so values are correct before first paint ── */
   const [comp, setComp] = useState<Record<string, string>>({});
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
     if (!el) { setComp({}); return; }
     const cs = window.getComputedStyle(el);
     const round = (v: string) => v.replace(/(\d+\.\d{3,})/g, m => String(Math.round(Number(m) * 100) / 100));
     setComp({
-      padding:       round(cs.padding),
-      margin:        round(cs.margin),
-      gap:           cs.gap !== "normal" ? cs.gap : "",
-      width:         round(cs.width),
-      height:        round(cs.height),
-      maxWidth:      cs.maxWidth !== "none" ? round(cs.maxWidth) : "",
-      minWidth:      cs.minWidth !== "0px" ? round(cs.minWidth) : "",
-      borderRadius:  round(cs.borderRadius),
-      opacity:       cs.opacity,
-      fontSize:      round(cs.fontSize),
-      fontWeight:    cs.fontWeight,
-      fontFamily:    cs.fontFamily.split(",")[0].replace(/['"]/g, "").trim(),
-      color:         toHex(cs.color),
-      letterSpacing: cs.letterSpacing,
-      lineHeight:    round(cs.lineHeight),
-      textAlign:     cs.textAlign,
-      background:    toHex(cs.backgroundColor),
-      border:        cs.border !== "0px none rgba(0, 0, 0, 0)" ? cs.border : "",
-      boxShadow:     cs.boxShadow !== "none" ? cs.boxShadow : "",
-      display:       cs.display,
-      flexDirection: cs.flexDirection,
-      alignItems:    cs.alignItems,
+      padding:        round(cs.padding),
+      margin:         round(cs.margin),
+      gap:            cs.gap !== "normal" ? cs.gap : "",
+      width:          round(cs.width),
+      height:         round(cs.height),
+      maxWidth:       cs.maxWidth !== "none" ? round(cs.maxWidth) : "",
+      minWidth:       cs.minWidth !== "0px" ? round(cs.minWidth) : "",
+      borderRadius:   round(cs.borderRadius),
+      opacity:        cs.opacity,
+      fontSize:       round(cs.fontSize),
+      fontWeight:     cs.fontWeight,
+      fontFamily:     cs.fontFamily.split(",")[0].replace(/['"]/g, "").trim(),
+      color:          toHex(cs.color),
+      letterSpacing:  cs.letterSpacing,
+      lineHeight:     round(cs.lineHeight),
+      textAlign:      cs.textAlign,
+      background:     toHex(cs.backgroundColor),
+      border:         cs.border !== "0px none rgba(0, 0, 0, 0)" ? cs.border : "",
+      boxShadow:      cs.boxShadow !== "none" ? cs.boxShadow : "",
+      display:        cs.display,
+      flexDirection:  cs.flexDirection,
+      alignItems:     cs.alignItems,
       justifyContent: cs.justifyContent,
     });
   }, [id]);
 
+  /* ── Apply style change: DOM direct + state ────────────────────── */
   function set(prop: string, value: string | number) {
+    /* 1. Direct DOM manipulation for instant visual feedback */
+    const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
+    if (domEl) {
+      const cssProp = prop.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
+      if (value) {
+        domEl.style.setProperty(cssProp, String(value), "important");
+      } else {
+        domEl.style.removeProperty(cssProp);
+      }
+    }
+    /* 2. State update → CSS injection → persistence */
     onUpdate({ style: { [prop]: value || undefined } });
   }
 
