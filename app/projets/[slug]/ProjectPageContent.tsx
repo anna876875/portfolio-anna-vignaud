@@ -913,7 +913,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             {/* Tags */}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 24 }}>
               {tile.label && (
-                <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: L3, border: S, borderRadius: 20, padding: "4px 12px" }}>
+                <span data-tweak-id={`${tile.slug}-label`} style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: L3, border: S, borderRadius: 20, padding: "4px 12px" }}>
                   {tile.label}
                 </span>
               )}
@@ -925,7 +925,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             </div>
 
             {/* Titre plein largeur */}
-            <h1 style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(52px, 6.5vw, 88px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 24px", maxWidth: 820 }}>
+            <h1 data-tweak-id={`${tile.slug}-title`} style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(52px, 6.5vw, 88px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 24px", maxWidth: 820 }}>
               {pageTitle}
             </h1>
 

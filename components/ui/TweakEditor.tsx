@@ -183,6 +183,7 @@ const PAGE_REGISTRY = [
   { id: "tool-case",   label: "Tool-case",     path: "/projets/tool-case",   icon: "▸", elements: [] },
   { id: "medical-app", label: "Medical app",   path: "/projets/medical-app", icon: "▸", elements: [] },
   { id: "planning",    label: "Planning",      path: "/projets/planning",    icon: "▸", elements: [] },
+  { id: "kineo",       label: "Kineo",         path: "/projets/kineo",       icon: "▸", elements: [] },
 ];
 
 /* Flat registry for backwards compat */
@@ -410,6 +411,44 @@ export function TweakEditor() {
     el.textContent = rules;
     return () => { document.getElementById(EL_ID)?.remove(); };
   }, [tweaks]);
+
+  /* Re-hydrate auto-IDs after every route change so saved tweaks apply on fresh page loads */
+  useEffect(() => {
+    const needIds = new Set(
+      Object.keys(tweaks).filter(
+        id => id.startsWith("auto-") && !document.querySelector(`[data-tweak-id="${id}"]`)
+      )
+    );
+    if (needIds.size === 0) return;
+
+    /* Seed with IDs already in the DOM (source-defined ones) */
+    const usedIds = new Set<string>(
+      Array.from(document.querySelectorAll<HTMLElement>("[data-tweak-id]"))
+        .map(el => el.getAttribute("data-tweak-id")!)
+    );
+
+    const SEL = "p,h1,h2,h3,h4,h5,h6,span,a,li,label,figcaption,blockquote,button,div,section,article";
+    for (const el of Array.from(document.querySelectorAll<HTMLElement>(SEL))) {
+      if (el.closest("[data-tweak-editor]")) continue;
+      if (el.getAttribute("data-tweak-id")) continue;
+
+      const tag  = el.tagName.toLowerCase();
+      const text = (el.textContent ?? "").trim().slice(0, 24)
+        .replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
+      const base = `auto-${tag}${text ? "-" + text : ""}`;
+      let id = base; let n = 2;
+      while (usedIds.has(id)) { id = `${base}-${n++}`; }
+      usedIds.add(id);
+
+      if (needIds.has(id)) {
+        el.setAttribute("data-tweak-id", id);
+        const tw = tweaks[id];
+        if (tw?.text && el.innerHTML !== tw.text) el.innerHTML = tw.text;
+        needIds.delete(id);
+        if (needIds.size === 0) break;
+      }
+    }
+  }, [tweaks, pathname]);
 
   /* Apply text tweaks live to all DOM elements — after every render so React can't revert */
   useLayoutEffect(() => {
