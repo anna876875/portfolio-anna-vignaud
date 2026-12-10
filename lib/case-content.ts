@@ -93,8 +93,8 @@ const LP_M = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do ei
 const lcbftFr: CaseContent = {
   heroParagraphs: [
     "Les équipes compliance traitaient les alertes LCB-FT dans des tableurs Excel : sans priorisation automatique, sans audit trail, sans vue unifiée des risques.",
-    "Rôle : designer UX/UI seule, de la recherche au prototype interactif. Projet réalisé en alternance dans une fintech (client confidentiel).",
-    "Livrable principal : Sentinelle, un logiciel de traitement des alertes conçu pour remplacer les processus manuels — 4 écrans clés, un design system sobre, un workflow réglementaire de bout en bout.",
+    "Designer UX/UI seule, de la recherche au prototype interactif. Projet réalisé en alternance dans une fintech — client confidentiel.",
+    "Sentinelle — un logiciel de traitement des alertes — 4 écrans clés, un design system sobre, l'ensemble du workflow réglementaire.",
   ],
 
   missionParagraphs: [
@@ -190,8 +190,8 @@ const lcbftFr: CaseContent = {
 const lcbftEn: CaseContent = {
   heroParagraphs: [
     "Compliance teams were handling AML alerts in Excel spreadsheets — no automatic prioritisation, no audit trail, no unified risk view.",
-    "Role: solo UX/UI designer, from research to interactive prototype. Project completed during a work-study placement at a fintech (confidential client).",
-    "Main deliverable: Sentinelle, an alert-processing tool designed to replace manual workflows — 4 key screens, a sober design system, a full regulatory workflow end to end.",
+    "Solo UX/UI designer from research to interactive prototype. Work-study at a fintech — confidential client.",
+    "Sentinelle — an alert-processing tool replacing manual workflows — 4 key screens, a sober design system, the full regulatory workflow.",
   ],
 
   missionParagraphs: [
@@ -288,7 +288,7 @@ const lcbftEn: CaseContent = {
 const donBoscoFr: CaseContent = {
   heroParagraphs: [
     "Le site du Lycée Don Bosco présentait bien l'établissement, mais il ne transformait pas les visiteurs en élèves.",
-    "Rôle : UX/UI designer, seule, de l'audit au prototype codé. Concept personnel.",
+    "UX/UI designer seule, de l'audit au prototype codé. Concept personnel.",
     LP_S,
   ],
 
@@ -349,7 +349,7 @@ const donBoscoFr: CaseContent = {
 const donBoscoEn: CaseContent = {
   heroParagraphs: [
     "The Lycée Don Bosco website presented the school well, but it didn't turn visitors into students.",
-    "Role: UX/UI designer, solo, from audit to coded prototype. Personal concept.",
+    "UX/UI designer, solo, from audit to coded prototype. Personal concept.",
     LP_S,
   ],
 
@@ -411,8 +411,8 @@ const donBoscoEn: CaseContent = {
 const paynowFr: CaseContent = {
   heroParagraphs: [
     "PayNow est un PSP (Payment Service Provider) destiné aux commerçants en ligne. L'interface existante cumulait du jargon bancaire brut, des tableaux sans filtres ni tri et une navigation peu lisible, avec un score SUS initial de 51/100 — sous le seuil d'acceptabilité usuel de 68.",
-    "Rôle : UX/UI Designer en autonomie · Périmètre : 5 modules refondus (Dashboard, Transactions, Alias, Abonnements, Personnalisation) à architecture technique inchangée.",
-    "Démarche : 5 phases (Recherche · Définition · Idéation · Design · Tests) · Résultat : score SUS passé de 51 à 84/100.",
+    "UX/UI designer en autonomie — 5 modules refondus (Dashboard, Transactions, Alias, Abonnements, Personnalisation), architecture technique inchangée.",
+    "Recherche · Définition · Idéation · Design · Tests. Score SUS : 51 → 84/100.",
   ],
 
   missionParagraphs: [
@@ -421,9 +421,9 @@ const paynowFr: CaseContent = {
   ],
 
   objectives: [
-    { n: "01", title: "Élever l'ergonomie mesurée",                       desc: "Faire passer le score SUS de 51 à 84+ afin d'atteindre un niveau d'usage fluide et fiable.", dark: true },
+    { n: "01", title: "Élever l'ergonomie mesurée",                       desc: "Faire passer le score SUS de 51 à 84+. Sous 68, l'outil est rejeté ; au-dessus de 80, il s'intègre dans les usages.", dark: true },
     { n: "02", title: "Faciliter le pilotage quotidien",                  desc: "Rendre visibles d'un coup d'œil les indicateurs clés d'activité (volume, taux d'acceptation, panier moyen) pour repérer rapidement une anomalie." },
-    { n: "03", title: "Réduire les frictions et les demandes au support", desc: "Permettre aux commerçants de configurer leur compte et leur page de paiement en autonomie, tout en renforçant la lisibilité et l'attractivité de l'offre face aux acteurs du marché." },
+    { n: "03", title: "Réduire les frictions et les demandes au support", desc: "Permettre aux commerçants de configurer leur compte seuls. Moins de tickets support, une interface sans jargon face à Stripe et Adyen." },
   ],
 
   strategicValues: [
@@ -479,7 +479,7 @@ const paynowFr: CaseContent = {
   ],
 
   technicalParagraphs: [
-    "La courbe d'évolution du volume a été pensée avec un tracé SVG Catmull-Rom calculé côté client à partir de points horodatés, sans dépendance lourde externe, afin d'offrir une courbe fluide même sur des jeux de données réduits.",
+    "La courbe d'évolution du volume a été pensée avec un tracé SVG Catmull-Rom calculé côté client à partir de points horodatés, sans dépendance lourde externe — courbe lisse même sur des jeux de données réduits.",
     "Sur la table de transactions, le portail React pour le menu contextuel a permis de garantir un affichage propre dans des conteneurs contraints. Ces choix ont été menés en lien étroit avec le développement afin de concilier confort d'usage et faisabilité technique.",
   ],
 
@@ -507,8 +507,8 @@ const paynowFr: CaseContent = {
 const paynowEn: CaseContent = {
   heroParagraphs: [
     "PayNow is a PSP (Payment Service Provider) for online merchants. The existing interface stacked raw banking jargon, unfiltered and unsortable tables, and confusing navigation — initial SUS score: 51/100, below the standard acceptability threshold of 68.",
-    "Role: solo UX/UI designer · Scope: 5 redesigned modules (Dashboard, Transactions, Aliases, Subscriptions, Customisation) with technical architecture unchanged.",
-    "Approach: 5 phases (Research · Definition · Ideation · Design · Testing) · Result: SUS score raised from 51 to 84/100.",
+    "Solo UX/UI designer — 5 redesigned modules (Dashboard, Transactions, Aliases, Subscriptions, Customisation), technical architecture unchanged.",
+    "Research · Definition · Ideation · Design · Testing. SUS score: 51 → 84/100.",
   ],
 
   missionParagraphs: [
@@ -604,7 +604,7 @@ const paynowEn: CaseContent = {
 const ecommerceFr: CaseContent = {
   heroParagraphs: [
     "Refonte complète du parcours d'achat d'une marque de prêt-à-porter française, du panier à la confirmation de commande : architecture du tunnel, formulaires, livraison, intégration des moyens de paiement et microcopie.",
-    "Résultat : tunnel passé de 5 étapes et 14 champs à 2 étapes de saisie et 8 champs — un parcours où le même prix, la même date et la même URL accompagnent le client du panier à la confirmation.",
+    "Tunnel passé de 5 étapes et 14 champs à 2 étapes de saisie et 8 champs — le même prix, la même date et la même URL du panier à la confirmation.",
   ],
 
   meta: {
@@ -870,7 +870,7 @@ const ecommerceFr: CaseContent = {
 const ecommerceEn: CaseContent = {
   heroParagraphs: [
     "Full redesign of the purchase journey for a French ready-to-wear brand, from cart to order confirmation: funnel architecture, forms, delivery, payment method integration, and microcopy.",
-    "Result: funnel reduced from 5 steps and 14 fields to 2 input steps and 8 fields — a journey where the same price, same date and same URL follow the customer from cart to confirmation.",
+    "Funnel reduced from 5 steps and 14 fields to 2 input steps and 8 fields — same price, same date and same URL from cart to confirmation.",
   ],
 
   meta: {
