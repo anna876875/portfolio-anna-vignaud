@@ -167,6 +167,24 @@
       "label": "SPAN \"#02\"",
       "style": {},
       "hidden": true
+    },
+    "auto-p-la-palette-repose-sur-le": {
+      "label": "P \"La palette repose sur le bleu PayNow…\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-la-courbe-d-volution-du": {
+      "label": "P \"La courbe d'évolution du volume a ét…\"",
+      "style": {}
+    },
+    "auto-p-11-direction-design": {
+      "label": "P \"11 — Direction design\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-les-contrastes-sont-v-ri": {
+      "label": "P \"Les contrastes sont vérifiés (seuil …\"",
+      "style": {}
     }
   },
   "additions": [],
