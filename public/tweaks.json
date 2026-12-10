@@ -47,6 +47,41 @@
     "hero-h1": {
       "text": "Le design qui <span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"color: rgb(196, 61, 32);\"><span style=\"font-family: Caveat, cursive; font-weight: 400;\"><span style=\"font-size: 62px;\">booste</span> </span></span></span></span></span>votre taux de conversion ",
       "style": {}
+    },
+    "auto-p-08-fonctionnalit-s": {
+      "label": "P \"08 — Fonctionnalités\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-mise-en-avant-des-indica": {
+      "label": "P \"Mise en avant des indicateurs clés (…\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-filtres-multi-crit-res": {
+      "label": "P \"Filtres multi-critères (date, type, …\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-suivi-de-la-r-currence": {
+      "label": "P \"Suivi de la récurrence (MRR), visual…\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-gestion-de-l-identit-vi": {
+      "label": "P \"Gestion de l'identité visuelle, aper…\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-le-principal-enjeu-n-ta": {
+      "label": "P \"Le principal enjeu n'était pas de pa…\"",
+      "style": {},
+      "hidden": true
+    },
+    "auto-p-04-le-d-fi": {
+      "label": "P \"04 — Le défi\"",
+      "style": {},
+      "hidden": true
     }
   },
   "additions": [],
