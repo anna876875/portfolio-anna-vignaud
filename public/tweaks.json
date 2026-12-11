@@ -124,9 +124,19 @@
     "auto-div-la-phase-de-recherche-av": {
       "label": "DIV \"La phase de recherche avait pour obj…\"",
       "style": {}
+    },
+    "auto-h2-un-outil-m-tier-puis": {
+      "text": "Problématique centrale",
+      "style": {}
     }
   },
   "additions": [],
   "cssVars": {},
-  "blockOrder": {}
+  "blockOrder": {
+    "auto-div-retourproject-03refo": [
+      "auto-div-retourproject-03refo",
+      "auto-div"
+    ]
+  },
+  "domInsertions": []
 }
