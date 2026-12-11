@@ -60,10 +60,10 @@ function inferLabel(el: HTMLElement): string {
   const tag  = el.tagName.toLowerCase();
   const cls  = Array.from(el.classList).slice(0, 1).join("");
 
-  // Detect separator divs (border-top / border-bottom, no or short text)
+  // Detect separator divs via JS style property (more reliable than attr selector)
   const isSep = tag === "hr" || (
     tag === "div" &&
-    (el.style.borderTop || el.style.borderBottom) &&
+    !!(el.style.borderTop || el.style.borderBottom) &&
     (el.textContent ?? "").trim().length < 10
   );
   if (isSep) return "── séparateur";
@@ -108,14 +108,12 @@ export function TweakEditor() {
       document.body
     ) as HTMLElement;
 
-    const MEANINGFUL = [
+    const SEMANTIC = [
       "h1","h2","h3","h4","h5","h6",
       "p",
       "section","article","header","footer","nav","main",
       "hr",
       "blockquote","figcaption",
-      "div[style*='border-top']",
-      "div[style*='border-bottom']",
       "[data-tweak-id]",
     ].join(",");
 
@@ -132,14 +130,32 @@ export function TweakEditor() {
       return candidate;
     }
 
-    const result: PageElement[] = Array.from(root.querySelectorAll<HTMLElement>(MEANINGFUL))
-      .filter(el => {
-        if (el.closest("[data-tweak-editor]")) return false;
-        if (el === root) return false;
-        if (el.tagName === "P" && (el.textContent ?? "").trim().length < 2) return false;
-        return true;
-      })
-      .slice(0, 150)
+    function isKeep(el: HTMLElement): boolean {
+      if (el.closest("[data-tweak-editor]")) return false;
+      if (el === root) return false;
+      if (el.tagName === "P" && (el.textContent ?? "").trim().length < 2) return false;
+      return true;
+    }
+
+    // Semantic elements
+    const semantic = Array.from(root.querySelectorAll<HTMLElement>(SEMANTIC)).filter(isKeep);
+
+    // Separator divs — check JS style property directly (more reliable than CSS attr selector)
+    const sepDivs = Array.from(root.querySelectorAll<HTMLElement>("div")).filter(el => {
+      if (!isKeep(el)) return false;
+      return !!(el.style.borderTop || el.style.borderBottom);
+    });
+
+    // Merge + deduplicate by DOM reference, preserve document order
+    const seen = new Set<Element>();
+    const merged: HTMLElement[] = [];
+    for (const el of [...semantic, ...sepDivs]) {
+      if (!seen.has(el)) { seen.add(el); merged.push(el); }
+    }
+    merged.sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+
+    const result: PageElement[] = merged
+      .slice(0, 200)
       .map(el => ({ id: ensureId(el), tag: el.tagName.toLowerCase(), label: inferLabel(el) }));
 
     setElements(result);
@@ -148,7 +164,7 @@ export function TweakEditor() {
   useEffect(() => {
     if (!editMode) { setElements([]); return; }
     // Wait for React hydration + layout before scanning
-    const t = setTimeout(scanElements, 400);
+    const t = setTimeout(scanElements, 600);
     return () => clearTimeout(t);
   }, [editMode, pathname, scanElements]);
 
