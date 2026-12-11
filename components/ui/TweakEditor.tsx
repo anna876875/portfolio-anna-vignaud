@@ -359,7 +359,13 @@ export function TweakEditor() {
 
     function onPointerDown(e: PointerEvent) {
       if (e.button !== 0) return;
-      const hit = e.target as HTMLElement;
+      // Pierce the overlay to find the real element beneath it
+      const overlay = overlayRef.current;
+      if (overlay) overlay.style.pointerEvents = "none";
+      const hit = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+      if (overlay) overlay.style.pointerEvents = "auto";
+      if (!hit) return;
+      // Skip if cursor is over TweakEditor panel/buttons (not the page)
       if (hit.closest("[data-tweak-editor]")) return;
 
       const STYLED = "[style*='background'],[style*='border-radius'],[style*='border-top'],[style*='border-bottom'],[style*='padding']";
@@ -435,9 +441,13 @@ export function TweakEditor() {
       d.ghost.style.left = `${e.clientX - d.offsetX}px`;
       d.ghost.style.top  = `${e.clientY - d.offsetY}px`;
 
+      // Pierce both the ghost and the overlay to get the real element under the cursor
+      const overlay = overlayRef.current;
+      if (overlay) overlay.style.pointerEvents = "none";
       d.ghost.style.visibility = "hidden";
       const rawHit = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
       d.ghost.style.visibility = "visible";
+      if (overlay) overlay.style.pointerEvents = "auto";
 
       if (!rawHit || rawHit.closest("[data-tweak-editor]")) {
         d.indicator.style.display = "none";
