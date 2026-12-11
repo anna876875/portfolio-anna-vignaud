@@ -102,8 +102,10 @@ export function TweakEditor() {
     // Selector for all meaningful descendants — any depth
     const MEANINGFUL = [
       "h1","h2","h3","h4","h5","h6",
+      "p",
       "section","article","header","footer","nav","main",
       "hr",
+      "blockquote","figcaption",
       "[data-tweak-id]",
     ].join(",");
 
@@ -114,14 +116,16 @@ export function TweakEditor() {
       if (!id) { id = genStableId(el); el.setAttribute("data-tweak-id", id); }
       result.push({ id, tag: el.tagName.toLowerCase(), label: inferLabel(el), depth: 0 });
 
-      // All meaningful descendants — no depth limit, just max 60 per section
+      // All meaningful descendants — no depth limit, just max 80 per section
       const kids = Array.from(el.querySelectorAll<HTMLElement>(MEANINGFUL))
-        .filter(child =>
-          !child.closest("[data-tweak-editor]") &&
-          child !== el &&
-          child !== root
-        )
-        .slice(0, 60);
+        .filter(child => {
+          if (child.closest("[data-tweak-editor]")) return false;
+          if (child === el || child === root) return false;
+          // Skip empty <p> (no visible text)
+          if (child.tagName === "P" && (child.textContent ?? "").trim().length < 2) return false;
+          return true;
+        })
+        .slice(0, 80);
 
       for (const child of kids) {
         let cid = child.getAttribute("data-tweak-id");
@@ -153,8 +157,8 @@ export function TweakEditor() {
 
   useEffect(() => {
     if (!editMode) { setElements([]); return; }
-    // Small delay so React has painted the page first
-    const t = setTimeout(scanElements, 120);
+    // Wait for React hydration + layout before scanning
+    const t = setTimeout(scanElements, 400);
     return () => clearTimeout(t);
   }, [editMode, pathname, scanElements]);
 
