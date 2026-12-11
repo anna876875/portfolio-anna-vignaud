@@ -47,8 +47,8 @@ export default function RootLayout({
         <TweakProvider>
           <LanguageProvider>
             <SiteHeader />
-            <TweakEditor />
             <PageTransition>{children}</PageTransition>
+            <TweakEditor />
           </LanguageProvider>
         </TweakProvider>
       </body>

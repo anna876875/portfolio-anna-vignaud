@@ -830,30 +830,24 @@ export function TweakEditor() {
       return;
     }
 
-    // Auto-discovery
-    const hasDirectText = (el: Element) =>
-      Array.from(el.childNodes).some(n =>
-        n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim().length > 0
-      );
-    // Styled container: div with inline background / border-radius / padding — matches Card, PlainCard, NumItem etc.
+    // Auto-discovery — priority: existing id > hit tagName > container > fallback
+    const TEXT_TAGS = new Set(["P","H1","H2","H3","H4","H5","H6","SPAN","A","LI","LABEL","FIGCAPTION","BLOCKQUOTE","HR","BUTTON","STRONG","EM","CODE","PRE","TIME"]);
     const STYLED_SEL = "[style*='background'],[style*='border-radius'],[style*='border-top'],[style*='border-bottom'],[style*='padding']";
-    // hr is a separator element — always selectable even with no text/style
-    const TEXT_SEL = "p, h1, h2, h3, h4, h5, h6, span, a, li, label, figcaption, blockquote, hr";
-    let candidate: HTMLElement | null =
-      (hit.closest(TEXT_SEL) as HTMLElement | null) ??
-      (hasDirectText(hit) ? hit : null) ??
-      (hit.closest(STYLED_SEL) as HTMLElement | null) ??
-      (hit.closest("div[class], section, article, button") as HTMLElement | null);
+    const BLOCK_SEL  = "div, section, article, main, header, footer, nav, aside, figure";
 
-    if (!candidate) {
-      let cur: HTMLElement | null = hit.parentElement;
-      while (cur && cur !== document.body) {
-        if (cur.dataset?.tweakEditor !== undefined) break;
-        if (hasDirectText(cur)) { candidate = cur; break; }
-        cur = cur.parentElement;
-      }
-    }
+    // 1. If hit is itself a text/inline element → select it directly (don't walk up)
+    let candidate: HTMLElement | null = TEXT_TAGS.has(hit.tagName) ? hit : null;
 
+    // 2. Walk up once: nearest styled block container
+    if (!candidate) candidate = hit.closest(STYLED_SEL) as HTMLElement | null;
+
+    // 3. Walk up: any block element with class or semantic tag
+    if (!candidate) candidate = hit.closest(BLOCK_SEL) as HTMLElement | null;
+
+    // 4. Absolute fallback — select whatever was clicked
+    if (!candidate) candidate = hit;
+
+    // Reject if inside the TweakEditor UI itself or is <body>/<html>
     if (!candidate || candidate === document.body || candidate === document.documentElement) {
       const tileSlot = hit.closest("[data-tid]") as HTMLElement | null;
       if (tileSlot?.dataset.tid) {
@@ -929,10 +923,9 @@ export function TweakEditor() {
           }
         }}
         style={{
-          position: "fixed", inset: 0, zIndex: 9995,
+          position: "fixed", inset: 0, zIndex: 99998,
           cursor: reorderMode ? "grab" : "crosshair",
-          // In reorder mode, let pointer events reach the actual DOM elements
-          pointerEvents: reorderMode ? "none" : "auto",
+          pointerEvents: "auto",
         }}
       />
 
@@ -1459,12 +1452,13 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
   const tx = parseTX(String(s.transform ?? ""));
   const ty = parseTY(String(s.transform ?? ""));
 
-  /* ── Computed styles — useLayoutEffect so values are correct before first paint ── */
+  /* ── Computed styles — read on mount + after every style change ── */
   const [comp, setComp] = useState<Record<string, string>>({});
-  useLayoutEffect(() => {
-    const el = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-    if (!el) { setComp({}); return; }
-    const cs = window.getComputedStyle(el);
+
+  const rereadComp = useCallback((el?: HTMLElement | null) => {
+    const target = el ?? (document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null);
+    if (!target) { setComp({}); return; }
+    const cs = window.getComputedStyle(target);
     const round = (v: string) => v.replace(/(\d+\.\d{3,})/g, m => String(Math.round(Number(m) * 100) / 100));
     setComp({
       padding:              round(cs.padding),
@@ -1501,18 +1495,21 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
     });
   }, [id]);
 
+  useLayoutEffect(() => { rereadComp(); }, [id, rereadComp]);
+
   /* Extra open/closed state for expandable sections */
   const [fillOpen,    setFillOpen]    = useState(false);
   const [strokeOpen,  setStrokeOpen]  = useState(false);
   const [effectsOpen, setEffectsOpen] = useState(false);
 
-  /* ── Apply style change: DOM direct + state ────────────────────── */
+  /* ── Apply style change: DOM direct + state + reread computed ── */
   function set(prop: string, value: string | number) {
     const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
     if (domEl) {
       const cssProp = prop.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
       if (value) domEl.style.setProperty(cssProp, String(value), "important");
       else        domEl.style.removeProperty(cssProp);
+      rereadComp(domEl);
     }
     onUpdate({ style: { [prop]: value || undefined } });
   }
@@ -1528,6 +1525,7 @@ function PropertiesPanel({ id, label, tweak, isReactManaged, editingIdRef, onUpd
       }
       styleUpdate[prop] = value || undefined;
     }
+    if (domEl) rereadComp(domEl);
     onUpdate({ style: styleUpdate as CSSProperties });
   }
 
