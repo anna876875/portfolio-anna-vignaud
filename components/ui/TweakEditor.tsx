@@ -107,16 +107,30 @@ export function TweakEditor() {
     const root = document.querySelector("[data-page-scroll]") as HTMLElement
       ?? document.body;
     const result: PageElement[] = [];
+    // Track IDs already used in THIS scan to avoid cross-element collisions
+    const usedInScan = new Set<string>();
 
-    // Selector for all meaningful descendants — any depth
-    // Note: separators in this codebase are <div style="border-top:..."> not <hr>
+    // Assign a unique ID to an element, avoiding collisions with other scanned elements
+    function ensureId(el: HTMLElement): string {
+      const existing = el.getAttribute("data-tweak-id");
+      if (existing) { usedInScan.add(existing); return existing; }
+      let base = genStableId(el);
+      let candidate = base;
+      let n = 2;
+      while (usedInScan.has(candidate)) candidate = `${base}-${n++}`;
+      usedInScan.add(candidate);
+      el.setAttribute("data-tweak-id", candidate);
+      return candidate;
+    }
+
+    // Selector for ALL meaningful content — separators in this codebase are
+    // <div style="border-top:..."> or <div style="border-bottom:...">, NOT <hr>
     const MEANINGFUL = [
       "h1","h2","h3","h4","h5","h6",
       "p",
       "section","article","header","footer","nav","main",
       "hr",
       "blockquote","figcaption",
-      // Div separators / section wrappers with border-top or border-bottom
       "div[style*='border-top']",
       "div[style*='border-bottom']",
       "[data-tweak-id]",
@@ -125,44 +139,27 @@ export function TweakEditor() {
     const topNodes = Array.from(root.children) as HTMLElement[];
     for (const el of topNodes) {
       if (el.closest("[data-tweak-editor]")) continue;
-      let id = el.getAttribute("data-tweak-id");
-      if (!id) { id = genStableId(el); el.setAttribute("data-tweak-id", id); }
+      const id = ensureId(el);
       result.push({ id, tag: el.tagName.toLowerCase(), label: inferLabel(el), depth: 0 });
 
-      // All meaningful descendants — no depth limit, just max 80 per section
+      // All meaningful descendants — any depth, max 80 per top-level block
       const kids = Array.from(el.querySelectorAll<HTMLElement>(MEANINGFUL))
         .filter(child => {
           if (child.closest("[data-tweak-editor]")) return false;
           if (child === el || child === root) return false;
-          // Skip empty <p> (no visible text)
           if (child.tagName === "P" && (child.textContent ?? "").trim().length < 2) return false;
           return true;
         })
         .slice(0, 80);
 
       for (const child of kids) {
-        let cid = child.getAttribute("data-tweak-id");
-        if (!cid) { cid = genStableId(child); child.setAttribute("data-tweak-id", cid); }
-        // Avoid duplicates (same element in both depth-0 list and depth-1)
+        const cid = ensureId(child);
+        // Don't re-add if already at depth 0
+        if (result.some(r => r.id === cid && r.depth === 0)) continue;
+        // Update existing depth-1 entry instead of duplicating
         if (result.some(r => r.id === cid)) continue;
         result.push({ id: cid, tag: child.tagName.toLowerCase(), label: inferLabel(child), depth: 1, parentId: id });
       }
-    }
-
-    // Also pick up any top-level [data-tweak-id] elements not yet included
-    const allTagged = Array.from(root.querySelectorAll<HTMLElement>("[data-tweak-id]"))
-      .filter(el =>
-        !el.closest("[data-tweak-editor]") &&
-        !result.some(r => r.id === el.getAttribute("data-tweak-id"))
-      );
-    for (const el of allTagged) {
-      const cid = el.getAttribute("data-tweak-id")!;
-      // Find which top-level section it belongs to
-      const parentSection = result.find(r => r.depth === 0 &&
-        document.querySelector(`[data-tweak-id="${r.id}"]`)?.contains(el)
-      );
-      result.push({ id: cid, tag: el.tagName.toLowerCase(), label: inferLabel(el),
-        depth: parentSection ? 1 : 0, parentId: parentSection?.id });
     }
 
     setElements(result);
