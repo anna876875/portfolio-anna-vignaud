@@ -58,8 +58,17 @@ function genStableId(el: HTMLElement): string {
 
 function inferLabel(el: HTMLElement): string {
   const tag  = el.tagName.toLowerCase();
-  const text = (el.textContent ?? "").trim().slice(0, 32);
   const cls  = Array.from(el.classList).slice(0, 1).join("");
+
+  // Detect separator divs (border-top / border-bottom, no or short text)
+  const isSep = tag === "hr" || (
+    tag === "div" &&
+    (el.style.borderTop || el.style.borderBottom) &&
+    (el.textContent ?? "").trim().length < 10
+  );
+  if (isSep) return "── séparateur";
+
+  const text = (el.textContent ?? "").trim().slice(0, 32);
   if (text) return `${tag} · ${text}`;
   if (cls)  return `${tag}.${cls}`;
   return tag;
@@ -100,12 +109,16 @@ export function TweakEditor() {
     const result: PageElement[] = [];
 
     // Selector for all meaningful descendants — any depth
+    // Note: separators in this codebase are <div style="border-top:..."> not <hr>
     const MEANINGFUL = [
       "h1","h2","h3","h4","h5","h6",
       "p",
       "section","article","header","footer","nav","main",
       "hr",
       "blockquote","figcaption",
+      // Div separators / section wrappers with border-top or border-bottom
+      "div[style*='border-top']",
+      "div[style*='border-bottom']",
       "[data-tweak-id]",
     ].join(",");
 
