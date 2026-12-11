@@ -6,79 +6,115 @@ import {
 import { usePathname } from "next/navigation";
 import { useTweakCtx } from "@/lib/tweak-context";
 
-/* ── Style tokens ──────────────────────────────────────────────────── */
-const panelBg  = "rgba(248,248,248,0.98)";
-const panelBd  = "1px solid rgba(0,0,0,0.09)";
-const rouge    = "#C43D20";
-const muted    = "rgba(0,0,0,0.38)";
-const ink      = "#171717";
-const PANEL_W  = 240;
-const PROPS_W  = 260;
+/* ── Tokens ────────────────────────────────────────────────────────── */
+const panelBg = "rgba(248,248,248,0.98)";
+const panelBd = "1px solid rgba(0,0,0,0.09)";
+const rouge   = "#C43D20";
+const muted   = "rgba(0,0,0,0.38)";
+const ink     = "#171717";
+const PANEL_W = 240;
+const PROPS_W = 260;
 
 const inp: CSSProperties = {
-  background: "rgba(0,0,0,0.05)", border: "1px solid rgba(0,0,0,0.11)",
-  borderRadius: 5, color: ink, fontSize: 12, padding: "4px 8px",
-  fontFamily: "'Inter',sans-serif", width: "100%", outline: "none",
-  boxSizing: "border-box",
+  background:"rgba(0,0,0,0.05)", border:"1px solid rgba(0,0,0,0.11)",
+  borderRadius:5, color:ink, fontSize:12, padding:"4px 8px",
+  fontFamily:"'Inter',sans-serif", width:"100%", outline:"none", boxSizing:"border-box",
 };
-
-const DS_COLORS = [
-  "#171717", "#C43D20", "#FFFFFF", "#F5F5F7",
-  "#5c5f66", "#000000", "#0d99ff", "#8B5CF6",
+const DS_COLORS = ["#171717","#C43D20","#FFFFFF","#F5F5F7","#5c5f66","#000000","#0d99ff","#8B5CF6"];
+const DS_FONTS  = [
+  { value:"'Clash Display', sans-serif", label:"Clash Display" },
+  { value:"'Inter', sans-serif",         label:"Inter"          },
+  { value:"'Caveat', cursive",           label:"Caveat"         },
 ];
 
-const DS_FONTS = [
-  { value: "'Clash Display', sans-serif", label: "Clash Display" },
-  { value: "'Inter', sans-serif",         label: "Inter"          },
-  { value: "'Caveat', cursive",           label: "Caveat"         },
+/* ── Insert definitions ────────────────────────────────────────────── */
+const INSERT_DEFS = [
+  { label:"Titre H1",   tag:"h1",  text:"Titre principal",    icon:"H1" },
+  { label:"Titre H2",   tag:"h2",  text:"Titre de section",   icon:"H2" },
+  { label:"Titre H3",   tag:"h3",  text:"Sous-titre",         icon:"H3" },
+  { label:"Paragraphe", tag:"p",   text:"Votre texte ici.",   icon:"¶"  },
+  { label:"Séparateur", tag:"hr",  text:"",                   icon:"—"  },
+  { label:"Conteneur",  tag:"div", text:"",                   icon:"⬡"  },
 ];
 
-/* ── Helpers ───────────────────────────────────────────────────────── */
-function parsePxNum(v: string | number | null | undefined): number | null {
-  if (v == null) return null;
-  const m = String(v).trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/);
-  return m ? Number(m[1]) : null;
+/* ── Types ─────────────────────────────────────────────────────────── */
+interface PageNode { id:string; tag:string; label:string; children:PageNode[]; }
+interface CtxMenu  { x:number; y:number; nodeId:string|null; }
+interface DropSt   { targetId:string; pos:"before"|"after"; }
+interface LH {
+  select:       (id:string)=>void;
+  toggleExpand: (id:string)=>void;
+  toggleHide:   (id:string, cur:boolean)=>void;
+  del:          (id:string)=>void;
+  ctxMenu:      (id:string,x:number,y:number)=>void;
+  dragStart:    (id:string)=>void;
+  dragOver:     (id:string, clientY:number, rect:DOMRect)=>void;
+  drop:         (targetId:string)=>void;
+  dragEnd:      ()=>void;
 }
 
-function toHex(rgb: string): string {
-  const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (!m) return rgb.startsWith("#") ? rgb : "#000000";
-  const h = (n: string) => parseInt(n).toString(16).padStart(2, "0");
-  return "#" + h(m[1]) + h(m[2]) + h(m[3]);
-}
+/* ── Tree-scan helpers ─────────────────────────────────────────────── */
+const SKIP_TAGS  = new Set(["script","style","noscript","template","svg","canvas","path","g"]);
+const FRAME_TAGS = new Set(["section","article","main","header","footer","nav","aside","ul","ol","figure","form","div"]);
 
-function genStableId(el: HTMLElement): string {
+function getRoot(): HTMLElement {
+  return (document.querySelector("[data-page-root]") ??
+         document.querySelector("[data-page-scroll]") ??
+         document.body) as HTMLElement;
+}
+function isEditorEl(el:Element):boolean {
+  return el.hasAttribute("data-tweak-editor") || !!el.closest("[data-tweak-editor]");
+}
+function genStableId(el:HTMLElement):string {
   const tag  = el.tagName.toLowerCase();
-  const cls  = Array.from(el.classList).slice(0, 2).join("-");
-  const text = (el.textContent ?? "").trim().slice(0, 20)
-    .replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
-  const base = `auto-${tag}${cls ? "-" + cls : ""}${text ? "-" + text : ""}`;
-  return base.slice(0, 60);
+  const cls  = Array.from(el.classList).slice(0,2).join("-");
+  const text = (el.textContent??"").trim().slice(0,20).replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();
+  return `auto-${tag}${cls?"-"+cls:""}${text?"-"+text:""}`.slice(0,60);
 }
-
-function inferLabel(el: HTMLElement): string {
-  const tag  = el.tagName.toLowerCase();
-  const cls  = Array.from(el.classList).slice(0, 1).join("");
-
-  // Detect separator divs via JS style property (more reliable than attr selector)
-  const isSep = tag === "hr" || (
-    tag === "div" &&
-    !!(el.style.borderTop || el.style.borderBottom) &&
-    (el.textContent ?? "").trim().length < 10
-  );
-  if (isSep) return "── séparateur";
-
-  const text = (el.textContent ?? "").trim().slice(0, 32);
-  if (text) return `${tag} · ${text}`;
-  if (cls)  return `${tag}.${cls}`;
-  return tag;
+function inferLabel(el:HTMLElement):string {
+  const tag = el.tagName.toLowerCase();
+  const isSep = tag==="hr"||(tag==="div"&&!!(el.style.borderTop||el.style.borderBottom)&&(el.textContent??"").trim().length<10);
+  if(isSep) return "── séparateur";
+  const ov = el.getAttribute("data-tweak-label"); if(ov) return ov;
+  const txt = (el.textContent??"").trim().slice(0,32); if(txt) return txt;
+  const cls = Array.from(el.classList).slice(0,1).join("");
+  return cls ? `${tag}.${cls}` : tag;
 }
-
-/* ── PageElement type ──────────────────────────────────────────────── */
-interface PageElement {
-  id:    string;
-  tag:   string;
-  label: string;
+function ensureNodeId(el:HTMLElement, used:Set<string>):string {
+  const ex = el.getAttribute("data-tweak-id");
+  if(ex){used.add(ex);return ex;}
+  let base=genStableId(el), cand=base, n=2;
+  while(used.has(cand)) cand=`${base}-${n++}`;
+  used.add(cand); el.setAttribute("data-tweak-id",cand); return cand;
+}
+function buildTree(el:HTMLElement, depth:number, used:Set<string>):PageNode|null {
+  if(isEditorEl(el)) return null;
+  const tag=el.tagName.toLowerCase();
+  if(SKIP_TAGS.has(tag)||depth>5) return null;
+  const id=ensureNodeId(el,used);
+  let children:PageNode[]=[];
+  if(FRAME_TAGS.has(tag)){
+    for(const child of Array.from(el.children as HTMLCollectionOf<HTMLElement>)){
+      const n=buildTree(child,depth+1,used); if(n) children.push(n);
+    }
+    if(children.length===0&&depth>0){
+      const txt=(el.textContent??"").trim();
+      const hasSty=el.style.background||el.style.border||el.style.padding||el.style.borderTop;
+      if(!txt&&!hasSty&&!el.getAttribute("data-tweak-id")) return null;
+    }
+  }
+  return {id,tag,label:inferLabel(el),children};
+}
+function parsePxNum(v:string|number|null|undefined):number|null {
+  if(v==null) return null;
+  const m=String(v).trim().match(/^(\d+(?:\.\d+)?)(?:px)?$/);
+  return m?Number(m[1]):null;
+}
+function toHex(rgb:string):string {
+  const m=rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if(!m) return rgb.startsWith("#")?rgb:"#000000";
+  const h=(n:string)=>parseInt(n).toString(16).padStart(2,"0");
+  return "#"+h(m[1])+h(m[2])+h(m[3]);
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -87,508 +123,453 @@ interface PageElement {
 export function TweakEditor() {
   const {
     tweaks, cssVars, blockOrder, domInsertions,
-    editMode, setEditMode,
-    selectedId, setSelectedId,
-    setTweak, setCssVar, setBlockOrder,
-    dirty, pendingCount, save,
+    editMode, setEditMode, selectedId, setSelectedId,
+    setTweak, setBlockOrder, dirty, pendingCount, save,
   } = useTweakCtx();
 
-  const pathname     = usePathname();
-  const overlayRef   = useRef<HTMLDivElement>(null);
-  const [saving, setSaving]       = useState(false);
-  const [toast,  setToast]        = useState<{ msg: string; ok: boolean } | null>(null);
-  const [elements, setElements]   = useState<PageElement[]>([]);
+  const pathname   = usePathname();
+  const overlayRef = useRef<HTMLDivElement>(null);
 
-  /* ── Scan DOM — liste plate de tous les éléments significatifs ───── */
-  const scanElements = useCallback(() => {
-    // Prefer [data-page-root] (content area) over [data-page-scroll] (scroll wrapper)
-    const root = (
-      document.querySelector("[data-page-root]") ??
-      document.querySelector("[data-page-scroll]") ??
-      document.body
-    ) as HTMLElement;
+  const [nodes,       setNodes]       = useState<PageNode[]>([]);
+  const [expanded,    setExpanded]    = useState<Set<string>>(new Set());
+  const [leftTab,     setLeftTab]     = useState<"layers"|"insert">("layers");
+  const [ctxMenu,     setCtxMenu]     = useState<CtxMenu|null>(null);
+  const [dropSt,      setDropSt]      = useState<DropSt|null>(null);
+  const [draggingId,  setDraggingId]  = useState<string|null>(null);
+  const [previewMode, setPreviewMode] = useState(false);
+  const [saving,      setSaving]      = useState(false);
+  const [toast,       setToast]       = useState<{msg:string;ok:boolean}|null>(null);
 
-    const SEMANTIC = [
-      "h1","h2","h3","h4","h5","h6",
-      "p",
-      "section","article","header","footer","nav","main",
-      "hr",
-      "blockquote","figcaption",
-      "[data-tweak-id]",
-    ].join(",");
+  const histRef    = useRef<string[]>([]);
+  const histIdxRef = useRef(-1);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
 
-    const usedInScan = new Set<string>();
-    function ensureId(el: HTMLElement): string {
-      const existing = el.getAttribute("data-tweak-id");
-      if (existing) { usedInScan.add(existing); return existing; }
-      let base = genStableId(el);
-      let candidate = base;
-      let n = 2;
-      while (usedInScan.has(candidate)) candidate = `${base}-${n++}`;
-      usedInScan.add(candidate);
-      el.setAttribute("data-tweak-id", candidate);
-      return candidate;
+  /* ── Scan ────────────────────────────────────────────────────────── */
+  const rescan = useCallback(()=>{
+    const root=getRoot(), used=new Set<string>(), ns:PageNode[]=[];
+    for(const child of Array.from(root.children as HTMLCollectionOf<HTMLElement>)){
+      if(isEditorEl(child)) continue;
+      const n=buildTree(child,0,used); if(n) ns.push(n);
     }
+    setNodes(ns);
+    setExpanded(prev=>{const next=new Set(prev);ns.forEach(n=>next.add(n.id));return next;});
+  },[]);
 
-    function isKeep(el: HTMLElement): boolean {
-      if (el.closest("[data-tweak-editor]")) return false;
-      if (el === root) return false;
-      if (el.tagName === "P" && (el.textContent ?? "").trim().length < 2) return false;
-      return true;
+  /* ── History ─────────────────────────────────────────────────────── */
+  const pushHistory = useCallback(()=>{
+    const snap=getRoot().innerHTML;
+    const hist=histRef.current.slice(0,histIdxRef.current+1);
+    hist.push(snap); if(hist.length>40) hist.shift();
+    histRef.current=hist; histIdxRef.current=hist.length-1;
+    setCanUndo(hist.length>1); setCanRedo(false);
+  },[]);
+
+  const undo=useCallback(()=>{
+    if(histIdxRef.current<=0) return;
+    histIdxRef.current--;
+    getRoot().innerHTML=histRef.current[histIdxRef.current];
+    setCanUndo(histIdxRef.current>0); setCanRedo(true);
+    setTimeout(rescan,50);
+  },[rescan]);
+
+  const redo=useCallback(()=>{
+    if(histIdxRef.current>=histRef.current.length-1) return;
+    histIdxRef.current++;
+    getRoot().innerHTML=histRef.current[histIdxRef.current];
+    setCanUndo(true); setCanRedo(histIdxRef.current<histRef.current.length-1);
+    setTimeout(rescan,50);
+  },[rescan]);
+
+  /* ── Insert ──────────────────────────────────────────────────────── */
+  const insertElement=useCallback((tag:string,text:string,beforeId?:string|null)=>{
+    pushHistory();
+    const el=document.createElement(tag);
+    const id=`ins-${tag}-${Date.now()}`;
+    el.setAttribute("data-tweak-id",id);
+    if(text) el.textContent=text;
+    if(tag==="hr") el.style.cssText="border:none;border-top:1px solid rgba(0,0,0,0.12);margin:0;";
+    if(tag==="div"){
+      el.style.cssText="display:flex;flex-direction:column;gap:16px;padding:24px 0;min-height:40px;";
+      el.setAttribute("data-tweak-label","Conteneur");
     }
+    const ref=beforeId?document.querySelector(`[data-tweak-id="${beforeId}"]`) as HTMLElement|null:null;
+    if(ref?.parentElement) ref.parentElement.insertBefore(el,ref);
+    else getRoot().appendChild(el);
+    setSelectedId(id); setTimeout(rescan,50);
+  },[pushHistory,setSelectedId,rescan]);
 
-    // Semantic elements
-    const semantic = Array.from(root.querySelectorAll<HTMLElement>(SEMANTIC)).filter(isKeep);
+  /* ── Delete ──────────────────────────────────────────────────────── */
+  const deleteNode=useCallback((id:string)=>{
+    pushHistory();
+    document.querySelector(`[data-tweak-id="${id}"]`)?.remove();
+    if(selectedId===id) setSelectedId(null);
+    setTimeout(rescan,50);
+  },[pushHistory,selectedId,setSelectedId,rescan]);
 
-    // Separator divs — check JS style property directly (more reliable than CSS attr selector)
-    const sepDivs = Array.from(root.querySelectorAll<HTMLElement>("div")).filter(el => {
-      if (!isKeep(el)) return false;
-      return !!(el.style.borderTop || el.style.borderBottom);
-    });
+  /* ── Move ↑/↓ ───────────────────────────────────────────────────── */
+  const moveElement=useCallback((id:string,dir:-1|1)=>{
+    const srcEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    if(!srcEl?.parentElement) return;
+    const parent=srcEl.parentElement;
+    const sibs=Array.from(parent.children) as HTMLElement[];
+    const si=sibs.indexOf(srcEl), ti=si+dir;
+    if(ti<0||ti>=sibs.length) return;
+    const tgtEl=sibs[ti]; if(isEditorEl(tgtEl)) return;
+    pushHistory();
+    if(dir===-1) parent.insertBefore(srcEl,tgtEl); else parent.insertBefore(tgtEl,srcEl);
+    let pid=parent.getAttribute("data-tweak-id");
+    if(!pid){pid=genStableId(parent);parent.setAttribute("data-tweak-id",pid);}
+    const childIds=Array.from(parent.querySelectorAll(":scope > [data-tweak-id]")).map(c=>c.getAttribute("data-tweak-id")!);
+    setBlockOrder({...blockOrder,[pid]:childIds}); rescan();
+  },[pushHistory,blockOrder,setBlockOrder,rescan]);
 
-    // Merge + deduplicate by DOM reference, preserve document order
-    const seen = new Set<Element>();
-    const merged: HTMLElement[] = [];
-    for (const el of [...semantic, ...sepDivs]) {
-      if (!seen.has(el)) { seen.add(el); merged.push(el); }
+  /* ── Duplicate ───────────────────────────────────────────────────── */
+  const duplicate=useCallback((id:string)=>{
+    const src=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    if(!src?.parentElement) return;
+    pushHistory();
+    const clone=src.cloneNode(true) as HTMLElement;
+    const nid=`dup-${Date.now()}`;
+    clone.setAttribute("data-tweak-id",nid);
+    clone.querySelectorAll("[data-tweak-id]").forEach((c,i)=>c.setAttribute("data-tweak-id",`${nid}-c${i}`));
+    src.parentElement.insertBefore(clone,src.nextSibling);
+    setSelectedId(nid); setTimeout(rescan,50);
+  },[pushHistory,setSelectedId,rescan]);
+
+  /* ── Wrap in Auto Layout ─────────────────────────────────────────── */
+  const wrapAL=useCallback((id:string)=>{
+    const src=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    if(!src?.parentElement) return;
+    pushHistory();
+    const wrap=document.createElement("div");
+    const wid=`frame-${Date.now()}`;
+    wrap.setAttribute("data-tweak-id",wid);
+    wrap.setAttribute("data-tweak-label","Auto Layout");
+    wrap.style.cssText="display:flex;flex-direction:column;gap:16px;padding:24px 0;";
+    src.parentElement.insertBefore(wrap,src); wrap.appendChild(src);
+    setSelectedId(wid); setTimeout(rescan,50);
+  },[pushHistory,setSelectedId,rescan]);
+
+  /* ── Inline text edit ────────────────────────────────────────────── */
+  const startInlineEdit=useCallback((id:string)=>{
+    const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    if(!el) return;
+    const EDITABLE=new Set(["p","h1","h2","h3","h4","h5","h6","span","a","li","button","blockquote"]);
+    if(!EDITABLE.has(el.tagName.toLowerCase())) return;
+    pushHistory();
+    el.setAttribute("contenteditable","true"); el.focus();
+    const range=document.createRange(); range.selectNodeContents(el);
+    window.getSelection()?.removeAllRanges(); window.getSelection()?.addRange(range);
+    const finish=()=>{ el.removeAttribute("contenteditable"); setTweak(id,{text:el.innerHTML,style:{}}); };
+    el.addEventListener("blur",finish,{once:true});
+    el.addEventListener("keydown",(e)=>{if(e.key==="Escape") el.blur();},{once:true});
+  },[pushHistory,setTweak]);
+
+  /* ── Context menu dispatch ───────────────────────────────────────── */
+  const ctxAction=useCallback((action:string,nodeId:string|null)=>{
+    setCtxMenu(null);
+    switch(action){
+      case "add-h1":    insertElement("h1","Titre principal",nodeId); break;
+      case "add-h2":    insertElement("h2","Titre de section",nodeId); break;
+      case "add-h3":    insertElement("h3","Sous-titre",nodeId); break;
+      case "add-p":     insertElement("p","Votre texte ici.",nodeId); break;
+      case "add-hr":    insertElement("hr","",nodeId); break;
+      case "add-div":   insertElement("div","",nodeId); break;
+      case "wrap-al":   nodeId&&wrapAL(nodeId); break;
+      case "move-up":   nodeId&&moveElement(nodeId,-1); break;
+      case "move-down": nodeId&&moveElement(nodeId,1); break;
+      case "duplicate": nodeId&&duplicate(nodeId); break;
+      case "hide":      nodeId&&setTweak(nodeId,{hidden:!tweaks[nodeId]?.hidden,style:{}}); break;
+      case "edit-text": nodeId&&startInlineEdit(nodeId); break;
+      case "delete":    nodeId&&deleteNode(nodeId); break;
     }
-    merged.sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  },[insertElement,wrapAL,moveElement,duplicate,setTweak,tweaks,startInlineEdit,deleteNode]);
 
-    const result: PageElement[] = merged
-      .slice(0, 200)
-      .map(el => ({ id: ensureId(el), tag: el.tagName.toLowerCase(), label: inferLabel(el) }));
+  /* ── Drag & Drop (layer panel) ───────────────────────────────────── */
+  const handleLayerDrop=useCallback((targetId:string)=>{
+    if(!draggingId||!dropSt||targetId===draggingId) return;
+    const srcEl=document.querySelector(`[data-tweak-id="${draggingId}"]`) as HTMLElement|null;
+    const tgtEl=document.querySelector(`[data-tweak-id="${targetId}"]`) as HTMLElement|null;
+    if(!srcEl||!tgtEl||tgtEl.contains(srcEl)) return;
+    pushHistory();
+    if(dropSt.pos==="before") tgtEl.parentElement?.insertBefore(srcEl,tgtEl);
+    else tgtEl.parentElement?.insertBefore(srcEl,tgtEl.nextSibling);
+    setDraggingId(null); setDropSt(null); setTimeout(rescan,50);
+  },[draggingId,dropSt,pushHistory,rescan]);
 
-    setElements(result);
-  }, []);
+  /* ── All existing effects (unchanged) ───────────────────────────── */
+  useEffect(()=>{
+    if(!editMode){setNodes([]);return;}
+    const t=setTimeout(()=>{rescan();pushHistory();},600);
+    return()=>clearTimeout(t);
+  },[editMode,pathname,rescan,pushHistory]);
 
-  useEffect(() => {
-    if (!editMode) { setElements([]); return; }
-    // Wait for React hydration + layout before scanning
-    const t = setTimeout(scanElements, 600);
-    return () => clearTimeout(t);
-  }, [editMode, pathname, scanElements]);
-
-  /* ── Move element ↑/↓ via actual DOM siblings ───────────────────── */
-  const moveElement = useCallback((id: string, dir: -1 | 1) => {
-    const srcEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-    if (!srcEl?.parentElement) return;
-    const parent = srcEl.parentElement;
-    const domSiblings = Array.from(parent.children) as HTMLElement[];
-    const srcIdx = domSiblings.indexOf(srcEl);
-    const tgtIdx = srcIdx + dir;
-    if (tgtIdx < 0 || tgtIdx >= domSiblings.length) return;
-    const tgtEl = domSiblings[tgtIdx];
-    if (tgtEl.closest("[data-tweak-editor]")) return;
-
-    if (dir === -1) {
-      parent.insertBefore(srcEl, tgtEl);
-    } else {
-      parent.insertBefore(tgtEl, srcEl);
-    }
-
-    // Persist block order
-    let pid = parent.getAttribute("data-tweak-id");
-    if (!pid) { pid = genStableId(parent); parent.setAttribute("data-tweak-id", pid); }
-    const childIds = Array.from(parent.querySelectorAll(":scope > [data-tweak-id]"))
-      .map(c => c.getAttribute("data-tweak-id")!);
-    setBlockOrder({ ...blockOrder, [pid]: childIds });
-    scanElements();
-  }, [blockOrder, setBlockOrder, scanElements]);
-
-  /* ── CSS injection — editor layout (top bar + left panel + right panel) ── */
-  useEffect(() => {
-    const EL_ID = "tweak-editor-css";
-    document.getElementById(EL_ID)?.remove();
-    if (!editMode) return;
-    const left  = `${PANEL_W}px`;
-    const right = selectedId ? `${PROPS_W}px` : "0px";
-    const s = document.createElement("style");
-    s.id = EL_ID;
-    s.textContent = `
-      [data-tweak-id] {
-        outline: 1.5px dashed rgba(196,61,32,0.35) !important;
-        outline-offset: 2px;
-      }
-      [data-tweak-id]:hover {
-        outline: 2px solid ${rouge} !important;
-        cursor: pointer !important;
-      }
-      [data-tweak-selected="true"] {
-        outline: 2px solid ${rouge} !important;
-        box-shadow: 0 0 0 4px rgba(196,61,32,0.1) !important;
-      }
-      [data-page-scroll] {
-        top:      44px !important;
-        left:     ${left}  !important;
-        right:    ${right} !important;
-        bottom:   0 !important;
-        position: fixed !important;
-        overflow-y: auto !important;
-        background: #fff !important;
-        box-shadow: 0 0 0 1px rgba(0,0,0,0.1), 0 8px 48px rgba(0,0,0,0.18) !important;
-      }
-      html, body { background: #e8e8e8 !important; overflow: hidden !important; }
+  useEffect(()=>{
+    const EL="tweak-editor-css"; document.getElementById(EL)?.remove();
+    if(!editMode||previewMode) return;
+    const left=`${PANEL_W}px`, right=selectedId?`${PROPS_W}px`:"0px";
+    const s=document.createElement("style"); s.id=EL;
+    s.textContent=`
+      [data-tweak-id]{outline:1.5px dashed rgba(196,61,32,0.25)!important;outline-offset:2px;}
+      [data-tweak-id]:hover{outline:2px solid ${rouge}!important;cursor:pointer!important;}
+      [data-tweak-selected="true"]{outline:2px solid ${rouge}!important;box-shadow:0 0 0 4px rgba(196,61,32,0.1)!important;}
+      [data-page-scroll]{top:44px!important;left:${left}!important;right:${right}!important;bottom:0!important;position:fixed!important;overflow-y:auto!important;background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,0.1),0 8px 48px rgba(0,0,0,0.18)!important;}
+      html,body{background:#e8e8e8!important;overflow:hidden!important;}
     `;
     document.head.appendChild(s);
-    return () => { document.getElementById(EL_ID)?.remove(); };
-  }, [editMode, selectedId]);
+    return()=>{document.getElementById(EL)?.remove();};
+  },[editMode,previewMode,selectedId]);
 
-  /* ── CSS vars injection ──────────────────────────────────────────── */
-  useLayoutEffect(() => {
-    const EL_ID = "tweak-css-vars";
-    let el = document.getElementById(EL_ID) as HTMLStyleElement | null;
-    if (!el) { el = document.createElement("style"); el.id = EL_ID; document.head.appendChild(el); }
-    const rules = Object.entries(cssVars).map(([k, v]) => `${k}: ${v};`).join("\n");
-    el.textContent = rules ? `:root { ${rules} }` : "";
-  }, [cssVars]);
+  useLayoutEffect(()=>{
+    const EL="tweak-css-vars";
+    let el=document.getElementById(EL) as HTMLStyleElement|null;
+    if(!el){el=document.createElement("style");el.id=EL;document.head.appendChild(el);}
+    const rules=Object.entries(cssVars).map(([k,v])=>`${k}: ${v};`).join("\n");
+    el.textContent=rules?`:root{${rules}}`:"";
+  },[cssVars]);
 
-  /* ── Style tweaks injection ──────────────────────────────────────── */
-  useLayoutEffect(() => {
-    const EL_ID = "tweak-styles";
-    let el = document.getElementById(EL_ID) as HTMLStyleElement | null;
-    if (!el) { el = document.createElement("style"); el.id = EL_ID; document.head.appendChild(el); }
-    const rules = Object.entries(tweaks).map(([id, tw]) => {
-      const props: string[] = [];
-      if (tw.hidden) props.push("display: none !important");
-      for (const [k, v] of Object.entries(tw.style ?? {})) {
-        if (!v && v !== 0) continue;
-        const key = k.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
-        const raw = String(v);
-        const val = (typeof v === "number" || /^\d+(?:\.\d+)?$/.test(raw)) ? `${raw}px` : raw;
-        props.push(`${key}: ${val} !important`);
+  useLayoutEffect(()=>{
+    const EL="tweak-styles";
+    let el=document.getElementById(EL) as HTMLStyleElement|null;
+    if(!el){el=document.createElement("style");el.id=EL;document.head.appendChild(el);}
+    const rules=Object.entries(tweaks).map(([id,tw])=>{
+      const props:string[]=[];
+      if(tw.hidden) props.push("display:none!important");
+      for(const[k,v] of Object.entries(tw.style??{})){
+        if(!v&&v!==0) continue;
+        const key=k.replace(/([A-Z])/g,m=>"-"+m.toLowerCase());
+        const raw=String(v);
+        const val=(typeof v==="number"||/^\d+(?:\.\d+)?$/.test(raw))?`${raw}px`:raw;
+        props.push(`${key}:${val}!important`);
       }
-      return props.length ? `[data-tweak-id="${id}"] { ${props.join("; ")} }` : "";
+      return props.length?`[data-tweak-id="${id}"]{${props.join(";")}}`:"";
     }).filter(Boolean).join("\n");
-    el.textContent = rules;
-  }, [tweaks]);
+    el.textContent=rules;
+  },[tweaks]);
 
-  /* ── Text tweaks live injection ──────────────────────────────────── */
-  useLayoutEffect(() => {
-    for (const [id, tw] of Object.entries(tweaks)) {
-      if (!tw.text) continue;
-      const el = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-      if (el && el.innerHTML !== tw.text) el.innerHTML = tw.text;
+  useLayoutEffect(()=>{
+    for(const[id,tw] of Object.entries(tweaks)){
+      if(!tw.text) continue;
+      const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+      if(el&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
     }
   });
 
-  /* ── blockOrder restore ──────────────────────────────────────────── */
-  useEffect(() => {
-    if (Object.keys(blockOrder).length === 0) return;
-    for (const [parentId, childIds] of Object.entries(blockOrder)) {
-      const parent = document.querySelector(`[data-tweak-id="${parentId}"]`);
-      if (!parent) continue;
-      for (const childId of childIds) {
-        const child = parent.querySelector(`:scope > [data-tweak-id="${childId}"]`);
-        if (child) parent.appendChild(child);
+  useEffect(()=>{
+    if(Object.keys(blockOrder).length===0) return;
+    for(const[parentId,childIds] of Object.entries(blockOrder)){
+      const parent=document.querySelector(`[data-tweak-id="${parentId}"]`);
+      if(!parent) continue;
+      for(const childId of childIds){
+        const child=parent.querySelector(`:scope > [data-tweak-id="${childId}"]`);
+        if(child) parent.appendChild(child);
       }
     }
-  }, [blockOrder, pathname]);
+  },[blockOrder,pathname]);
 
-  /* ── domInsertions restore ───────────────────────────────────────── */
-  useEffect(() => {
-    if (domInsertions.length === 0) return;
-    for (const ins of domInsertions) {
-      if (document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
-      const beforeEl = document.querySelector(`[data-tweak-id="${ins.before}"]`);
-      if (!beforeEl?.parentElement) continue;
-      const el = document.createElement(ins.tag);
-      el.setAttribute("data-tweak-id", ins.id);
-      el.innerHTML = ins.html;
-      const tw = tweaks[ins.id];
-      if (tw?.style) {
-        for (const [k, v] of Object.entries(tw.style ?? {})) {
-          if (v != null) (el.style as unknown as Record<string, string>)[k] = String(v);
-        }
+  useEffect(()=>{
+    if(domInsertions.length===0) return;
+    for(const ins of domInsertions){
+      if(document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
+      const beforeEl=document.querySelector(`[data-tweak-id="${ins.before}"]`);
+      if(!beforeEl?.parentElement) continue;
+      const el=document.createElement(ins.tag);
+      el.setAttribute("data-tweak-id",ins.id); el.innerHTML=ins.html;
+      const tw=tweaks[ins.id];
+      if(tw?.style) for(const[k,v] of Object.entries(tw.style??{})){
+        if(v!=null)(el.style as unknown as Record<string,string>)[k]=String(v);
       }
-      beforeEl.parentElement.insertBefore(el, beforeEl);
+      beforeEl.parentElement.insertBefore(el,beforeEl);
     }
-  }, [domInsertions, tweaks, pathname]);
+  },[domInsertions,tweaks,pathname]);
 
-  /* ── Selection highlight ─────────────────────────────────────────── */
-  useEffect(() => {
-    document.querySelectorAll("[data-tweak-selected]").forEach(e => e.removeAttribute("data-tweak-selected"));
-    if (selectedId) document.querySelector(`[data-tweak-id="${selectedId}"]`)?.setAttribute("data-tweak-selected", "true");
-  }, [selectedId]);
+  useEffect(()=>{
+    document.querySelectorAll("[data-tweak-selected]").forEach(e=>e.removeAttribute("data-tweak-selected"));
+    if(selectedId) document.querySelector(`[data-tweak-id="${selectedId}"]`)?.setAttribute("data-tweak-selected","true");
+  },[selectedId]);
 
-  /* ── Keyboard ────────────────────────────────────────────────────── */
-  useEffect(() => {
-    if (!editMode) return;
-    const h = (e: KeyboardEvent) => { if (e.key === "Escape") setSelectedId(null); };
-    window.addEventListener("keydown", h);
-    return () => window.removeEventListener("keydown", h);
-  }, [editMode, setSelectedId]);
+  useEffect(()=>{
+    if(!editMode) return;
+    const h=(e:KeyboardEvent)=>{
+      if(e.key==="Escape"){setSelectedId(null);setCtxMenu(null);}
+      if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key==="z"){e.preventDefault();undo();}
+      if((e.metaKey||e.ctrlKey)&&(e.key==="y"||(e.shiftKey&&e.key==="z"))){e.preventDefault();redo();}
+    };
+    window.addEventListener("keydown",h);
+    return()=>window.removeEventListener("keydown",h);
+  },[editMode,setSelectedId,undo,redo]);
 
   /* ── Save ────────────────────────────────────────────────────────── */
-  async function handleSave() {
+  async function handleSave(){
     setSaving(true);
-    const r = await save();
-    setSaving(false);
-    setToast({ msg: r.ok ? "✓ Sauvegardé" : `Erreur : ${r.error}`, ok: !!r.ok });
-    setTimeout(() => setToast(null), 3500);
+    const r=await save(); setSaving(false);
+    setToast({msg:r.ok?"✓ Publié":`Erreur : ${r.error}`,ok:!!r.ok});
+    setTimeout(()=>setToast(null),3500);
   }
 
-  /* ── Click on page (via overlay) → select element ───────────────── */
-  const handleOverlayClick = useCallback((e: React.MouseEvent) => {
-    const overlay = overlayRef.current;
-    if (!overlay) return;
-    overlay.style.pointerEvents = "none";
-    const hit = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
-    overlay.style.pointerEvents = "auto";
-    if (!hit) return;
-    if (hit.closest("[data-tweak-editor]")) return;
+  /* ── Canvas overlay ──────────────────────────────────────────────── */
+  const handleOverlayClick=useCallback((e:React.MouseEvent)=>{
+    if(ctxMenu){setCtxMenu(null);return;}
+    const ov=overlayRef.current; if(!ov) return;
+    ov.style.pointerEvents="none";
+    const hit=document.elementFromPoint(e.clientX,e.clientY) as HTMLElement|null;
+    ov.style.pointerEvents="auto";
+    if(!hit||hit.closest("[data-tweak-editor]")) return;
+    const tagged=hit.closest("[data-tweak-id]") as HTMLElement|null;
+    if(tagged?.dataset?.tweakId){setSelectedId(tagged.dataset.tweakId);return;}
+    const TT=new Set(["P","H1","H2","H3","H4","H5","H6","SPAN","A","LI","LABEL","FIGCAPTION","BLOCKQUOTE","HR","BUTTON","STRONG","EM"]);
+    const cand=TT.has(hit.tagName)?hit
+      :(hit.closest("[style*='background'],[style*='border-radius'],[style*='padding']") as HTMLElement|null)
+      ??(hit.closest("div,section,article,main,header,footer") as HTMLElement|null)
+      ??hit;
+    if(!cand||cand===document.body){setSelectedId(null);return;}
+    if(cand.closest("[data-tweak-editor]")) return;
+    const id=genStableId(cand);
+    cand.setAttribute("data-tweak-id",id);
+    setTweak(id,{label:inferLabel(cand),style:{}}); setSelectedId(id);
+    setTimeout(rescan,50);
+  },[ctxMenu,setSelectedId,setTweak,rescan]);
 
-    const tagged = hit.closest("[data-tweak-id]") as HTMLElement | null;
-    if (tagged?.dataset?.tweakId) {
-      setSelectedId(tagged.dataset.tweakId);
-      return;
-    }
+  const handleOverlayDbl=useCallback((e:React.MouseEvent)=>{
+    const ov=overlayRef.current; if(!ov) return;
+    ov.style.pointerEvents="none";
+    const hit=document.elementFromPoint(e.clientX,e.clientY) as HTMLElement|null;
+    ov.style.pointerEvents="auto";
+    const tagged=hit?.closest("[data-tweak-id]") as HTMLElement|null;
+    if(tagged) startInlineEdit(tagged.getAttribute("data-tweak-id")!);
+  },[startInlineEdit]);
 
-    // Auto-assign ID and select
-    const TEXT_TAGS = new Set(["P","H1","H2","H3","H4","H5","H6","SPAN","A","LI","LABEL","FIGCAPTION","BLOCKQUOTE","HR","BUTTON","STRONG","EM"]);
-    const candidate = TEXT_TAGS.has(hit.tagName)
-      ? hit
-      : (hit.closest("[style*='background'],[style*='border-radius'],[style*='padding']") as HTMLElement | null)
-        ?? (hit.closest("div,section,article,main,header,footer") as HTMLElement | null)
-        ?? hit;
+  const handleOverlayCtx=useCallback((e:React.MouseEvent)=>{
+    e.preventDefault();
+    const ov=overlayRef.current; if(!ov) return;
+    ov.style.pointerEvents="none";
+    const hit=document.elementFromPoint(e.clientX,e.clientY) as HTMLElement|null;
+    ov.style.pointerEvents="auto";
+    const tagged=hit?.closest("[data-tweak-id]") as HTMLElement|null;
+    setCtxMenu({x:e.clientX,y:e.clientY,nodeId:tagged?.getAttribute("data-tweak-id")??null});
+  },[]);
 
-    if (!candidate || candidate === document.body) { setSelectedId(null); return; }
-    if (candidate.closest("[data-tweak-editor]")) return;
+  /* ── Layer handlers ──────────────────────────────────────────────── */
+  const lh: LH = {
+    select:(id)=>{ setSelectedId(id); document.querySelector(`[data-tweak-id="${id}"]`)?.scrollIntoView({block:"nearest",behavior:"smooth"}); },
+    toggleExpand:(id)=>setExpanded(p=>{const n=new Set(p);n.has(id)?n.delete(id):n.add(id);return n;}),
+    toggleHide:(id,cur)=>setTweak(id,{hidden:!cur,style:{}}),
+    del:deleteNode,
+    ctxMenu:(id,x,y)=>setCtxMenu({x,y,nodeId:id}),
+    dragStart:(id)=>setDraggingId(id),
+    dragOver:(id,clientY,rect)=>{
+      if(id===draggingId) return;
+      setDropSt({targetId:id,pos:clientY<rect.top+rect.height/2?"before":"after"});
+    },
+    drop:handleLayerDrop,
+    dragEnd:()=>{setDraggingId(null);setDropSt(null);},
+  };
 
-    const id = genStableId(candidate);
-    candidate.setAttribute("data-tweak-id", id);
-    setTweak(id, { label: inferLabel(candidate), style: {} });
-    setSelectedId(id);
-    // Rescan sidebar to include new element
-    setTimeout(scanElements, 50);
-  }, [setSelectedId, setTweak, scanElements]);
+  /* ── Closed ──────────────────────────────────────────────────────── */
+  if(!editMode){
+    return(
+      <button data-tweak-editor="1" onClick={()=>setEditMode(true)} title="Ouvrir l'éditeur"
+        style={{position:"fixed",bottom:18,right:18,zIndex:9999,width:38,height:38,borderRadius:"50%",background:ink,border:"none",cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 4px 14px rgba(0,0,0,0.35)"}}
+        onMouseEnter={e=>{e.currentTarget.style.background=rouge;}}
+        onMouseLeave={e=>{e.currentTarget.style.background=ink;}}
+      ><PenIcon/></button>
+    );
+  }
 
-  /* ── Closed state ────────────────────────────────────────────────── */
-  if (!editMode) {
-    return (
-      <button
-        data-tweak-editor="1"
-        onClick={() => setEditMode(true)}
-        title="Ouvrir l'éditeur"
-        style={{
-          position: "fixed", bottom: 18, right: 18, zIndex: 9999,
-          width: 38, height: 38, borderRadius: "50%",
-          background: ink, border: "none", cursor: "pointer",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          boxShadow: "0 4px 14px rgba(0,0,0,0.35)",
-        }}
-        onMouseEnter={e => { e.currentTarget.style.background = rouge; }}
-        onMouseLeave={e => { e.currentTarget.style.background = ink; }}
-      >
-        <PenIcon />
+  /* ── Preview ─────────────────────────────────────────────────────── */
+  if(previewMode){
+    return(
+      <button data-tweak-editor="1" onClick={()=>setPreviewMode(false)}
+        style={{position:"fixed",bottom:18,right:18,zIndex:9999,background:rouge,border:"none",borderRadius:8,color:"#fff",cursor:"pointer",fontSize:11,fontFamily:"'Inter',sans-serif",padding:"7px 14px",boxShadow:"0 4px 14px rgba(0,0,0,0.35)"}}>
+        ✕ Quitter l'aperçu
       </button>
     );
   }
 
-  /* ── Edit mode layout ────────────────────────────────────────────── */
-  return (
+  /* ── Editor ──────────────────────────────────────────────────────── */
+  return(
     <>
-      {/* Click-capture overlay — transparent, just for selection */}
-      <div
-        ref={overlayRef}
-        data-tweak-editor="1"
-        onClick={handleOverlayClick}
-        style={{
-          position: "fixed", inset: 0, zIndex: 9000,
-          cursor: "crosshair", pointerEvents: "auto",
-          // Don't block scroll — let scroll events pass through
-        }}
-        onWheel={e => {
-          const scroll = document.querySelector("[data-page-scroll]") as HTMLElement | null;
-          if (scroll) { scroll.scrollTop += e.deltaY; }
-        }}
+      {/* Canvas overlay */}
+      <div ref={overlayRef} data-tweak-editor="1"
+        onClick={handleOverlayClick} onDoubleClick={handleOverlayDbl} onContextMenu={handleOverlayCtx}
+        style={{position:"fixed",inset:0,zIndex:9000,cursor:"crosshair",pointerEvents:"auto"}}
+        onWheel={e=>{const sc=document.querySelector("[data-page-scroll]") as HTMLElement|null;if(sc)sc.scrollTop+=e.deltaY;}}
       />
 
+      {/* Context menu */}
+      {ctxMenu&&(
+        <ContextMenu x={ctxMenu.x} y={ctxMenu.y} nodeId={ctxMenu.nodeId}
+          isHidden={!!(ctxMenu.nodeId&&tweaks[ctxMenu.nodeId]?.hidden)}
+          onAction={ctxAction} onClose={()=>setCtxMenu(null)}/>
+      )}
+
       {/* TOP BAR */}
-      <div
-        data-tweak-editor="1"
-        style={{
-          position: "fixed", top: 0, left: 0, right: 0, zIndex: 9999,
-          height: 44, background: panelBg, backdropFilter: "blur(16px)",
-          borderBottom: panelBd,
-          display: "flex", alignItems: "center", gap: 8, padding: "0 12px",
-          fontFamily: "'Inter',sans-serif",
-        }}
-      >
-        <TopBtn onClick={() => { setEditMode(false); setSelectedId(null); }}>✕ Fermer</TopBtn>
-
-        <span style={{ flex: 1, fontSize: 11, color: muted, textAlign: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {selectedId
-            ? (tweaks[selectedId]?.label ?? selectedId)
-            : "Cliquer un élément pour le sélectionner"}
+      <div data-tweak-editor="1" style={{position:"fixed",top:0,left:0,right:0,zIndex:9999,height:44,background:panelBg,backdropFilter:"blur(16px)",borderBottom:panelBd,display:"flex",alignItems:"center",gap:4,padding:"0 10px",fontFamily:"'Inter',sans-serif"}}>
+        <TopBtn onClick={()=>{setEditMode(false);setSelectedId(null);}}>✕</TopBtn>
+        <Divider/>
+        <TopBtn onClick={undo} title="Annuler (⌘Z)" style={{opacity:canUndo?1:0.3}}>↩</TopBtn>
+        <TopBtn onClick={redo} title="Rétablir (⌘⇧Z)" style={{opacity:canRedo?1:0.3}}>↪</TopBtn>
+        <Divider/>
+        <span style={{flex:1,fontSize:11,color:muted,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+          {selectedId?(tweaks[selectedId]?.label??selectedId):"Cliquer · Double-clic éditer · Clic droit menu"}
         </span>
-
-        {dirty && (
-          <span style={{ fontSize: 10, color: rouge, fontWeight: 600, fontFamily: "'Inter',sans-serif" }}>
-            {pendingCount} modif.
-          </span>
-        )}
-        <TopBtn
-          active={false}
-          onClick={handleSave}
-          style={{ background: saving ? undefined : rouge, color: "#fff", borderColor: rouge }}
-        >
-          {saving ? "…" : "💾 Sauvegarder"}
+        {dirty&&<span style={{fontSize:10,color:rouge,fontWeight:600}}>{pendingCount} modif.</span>}
+        <TopBtn onClick={()=>setPreviewMode(true)}>👁 Aperçu</TopBtn>
+        <TopBtn onClick={handleSave} style={{background:saving?undefined:rouge,color:saving?undefined:"#fff",borderColor:rouge}}>
+          {saving?"…":"🚀 Publier"}
         </TopBtn>
       </div>
 
-      {/* LEFT SIDEBAR — Structure */}
-      <div
-        data-tweak-editor="1"
-        style={{
-          position: "fixed", top: 44, left: 0, bottom: 0,
-          width: PANEL_W, zIndex: 9999,
-          background: panelBg, backdropFilter: "blur(16px)",
-          borderRight: panelBd,
-          display: "flex", flexDirection: "column",
-          fontFamily: "'Inter',sans-serif",
-          overflowY: "auto",
-        }}
-      >
-        {/* Sidebar header */}
-        <div style={{ padding: "10px 12px 8px", borderBottom: panelBd, flexShrink: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em",
-              textTransform: "uppercase", color: muted }}>
-              Structure
-            </span>
-            <button
-              onClick={scanElements}
-              style={{ background: "none", border: "none", cursor: "pointer",
-                color: muted, fontSize: 11, padding: 0, fontFamily: "'Inter',sans-serif" }}
-              title="Rafraîchir"
-            >↻</button>
+      {/* LEFT SIDEBAR */}
+      <div data-tweak-editor="1" style={{position:"fixed",top:44,left:0,bottom:0,width:PANEL_W,zIndex:9999,background:panelBg,backdropFilter:"blur(16px)",borderRight:panelBd,display:"flex",flexDirection:"column",fontFamily:"'Inter',sans-serif"}}>
+        {/* Tabs */}
+        <div style={{display:"flex",borderBottom:panelBd,flexShrink:0}}>
+          {(["layers","insert"] as const).map(tab=>(
+            <button key={tab} onClick={()=>setLeftTab(tab)} style={{flex:1,padding:"9px 0",background:"none",border:"none",borderBottom:leftTab===tab?`2px solid ${rouge}`:"2px solid transparent",cursor:"pointer",fontSize:11,fontWeight:leftTab===tab?600:400,color:leftTab===tab?ink:muted,fontFamily:"'Inter',sans-serif"}}>
+              {tab==="layers"?"Calques":"Insérer"}
+            </button>
+          ))}
+        </div>
+
+        {leftTab==="layers"?(
+          /* ── Calques ── */
+          <div style={{flex:1,overflowY:"auto"}}>
+            <div style={{padding:"4px 8px",display:"flex",justifyContent:"flex-end"}}>
+              <button onClick={rescan} style={{background:"none",border:"none",cursor:"pointer",color:muted,fontSize:10,fontFamily:"'Inter',sans-serif"}} title="Rafraîchir">↻</button>
+            </div>
+            {nodes.length===0&&<p style={{fontSize:11,color:muted,padding:"12px",margin:0}}>Chargement…</p>}
+            {nodes.map(node=>(
+              <LayerItem key={node.id} node={node} depth={0} selectedId={selectedId}
+                expanded={expanded} draggingId={draggingId} dropSt={dropSt} tweaks={tweaks} lh={lh}/>
+            ))}
           </div>
-          {/* Add separator button */}
-          <button
-            onClick={() => {
-              const target = selectedId
-                ? document.querySelector(`[data-tweak-id="${selectedId}"]`) as HTMLElement | null
-                : null;
-              const parent = target?.parentElement ?? (
-                document.querySelector("[data-page-root]") ??
-                document.querySelector("[data-page-scroll]") ??
-                document.body
-              ) as HTMLElement;
-              const hr = document.createElement("hr");
-              hr.style.cssText = "border: none; border-top: 1px solid rgba(0,0,0,0.12); margin: 0; padding: 0;";
-              const id = `sep-${Date.now()}`;
-              hr.setAttribute("data-tweak-id", id);
-              if (target) {
-                parent.insertBefore(hr, target);
-              } else {
-                parent.appendChild(hr);
-              }
-              setTimeout(scanElements, 50);
-            }}
-            style={{
-              width: "100%", background: "rgba(0,0,0,0.05)",
-              border: "1px solid rgba(0,0,0,0.1)", borderRadius: 5,
-              cursor: "pointer", color: ink, fontSize: 11,
-              fontFamily: "'Inter',sans-serif", padding: "5px 8px",
-              textAlign: "left",
-            }}
-          >
-            ＋ Séparateur{selectedId ? " avant sélection" : ""}
-          </button>
-        </div>
-
-        {/* Element list */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "4px 0" }}>
-          {elements.length === 0 && (
-            <p style={{ fontSize: 11, color: muted, padding: "12px 12px", margin: 0 }}>
-              Chargement…
+        ):(
+          /* ── Insérer ── */
+          <div style={{flex:1,overflowY:"auto",padding:"12px 10px"}}>
+            <p style={{fontSize:10,color:muted,margin:"0 0 10px",letterSpacing:"0.08em",textTransform:"uppercase",fontWeight:700}}>
+              {selectedId?"Insérer avant la sélection":"Insérer en fin de page"}
             </p>
-          )}
-          {elements.map((item, idx) => {
-            const isSelected = selectedId === item.id;
-            const tw = tweaks[item.id] ?? {};
-            const isHidden = !!tw.hidden;
-            const domEl   = document.querySelector(`[data-tweak-id="${item.id}"]`) as HTMLElement | null;
-            const prevSib = domEl?.previousElementSibling as HTMLElement | null;
-            const nextSib = domEl?.nextElementSibling as HTMLElement | null;
-            const canUp   = !!prevSib && !prevSib.closest("[data-tweak-editor]");
-            const canDown = !!nextSib && !nextSib.closest("[data-tweak-editor]");
-
-            return (
-              <div
-                key={item.id + idx}
-                style={{
-                  display: "flex", alignItems: "center",
-                  padding: "3px 8px",
-                  background: isSelected ? "rgba(196,61,32,0.08)" : "transparent",
-                  borderLeft: isSelected ? `2px solid ${rouge}` : "2px solid transparent",
-                  gap: 3, minHeight: 28,
-                  opacity: isHidden ? 0.4 : 1,
-                }}
-              >
-                {/* Label */}
-                <button
-                  onClick={() => setSelectedId(isSelected ? null : item.id)}
-                  style={{
-                    background: "none", border: "none", cursor: "pointer",
-                    flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    fontSize: 11, fontWeight: 500,
-                    color: isSelected ? rouge : ink,
-                    fontFamily: "'Inter',sans-serif",
-                    padding: 0,
-                  }}
-                  title={item.label}
-                >
-                  <span style={{ color: muted, fontSize: 9, marginRight: 3 }}>{item.tag}</span>
-                  {inferTextPreview(item.id)}
-                </button>
-
-                {/* Controls */}
-                <div style={{ display: "flex", gap: 1, flexShrink: 0 }}>
-                  <SmBtn disabled={!canUp}   onClick={() => moveElement(item.id, -1)} title="Monter">↑</SmBtn>
-                  <SmBtn disabled={!canDown} onClick={() => moveElement(item.id, 1)}  title="Descendre">↓</SmBtn>
-                  <SmBtn onClick={() => {
-                    setTweak(item.id, { hidden: !isHidden, style: {} });
-                  }} title={isHidden ? "Afficher" : "Masquer"} style={{ color: isHidden ? rouge : muted }}>
-                    {isHidden ? "○" : "●"}
-                  </SmBtn>
-                  <SmBtn onClick={() => {
-                    document.querySelector(`[data-tweak-id="${item.id}"]`)?.remove();
-                    setTweak(item.id, { hidden: true, style: {} });
-                    setElements(prev => prev.filter(e => e.id !== item.id));
-                    if (selectedId === item.id) setSelectedId(null);
-                  }} title="Supprimer" style={{ color: rouge }}>✕</SmBtn>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
+              {INSERT_DEFS.map(def=>(
+                <InsertBtn key={def.tag+def.label} def={def} onInsert={()=>insertElement(def.tag,def.text,selectedId)}/>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* RIGHT PANEL — Properties */}
-      {selectedId && (
-        <PropertiesPanel
-          key={selectedId}
-          id={selectedId}
-          tweak={tweaks[selectedId] ?? {}}
-          onUpdate={partial => setTweak(selectedId, partial)}
-          onClose={() => setSelectedId(null)}
-        />
+      {/* RIGHT PANEL */}
+      {selectedId&&(
+        <PropertiesPanel key={selectedId} id={selectedId}
+          tweak={tweaks[selectedId]??{}}
+          onUpdate={partial=>setTweak(selectedId,partial)}
+          onClose={()=>setSelectedId(null)}/>
       )}
 
       {/* Toast */}
-      {toast && (
-        <div
-          data-tweak-editor="1"
-          style={{
-            position: "fixed", bottom: 18, right: 18, zIndex: 10001,
-            background: toast.ok ? "#171717" : rouge,
-            color: "#fff", padding: "8px 16px", borderRadius: 8,
-            fontSize: 12, fontFamily: "'Inter',sans-serif",
-            boxShadow: "0 4px 20px rgba(0,0,0,0.3)",
-          }}
-        >
+      {toast&&(
+        <div data-tweak-editor="1" style={{position:"fixed",bottom:18,right:18,zIndex:10001,background:toast.ok?"#171717":rouge,color:"#fff",padding:"8px 16px",borderRadius:8,fontSize:12,fontFamily:"'Inter',sans-serif",boxShadow:"0 4px 20px rgba(0,0,0,0.3)"}}>
           {toast.msg}
         </div>
       )}
@@ -596,330 +577,297 @@ export function TweakEditor() {
   );
 }
 
-/* Helper to get a preview of element text from DOM */
-function inferTextPreview(id: string): string {
-  const el = document.querySelector(`[data-tweak-id="${id}"]`);
-  const text = (el?.textContent ?? "").trim().slice(0, 28);
-  return text || id.slice(0, 20);
+/* ════════════════════════════════════════════════════════════════════
+   LAYER ITEM — recursive
+   ════════════════════════════════════════════════════════════════════ */
+const TAG_ICONS: Record<string,string> = {
+  h1:"H1",h2:"H2",h3:"H3",h4:"H4",h5:"H5",h6:"H6",
+  p:"¶",hr:"—",span:"ab",section:"§",article:"☰",main:"⊡",
+  header:"⊤",footer:"⊥",nav:"≡",div:"⬡",ul:"≔",ol:"≔",
+  li:"·",button:"⬭",blockquote:"❝",figure:"⬚",
+};
+
+function LayerItem({node,depth,selectedId,expanded,draggingId,dropSt,tweaks,lh}:{
+  node:PageNode; depth:number; selectedId:string|null;
+  expanded:Set<string>; draggingId:string|null; dropSt:DropSt|null;
+  tweaks:Record<string,{hidden?:boolean}>; lh:LH;
+}) {
+  const [hovered,setHovered]=useState(false);
+  const isSel  = selectedId===node.id;
+  const isExp  = expanded.has(node.id);
+  const hasKids= node.children.length>0;
+  const isHide = !!tweaks[node.id]?.hidden;
+  const isDrag = draggingId===node.id;
+  const isBefore=dropSt?.targetId===node.id&&dropSt.pos==="before";
+  const isAfter =dropSt?.targetId===node.id&&dropSt.pos==="after";
+  const icon=TAG_ICONS[node.tag]??"·";
+  const isFrame=FRAME_TAGS.has(node.tag);
+  const indentPx=8+depth*14;
+
+  return(
+    <div>
+      {isBefore&&<div style={{height:2,background:rouge,margin:`0 ${indentPx}px`,borderRadius:1}}/>}
+      <div
+        draggable
+        onDragStart={()=>lh.dragStart(node.id)}
+        onDragEnd={lh.dragEnd}
+        onDragOver={e=>{e.preventDefault();lh.dragOver(node.id,e.clientY,(e.currentTarget as HTMLElement).getBoundingClientRect());}}
+        onDrop={e=>{e.preventDefault();lh.drop(node.id);}}
+        onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)}
+        onContextMenu={e=>{e.preventDefault();lh.ctxMenu(node.id,e.clientX,e.clientY);}}
+        style={{display:"flex",alignItems:"center",paddingLeft:indentPx,paddingRight:4,paddingTop:2,paddingBottom:2,minHeight:26,gap:3,background:isSel?"rgba(196,61,32,0.08)":hovered?"rgba(0,0,0,0.03)":"transparent",borderLeft:isSel?`2px solid ${rouge}`:"2px solid transparent",opacity:isHide?0.4:isDrag?0.4:1,cursor:"pointer"}}
+      >
+        <span onClick={e=>{e.stopPropagation();hasKids&&lh.toggleExpand(node.id);}}
+          style={{fontSize:8,color:muted,width:10,flexShrink:0,lineHeight:1,visibility:hasKids?"visible":"hidden",cursor:hasKids?"pointer":"default",userSelect:"none"}}>
+          {isExp?"▾":"▸"}
+        </span>
+        <span style={{fontSize:8,fontWeight:700,width:14,flexShrink:0,textAlign:"center",color:isFrame?"#0d99ff":muted,fontFamily:"'Inter',sans-serif"}}>
+          {icon}
+        </span>
+        <span onClick={()=>lh.select(node.id)}
+          style={{flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontSize:11,fontWeight:isSel?600:400,color:isSel?rouge:ink,fontFamily:"'Inter',sans-serif",userSelect:"none"}}
+          title={node.label}>
+          {node.label}
+        </span>
+        {(hovered||isSel)&&(
+          <div style={{display:"flex",gap:1,flexShrink:0}}>
+            <SmBtn onClick={()=>lh.toggleHide(node.id,isHide)} title={isHide?"Afficher":"Masquer"} style={{color:isHide?rouge:muted,fontSize:10}}>
+              {isHide?"○":"●"}
+            </SmBtn>
+            <SmBtn onClick={()=>lh.del(node.id)} title="Supprimer" style={{color:rouge,fontSize:10}}>✕</SmBtn>
+          </div>
+        )}
+      </div>
+      {isAfter&&<div style={{height:2,background:rouge,margin:`0 ${indentPx}px`,borderRadius:1}}/>}
+      {isExp&&hasKids&&node.children.map(child=>(
+        <LayerItem key={child.id} node={child} depth={depth+1} selectedId={selectedId}
+          expanded={expanded} draggingId={draggingId} dropSt={dropSt} tweaks={tweaks} lh={lh}/>
+      ))}
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   CONTEXT MENU
+   ════════════════════════════════════════════════════════════════════ */
+function ContextMenu({x,y,nodeId,isHidden,onAction,onClose}:{
+  x:number;y:number;nodeId:string|null;isHidden:boolean;
+  onAction:(a:string,id:string|null)=>void; onClose:()=>void;
+}) {
+  const ref=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const h=(e:MouseEvent)=>{if(ref.current&&!ref.current.contains(e.target as Node)) onClose();};
+    setTimeout(()=>document.addEventListener("mousedown",h),10);
+    return()=>document.removeEventListener("mousedown",h);
+  },[onClose]);
+  const W=200,H=330;
+  const left=x+W>window.innerWidth?x-W:x;
+  const top=y+H>window.innerHeight?y-H:y;
+
+  const mi=(label:string,action:string,danger=false,dim=false)=>(
+    <button key={action} onClick={()=>!dim&&onAction(action,nodeId)}
+      style={{display:"block",width:"100%",textAlign:"left",background:"none",border:"none",padding:"5px 12px",cursor:dim?"default":"pointer",fontSize:11,fontFamily:"'Inter',sans-serif",color:dim?muted:danger?rouge:ink,opacity:dim?0.45:1}}
+      onMouseEnter={e=>{if(!dim)(e.currentTarget as HTMLButtonElement).style.background="rgba(0,0,0,0.05)";}}
+      onMouseLeave={e=>{(e.currentTarget as HTMLButtonElement).style.background="none";}}
+    >{label}</button>
+  );
+  const sep=()=><div style={{height:1,background:"rgba(0,0,0,0.08)",margin:"3px 0"}}/>;
+  const lbl=(t:string)=><div style={{padding:"5px 12px 2px",fontSize:9,fontWeight:700,letterSpacing:"0.1em",textTransform:"uppercase",color:muted,fontFamily:"'Inter',sans-serif"}}>{t}</div>;
+
+  return(
+    <div ref={ref} data-tweak-editor="1" style={{position:"fixed",left,top,zIndex:10000,background:panelBg,border:panelBd,borderRadius:8,boxShadow:"0 8px 32px rgba(0,0,0,0.18)",width:W,padding:"4px 0"}}>
+      {nodeId&&mi("✎  Modifier le texte","edit-text")}
+      {sep()}
+      {lbl("Ajouter avant")}
+      {mi("H1  Titre principal","add-h1")}
+      {mi("H2  Titre de section","add-h2")}
+      {mi("H3  Sous-titre","add-h3")}
+      {mi("¶  Paragraphe","add-p")}
+      {mi("—  Séparateur","add-hr")}
+      {mi("⬡  Conteneur","add-div")}
+      {sep()}
+      {lbl("Organiser")}
+      {mi("⬡  Envelopper dans Auto Layout","wrap-al",false,!nodeId)}
+      {mi("↑  Monter","move-up",false,!nodeId)}
+      {mi("↓  Descendre","move-down",false,!nodeId)}
+      {sep()}
+      {mi("⧉  Dupliquer","duplicate",false,!nodeId)}
+      {mi(isHidden?"●  Afficher":"○  Masquer","hide",false,!nodeId)}
+      {sep()}
+      {mi("✕  Supprimer","delete",true,!nodeId)}
+    </div>
+  );
+}
+
+/* ── Insert button ─────────────────────────────────────────────────── */
+function InsertBtn({def,onInsert}:{def:{label:string;tag:string;icon:string};onInsert:()=>void}) {
+  const [hov,setHov]=useState(false);
+  return(
+    <button onClick={onInsert}
+      onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
+      style={{background:hov?"rgba(196,61,32,0.08)":"rgba(0,0,0,0.04)",border:hov?`1px solid ${rouge}`:panelBd,borderRadius:6,cursor:"pointer",padding:"10px 8px",textAlign:"left",fontFamily:"'Inter',sans-serif"}}>
+      <div style={{fontSize:14,fontWeight:700,color:muted,marginBottom:2,fontFamily:"monospace"}}>{def.icon}</div>
+      <div style={{fontSize:10,fontWeight:600,color:ink}}>{def.label}</div>
+      <div style={{fontSize:9,color:muted}}>&lt;{def.tag}&gt;</div>
+    </button>
+  );
 }
 
 /* ════════════════════════════════════════════════════════════════════
    PROPERTIES PANEL
    ════════════════════════════════════════════════════════════════════ */
-function PropertiesPanel({
-  id, tweak, onUpdate, onClose,
-}: {
-  id: string;
-  tweak: { text?: string; style?: CSSProperties; hidden?: boolean };
-  onUpdate: (partial: { text?: string; style?: CSSProperties }) => void;
-  onClose: () => void;
+function PropertiesPanel({id,tweak,onUpdate,onClose}:{
+  id:string; tweak:{text?:string;style?:CSSProperties;hidden?:boolean};
+  onUpdate:(partial:{text?:string;style?:CSSProperties})=>void; onClose:()=>void;
 }) {
-  const [comp, setComp] = useState<Record<string, string>>({});
-
-  /* Read computed styles */
-  const readComp = useCallback(() => {
-    const el = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-    if (!el) return;
-    const cs = window.getComputedStyle(el);
-    const round = (v: string) => v.replace(/(\d+\.\d{3,})/g, m => String(Math.round(Number(m) * 100) / 100));
+  const[comp,setComp]=useState<Record<string,string>>({});
+  const readComp=useCallback(()=>{
+    const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null; if(!el) return;
+    const cs=window.getComputedStyle(el);
+    const round=(v:string)=>v.replace(/(\d+\.\d{3,})/g,m=>String(Math.round(Number(m)*100)/100));
     setComp({
-      fontSize:      round(cs.fontSize),
-      fontFamily:    cs.fontFamily.split(",")[0].replace(/['"]/g, "").trim(),
-      fontWeight:    cs.fontWeight,
-      color:         toHex(cs.color),
-      background:    toHex(cs.backgroundColor),
-      paddingTop:    round(cs.paddingTop),
-      paddingRight:  round(cs.paddingRight),
-      paddingBottom: round(cs.paddingBottom),
-      paddingLeft:   round(cs.paddingLeft),
-      borderRadius:  round(cs.borderRadius),
-      display:       cs.display,
-      flexDirection: cs.flexDirection,
-      gap:           cs.gap !== "normal" ? cs.gap : "",
-      lineHeight:    round(cs.lineHeight),
-      letterSpacing: cs.letterSpacing,
-      textAlign:     cs.textAlign,
-      opacity:       cs.opacity,
-      width:         round(cs.width),
-      height:        round(cs.height),
+      fontSize:round(cs.fontSize),fontFamily:cs.fontFamily.split(",")[0].replace(/['"]/g,"").trim(),
+      fontWeight:cs.fontWeight,color:toHex(cs.color),background:toHex(cs.backgroundColor),
+      paddingTop:round(cs.paddingTop),paddingRight:round(cs.paddingRight),
+      paddingBottom:round(cs.paddingBottom),paddingLeft:round(cs.paddingLeft),
+      borderRadius:round(cs.borderRadius),display:cs.display,flexDirection:cs.flexDirection,
+      gap:cs.gap!=="normal"?cs.gap:"",lineHeight:round(cs.lineHeight),
+      letterSpacing:cs.letterSpacing,textAlign:cs.textAlign,opacity:cs.opacity,
+      width:round(cs.width),height:round(cs.height),
     });
-  }, [id]);
-
-  useLayoutEffect(() => { readComp(); }, [readComp]);
-
-  const s = (tweak.style ?? {}) as Record<string, string | number>;
-
-  /* Apply style + reread */
-  function set(prop: string, value: string | number) {
-    const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-    if (domEl) {
-      const cssProp = prop.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
-      if (value) domEl.style.setProperty(cssProp, String(value), "important");
-      else       domEl.style.removeProperty(cssProp);
+  },[id]);
+  useLayoutEffect(()=>{readComp();},[readComp]);
+  const s=(tweak.style??{}) as Record<string,string|number>;
+  function set(prop:string,value:string|number){
+    const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    if(domEl){
+      const cp=prop.replace(/([A-Z])/g,m=>"-"+m.toLowerCase());
+      if(value) domEl.style.setProperty(cp,String(value),"important");
+      else domEl.style.removeProperty(cp);
       readComp();
     }
-    onUpdate({ style: { [prop]: value || undefined } });
+    onUpdate({style:{[prop]:value||undefined}});
   }
-
-  function setMulti(patches: Record<string, string>) {
-    const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-    const styleUpdate: Record<string, string | undefined> = {};
-    for (const [prop, value] of Object.entries(patches)) {
-      const cssProp = prop.replace(/([A-Z])/g, m => "-" + m.toLowerCase());
-      if (domEl) {
-        if (value) domEl.style.setProperty(cssProp, value, "important");
-        else        domEl.style.removeProperty(cssProp);
-      }
-      styleUpdate[prop] = value || undefined;
+  function setMulti(patches:Record<string,string>){
+    const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    const su:Record<string,string|undefined>={};
+    for(const[prop,value] of Object.entries(patches)){
+      const cp=prop.replace(/([A-Z])/g,m=>"-"+m.toLowerCase());
+      if(domEl){if(value) domEl.style.setProperty(cp,value,"important"); else domEl.style.removeProperty(cp);}
+      su[prop]=value||undefined;
     }
-    if (domEl) readComp();
-    onUpdate({ style: styleUpdate as CSSProperties });
+    if(domEl) readComp();
+    onUpdate({style:su as CSSProperties});
   }
-
-  const initText = tweak.text
-    ?? (document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null)?.innerHTML
-    ?? "";
-
-  const isFlexGrid = /^(flex|grid|inline-flex|inline-grid)$/.test(String(s.display || comp.display || ""));
-
-  return (
-    <div
-      data-tweak-editor="1"
-      style={{
-        position: "fixed", top: 44, right: 0, bottom: 0,
-        width: PROPS_W, zIndex: 9999,
-        background: panelBg, backdropFilter: "blur(16px)",
-        borderLeft: panelBd,
-        display: "flex", flexDirection: "column",
-        fontFamily: "'Inter',sans-serif",
-        overflowY: "auto",
-      }}
-    >
-      {/* Header */}
-      <div style={{ padding: "10px 12px 8px", borderBottom: panelBd, flexShrink: 0,
-        display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em",
-          textTransform: "uppercase", color: muted }}>Propriétés</span>
-        <button onClick={onClose} style={{ background: "none", border: "none",
-          cursor: "pointer", color: muted, fontSize: 14, padding: 0, lineHeight: 1 }}>✕</button>
+  const initText=tweak.text??(document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null)?.innerHTML??"";
+  const isFlex=/^(flex|grid|inline-flex|inline-grid)$/.test(String(s.display||comp.display||""));
+  return(
+    <div data-tweak-editor="1" style={{position:"fixed",top:44,right:0,bottom:0,width:PROPS_W,zIndex:9999,background:panelBg,backdropFilter:"blur(16px)",borderLeft:panelBd,display:"flex",flexDirection:"column",fontFamily:"'Inter',sans-serif",overflowY:"auto"}}>
+      <div style={{padding:"10px 12px 8px",borderBottom:panelBd,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <span style={{fontSize:11,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",color:muted}}>Propriétés</span>
+        <button onClick={onClose} style={{background:"none",border:"none",cursor:"pointer",color:muted,fontSize:14,padding:0,lineHeight:1}}>✕</button>
       </div>
-
-      {/* ── Contenu ── */}
       <Sec title="Contenu">
-        <label style={{ fontSize: 10, color: muted, display: "block", marginBottom: 4 }}>Texte HTML</label>
-        <textarea
-          defaultValue={initText}
-          rows={3}
-          style={{ ...inp, resize: "vertical", fontSize: 11 }}
-          onChange={e => {
-            const domEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-            if (domEl) domEl.innerHTML = e.target.value;
-            onUpdate({ text: e.target.value });
-          }}
-        />
+        <label style={{fontSize:10,color:muted,display:"block",marginBottom:4}}>Texte HTML</label>
+        <textarea defaultValue={initText} rows={3} style={{...inp,resize:"vertical",fontSize:11}}
+          onChange={e=>{const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;if(domEl) domEl.innerHTML=e.target.value;onUpdate({text:e.target.value});}}/>
       </Sec>
-
-      {/* ── Typographie ── */}
       <Sec title="Typographie">
         <Row label="Taille">
-          <input type="number" style={{ ...inp, width: 70 }}
-            value={parsePxNum(String(s.fontSize ?? comp.fontSize ?? "")) ?? ""}
-            onChange={e => set("fontSize", e.target.value ? `${e.target.value}px` : "")}
-          />
-          <span style={{ fontSize: 10, color: muted }}>px</span>
+          <input type="number" style={{...inp,width:70}} value={parsePxNum(String(s.fontSize??comp.fontSize??""))??""} onChange={e=>set("fontSize",e.target.value?`${e.target.value}px`:"")}/>
+          <span style={{fontSize:10,color:muted}}>px</span>
         </Row>
-
         <Row label="Graisse">
-          <select style={{ ...inp }} value={String(s.fontWeight || comp.fontWeight || "400")}
-            onChange={e => set("fontWeight", e.target.value)}>
-            {["100","200","300","400","500","600","700","800","900"].map(w => (
-              <option key={w} value={w}>{w}</option>
-            ))}
+          <select style={inp} value={String(s.fontWeight||comp.fontWeight||"400")} onChange={e=>set("fontWeight",e.target.value)}>
+            {["100","200","300","400","500","600","700","800","900"].map(w=><option key={w} value={w}>{w}</option>)}
           </select>
         </Row>
-
         <Row label="Police">
-          <select style={{ ...inp }} value={String(s.fontFamily || comp.fontFamily || "")}
-            onChange={e => set("fontFamily", e.target.value)}>
+          <select style={inp} value={String(s.fontFamily||comp.fontFamily||"")} onChange={e=>set("fontFamily",e.target.value)}>
             <option value="">— auto —</option>
-            {DS_FONTS.map(f => <option key={f.value} value={f.value}>{f.label}</option>)}
+            {DS_FONTS.map(f=><option key={f.value} value={f.value}>{f.label}</option>)}
           </select>
         </Row>
-
         <Row label="Couleur">
-          <input type="color"
-            value={String(s.color || comp.color || "#000000")}
-            onChange={e => set("color", e.target.value)}
-            style={{ width: 32, height: 24, padding: 0, border: panelBd, borderRadius: 4, cursor: "pointer" }}
-          />
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
-            {DS_COLORS.map(hex => (
-              <button key={hex} onClick={() => set("color", hex)}
-                style={{ width: 16, height: 16, borderRadius: 3, background: hex,
-                  border: `1px solid rgba(0,0,0,0.15)`, cursor: "pointer", padding: 0 }} />
-            ))}
+          <input type="color" value={String(s.color||comp.color||"#000000")} onChange={e=>set("color",e.target.value)} style={{width:32,height:24,padding:0,border:panelBd,borderRadius:4,cursor:"pointer"}}/>
+          <div style={{display:"flex",flexWrap:"wrap",gap:3}}>
+            {DS_COLORS.map(hex=><button key={hex} onClick={()=>set("color",hex)} style={{width:16,height:16,borderRadius:3,background:hex,border:"1px solid rgba(0,0,0,0.15)",cursor:"pointer",padding:0}}/>)}
           </div>
         </Row>
-
         <Row label="Align">
-          {(["left","center","right"] as const).map(a => (
-            <button key={a} onClick={() => set("textAlign", a)}
-              style={{ flex: 1, background: String(s.textAlign||comp.textAlign||"") === a ? rouge : "rgba(0,0,0,0.05)",
-                border: "none", borderRadius: 4, cursor: "pointer", fontSize: 10,
-                color: String(s.textAlign||comp.textAlign||"") === a ? "#fff" : ink, padding: "3px 0" }}>
-              {a === "left" ? "⟵" : a === "center" ? "⟺" : "⟶"}
+          {(["left","center","right"] as const).map(a=>(
+            <button key={a} onClick={()=>set("textAlign",a)} style={{flex:1,background:String(s.textAlign||comp.textAlign||"")===a?rouge:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,color:String(s.textAlign||comp.textAlign||"")===a?"#fff":ink,padding:"3px 0"}}>
+              {a==="left"?"⟵":a==="center"?"⟺":"⟶"}
             </button>
           ))}
         </Row>
       </Sec>
-
-      {/* ── Apparence ── */}
       <Sec title="Apparence">
         <Row label="Fond">
-          <input type="color"
-            value={String(s.background || comp.background || "#ffffff")}
-            onChange={e => set("background", e.target.value)}
-            style={{ width: 32, height: 24, padding: 0, border: panelBd, borderRadius: 4, cursor: "pointer" }}
-          />
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
-            {DS_COLORS.map(hex => (
-              <button key={hex} onClick={() => set("background", hex)}
-                style={{ width: 16, height: 16, borderRadius: 3, background: hex,
-                  border: `1px solid rgba(0,0,0,0.15)`, cursor: "pointer", padding: 0 }} />
-            ))}
+          <input type="color" value={String(s.background||comp.background||"#ffffff")} onChange={e=>set("background",e.target.value)} style={{width:32,height:24,padding:0,border:panelBd,borderRadius:4,cursor:"pointer"}}/>
+          <div style={{display:"flex",flexWrap:"wrap",gap:3}}>
+            {DS_COLORS.map(hex=><button key={hex} onClick={()=>set("background",hex)} style={{width:16,height:16,borderRadius:3,background:hex,border:"1px solid rgba(0,0,0,0.15)",cursor:"pointer",padding:0}}/>)}
           </div>
         </Row>
-        <button
-          onClick={() => setMulti({ background: "transparent", backgroundColor: "transparent" })}
-          style={{ background: "none", border: "none", cursor: "pointer",
-            fontSize: 10, color: muted, padding: "2px 0", fontFamily: "'Inter',sans-serif" }}>
-          × Pas de fond
-        </button>
-
+        <button onClick={()=>setMulti({background:"transparent",backgroundColor:"transparent"})} style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:muted,padding:"2px 0",fontFamily:"'Inter',sans-serif"}}>× Pas de fond</button>
         <Row label="Radius">
-          <input type="number" style={{ ...inp, width: 70 }}
-            value={parsePxNum(String(s.borderRadius ?? comp.borderRadius ?? "")) ?? ""}
-            onChange={e => set("borderRadius", e.target.value ? `${e.target.value}px` : "")}
-          />
-          <span style={{ fontSize: 10, color: muted }}>px</span>
+          <input type="number" style={{...inp,width:70}} value={parsePxNum(String(s.borderRadius??comp.borderRadius??""))??""} onChange={e=>set("borderRadius",e.target.value?`${e.target.value}px`:"")}/>
+          <span style={{fontSize:10,color:muted}}>px</span>
         </Row>
-
         <Row label="Opacité">
-          <input type="range" min="0" max="1" step="0.05"
-            value={Number(s.opacity ?? comp.opacity ?? 1)}
-            onChange={e => set("opacity", e.target.value)}
-            style={{ flex: 1 }}
-          />
-          <span style={{ fontSize: 10, color: muted, width: 28 }}>
-            {Math.round(Number(s.opacity ?? comp.opacity ?? 1) * 100)}%
-          </span>
+          <input type="range" min="0" max="1" step="0.05" value={Number(s.opacity??comp.opacity??1)} onChange={e=>set("opacity",e.target.value)} style={{flex:1}}/>
+          <span style={{fontSize:10,color:muted,width:28}}>{Math.round(Number(s.opacity??comp.opacity??1)*100)}%</span>
         </Row>
       </Sec>
-
-      {/* ── Espacement ── */}
       <Sec title="Espacement">
-        {/* Padding — 4 inputs */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
-          {(["paddingTop","paddingRight","paddingBottom","paddingLeft"] as const).map(prop => (
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
+          {(["paddingTop","paddingRight","paddingBottom","paddingLeft"] as const).map(prop=>(
             <div key={prop}>
-              <label style={{ fontSize: 9, color: muted, display: "block", marginBottom: 2 }}>
-                {prop.replace("padding", "P ").toUpperCase().slice(0, 4)}
-              </label>
-              <input type="number" style={{ ...inp }}
-                value={parsePxNum(String(s[prop] ?? comp[prop] ?? "")) ?? ""}
-                onChange={e => set(prop, e.target.value ? `${e.target.value}px` : "")}
-              />
+              <label style={{fontSize:9,color:muted,display:"block",marginBottom:2}}>{prop.replace("padding","P ").toUpperCase().slice(0,4)}</label>
+              <input type="number" style={inp} value={parsePxNum(String(s[prop]??comp[prop]??""))??""} onChange={e=>set(prop,e.target.value?`${e.target.value}px`:"")}/>
             </div>
           ))}
         </div>
-
-        {/* Quick presets */}
-        <div style={{ display: "flex", gap: 4, marginTop: 6, flexWrap: "wrap" }}>
-          {[0, 8, 16, 24, 32, 48].map(v => (
-            <button key={v} onClick={() => setMulti({
-              paddingTop: `${v}px`, paddingRight: `${v}px`,
-              paddingBottom: `${v}px`, paddingLeft: `${v}px`,
-            })}
-              style={{ background: "rgba(0,0,0,0.05)", border: "none", borderRadius: 4,
-                cursor: "pointer", fontSize: 10, padding: "2px 7px", fontFamily: "'Inter',sans-serif" }}>
-              {v}
-            </button>
+        <div style={{display:"flex",gap:4,marginTop:6,flexWrap:"wrap"}}>
+          {[0,8,16,24,32,48].map(v=>(
+            <button key={v} onClick={()=>setMulti({paddingTop:`${v}px`,paddingRight:`${v}px`,paddingBottom:`${v}px`,paddingLeft:`${v}px`})}
+              style={{background:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,padding:"2px 7px",fontFamily:"'Inter',sans-serif"}}>{v}</button>
           ))}
         </div>
       </Sec>
-
-      {/* ── Auto Layout ── */}
       <Sec title="Auto Layout">
-        {/* Enable toggle */}
-        <div style={{ display: "flex", gap: 4, marginBottom: 8 }}>
-          {(["flex","grid","block"] as const).map(d => (
-            <button key={d} onClick={() => set("display", d)}
-              style={{ flex: 1, background: String(s.display||comp.display||"") === d ? rouge : "rgba(0,0,0,0.05)",
-                border: "none", borderRadius: 4, cursor: "pointer", fontSize: 10,
-                color: String(s.display||comp.display||"") === d ? "#fff" : ink, padding: "4px 0" }}>
-              {d}
-            </button>
+        <div style={{display:"flex",gap:4,marginBottom:8}}>
+          {(["flex","grid","block"] as const).map(d=>(
+            <button key={d} onClick={()=>set("display",d)} style={{flex:1,background:String(s.display||comp.display||"")===d?rouge:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,color:String(s.display||comp.display||"")===d?"#fff":ink,padding:"4px 0"}}>{d}</button>
           ))}
         </div>
-
-        {isFlexGrid && (
-          <>
-            <Row label="Direction">
-              {(["row","column"] as const).map(d => (
-                <button key={d} onClick={() => set("flexDirection", d)}
-                  style={{ flex: 1, background: String(s.flexDirection||comp.flexDirection||"") === d ? ink : "rgba(0,0,0,0.05)",
-                    border: "none", borderRadius: 4, cursor: "pointer", fontSize: 10,
-                    color: String(s.flexDirection||comp.flexDirection||"") === d ? "#fff" : ink, padding: "4px 0" }}>
-                  {d === "row" ? "→ Ligne" : "↓ Col"}
-                </button>
-              ))}
-            </Row>
-
-            <Row label="Gap">
-              <input type="number" style={{ ...inp, width: 70 }}
-                value={parsePxNum(String(s.gap ?? comp.gap ?? "")) ?? ""}
-                onChange={e => set("gap", e.target.value ? `${e.target.value}px` : "")}
-              />
-              <span style={{ fontSize: 10, color: muted }}>px</span>
-            </Row>
-
-            <Row label="Align">
-              <select style={{ ...inp }} value={String(s.alignItems||comp.alignItems||"")}
-                onChange={e => set("alignItems", e.target.value)}>
-                {["flex-start","center","flex-end","stretch","baseline"].map(v =>
-                  <option key={v} value={v}>{v}</option>
-                )}
-              </select>
-            </Row>
-
-            <Row label="Justify">
-              <select style={{ ...inp }} value={String(s.justifyContent||comp.justifyContent||"")}
-                onChange={e => set("justifyContent", e.target.value)}>
-                {["flex-start","center","flex-end","space-between","space-around"].map(v =>
-                  <option key={v} value={v}>{v}</option>
-                )}
-              </select>
-            </Row>
-          </>
-        )}
+        {isFlex&&(<>
+          <Row label="Direction">
+            {(["row","column"] as const).map(d=>(
+              <button key={d} onClick={()=>set("flexDirection",d)} style={{flex:1,background:String(s.flexDirection||comp.flexDirection||"")===d?ink:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,color:String(s.flexDirection||comp.flexDirection||"")===d?"#fff":ink,padding:"4px 0"}}>
+                {d==="row"?"→ Ligne":"↓ Col"}
+              </button>
+            ))}
+          </Row>
+          <Row label="Gap">
+            <input type="number" style={{...inp,width:70}} value={parsePxNum(String(s.gap??comp.gap??""))??""} onChange={e=>set("gap",e.target.value?`${e.target.value}px`:"")}/>
+            <span style={{fontSize:10,color:muted}}>px</span>
+          </Row>
+          <Row label="Align">
+            <select style={inp} value={String(s.alignItems||comp.alignItems||"")} onChange={e=>set("alignItems",e.target.value)}>
+              {["flex-start","center","flex-end","stretch","baseline"].map(v=><option key={v} value={v}>{v}</option>)}
+            </select>
+          </Row>
+          <Row label="Justify">
+            <select style={inp} value={String(s.justifyContent||comp.justifyContent||"")} onChange={e=>set("justifyContent",e.target.value)}>
+              {["flex-start","center","flex-end","space-between","space-around"].map(v=><option key={v} value={v}>{v}</option>)}
+            </select>
+          </Row>
+        </>)}
       </Sec>
-
-      {/* ── Taille ── */}
       <Sec title="Dimensions">
-        <Row label="Largeur">
-          <input type="text" style={{ ...inp }}
-            defaultValue={String(s.width || "")}
-            placeholder={comp.width || "auto"}
-            onBlur={e => set("width", e.target.value)}
-          />
-        </Row>
-        <Row label="Hauteur">
-          <input type="text" style={{ ...inp }}
-            defaultValue={String(s.height || "")}
-            placeholder={comp.height || "auto"}
-            onBlur={e => set("height", e.target.value)}
-          />
-        </Row>
+        <Row label="Largeur"><input type="text" style={inp} defaultValue={String(s.width||"")} placeholder={comp.width||"auto"} onBlur={e=>set("width",e.target.value)}/></Row>
+        <Row label="Hauteur"><input type="text" style={inp} defaultValue={String(s.height||"")} placeholder={comp.height||"auto"} onBlur={e=>set("height",e.target.value)}/></Row>
       </Sec>
     </div>
   );
@@ -928,83 +876,43 @@ function PropertiesPanel({
 /* ════════════════════════════════════════════════════════════════════
    MICRO COMPONENTS
    ════════════════════════════════════════════════════════════════════ */
-
-function PenIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
+function PenIcon(){
+  return(
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
     </svg>
   );
 }
-
-function TopBtn({ children, onClick, active, style }: {
-  children: React.ReactNode; onClick: () => void; active?: boolean;
-  style?: CSSProperties;
-}) {
-  return (
-    <button
-      data-tweak-editor="1"
-      onClick={onClick}
-      style={{
-        background: active ? ink : "rgba(0,0,0,0.06)",
-        border: "1px solid rgba(0,0,0,0.1)", borderRadius: 6,
-        color: active ? "#fff" : ink, cursor: "pointer",
-        fontSize: 11, fontWeight: 500, padding: "4px 10px",
-        fontFamily: "'Inter',sans-serif", lineHeight: 1.3,
-        ...style,
-      }}
-    >
+function Divider(){return <div style={{width:1,height:18,background:"rgba(0,0,0,0.12)",margin:"0 2px"}}/>;}
+function TopBtn({children,onClick,title,style}:{children:React.ReactNode;onClick:()=>void;title?:string;style?:CSSProperties}){
+  return(
+    <button data-tweak-editor="1" onClick={onClick} title={title}
+      style={{background:"rgba(0,0,0,0.06)",border:"1px solid rgba(0,0,0,0.1)",borderRadius:6,color:ink,cursor:"pointer",fontSize:11,fontWeight:500,padding:"4px 10px",fontFamily:"'Inter',sans-serif",lineHeight:1.3,...style}}>
       {children}
     </button>
   );
 }
-
-function SmBtn({ children, onClick, disabled, title, style }: {
-  children: React.ReactNode; onClick: () => void;
-  disabled?: boolean; title?: string; style?: CSSProperties;
-}) {
-  return (
-    <button
-      onClick={disabled ? undefined : onClick}
-      title={title}
-      style={{
-        background: "none", border: "none",
-        cursor: disabled ? "not-allowed" : "pointer",
-        color: disabled ? "rgba(0,0,0,0.18)" : muted,
-        fontSize: 11, padding: "2px 3px", lineHeight: 1,
-        fontFamily: "'Inter',sans-serif",
-        ...style,
-      }}
-    >
+function SmBtn({children,onClick,disabled,title,style}:{children:React.ReactNode;onClick:()=>void;disabled?:boolean;title?:string;style?:CSSProperties}){
+  return(
+    <button onClick={disabled?undefined:onClick} title={title}
+      style={{background:"none",border:"none",cursor:disabled?"not-allowed":"pointer",color:disabled?"rgba(0,0,0,0.18)":muted,fontSize:11,padding:"2px 3px",lineHeight:1,fontFamily:"'Inter',sans-serif",...style}}>
       {children}
     </button>
   );
 }
-
-function Sec({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div style={{ padding: "10px 12px", borderBottom: panelBd }}>
-      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em",
-        textTransform: "uppercase", color: muted, marginBottom: 8,
-        fontFamily: "'Inter',sans-serif" }}>
-        {title}
-      </div>
+function Sec({title,children}:{title:string;children:React.ReactNode}){
+  return(
+    <div style={{padding:"10px 12px",borderBottom:panelBd}}>
+      <div style={{fontSize:10,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",color:muted,marginBottom:8,fontFamily:"'Inter',sans-serif"}}>{title}</div>
       {children}
     </div>
   );
 }
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-      <span style={{ fontSize: 10, color: muted, width: 50, flexShrink: 0,
-        fontFamily: "'Inter',sans-serif" }}>
-        {label}
-      </span>
-      <div style={{ display: "flex", alignItems: "center", gap: 4, flex: 1 }}>
-        {children}
-      </div>
+function Row({label,children}:{label:string;children:React.ReactNode}){
+  return(
+    <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:6}}>
+      <span style={{fontSize:10,color:muted,width:50,flexShrink:0,fontFamily:"'Inter',sans-serif"}}>{label}</span>
+      <div style={{display:"flex",alignItems:"center",gap:4,flex:1}}>{children}</div>
     </div>
   );
 }
