@@ -76,11 +76,9 @@ function inferLabel(el: HTMLElement): string {
 
 /* ── PageElement type ──────────────────────────────────────────────── */
 interface PageElement {
-  id:        string;
-  tag:       string;
-  label:     string;
-  depth:     number;   // 0 = top-level in scroll root, 1 = children
-  parentId?: string;
+  id:    string;
+  tag:   string;
+  label: string;
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -100,17 +98,28 @@ export function TweakEditor() {
   const [saving, setSaving]       = useState(false);
   const [toast,  setToast]        = useState<{ msg: string; ok: boolean } | null>(null);
   const [elements, setElements]   = useState<PageElement[]>([]);
-  const [expanded, setExpanded]   = useState<Set<string>>(new Set());
 
-  /* ── Scan DOM to build element tree ─────────────────────────────── */
+  /* ── Scan DOM — liste plate de tous les éléments significatifs ───── */
   const scanElements = useCallback(() => {
-    const root = document.querySelector("[data-page-scroll]") as HTMLElement
-      ?? document.body;
-    const result: PageElement[] = [];
-    // Track IDs already used in THIS scan to avoid cross-element collisions
-    const usedInScan = new Set<string>();
+    // Prefer [data-page-root] (content area) over [data-page-scroll] (scroll wrapper)
+    const root = (
+      document.querySelector("[data-page-root]") ??
+      document.querySelector("[data-page-scroll]") ??
+      document.body
+    ) as HTMLElement;
 
-    // Assign a unique ID to an element, avoiding collisions with other scanned elements
+    const MEANINGFUL = [
+      "h1","h2","h3","h4","h5","h6",
+      "p",
+      "section","article","header","footer","nav","main",
+      "hr",
+      "blockquote","figcaption",
+      "div[style*='border-top']",
+      "div[style*='border-bottom']",
+      "[data-tweak-id]",
+    ].join(",");
+
+    const usedInScan = new Set<string>();
     function ensureId(el: HTMLElement): string {
       const existing = el.getAttribute("data-tweak-id");
       if (existing) { usedInScan.add(existing); return existing; }
@@ -123,44 +132,15 @@ export function TweakEditor() {
       return candidate;
     }
 
-    // Selector for ALL meaningful content — separators in this codebase are
-    // <div style="border-top:..."> or <div style="border-bottom:...">, NOT <hr>
-    const MEANINGFUL = [
-      "h1","h2","h3","h4","h5","h6",
-      "p",
-      "section","article","header","footer","nav","main",
-      "hr",
-      "blockquote","figcaption",
-      "div[style*='border-top']",
-      "div[style*='border-bottom']",
-      "[data-tweak-id]",
-    ].join(",");
-
-    const topNodes = Array.from(root.children) as HTMLElement[];
-    for (const el of topNodes) {
-      if (el.closest("[data-tweak-editor]")) continue;
-      const id = ensureId(el);
-      result.push({ id, tag: el.tagName.toLowerCase(), label: inferLabel(el), depth: 0 });
-
-      // All meaningful descendants — any depth, max 80 per top-level block
-      const kids = Array.from(el.querySelectorAll<HTMLElement>(MEANINGFUL))
-        .filter(child => {
-          if (child.closest("[data-tweak-editor]")) return false;
-          if (child === el || child === root) return false;
-          if (child.tagName === "P" && (child.textContent ?? "").trim().length < 2) return false;
-          return true;
-        })
-        .slice(0, 80);
-
-      for (const child of kids) {
-        const cid = ensureId(child);
-        // Don't re-add if already at depth 0
-        if (result.some(r => r.id === cid && r.depth === 0)) continue;
-        // Update existing depth-1 entry instead of duplicating
-        if (result.some(r => r.id === cid)) continue;
-        result.push({ id: cid, tag: child.tagName.toLowerCase(), label: inferLabel(child), depth: 1, parentId: id });
-      }
-    }
+    const result: PageElement[] = Array.from(root.querySelectorAll<HTMLElement>(MEANINGFUL))
+      .filter(el => {
+        if (el.closest("[data-tweak-editor]")) return false;
+        if (el === root) return false;
+        if (el.tagName === "P" && (el.textContent ?? "").trim().length < 2) return false;
+        return true;
+      })
+      .slice(0, 150)
+      .map(el => ({ id: ensureId(el), tag: el.tagName.toLowerCase(), label: inferLabel(el) }));
 
     setElements(result);
   }, []);
@@ -478,49 +458,24 @@ export function TweakEditor() {
             const isSelected = selectedId === item.id;
             const tw = tweaks[item.id] ?? {};
             const isHidden = !!tw.hidden;
-            // Check real DOM siblings
-            const domEl    = document.querySelector(`[data-tweak-id="${item.id}"]`) as HTMLElement | null;
-            const prevSib  = domEl?.previousElementSibling as HTMLElement | null;
-            const nextSib  = domEl?.nextElementSibling as HTMLElement | null;
-            const canUp    = !!prevSib && !prevSib.closest("[data-tweak-editor]");
-            const canDown  = !!nextSib && !nextSib.closest("[data-tweak-editor]");
-
-            // Show depth-1 items only if parent is expanded
-            if (item.depth === 1) {
-              const parent = elements.find(e => e.id === item.parentId);
-              if (!parent) return null;
-              if (!expanded.has(item.parentId!)) return null;
-            }
+            const domEl   = document.querySelector(`[data-tweak-id="${item.id}"]`) as HTMLElement | null;
+            const prevSib = domEl?.previousElementSibling as HTMLElement | null;
+            const nextSib = domEl?.nextElementSibling as HTMLElement | null;
+            const canUp   = !!prevSib && !prevSib.closest("[data-tweak-editor]");
+            const canDown = !!nextSib && !nextSib.closest("[data-tweak-editor]");
 
             return (
               <div
                 key={item.id + idx}
                 style={{
                   display: "flex", alignItems: "center",
-                  padding: `3px 8px 3px ${8 + item.depth * 14}px`,
+                  padding: "3px 8px",
                   background: isSelected ? "rgba(196,61,32,0.08)" : "transparent",
                   borderLeft: isSelected ? `2px solid ${rouge}` : "2px solid transparent",
                   gap: 3, minHeight: 28,
                   opacity: isHidden ? 0.4 : 1,
                 }}
               >
-                {/* Expand/collapse for depth-0 items */}
-                {item.depth === 0 && (
-                  <button
-                    onClick={() => setExpanded(prev => {
-                      const next = new Set(prev);
-                      if (next.has(item.id)) next.delete(item.id); else next.add(item.id);
-                      return next;
-                    })}
-                    style={{ background: "none", border: "none", cursor: "pointer",
-                      color: muted, fontSize: 10, padding: "0 2px 0 0", lineHeight: 1,
-                      flexShrink: 0, width: 12 }}
-                  >
-                    {expanded.has(item.id) ? "▾" : "▸"}
-                  </button>
-                )}
-                {item.depth === 1 && <span style={{ width: 12, flexShrink: 0 }} />}
-
                 {/* Label */}
                 <button
                   onClick={() => setSelectedId(isSelected ? null : item.id)}
@@ -528,8 +483,7 @@ export function TweakEditor() {
                     background: "none", border: "none", cursor: "pointer",
                     flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
-                    fontSize: item.depth === 0 ? 11 : 10,
-                    fontWeight: item.depth === 0 ? 600 : 400,
+                    fontSize: 11, fontWeight: 500,
                     color: isSelected ? rouge : ink,
                     fontFamily: "'Inter',sans-serif",
                     padding: 0,
