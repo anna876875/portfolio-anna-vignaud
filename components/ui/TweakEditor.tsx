@@ -451,16 +451,50 @@ export function TweakEditor() {
       >
         {/* Sidebar header */}
         <div style={{ padding: "10px 12px 8px", borderBottom: panelBd, flexShrink: 0 }}>
-          <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em",
-            textTransform: "uppercase", color: muted }}>
-            Structure
-          </span>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.08em",
+              textTransform: "uppercase", color: muted }}>
+              Structure
+            </span>
+            <button
+              onClick={scanElements}
+              style={{ background: "none", border: "none", cursor: "pointer",
+                color: muted, fontSize: 11, padding: 0, fontFamily: "'Inter',sans-serif" }}
+              title="Rafraîchir"
+            >↻</button>
+          </div>
+          {/* Add separator button */}
           <button
-            onClick={scanElements}
-            style={{ float: "right", background: "none", border: "none", cursor: "pointer",
-              color: muted, fontSize: 11, padding: 0, fontFamily: "'Inter',sans-serif" }}
-            title="Rafraîchir"
-          >↻</button>
+            onClick={() => {
+              const target = selectedId
+                ? document.querySelector(`[data-tweak-id="${selectedId}"]`) as HTMLElement | null
+                : null;
+              const parent = target?.parentElement ?? (
+                document.querySelector("[data-page-root]") ??
+                document.querySelector("[data-page-scroll]") ??
+                document.body
+              ) as HTMLElement;
+              const hr = document.createElement("hr");
+              hr.style.cssText = "border: none; border-top: 1px solid rgba(0,0,0,0.12); margin: 0; padding: 0;";
+              const id = `sep-${Date.now()}`;
+              hr.setAttribute("data-tweak-id", id);
+              if (target) {
+                parent.insertBefore(hr, target);
+              } else {
+                parent.appendChild(hr);
+              }
+              setTimeout(scanElements, 50);
+            }}
+            style={{
+              width: "100%", background: "rgba(0,0,0,0.05)",
+              border: "1px solid rgba(0,0,0,0.1)", borderRadius: 5,
+              cursor: "pointer", color: ink, fontSize: 11,
+              fontFamily: "'Inter',sans-serif", padding: "5px 8px",
+              textAlign: "left",
+            }}
+          >
+            ＋ Séparateur{selectedId ? " avant sélection" : ""}
+          </button>
         </div>
 
         {/* Element list */}

@@ -153,7 +153,7 @@ function ImgPlaceholder({ h = 300, label = "" }: { h?: number; label?: string })
 function DiagnosticSection({ d }: { d: CaseDiagnostic }) {
   const divider = "1px solid rgba(255,255,255,0.12)";
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={d.sectionN} label={d.sectionLabel} />
       <SectionH2>{d.sectionTitle}</SectionH2>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 32 }}>
@@ -199,7 +199,7 @@ function DiagnosticSection({ d }: { d: CaseDiagnostic }) {
 /* 03-05, 07 — Screenshot + annotations côte à côte */
 function ScreenAnnotated({ s }: { s: CaseScreenSection }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={s.sectionN} label={s.sectionLabel} />
       <SectionH2 maxWidth={700}>{s.sectionTitle}</SectionH2>
       {s.subtitle && (
@@ -223,7 +223,7 @@ function ScreenAnnotated({ s }: { s: CaseScreenSection }) {
 /* 06 — Mobile 3 screens + annotations */
 function MobileSectionComp({ m }: { m: CaseMobileSection }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={m.sectionN} label={m.sectionLabel} />
       <SectionH2 maxWidth={700}>{m.sectionTitle}</SectionH2>
       {m.subtitle && (
@@ -254,7 +254,7 @@ function MobileSectionComp({ m }: { m: CaseMobileSection }) {
 /* 08 — Tableau specs technique */
 function SpecsTableSection({ st }: { st: { sectionN: string; sectionLabel: string; sectionTitle: string; subtitle?: string; rows: CaseSpecsRow[] } }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={st.sectionN} label={st.sectionLabel} />
       <SectionH2>{st.sectionTitle}</SectionH2>
       {st.subtitle && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 24px", maxWidth: 580 }}>{st.subtitle}</p>}
@@ -285,7 +285,7 @@ function SpecsTableSection({ st }: { st: { sectionN: string; sectionLabel: strin
 /* 09 — Tableau microcopie Avant / Après */
 function MicrocopySection({ mt }: { mt: { sectionN: string; sectionLabel: string; sectionTitle: string; rows: CaseMicrocopyRow[] } }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={mt.sectionN} label={mt.sectionLabel} />
       <SectionH2>{mt.sectionTitle}</SectionH2>
       <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 24 }}>
@@ -321,7 +321,7 @@ function AccessibilityMeasure({
   mea: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; metrics: string[] };
 }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 56, alignItems: "start" }}>
         {/* Accessibilité */}
         <div>
@@ -402,7 +402,7 @@ function DoubleDiamond() {
 
 function ToolboxPhaseSection({ phase }: { phase: ToolboxPhase }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 20 }}>
         <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: phase.color }}>{phase.n} — {phase.name}</span>
       </div>
@@ -456,7 +456,7 @@ function KineoStatsBlock({ data }: { data: { intro: string; footnote?: string; s
 
 function KineoPointDeVue({ data }: { data: { sectionN: string; sectionLabel: string; title: string; cols: Array<{ title: string; desc: string }> } }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={data.sectionN} label={data.sectionLabel} />
       <SectionH2 maxWidth={720}>{data.title}</SectionH2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20, marginTop: 32 }}>
@@ -473,7 +473,7 @@ function KineoPointDeVue({ data }: { data: { sectionN: string; sectionLabel: str
 
 function KineoPatientSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; screens: Array<{ src: string; caption: string }> } }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={data.sectionN} label={data.sectionLabel} />
       <SectionH2 maxWidth={720}>{data.title}</SectionH2>
       {data.subtitle && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 40px", maxWidth: 640 }}>{data.subtitle}</p>}
@@ -495,7 +495,7 @@ function KineoPatientSection({ data }: { data: { sectionN: string; sectionLabel:
 function KineoPraticienSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; srcs: string[] } }) {
   const [main, ...rest] = data.srcs;
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={data.sectionN} label={data.sectionLabel} />
       <SectionH2 maxWidth={720}>{data.title}</SectionH2>
       {data.subtitle && <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: "0 0 32px", maxWidth: 640 }}>{data.subtitle}</p>}
@@ -521,7 +521,7 @@ function KineoPraticienSection({ data }: { data: { sectionN: string; sectionLabe
 
 function KineoMesureSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; metrics: string[] } }) {
   return (
-    <div style={{ padding: "56px 0", borderTop: S }}>
+    <div style={{ padding: "56px 0" }}>
       <SectionMark n={data.sectionN} label={data.sectionLabel} />
       <SectionH2 maxWidth={720}>{data.title}</SectionH2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 32 }}>
@@ -586,7 +586,7 @@ function GenericScreenshots({ screenshots }: { screenshots: CaseScreenshot[] }) 
    PAYNOW LAYOUT
 ══════════════════════════════════════════════════════ */
 function PaynowSections({ cc, isEn }: { cc: CaseContent; isEn: boolean }) {
-  const div: React.CSSProperties = { padding: "56px 0", borderTop: S };
+  const div: React.CSSProperties = { padding: "56px 0" };
   const challenges  = cc.paynowChallenges       ?? [];
   const insights    = cc.paynowInsights          ?? [];
   const principles  = cc.paynowDesignPrinciples  ?? [];
@@ -809,7 +809,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
   }
 
   const wrap: React.CSSProperties = { maxWidth: 1200, margin: "0 auto", padding: "0 48px" };
-  const divider: React.CSSProperties = { padding: "56px 0", borderTop: S };
+  const divider: React.CSSProperties = { padding: "56px 0" };
 
   /* ─── Données ─────────────────────────── */
   const heroParagraphs    = cc.heroParagraphs    ?? [LP_M];
@@ -925,7 +925,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
 
             {/* Meta 4 colonnes */}
             {meta && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 32, marginTop: 40, paddingTop: 24, borderTop: S }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 32, marginTop: 40, paddingTop: 24 }}>
                 {[
                   { label: isEn ? "Role"    : "Rôle",      value: meta.role },
                   { label: isEn ? "Scope"   : "Périmètre", value: meta.scope },
@@ -949,7 +949,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
                 <ToolboxPhaseSection key={phase.n} phase={phase} />
               ))}
               {cc.toolboxCompanions && cc.toolboxCompanions.length > 0 && (
-                <div style={{ padding: "56px 0", borderTop: S }}>
+                <div style={{ padding: "56px 0" }}>
                   <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: L3, margin: "0 0 24px" }}>
                     {isEn ? "What accompanies every phase" : "Ce qui accompagne chaque phase"}
                   </p>
