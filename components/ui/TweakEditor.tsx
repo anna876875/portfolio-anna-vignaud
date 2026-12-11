@@ -99,6 +99,14 @@ export function TweakEditor() {
       ?? document.body;
     const result: PageElement[] = [];
 
+    // Selector for all meaningful descendants — any depth
+    const MEANINGFUL = [
+      "h1","h2","h3","h4","h5","h6",
+      "section","article","header","footer","nav","main",
+      "hr",
+      "[data-tweak-id]",
+    ].join(",");
+
     const topNodes = Array.from(root.children) as HTMLElement[];
     for (const el of topNodes) {
       if (el.closest("[data-tweak-editor]")) continue;
@@ -106,20 +114,40 @@ export function TweakEditor() {
       if (!id) { id = genStableId(el); el.setAttribute("data-tweak-id", id); }
       result.push({ id, tag: el.tagName.toLowerCase(), label: inferLabel(el), depth: 0 });
 
-      // Children: semantic elements, 1 level deep
-      const kids = Array.from(
-        el.querySelectorAll<HTMLElement>(
-          ":scope > *, :scope > * > h1, :scope > * > h2, :scope > * > h3, :scope > * > p, :scope > * > section, :scope > * > article"
+      // All meaningful descendants — no depth limit, just max 60 per section
+      const kids = Array.from(el.querySelectorAll<HTMLElement>(MEANINGFUL))
+        .filter(child =>
+          !child.closest("[data-tweak-editor]") &&
+          child !== el &&
+          child !== root
         )
-      ).slice(0, 30);
+        .slice(0, 60);
+
       for (const child of kids) {
-        if (child.closest("[data-tweak-editor]")) continue;
-        if (child === el) continue;
         let cid = child.getAttribute("data-tweak-id");
         if (!cid) { cid = genStableId(child); child.setAttribute("data-tweak-id", cid); }
+        // Avoid duplicates (same element in both depth-0 list and depth-1)
+        if (result.some(r => r.id === cid)) continue;
         result.push({ id: cid, tag: child.tagName.toLowerCase(), label: inferLabel(child), depth: 1, parentId: id });
       }
     }
+
+    // Also pick up any top-level [data-tweak-id] elements not yet included
+    const allTagged = Array.from(root.querySelectorAll<HTMLElement>("[data-tweak-id]"))
+      .filter(el =>
+        !el.closest("[data-tweak-editor]") &&
+        !result.some(r => r.id === el.getAttribute("data-tweak-id"))
+      );
+    for (const el of allTagged) {
+      const cid = el.getAttribute("data-tweak-id")!;
+      // Find which top-level section it belongs to
+      const parentSection = result.find(r => r.depth === 0 &&
+        document.querySelector(`[data-tweak-id="${r.id}"]`)?.contains(el)
+      );
+      result.push({ id: cid, tag: el.tagName.toLowerCase(), label: inferLabel(el),
+        depth: parentSection ? 1 : 0, parentId: parentSection?.id });
+    }
+
     setElements(result);
   }, []);
 
@@ -130,35 +158,32 @@ export function TweakEditor() {
     return () => clearTimeout(t);
   }, [editMode, pathname, scanElements]);
 
-  /* ── Move element ↑/↓ ───────────────────────────────────────────── */
+  /* ── Move element ↑/↓ via actual DOM siblings ───────────────────── */
   const moveElement = useCallback((id: string, dir: -1 | 1) => {
-    const item = elements.find(e => e.id === id);
-    if (!item) return;
-    const siblings = elements.filter(e => e.depth === item.depth && e.parentId === item.parentId);
-    const idx = siblings.findIndex(s => s.id === id);
-    const targetIdx = idx + dir;
-    if (targetIdx < 0 || targetIdx >= siblings.length) return;
-
-    const srcEl    = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
-    const tgtEl    = document.querySelector(`[data-tweak-id="${siblings[targetIdx].id}"]`) as HTMLElement | null;
-    if (!srcEl || !tgtEl || !srcEl.parentElement) return;
-
+    const srcEl = document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement | null;
+    if (!srcEl?.parentElement) return;
     const parent = srcEl.parentElement;
+    const domSiblings = Array.from(parent.children) as HTMLElement[];
+    const srcIdx = domSiblings.indexOf(srcEl);
+    const tgtIdx = srcIdx + dir;
+    if (tgtIdx < 0 || tgtIdx >= domSiblings.length) return;
+    const tgtEl = domSiblings[tgtIdx];
+    if (tgtEl.closest("[data-tweak-editor]")) return;
+
     if (dir === -1) {
       parent.insertBefore(srcEl, tgtEl);
     } else {
       parent.insertBefore(tgtEl, srcEl);
     }
 
-    // Persist
+    // Persist block order
     let pid = parent.getAttribute("data-tweak-id");
     if (!pid) { pid = genStableId(parent); parent.setAttribute("data-tweak-id", pid); }
     const childIds = Array.from(parent.querySelectorAll(":scope > [data-tweak-id]"))
       .map(c => c.getAttribute("data-tweak-id")!);
     setBlockOrder({ ...blockOrder, [pid]: childIds });
-
     scanElements();
-  }, [elements, blockOrder, setBlockOrder, scanElements]);
+  }, [blockOrder, setBlockOrder, scanElements]);
 
   /* ── CSS injection — editor layout (top bar + left panel + right panel) ── */
   useEffect(() => {
@@ -439,10 +464,12 @@ export function TweakEditor() {
             const isSelected = selectedId === item.id;
             const tw = tweaks[item.id] ?? {};
             const isHidden = !!tw.hidden;
-            const siblings = elements.filter(e => e.depth === item.depth && e.parentId === item.parentId);
-            const sibIdx   = siblings.findIndex(s => s.id === item.id);
-            const canUp    = sibIdx > 0;
-            const canDown  = sibIdx < siblings.length - 1;
+            // Check real DOM siblings
+            const domEl    = document.querySelector(`[data-tweak-id="${item.id}"]`) as HTMLElement | null;
+            const prevSib  = domEl?.previousElementSibling as HTMLElement | null;
+            const nextSib  = domEl?.nextElementSibling as HTMLElement | null;
+            const canUp    = !!prevSib && !prevSib.closest("[data-tweak-editor]");
+            const canDown  = !!nextSib && !nextSib.closest("[data-tweak-editor]");
 
             // Show depth-1 items only if parent is expanded
             if (item.depth === 1) {
