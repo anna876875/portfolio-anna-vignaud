@@ -291,6 +291,8 @@ export function TweakEditor() {
     offsetY: number;
     targetEl: HTMLElement | null;
     insertBefore: boolean;
+    containerDrop: boolean;   // true = drop INTO target (not before/after)
+    containerEl: HTMLElement | null; // current highlighted container
     originParent: Element;
     originNext: Element | null;
   } | null>(null);
@@ -352,12 +354,14 @@ export function TweakEditor() {
     // Reorder drag is always active in edit mode (reorderMode just changes the visuals)
     if (!editMode) return;
 
+    const FLOW = ["flex", "grid", "inline-flex", "inline-grid"];
+    const isFlow = (el: Element | null) => FLOW.includes(getComputedStyle(el ?? document.body).display);
+
     function onPointerDown(e: PointerEvent) {
       if (e.button !== 0) return;
       const hit = e.target as HTMLElement;
       if (hit.closest("[data-tweak-editor]")) return;
 
-      // Only intercept if the hit element is inside a flex/grid parent OR we're in explicit reorderMode
       const STYLED = "[style*='background'],[style*='border-radius'],[style*='border-top'],[style*='border-bottom'],[style*='padding']";
       let el = hit.closest("[data-tweak-id]") as HTMLElement | null;
       if (!el) {
@@ -369,56 +373,40 @@ export function TweakEditor() {
       }
       if (!el) return;
 
+      // Allow drag if: flex/grid child OR reorderMode OR it's a section/article/main
       const parentDisplay = getComputedStyle(el.parentElement ?? document.body).display;
-      const isFlowChild = ["flex", "grid", "inline-flex", "inline-grid"].includes(parentDisplay);
-      // Only intercept with reorder drag when parent is a flex/grid container OR explicitly in reorderMode
-      if (!isFlowChild && !reorderMode) return;
+      const isFlowChild   = FLOW.includes(parentDisplay);
+      const isSectionLike = ["SECTION", "ARTICLE", "MAIN", "HEADER", "FOOTER"].includes(el.tagName);
+      if (!isFlowChild && !reorderMode && !isSectionLike) return;
 
       e.preventDefault();
       e.stopPropagation();
 
-      const id = el.dataset.tweakId!;
+      const id   = el.dataset.tweakId!;
       const rect = el.getBoundingClientRect();
 
-      // Ensure parent has an ID so we can record order
       const parent = el.parentElement!;
       if (parent && parent !== document.body && !parent.getAttribute("data-tweak-id")) {
-        const parentId = genStableId(parent);
-        parent.setAttribute("data-tweak-id", parentId);
+        parent.setAttribute("data-tweak-id", genStableId(parent));
       }
 
-      // Ghost — outline box following cursor
       const ghost = document.createElement("div");
       ghost.setAttribute("data-tweak-editor", "1");
       ghost.style.cssText = [
         "position:fixed",
-        `top:${rect.top}px`,
-        `left:${rect.left}px`,
-        `width:${rect.width}px`,
-        `height:${rect.height}px`,
-        "opacity:0.55",
-        "pointer-events:none",
-        "z-index:100000",
-        `border:2px solid ${rouge}`,
-        "border-radius:4px",
-        "box-sizing:border-box",
-        `background:rgba(196,61,32,0.06)`,
-        "backdrop-filter:blur(2px)",
-        "transition:top .06s,left .06s",
+        `top:${rect.top}px`, `left:${rect.left}px`,
+        `width:${rect.width}px`, `height:${rect.height}px`,
+        "opacity:0.5", "pointer-events:none", "z-index:100000",
+        `border:2px solid ${rouge}`, "border-radius:4px", "box-sizing:border-box",
+        `background:rgba(196,61,32,0.06)`, "backdrop-filter:blur(2px)",
       ].join(";");
       document.body.appendChild(ghost);
 
-      // Drop indicator line
       const indicator = document.createElement("div");
       indicator.setAttribute("data-tweak-editor", "1");
       indicator.style.cssText = [
-        "position:fixed",
-        "height:3px",
-        `background:${rouge}`,
-        "border-radius:2px",
-        "pointer-events:none",
-        "z-index:100001",
-        "display:none",
+        "position:fixed", "height:3px", `background:${rouge}`, "border-radius:2px",
+        "pointer-events:none", "z-index:100001", "display:none",
         `box-shadow:0 0 8px rgba(196,61,32,0.6)`,
       ].join(";");
       document.body.appendChild(indicator);
@@ -429,48 +417,95 @@ export function TweakEditor() {
         el, id, ghost, indicator,
         offsetX: e.clientX - rect.left,
         offsetY: e.clientY - rect.top,
-        targetEl: null,
-        insertBefore: true,
-        originParent: parent,
-        originNext: el.nextElementSibling,
+        targetEl: null, insertBefore: true,
+        containerDrop: false, containerEl: null,
+        originParent: parent, originNext: el.nextElementSibling,
       };
+    }
+
+    function clearContainerHighlight(d: NonNullable<typeof reorderRef.current>) {
+      d.containerEl?.removeAttribute("data-drop-target");
+      d.containerEl = null;
     }
 
     function onPointerMove(e: PointerEvent) {
       const d = reorderRef.current;
       if (!d) return;
 
-      // Move ghost
       d.ghost.style.left = `${e.clientX - d.offsetX}px`;
       d.ghost.style.top  = `${e.clientY - d.offsetY}px`;
 
-      // Find element under cursor (ghost is pointer-events:none so no need to hide)
       d.ghost.style.visibility = "hidden";
-      const hit = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+      const rawHit = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
       d.ghost.style.visibility = "visible";
 
-      if (!hit || hit.closest("[data-tweak-editor]")) {
+      if (!rawHit || rawHit.closest("[data-tweak-editor]")) {
         d.indicator.style.display = "none";
-        d.targetEl = null;
+        clearContainerHighlight(d);
+        d.targetEl = null; d.containerDrop = false;
         return;
       }
 
-      const target = hit.closest("[data-tweak-id]") as HTMLElement | null;
+      const target = rawHit.closest("[data-tweak-id]") as HTMLElement | null;
       if (!target || target === d.el || d.el.contains(target)) {
         d.indicator.style.display = "none";
-        d.targetEl = null;
+        clearContainerHighlight(d);
+        d.targetEl = null; d.containerDrop = false;
         return;
       }
 
-      const targetRect = target.getBoundingClientRect();
-      d.insertBefore = e.clientY < targetRect.top + targetRect.height / 2;
-      d.targetEl = target;
+      // Determine if we're dropping INTO a container or BETWEEN siblings
+      // Rule: target is a flex/grid container AND the raw hit is ON the container
+      // itself (not on a direct-child tweak-id) → container drop
+      const targetIsContainer = isFlow(target);
+      const rawHitIsChildOfTarget = rawHit !== target &&
+        rawHit.closest("[data-tweak-id]") !== target &&
+        (rawHit.closest("[data-tweak-id]") as HTMLElement | null)?.parentElement === target;
 
-      const y = d.insertBefore ? targetRect.top - 2 : targetRect.bottom + 2;
-      d.indicator.style.left    = `${targetRect.left}px`;
-      d.indicator.style.width   = `${targetRect.width}px`;
-      d.indicator.style.top     = `${y}px`;
-      d.indicator.style.display = "block";
+      if (targetIsContainer && !rawHitIsChildOfTarget) {
+        // --- Container drop mode ---
+        d.containerDrop = true;
+        d.targetEl = target;
+        clearContainerHighlight(d);
+        target.setAttribute("data-drop-target", "1");
+        d.containerEl = target;
+        d.indicator.style.display = "none";
+      } else {
+        // --- Sibling drop mode ---
+        d.containerDrop = false;
+        clearContainerHighlight(d);
+
+        const targetRect = target.getBoundingClientRect();
+        // Detect axis of parent layout
+        const parentDir = getComputedStyle(target.parentElement ?? document.body).flexDirection;
+        const isRow = parentDir === "row" || parentDir === "row-reverse" ||
+          getComputedStyle(target.parentElement ?? document.body).display.includes("grid");
+
+        if (isRow) {
+          d.insertBefore = e.clientX < targetRect.left + targetRect.width / 2;
+        } else {
+          d.insertBefore = e.clientY < targetRect.top + targetRect.height / 2;
+        }
+        d.targetEl = target;
+
+        const parentLayout = getComputedStyle(target.parentElement ?? document.body).display;
+        const isGridLayout = parentLayout.includes("grid");
+
+        if (isRow && !isGridLayout) {
+          const x = d.insertBefore ? targetRect.left - 2 : targetRect.right + 2;
+          d.indicator.style.width   = "3px";
+          d.indicator.style.height  = `${targetRect.height}px`;
+          d.indicator.style.top     = `${targetRect.top}px`;
+          d.indicator.style.left    = `${x}px`;
+        } else {
+          const y = d.insertBefore ? targetRect.top - 2 : targetRect.bottom + 2;
+          d.indicator.style.width   = `${targetRect.width}px`;
+          d.indicator.style.height  = "3px";
+          d.indicator.style.top     = `${y}px`;
+          d.indicator.style.left    = `${targetRect.left}px`;
+        }
+        d.indicator.style.display = "block";
+      }
     }
 
     function onPointerUp() {
@@ -481,37 +516,44 @@ export function TweakEditor() {
       d.ghost.remove();
       d.indicator.remove();
       d.el.removeAttribute("data-reorder-dragging");
+      clearContainerHighlight(d);
 
       if (!d.targetEl) return;
 
-      const target    = d.targetEl;
-      const newParent = target.parentElement!;
+      const target = d.targetEl;
 
-      // DOM move
-      if (d.insertBefore) {
-        newParent.insertBefore(d.el, target);
+      if (d.containerDrop) {
+        // Drop INTO the container — append as last child
+        target.appendChild(d.el);
       } else {
-        newParent.insertBefore(d.el, target.nextElementSibling);
+        // Sibling reorder
+        const newParent = target.parentElement!;
+        if (d.insertBefore) {
+          newParent.insertBefore(d.el, target);
+        } else {
+          newParent.insertBefore(d.el, target.nextElementSibling);
+        }
       }
 
-      // Record new order for affected parents
+      // Record order for all affected parents
       const recordParentOrder = (p: Element) => {
         let pid = p.getAttribute("data-tweak-id");
         if (!pid && p !== document.body) {
           pid = genStableId(p as HTMLElement);
           p.setAttribute("data-tweak-id", pid);
         }
-        if (!pid) return;
+        if (!pid) return {};
         const childIds = Array.from(
           p.querySelectorAll(":scope > [data-tweak-id]")
         ).map(c => c.getAttribute("data-tweak-id")!);
         return { [pid]: childIds };
       };
 
+      const finalParent = d.containerDrop ? target : (target.parentElement!);
       const newOrder = {
         ...blockOrder,
-        ...recordParentOrder(newParent),
-        ...(d.originParent !== newParent ? recordParentOrder(d.originParent) : {}),
+        ...recordParentOrder(finalParent),
+        ...(d.originParent !== finalParent ? recordParentOrder(d.originParent) : {}),
       };
       setBlockOrder(newOrder);
     }
@@ -560,6 +602,11 @@ export function TweakEditor() {
         opacity: 0.2 !important;
         outline: 2px solid ${rouge} !important;
       }
+      [data-drop-target] {
+        outline: 3px solid #0d99ff !important;
+        outline-offset: 3px !important;
+        background: rgba(13,153,255,0.04) !important;
+      }
       [data-page-scroll] {
         top:      44px !important;
         left:     ${left}  !important;
@@ -586,6 +633,11 @@ export function TweakEditor() {
       [data-tweak-selected="true"] {
         outline: 2px solid ${rouge} !important;
         box-shadow: 0 0 0 4px rgba(196,61,32,0.12) !important;
+      }
+      [data-drop-target] {
+        outline: 3px solid #0d99ff !important;
+        outline-offset: 3px !important;
+        background: rgba(13,153,255,0.04) !important;
       }
       [data-page-scroll] {
         top:      44px !important;
@@ -973,32 +1025,104 @@ export function TweakEditor() {
                 background: "#fff", border: "1px solid rgba(0,0,0,0.12)",
                 borderRadius: 10, boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
                 padding: "6px", zIndex: 10001,
-                display: "flex", flexDirection: "column", gap: 2, minWidth: 170,
+                display: "flex", flexDirection: "column", gap: 2, minWidth: 230,
               }}
             >
-              {[
-                { label: "H2 — Titre section",    tag: "h2",  html: "Nouveau titre",      style: { fontFamily: "'Clash Display', sans-serif", fontWeight: "700", fontSize: "32px", letterSpacing: "-0.02em", color: "#171717", lineHeight: "1.1", marginBottom: "8px" } },
-                { label: "H3 — Sous-titre",        tag: "h3",  html: "Sous-titre",         style: { fontFamily: "'Clash Display', sans-serif", fontWeight: "600", fontSize: "22px", color: "#171717", marginBottom: "6px" } },
-                { label: "P — Paragraphe",         tag: "p",   html: "Nouveau paragraphe", style: { fontFamily: "'Inter', sans-serif", fontSize: "16px", lineHeight: "1.6", color: "#171717" } },
-                { label: "— Séparateur",           tag: "hr",  html: "",                   style: { border: "none", borderTop: "1px solid rgba(0,0,0,0.1)", margin: "16px 0" } },
-                { label: "▭ Bloc conteneur",       tag: "div", html: "",                   style: { padding: "24px", background: "#f5f5f5", borderRadius: "12px" } },
-              ].map(opt => (
+              {/* Section — groupement visuel */}
+              <div style={{ padding: "4px 10px 2px", fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
+                textTransform: "uppercase", color: muted, fontFamily: "'Inter',sans-serif" }}>Sections</div>
+
+              {/* 5 section presets — avec valeurs auto-layout explicites */}
+              {([
+                {
+                  label: "↓ Colonne centrée",
+                  hint: "flex · col · align:center · gap:48px · p:80px 32px",
+                  tag: "section", html: "<p>Contenu de la section</p>",
+                  style: { display: "flex", flexDirection: "column", alignItems: "center",
+                    justifyContent: "flex-start", gap: "48px",
+                    padding: "80px 32px", width: "100%", boxSizing: "border-box" } as CSSProperties,
+                },
+                {
+                  label: "→ Ligne (flex row)",
+                  hint: "flex · row · align:center · gap:32px · p:48px 32px",
+                  tag: "section", html: "<div>Bloc 1</div><div>Bloc 2</div>",
+                  style: { display: "flex", flexDirection: "row", alignItems: "center",
+                    justifyContent: "flex-start", gap: "32px",
+                    padding: "48px 32px", width: "100%", boxSizing: "border-box" } as CSSProperties,
+                },
+                {
+                  label: "▦ Grille 2 colonnes",
+                  hint: "grid · 1fr 1fr · gap:32px · p:48px 32px",
+                  tag: "section", html: "<div>Bloc A</div><div>Bloc B</div>",
+                  style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "32px",
+                    padding: "48px 32px", width: "100%", boxSizing: "border-box" } as CSSProperties,
+                },
+                {
+                  label: "▦ Grille 3 colonnes",
+                  hint: "grid · 1fr 1fr 1fr · gap:24px · p:48px 32px",
+                  tag: "section", html: "<div>Carte 1</div><div>Carte 2</div><div>Carte 3</div>",
+                  style: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "24px",
+                    padding: "48px 32px", width: "100%", boxSizing: "border-box" } as CSSProperties,
+                },
+                {
+                  label: "⇆ Image + Texte",
+                  hint: "grid · 1fr 2fr · gap:48px · p:64px 32px",
+                  tag: "section", html: "<div>Image</div><div>Texte</div>",
+                  style: { display: "grid", gridTemplateColumns: "1fr 2fr", gap: "48px",
+                    padding: "64px 32px", width: "100%", boxSizing: "border-box" } as CSSProperties,
+                },
+              ] as { label: string; hint: string; tag: string; html: string; style: CSSProperties }[]).map(opt => (
                 <button
-                  key={opt.tag + opt.label}
+                  key={opt.label}
                   onClick={() => {
                     const targetId = selectedId ?? undefined;
                     if (!targetId) { setInsertMenu(false); return; }
                     const id = `ins-${opt.tag}-${Date.now()}`;
                     addDomInsertion({ id, tag: opt.tag, html: opt.html, before: targetId });
-                    setTweak(id, { label: opt.label, style: opt.style as CSSProperties });
+                    setTweak(id, { label: opt.label, style: opt.style });
                     setSelectedId(id);
                     setInsertMenu(false);
                   }}
                   style={{
                     background: "none", border: "none", borderRadius: 7,
                     padding: "7px 10px", textAlign: "left", cursor: "pointer",
-                    fontSize: 12, color: ink, fontFamily: "'Inter',sans-serif",
-                    display: "flex", alignItems: "center", gap: 8,
+                    display: "flex", flexDirection: "column", gap: 2, width: "100%",
+                  }}
+                  onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,0,0,0.05)")}
+                  onMouseLeave={e => (e.currentTarget.style.background = "none")}
+                >
+                  <span style={{ fontSize: 12, color: ink, fontFamily: "'Inter',sans-serif", fontWeight: 500 }}>{opt.label}</span>
+                  <span style={{ fontSize: 9, color: muted, fontFamily: "'Inter',sans-serif" }}>{opt.hint}</span>
+                </button>
+              ))}
+
+              {/* Éléments inline */}
+              <div style={{ height: 1, background: "rgba(0,0,0,0.07)", margin: "4px 0" }} />
+              <div style={{ padding: "4px 10px 2px", fontSize: 9, fontWeight: 700, letterSpacing: "0.1em",
+                textTransform: "uppercase", color: muted, fontFamily: "'Inter',sans-serif" }}>Éléments</div>
+
+              {([
+                { label: "H2 — Titre section",  tag: "h2",  html: "Nouveau titre",      style: { fontFamily: "'Clash Display', sans-serif", fontWeight: "700", fontSize: "32px", letterSpacing: "-0.02em", color: "#171717", lineHeight: "1.1" } as CSSProperties },
+                { label: "H3 — Sous-titre",      tag: "h3",  html: "Sous-titre",         style: { fontFamily: "'Clash Display', sans-serif", fontWeight: "600", fontSize: "22px", color: "#171717" } as CSSProperties },
+                { label: "P — Paragraphe",       tag: "p",   html: "Nouveau paragraphe", style: { fontFamily: "'Inter', sans-serif", fontSize: "16px", lineHeight: "1.6", color: "#171717" } as CSSProperties },
+                { label: "— Séparateur hr",      tag: "hr",  html: "",                   style: { border: "none", borderTop: "1px solid rgba(0,0,0,0.1)", margin: "16px 0", width: "100%" } as CSSProperties },
+                { label: "▭ Bloc conteneur",     tag: "div", html: "Contenu",            style: { padding: "24px", background: "#f5f5f5", borderRadius: "12px" } as CSSProperties },
+              ] as { label: string; tag: string; html: string; style: CSSProperties }[]).map(opt => (
+                <button
+                  key={opt.label}
+                  onClick={() => {
+                    const targetId = selectedId ?? undefined;
+                    if (!targetId) { setInsertMenu(false); return; }
+                    const id = `ins-${opt.tag}-${Date.now()}`;
+                    addDomInsertion({ id, tag: opt.tag, html: opt.html, before: targetId });
+                    setTweak(id, { label: opt.label, style: opt.style });
+                    setSelectedId(id);
+                    setInsertMenu(false);
+                  }}
+                  style={{
+                    background: "none", border: "none", borderRadius: 7,
+                    padding: "6px 10px", textAlign: "left", cursor: "pointer",
+                    fontSize: 12, color: ink, fontFamily: "'Inter',sans-serif", width: "100%",
                   }}
                   onMouseEnter={e => (e.currentTarget.style.background = "rgba(0,0,0,0.05)")}
                   onMouseLeave={e => (e.currentTarget.style.background = "none")}
@@ -1006,9 +1130,10 @@ export function TweakEditor() {
                   {opt.label}
                 </button>
               ))}
+
               {!selectedId && (
-                <p style={{ fontSize: 10, color: muted, padding: "4px 10px", margin: 0, fontFamily: "'Inter',sans-serif" }}>
-                  Sélectionne d'abord un élément
+                <p style={{ fontSize: 10, color: rouge, padding: "6px 10px", margin: 0, fontFamily: "'Inter',sans-serif" }}>
+                  ⚠ Sélectionne d'abord un élément de la page
                 </p>
               )}
             </div>
