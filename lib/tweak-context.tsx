@@ -32,12 +32,15 @@ export interface TweakAddition {
   autoLayout?: AutoLayout;
 }
 
-/** Element inséré physiquement dans le DOM, avant un élément existant. */
+/** Element inséré physiquement dans le DOM. */
 export interface DomInsertion {
   id: string;        // unique, used as data-tweak-id
   tag: string;       // "h2" | "p" | "div" | "hr"
   html: string;      // initial inner HTML
-  before: string;    // data-tweak-id of the sibling before which to insert
+  style?: string;    // initial cssText
+  before?: string;   // data-tweak-id: insérer avant cet élément
+  after?: string;    // data-tweak-id: insérer après cet élément
+                     // si ni before ni after → append au root
 }
 
 interface TweakStore {

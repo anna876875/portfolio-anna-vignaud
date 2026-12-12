@@ -58,9 +58,11 @@ const SKIP_TAGS  = new Set(["script","style","noscript","template","svg","canvas
 const FRAME_TAGS = new Set(["section","article","main","header","footer","nav","aside","ul","ol","figure","form","div"]);
 
 function getRoot(): HTMLElement {
-  return (document.querySelector("[data-page-root]") ??
-         document.querySelector("[data-page-scroll]") ??
-         document.body) as HTMLElement;
+  // During Framer Motion transitions multiple [data-page-scroll] can coexist.
+  // Always target the LAST one (the entering page).
+  const all = document.querySelectorAll("[data-page-scroll]");
+  if(all.length) return all[all.length-1] as HTMLElement;
+  return (document.querySelector("[data-page-root]") ?? document.body) as HTMLElement;
 }
 function isEditorEl(el:Element):boolean {
   return el.hasAttribute("data-tweak-editor") || !!el.closest("[data-tweak-editor]");
@@ -125,6 +127,7 @@ export function TweakEditor() {
     tweaks, cssVars, blockOrder, domInsertions,
     editMode, setEditMode, selectedId, setSelectedId,
     setTweak, setBlockOrder, dirty, pendingCount, save,
+    addDomInsertion, removeDomInsertion,
   } = useTweakCtx();
 
   const pathname   = usePathname();
@@ -185,30 +188,44 @@ export function TweakEditor() {
   },[rescan]);
 
   /* ── Insert ──────────────────────────────────────────────────────── */
-  const insertElement=useCallback((tag:string,text:string,beforeId?:string|null)=>{
+  // mode "after"  → insérer APRÈS anchorId (Insert panel)
+  // mode "before" → insérer AVANT anchorId (menu contextuel "Ajouter avant")
+  const insertElement=useCallback((tag:string,text:string,anchorId?:string|null,mode:"after"|"before"="after")=>{
     pushHistory();
     const el=document.createElement(tag);
     const id=`ins-${tag}-${Date.now()}`;
     el.setAttribute("data-tweak-id",id);
     if(text) el.textContent=text;
-    if(tag==="hr") el.style.cssText="border:none;border-top:1px solid rgba(0,0,0,0.12);margin:0;";
+    let initStyle="";
+    if(tag==="hr"){initStyle="border:none;border-top:1px solid rgba(0,0,0,0.12);margin:0;";el.style.cssText=initStyle;}
     if(tag==="div"){
-      el.style.cssText="display:flex;flex-direction:column;gap:16px;padding:24px 0;min-height:40px;";
+      initStyle="display:flex;flex-direction:column;gap:16px;padding:24px 0;min-height:40px;";
+      el.style.cssText=initStyle;
       el.setAttribute("data-tweak-label","Conteneur");
     }
-    const ref=beforeId?document.querySelector(`[data-tweak-id="${beforeId}"]`) as HTMLElement|null:null;
-    if(ref?.parentElement) ref.parentElement.insertBefore(el,ref);
-    else getRoot().appendChild(el);
+    const anchorEl=anchorId?document.querySelector(`[data-tweak-id="${anchorId}"]`) as HTMLElement|null:null;
+    if(anchorEl?.parentElement){
+      if(mode==="after") anchorEl.parentElement.insertBefore(el,anchorEl.nextSibling);
+      else               anchorEl.parentElement.insertBefore(el,anchorEl);
+    } else {
+      getRoot().appendChild(el);
+    }
+    // Persist so the element survives page re-renders
+    const ins={id,tag,html:text,style:initStyle||undefined,
+      ...(anchorId?(mode==="after"?{after:anchorId}:{before:anchorId}):{}),
+    };
+    addDomInsertion(ins);
     setSelectedId(id); setTimeout(rescan,50);
-  },[pushHistory,setSelectedId,rescan]);
+  },[pushHistory,setSelectedId,rescan,addDomInsertion]);
 
   /* ── Delete ──────────────────────────────────────────────────────── */
   const deleteNode=useCallback((id:string)=>{
     pushHistory();
     document.querySelector(`[data-tweak-id="${id}"]`)?.remove();
     if(selectedId===id) setSelectedId(null);
+    removeDomInsertion(id); // purge from persisted insertions if applicable
     setTimeout(rescan,50);
-  },[pushHistory,selectedId,setSelectedId,rescan]);
+  },[pushHistory,selectedId,setSelectedId,rescan,removeDomInsertion]);
 
   /* ── Move ↑/↓ ───────────────────────────────────────────────────── */
   const moveElement=useCallback((id:string,dir:-1|1)=>{
@@ -294,12 +311,12 @@ export function TweakEditor() {
   const ctxAction=useCallback((action:string,nodeId:string|null)=>{
     setCtxMenu(null);
     switch(action){
-      case "add-h1":    insertElement("h1","Titre principal",nodeId); break;
-      case "add-h2":    insertElement("h2","Titre de section",nodeId); break;
-      case "add-h3":    insertElement("h3","Sous-titre",nodeId); break;
-      case "add-p":     insertElement("p","Votre texte ici.",nodeId); break;
-      case "add-hr":    insertElement("hr","",nodeId); break;
-      case "add-div":   insertElement("div","",nodeId); break;
+      case "add-h1":    insertElement("h1","Titre principal",nodeId,"before"); break;
+      case "add-h2":    insertElement("h2","Titre de section",nodeId,"before"); break;
+      case "add-h3":    insertElement("h3","Sous-titre",nodeId,"before"); break;
+      case "add-p":     insertElement("p","Votre texte ici.",nodeId,"before"); break;
+      case "add-hr":    insertElement("hr","",nodeId,"before"); break;
+      case "add-div":   insertElement("div","",nodeId,"before"); break;
       case "wrap-al":   nodeId&&wrapAL(nodeId); break;
       case "move-up":   nodeId&&moveElement(nodeId,-1); break;
       case "move-down": nodeId&&moveElement(nodeId,1); break;
@@ -378,7 +395,7 @@ export function TweakEditor() {
       const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
       if(el&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
     }
-  });
+  },[tweaks]);
 
   useEffect(()=>{
     if(Object.keys(blockOrder).length===0) return;
@@ -396,17 +413,23 @@ export function TweakEditor() {
     if(domInsertions.length===0) return;
     for(const ins of domInsertions){
       if(document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
-      const beforeEl=document.querySelector(`[data-tweak-id="${ins.before}"]`);
-      if(!beforeEl?.parentElement) continue;
       const el=document.createElement(ins.tag);
-      el.setAttribute("data-tweak-id",ins.id); el.innerHTML=ins.html;
-      const tw=tweaks[ins.id];
-      if(tw?.style) for(const[k,v] of Object.entries(tw.style??{})){
-        if(v!=null)(el.style as unknown as Record<string,string>)[k]=String(v);
+      el.setAttribute("data-tweak-id",ins.id);
+      if(ins.html) el.innerHTML=ins.html;
+      if(ins.style) el.style.cssText=ins.style; // restore initial styles (hr border, div flex…)
+      if(ins.before){
+        const ref=document.querySelector(`[data-tweak-id="${ins.before}"]`);
+        if(!ref?.parentElement) continue;
+        ref.parentElement.insertBefore(el,ref);
+      } else if(ins.after){
+        const ref=document.querySelector(`[data-tweak-id="${ins.after}"]`);
+        if(!ref?.parentElement) continue;
+        ref.parentElement.insertBefore(el,ref.nextSibling);
+      } else {
+        getRoot().appendChild(el);
       }
-      beforeEl.parentElement.insertBefore(el,beforeEl);
     }
-  },[domInsertions,tweaks,pathname]);
+  },[domInsertions,pathname]);
 
   useEffect(()=>{
     document.querySelectorAll("[data-tweak-selected]").forEach(e=>e.removeAttribute("data-tweak-selected"));
