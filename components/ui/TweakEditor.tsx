@@ -130,18 +130,21 @@ export function TweakEditor() {
   const pathname   = usePathname();
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  const [nodes,       setNodes]       = useState<PageNode[]>([]);
-  const [expanded,    setExpanded]    = useState<Set<string>>(new Set());
-  const [leftTab,     setLeftTab]     = useState<"layers"|"insert">("layers");
-  const [ctxMenu,     setCtxMenu]     = useState<CtxMenu|null>(null);
-  const [dropSt,      setDropSt]      = useState<DropSt|null>(null);
-  const [draggingId,  setDraggingId]  = useState<string|null>(null);
-  const [previewMode, setPreviewMode] = useState(false);
-  const [saving,      setSaving]      = useState(false);
-  const [toast,       setToast]       = useState<{msg:string;ok:boolean}|null>(null);
+  const [nodes,         setNodes]         = useState<PageNode[]>([]);
+  const [expanded,      setExpanded]      = useState<Set<string>>(new Set());
+  const [leftTab,       setLeftTab]       = useState<"layers"|"insert">("layers");
+  const [ctxMenu,       setCtxMenu]       = useState<CtxMenu|null>(null);
+  const [dropSt,        setDropSt]        = useState<DropSt|null>(null);
+  const [draggingId,    setDraggingId]    = useState<string|null>(null);
+  const [previewMode,   setPreviewMode]   = useState(false);
+  const [saving,        setSaving]        = useState(false);
+  const [toast,         setToast]         = useState<{msg:string;ok:boolean}|null>(null);
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
-  const histRef    = useRef<string[]>([]);
-  const histIdxRef = useRef(-1);
+  const histRef       = useRef<string[]>([]);
+  const histIdxRef    = useRef(-1);
+  const copiedStyleRef= useRef<Record<string,string>>({});
+  const kbRef         = useRef<(e:KeyboardEvent)=>void>(null!);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
 
@@ -250,6 +253,27 @@ export function TweakEditor() {
     src.parentElement.insertBefore(wrap,src); wrap.appendChild(src);
     setSelectedId(wid); setTimeout(rescan,50);
   },[pushHistory,setSelectedId,rescan]);
+
+  /* ── Select next/prev in tree ───────────────────────────────────── */
+  const selectNext=useCallback((dir:1|-1)=>{
+    const flat:string[]=[];
+    function flatten(ns:PageNode[]){for(const n of ns){flat.push(n.id);flatten(n.children);}}
+    flatten(nodes);
+    if(!flat.length) return;
+    const idx=selectedId?flat.indexOf(selectedId):-1;
+    const next=idx===-1?flat[0]:flat[(idx+dir+flat.length)%flat.length];
+    setSelectedId(next);
+    document.querySelector(`[data-tweak-id="${next}"]`)?.scrollIntoView({block:"nearest",behavior:"smooth"});
+  },[nodes,selectedId,setSelectedId]);
+
+  /* ── Move to first/last sibling ─────────────────────────────────── */
+  const moveToEdge=useCallback((id:string,edge:"first"|"last")=>{
+    const src=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    if(!src?.parentElement) return;
+    pushHistory();
+    if(edge==="first") src.parentElement.prepend(src); else src.parentElement.append(src);
+    setTimeout(rescan,50);
+  },[pushHistory,rescan]);
 
   /* ── Inline text edit ────────────────────────────────────────────── */
   const startInlineEdit=useCallback((id:string)=>{
@@ -389,30 +413,126 @@ export function TweakEditor() {
     if(selectedId) document.querySelector(`[data-tweak-id="${selectedId}"]`)?.setAttribute("data-tweak-selected","true");
   },[selectedId]);
 
-  useEffect(()=>{
-    if(!editMode) return;
-    const h=(e:KeyboardEvent)=>{
-      if(e.key==="Escape"){setSelectedId(null);setCtxMenu(null);}
-      if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key==="z"){e.preventDefault();undo();}
-      if((e.metaKey||e.ctrlKey)&&(e.key==="y"||(e.shiftKey&&e.key==="z"))){e.preventDefault();redo();}
-      // Delete selected element (only when no input/textarea/contenteditable focused)
-      if(e.key==="Delete"&&selectedId){
-        const ae=document.activeElement;
-        const inInput=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||(ae as HTMLElement).isContentEditable);
-        if(!inInput){e.preventDefault();deleteNode(selectedId);}
-      }
-    };
-    window.addEventListener("keydown",h);
-    return()=>window.removeEventListener("keydown",h);
-  },[editMode,setSelectedId,undo,redo,selectedId,deleteNode]);
-
   /* ── Save ────────────────────────────────────────────────────────── */
-  async function handleSave(){
+  const handleSave=useCallback(async()=>{
     setSaving(true);
     const r=await save(); setSaving(false);
     setToast({msg:r.ok?"✓ Publié":`Erreur : ${r.error}`,ok:!!r.ok});
     setTimeout(()=>setToast(null),3500);
-  }
+  },[save]);
+
+  /* ── Keyboard handler (ref pattern — fresh closure, registers once) ── */
+  kbRef.current=(e:KeyboardEvent)=>{
+    if(!editMode) return;
+    const ae=document.activeElement;
+    const inInput=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||(ae as HTMLElement).isContentEditable);
+
+    // Always active
+    if(e.key==="Escape"){setSelectedId(null);setCtxMenu(null);return;}
+    if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key==="z"){e.preventDefault();undo();return;}
+    if((e.metaKey||e.ctrlKey)&&(e.key==="y"||(e.shiftKey&&e.key==="z"))){e.preventDefault();redo();return;}
+    if((e.metaKey||e.ctrlKey)&&e.key==="s"){e.preventDefault();handleSave();return;}
+    if(e.key==="?"&&!inInput){setShowShortcuts(p=>!p);return;}
+
+    if(inInput) return;
+
+    // ── Navigation ──
+    if(e.key==="Tab"){e.preventDefault();selectNext(e.shiftKey?-1:1);return;}
+
+    // ── Delete (Delete ou Backspace) ──
+    if((e.key==="Delete"||e.key==="Backspace")&&selectedId){e.preventDefault();deleteNode(selectedId);return;}
+
+    // ── Édition inline ──
+    if(e.key==="Enter"&&selectedId){e.preventDefault();startInlineEdit(selectedId);return;}
+
+    // ── Dupliquer ──
+    if((e.metaKey||e.ctrlKey)&&e.key==="d"&&selectedId){e.preventDefault();duplicate(selectedId);return;}
+
+    // ── Auto Layout (⌘G ou ⇧A) ──
+    if((e.metaKey||e.ctrlKey)&&e.key==="g"&&selectedId){e.preventDefault();wrapAL(selectedId);return;}
+    if(e.shiftKey&&!e.metaKey&&!e.ctrlKey&&e.key.toLowerCase()==="a"&&selectedId){e.preventDefault();wrapAL(selectedId);return;}
+
+    // ── Afficher/Masquer ⌘⇧H ──
+    if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==="h"&&selectedId){
+      e.preventDefault();setTweak(selectedId,{hidden:!tweaks[selectedId]?.hidden,style:{}});return;
+    }
+
+    // ── Ordre calques ──
+    if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key==="]"&&selectedId){e.preventDefault();moveElement(selectedId,1);return;}
+    if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key==="["&&selectedId){e.preventDefault();moveElement(selectedId,-1);return;}
+    if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key==="}"&&selectedId){e.preventDefault();moveToEdge(selectedId,"last");return;}
+    if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key==="{"&&selectedId){e.preventDefault();moveToEdge(selectedId,"first");return;}
+    if(!e.metaKey&&!e.ctrlKey&&e.key==="]"&&selectedId){e.preventDefault();moveElement(selectedId,1);return;}
+    if(!e.metaKey&&!e.ctrlKey&&e.key==="["&&selectedId){e.preventDefault();moveElement(selectedId,-1);return;}
+
+    // ── Typographie ──
+    if((e.metaKey||e.ctrlKey)&&e.key==="b"&&selectedId){
+      e.preventDefault();
+      const el=document.querySelector(`[data-tweak-id="${selectedId}"]`) as HTMLElement|null;
+      if(el){const bold=parseInt(window.getComputedStyle(el).fontWeight)>=600;setTweak(selectedId,{style:{fontWeight:bold?400:700}});}
+      return;
+    }
+    if((e.metaKey||e.ctrlKey)&&e.key==="i"&&selectedId){
+      e.preventDefault();
+      const el=document.querySelector(`[data-tweak-id="${selectedId}"]`) as HTMLElement|null;
+      if(el){const ital=window.getComputedStyle(el).fontStyle==="italic";setTweak(selectedId,{style:{fontStyle:ital?"normal":"italic"}});}
+      return;
+    }
+
+    // ── Copier/coller style ⌥⌘C / ⌥⌘V ──
+    if((e.metaKey||e.ctrlKey)&&e.altKey&&e.key==="c"&&selectedId){
+      e.preventDefault();
+      const el=document.querySelector(`[data-tweak-id="${selectedId}"]`) as HTMLElement|null;
+      if(el){
+        const cs=window.getComputedStyle(el);
+        copiedStyleRef.current={fontSize:cs.fontSize,fontFamily:cs.fontFamily,fontWeight:cs.fontWeight,
+          color:cs.color,background:cs.backgroundColor,padding:cs.padding,
+          borderRadius:cs.borderRadius,lineHeight:cs.lineHeight,letterSpacing:cs.letterSpacing};
+        setToast({msg:"Style copié",ok:true}); setTimeout(()=>setToast(null),1500);
+      }
+      return;
+    }
+    if((e.metaKey||e.ctrlKey)&&e.altKey&&e.key==="v"&&selectedId&&Object.keys(copiedStyleRef.current).length>0){
+      e.preventDefault();
+      setTweak(selectedId,{style:copiedStyleRef.current as CSSProperties});
+      return;
+    }
+
+    // ── Nudge (flèches) ──
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)&&selectedId){
+      e.preventDefault();
+      const delta=e.shiftKey?10:1;
+      const el=document.querySelector(`[data-tweak-id="${selectedId}"]`) as HTMLElement|null;
+      if(el){
+        const cs=window.getComputedStyle(el);
+        if(e.key==="ArrowUp"||e.key==="ArrowDown"){
+          const cur=parseFloat(cs.marginTop)||0;
+          const nv=cur+(e.key==="ArrowUp"?-delta:delta);
+          el.style.setProperty("margin-top",`${nv}px`,"important");
+          setTweak(selectedId,{style:{marginTop:`${nv}px`}});
+        } else {
+          const cur=parseFloat(cs.marginLeft)||0;
+          const nv=cur+(e.key==="ArrowLeft"?-delta:delta);
+          el.style.setProperty("margin-left",`${nv}px`,"important");
+          setTweak(selectedId,{style:{marginLeft:`${nv}px`}});
+        }
+      }
+      return;
+    }
+
+    // ── Panneau Insérer ──
+    if((e.metaKey||e.ctrlKey)&&e.key==="/"){e.preventDefault();setLeftTab("insert");return;}
+
+    // ── Aperçu ⇧Espace ──
+    if(e.shiftKey&&e.key===" "){e.preventDefault();setPreviewMode(true);return;}
+  };
+
+  useEffect(()=>{
+    if(!editMode) return;
+    const h=(e:KeyboardEvent)=>kbRef.current(e);
+    window.addEventListener("keydown",h);
+    return()=>window.removeEventListener("keydown",h);
+  },[editMode]);
 
   /* ── Canvas overlay ──────────────────────────────────────────────── */
   const handleOverlayClick=useCallback((e:React.MouseEvent)=>{
@@ -521,6 +641,7 @@ export function TweakEditor() {
           {selectedId?(tweaks[selectedId]?.label??selectedId):"Cliquer · Double-clic éditer · Clic droit menu"}
         </span>
         {dirty&&<span style={{fontSize:10,color:rouge,fontWeight:600}}>{pendingCount} modif.</span>}
+        <TopBtn onClick={()=>setShowShortcuts(p=>!p)} title="Raccourcis clavier (?)" style={{fontWeight:700,fontSize:13}}>?</TopBtn>
         <TopBtn onClick={()=>setPreviewMode(true)}>👁 Aperçu</TopBtn>
         <TopBtn onClick={handleSave} style={{background:saving?undefined:rouge,color:saving?undefined:"#fff",borderColor:rouge}}>
           {saving?"…":"🚀 Publier"}
@@ -579,6 +700,9 @@ export function TweakEditor() {
           {toast.msg}
         </div>
       )}
+
+      {/* Shortcuts modal */}
+      {showShortcuts&&<ShortcutsModal onClose={()=>setShowShortcuts(false)}/>}
     </>
   );
 }
@@ -894,6 +1018,66 @@ function PropertiesPanel({id,tweak,onUpdate,onClose}:{
           <span style={{fontSize:10,color:muted,whiteSpace:"nowrap"}}>{comp.height}</span>
         </Row>
       </Sec>
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   SHORTCUTS MODAL
+   ════════════════════════════════════════════════════════════════════ */
+function ShortcutsModal({onClose}:{onClose:()=>void}){
+  const cats=[
+    {title:"Général",items:[
+      ["⌘Z","Annuler"],["⌘⇧Z","Rétablir"],["⌘S","Publier"],
+      ["Échap","Désélectionner"],["?","Raccourcis clavier"],
+    ]},
+    {title:"Navigation",items:[
+      ["Tab","Calque suivant"],["⇧Tab","Calque précédent"],
+      ["↩ Entrée","Éditer le texte"],["Double-clic","Édition inline sur canvas"],
+    ]},
+    {title:"Calques",items:[
+      ["⌘D","Dupliquer"],["⌫ / Suppr","Supprimer"],["⌘⇧H","Afficher / Masquer"],
+      ["] ou ⌘]","Avancer (bring forward)"],["[ ou ⌘[","Reculer (send backward)"],
+      ["⌘⇧]","Premier plan"],["⌘⇧[","Arrière-plan"],
+    ]},
+    {title:"Mise en page",items:[
+      ["⇧A ou ⌘G","Envelopper en Auto Layout"],["↑↓←→","Déplacer ±1 px (margin)"],
+      ["⇧ + flèche","Déplacer ±10 px"],["⌘/","Ouvrir panneau Insérer"],
+      ["⇧Espace","Mode aperçu"],
+    ]},
+    {title:"Typographie",items:[
+      ["⌘B","Gras"],["⌘I","Italique"],
+    ]},
+    {title:"Styles",items:[
+      ["⌥⌘C","Copier le style"],["⌥⌘V","Coller le style"],
+    ]},
+  ];
+  return(
+    <div data-tweak-editor="1" onClick={onClose}
+      style={{position:"fixed",inset:0,zIndex:10002,background:"rgba(0,0,0,0.55)",display:"flex",alignItems:"center",justifyContent:"center"}}>
+      <div onClick={e=>e.stopPropagation()}
+        style={{background:"#fff",borderRadius:14,padding:"24px 28px",width:560,maxHeight:"82vh",overflowY:"auto",fontFamily:"'Inter',sans-serif",boxShadow:"0 24px 64px rgba(0,0,0,0.25)"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20}}>
+          <span style={{fontSize:15,fontWeight:700,color:ink,letterSpacing:"-0.01em"}}>Raccourcis clavier</span>
+          <button onClick={onClose} style={{background:"rgba(0,0,0,0.06)",border:"none",borderRadius:"50%",width:26,height:26,cursor:"pointer",fontSize:13,color:muted,display:"flex",alignItems:"center",justifyContent:"center"}}>✕</button>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"18px 28px"}}>
+          {cats.map(cat=>(
+            <div key={cat.title}>
+              <div style={{fontSize:9,fontWeight:700,letterSpacing:"0.1em",textTransform:"uppercase",color:rouge,marginBottom:8}}>{cat.title}</div>
+              {cat.items.map(([k,label])=>(
+                <div key={k} style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:5,gap:8}}>
+                  <span style={{fontSize:11,color:"rgba(0,0,0,0.6)",flex:1}}>{label}</span>
+                  <kbd style={{background:"rgba(0,0,0,0.07)",border:"1px solid rgba(0,0,0,0.12)",borderRadius:5,padding:"2px 7px",fontSize:10,fontFamily:"'Inter',sans-serif",color:ink,whiteSpace:"nowrap",flexShrink:0}}>{k}</kbd>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div style={{marginTop:16,paddingTop:14,borderTop:"1px solid rgba(0,0,0,0.08)",fontSize:10,color:muted,textAlign:"center"}}>
+          Basé sur les raccourcis Figma · Fermer avec Échap ou clic en dehors
+        </div>
+      </div>
     </div>
   );
 }
