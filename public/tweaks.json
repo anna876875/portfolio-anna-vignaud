@@ -128,6 +128,11 @@
     "auto-h2-un-outil-m-tier-puis": {
       "text": "Problématique centrale",
       "style": {}
+    },
+    "auto-div-un-manque-de-contr-l": {
+      "style": {
+        "background": "#F5F5F7"
+      }
     }
   },
   "additions": [],
