@@ -519,6 +519,46 @@ function KineoPraticienSection({ data }: { data: { sectionN: string; sectionLabe
   );
 }
 
+function KineoMethodologySection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; steps: Array<{ n: string; label: string; desc: string }> } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: "1px solid rgba(0,0,0,0.06)" }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      <SectionH2 maxWidth={720}>{data.title}</SectionH2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 16, marginTop: 32 }}>
+        {data.steps.map((step, i) => (
+          <div key={i} style={{ background: "#f7f7f7", borderRadius: 10, padding: "20px 20px" }}>
+            <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 10 }}>
+              <span style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 28, letterSpacing: "-0.04em", color: A, lineHeight: 1 }}>{step.n}</span>
+              <span style={{ fontWeight: 700, fontSize: 13, color: L, lineHeight: 1.2 }}>{step.label}</span>
+            </div>
+            <p style={{ fontSize: 12, color: L2, lineHeight: 1.75, margin: 0 }}>{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function KineoResultsSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; metrics: Array<{ value: string; label: string; detail?: string }> } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: "1px solid rgba(0,0,0,0.06)" }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      <SectionH2 maxWidth={720}>{data.title}</SectionH2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 20, marginTop: 32 }}>
+        {data.metrics.map((m, i) => (
+          <div key={i} style={{ background: "#171717", borderRadius: 10, padding: "24px 22px" }}>
+            <p style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(36px, 4vw, 56px)", letterSpacing: "-0.04em", color: A, margin: "0 0 10px", lineHeight: 1 }}>
+              {m.value}
+            </p>
+            <p style={{ fontSize: 13, color: "rgba(255,255,255,0.75)", lineHeight: 1.6, margin: 0 }}>{m.label}</p>
+            {m.detail && <p style={{ fontSize: 10, color: "rgba(255,255,255,0.35)", margin: "8px 0 0", lineHeight: 1.4 }}>{m.detail}</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function KineoMesureSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; metrics: string[] } }) {
   return (
     <div style={{ padding: "56px 0" }}>
@@ -968,8 +1008,10 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             <>
               {cc.kineoStats && <KineoStatsBlock data={cc.kineoStats} />}
               {cc.kineoPointDeVue && <KineoPointDeVue data={cc.kineoPointDeVue} />}
+              {cc.kineoMethodology && <KineoMethodologySection data={cc.kineoMethodology} />}
               {cc.kineoPatientSection && <KineoPatientSection data={cc.kineoPatientSection} />}
               {cc.kineoPraticienSection && <KineoPraticienSection data={cc.kineoPraticienSection} />}
+              {cc.kineoResults && <KineoResultsSection data={cc.kineoResults} />}
               {cc.kineoMesure && <KineoMesureSection data={cc.kineoMesure} />}
             </>
           ) : isPaynow ? (
