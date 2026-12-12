@@ -1033,32 +1033,35 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
               ))}
             </div>
 
-            {/* Titre plein largeur */}
-            <h1 data-tweak-id={`${tile.slug}-title`} style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(52px, 6.5vw, 88px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 24px", maxWidth: 820 }}>
-              {pageTitle}
-            </h1>
-
-            {/* Sous-titre */}
-            {heroParagraphs.map((p, i) => (
-              <p key={i} data-tweak-id={i === 0 ? `${tile.slug}-badge` : undefined} style={{ fontSize: 15, color: L2, lineHeight: 1.75, margin: "0 0 8px", maxWidth: 580 }}>{p}</p>
-            ))}
-
-            {/* Meta 4 colonnes */}
-            {meta && (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 32, marginTop: 40, paddingTop: 24 }}>
-                {[
-                  { label: isEn ? "Role"    : "Rôle",      value: meta.role },
-                  { label: isEn ? "Scope"   : "Périmètre", value: meta.scope },
-                  { label: isEn ? "Tools"   : "Outils",    value: meta.tools },
-                  { label: isEn ? "Context" : "Contexte",  value: meta.context },
-                ].map(({ label, value }) => (
-                  <div key={label}>
-                    <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: L3, margin: "0 0 6px" }}>{label}</p>
-                    <p style={{ fontSize: 12, color: L2, lineHeight: 1.65, margin: 0 }}>{value}</p>
-                  </div>
+            {/* Titre + meta en 2 colonnes */}
+            <div style={{ display: "grid", gridTemplateColumns: meta ? "1fr 220px" : "1fr", gap: 48, alignItems: "start" }}>
+              {/* Gauche : titre + paragraphes */}
+              <div>
+                <h1 data-tweak-id={`${tile.slug}-title`} style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(42px, 5.5vw, 72px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 24px" }}>
+                  {pageTitle}
+                </h1>
+                {heroParagraphs.map((p, i) => (
+                  <p key={i} data-tweak-id={i === 0 ? `${tile.slug}-badge` : undefined} style={{ fontSize: 15, color: L2, lineHeight: 1.75, margin: "0 0 8px" }}>{p}</p>
                 ))}
               </div>
-            )}
+
+              {/* Droite : meta empilé */}
+              {meta && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 20, paddingTop: 6 }}>
+                  {[
+                    { label: isEn ? "Role"    : "Rôle",      value: meta.role },
+                    { label: isEn ? "Scope"   : "Périmètre", value: meta.scope },
+                    { label: isEn ? "Tools"   : "Outils",    value: meta.tools },
+                    { label: isEn ? "Context" : "Contexte",  value: meta.context },
+                  ].map(({ label, value }) => (
+                    <div key={label} style={{ borderTop: "1px solid rgba(0,0,0,0.07)", paddingTop: 14 }}>
+                      <p style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: L3, margin: "0 0 5px" }}>{label}</p>
+                      <p style={{ fontSize: 12, color: L2, lineHeight: 1.6, margin: 0 }}>{value}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* ══ LAYOUT TOOLBOX ════════════════════════════════ */}
