@@ -128,6 +128,13 @@ const lcbftFr: CaseContent = {
     "Sentinelle — un logiciel de traitement des alertes — 4 écrans clés, un design system sobre, l'ensemble du workflow réglementaire.",
   ],
 
+  meta: {
+    role:    "UX/UI Designer",
+    scope:   "Research · UX · UI · Design System",
+    tools:   "Figma, FigJam, Notion",
+    context: "Alternance fintech — client confidentiel",
+  },
+
   missionParagraphs: [
     "Les compliance officers passaient en moyenne 30 minutes par alerte dans des tableurs Excel : identifier l'alerte, rechercher le contexte client dans plusieurs outils, documenter la décision manuellement. Sans audit trail automatique, chaque contrôle ACPR devenait un exercice périlleux.",
     "Ma mission : concevoir un outil qui réduit ce temps à 5 minutes par alerte — sans sacrifier la rigueur réglementaire. L'outil devait répondre aux exigences ACPR et TRACFIN, tracer automatiquement chaque décision, et être utilisable par 4 profils distincts aux droits cloisonnés.",
@@ -224,6 +231,13 @@ const lcbftEn: CaseContent = {
     "Solo UX/UI designer from research to interactive prototype. Work-study at a fintech — confidential client.",
     "Sentinelle — an alert-processing tool replacing manual workflows — 4 key screens, a sober design system, the full regulatory workflow.",
   ],
+
+  meta: {
+    role:    "UX/UI Designer",
+    scope:   "Research · UX · UI · Design System",
+    tools:   "Figma, FigJam, Notion",
+    context: "Work-study fintech — confidential client",
+  },
 
   missionParagraphs: [
     "Compliance officers spent an average of 30 minutes per alert in Excel spreadsheets: identifying the alert, pulling client context from multiple tools, manually documenting the decision. Without an automatic audit trail, every ACPR inspection became a painstaking reconstruction exercise.",
@@ -323,6 +337,13 @@ const donBoscoFr: CaseContent = {
     LP_S,
   ],
 
+  meta: {
+    role:    "UX/UI Designer",
+    scope:   "Audit · UX Research · UI · Prototype",
+    tools:   "Figma, Notion",
+    context: "Concept personnel — lycée privé Toulouse",
+  },
+
   missionParagraphs: [
     "Le lycée a un enjeu simple : accueillir plus d'élèves à chaque rentrée. Entre janvier et mars, les élèves de 3e et leurs familles comparent plusieurs établissements, et le site est souvent leur premier contact. Ma mission était d'en faire un parcours qui mène de la découverte à la pré-inscription, sans toucher à la typographie, aux couleurs ni aux illustrations du lycée.",
     "Le lycée avait déjà de quoi convaincre : plus de vingt formations, 800 élèves, 90 % de réussite au bac, une histoire depuis 1878. Ces arguments n'étaient simplement pas placés là où un futur élève se décide.",
@@ -383,6 +404,13 @@ const donBoscoEn: CaseContent = {
     "UX/UI designer, solo, from audit to coded prototype. Personal concept.",
     LP_S,
   ],
+
+  meta: {
+    role:    "UX/UI Designer",
+    scope:   "Audit · UX Research · UI · Prototype",
+    tools:   "Figma, Notion",
+    context: "Personal concept — private school Toulouse",
+  },
 
   missionParagraphs: [
     "The school has a simple challenge: welcome more students every year. Between January and March, 9th-grade students and their families compare several schools, and the website is often their first contact. My mission was to turn it into a journey from discovery to pre-enrollment, without changing the school's typography, colours, or illustrations.",
@@ -1588,6 +1616,13 @@ const toolCaseFr: CaseContent = {
     "Je structure mes projets avec le double diamant du design thinking : explorer large, trouver le vrai problème, resserrer avant de concevoir la bonne solution.",
   ],
 
+  meta: {
+    role:    "UX Designer",
+    scope:   "Research · Idéation · UI · Tests",
+    tools:   "Figma, FigJam, Notion, Maze",
+    context: "Approche personnelle — tous projets",
+  },
+
   toolboxIntro: "Je ne déroule pas toutes les méthodes à chaque projet : je choisis celles qui répondent à la question du moment, avec le temps et le budget disponibles.",
 
   toolboxPhases: [
@@ -1657,6 +1692,13 @@ const toolCaseEn: CaseContent = {
   heroParagraphs: [
     "I structure my projects around the double diamond design thinking process: explore wide, find the real problem, narrow down before designing the right solution.",
   ],
+
+  meta: {
+    role:    "UX Designer",
+    scope:   "Research · Ideation · UI · Testing",
+    tools:   "Figma, FigJam, Notion, Maze",
+    context: "Personal approach — all projects",
+  },
 
   toolboxIntro: "I don't run every method on every project: I pick the ones that answer the question at hand, given the time and budget available.",
 
