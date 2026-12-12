@@ -263,6 +263,10 @@
       "style": {
         "background": "#FFFFFF"
       }
+    },
+    "auto-h2-alerte-profil-acti": {
+      "text": "Alerte, profil, action — sans quitter le cabinet",
+      "style": {}
     }
   },
   "additions": [],
