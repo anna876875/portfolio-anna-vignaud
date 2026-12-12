@@ -143,6 +143,10 @@
       "style": {
         "fontSize": "49px"
       }
+    },
+    "kineo-badge": {
+      "text": "Créer une application permettant d'optimiser le temps de travail des praticiens kinésithérapeute.&nbsp;",
+      "style": {}
     }
   },
   "additions": [],
