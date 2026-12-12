@@ -133,6 +133,16 @@
       "style": {
         "background": "#F5F5F7"
       }
+    },
+    "kineo-label": {
+      "text": "PROJECT 11",
+      "style": {}
+    },
+    "kineo-title": {
+      "text": "Le design au service\nde la santé",
+      "style": {
+        "fontSize": "49px"
+      }
     }
   },
   "additions": [],
