@@ -267,6 +267,10 @@
     "auto-h2-alerte-profil-acti": {
       "text": "Alerte, profil, action — sans quitter le cabinet",
       "style": {}
+    },
+    "auto-p-des-kin-sith-rapeute": {
+      "text": "des kinésithérapeutes travaillent ju<br>",
+      "style": {}
     }
   },
   "additions": [],
