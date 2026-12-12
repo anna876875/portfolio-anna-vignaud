@@ -73,6 +73,7 @@ interface TweakCtx {
   reparentAddition(id: string, newParentId: string | undefined): void;
   addDomInsertion(ins: DomInsertion): void;
   removeDomInsertion(id: string): void;
+  restoreState(snap: { tweaks: Record<string, TweakOverride>; domInsertions: DomInsertion[]; cssVars: Record<string, string>; blockOrder: Record<string, string[]> }): void;
   save(): Promise<{ ok: boolean; local?: boolean; error?: string }>;
 }
 
@@ -186,6 +187,14 @@ export function TweakProvider({ children }: { children: ReactNode }) {
     setDirtySet(prev => new Set(prev).add("blockOrder"));
   }, []);
 
+  const restoreState = useCallback((snap: { tweaks: Record<string, TweakOverride>; domInsertions: DomInsertion[]; cssVars: Record<string, string>; blockOrder: Record<string, string[]> }) => {
+    setTweaks(snap.tweaks);
+    setDomInsertions(snap.domInsertions);
+    setCssVars(snap.cssVars);
+    setBlockOrderSt(snap.blockOrder);
+    setDirtySet(prev => new Set(prev).add("undo"));
+  }, []);
+
   const save = useCallback(async () => {
     const store: TweakStore = { overrides: tweaks, additions, cssVars, blockOrder, domInsertions };
 
@@ -217,6 +226,7 @@ export function TweakProvider({ children }: { children: ReactNode }) {
       setTweak, resetTweak, setCssVar, setBlockOrder,
       addAddition, updateAddition, removeAddition, reparentAddition,
       addDomInsertion, removeDomInsertion,
+      restoreState,
       save,
     }}>
       {children}

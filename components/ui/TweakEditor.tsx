@@ -4,7 +4,7 @@ import {
   type CSSProperties,
 } from "react";
 import { usePathname } from "next/navigation";
-import { useTweakCtx } from "@/lib/tweak-context";
+import { useTweakCtx, type DomInsertion, type TweakOverride } from "@/lib/tweak-context";
 
 /* ── Tokens ────────────────────────────────────────────────────────── */
 const panelBg = "rgba(248,248,248,0.98)";
@@ -127,7 +127,7 @@ export function TweakEditor() {
     tweaks, cssVars, blockOrder, domInsertions,
     editMode, setEditMode, selectedId, setSelectedId,
     setTweak, setBlockOrder, dirty, pendingCount, save,
-    addDomInsertion, removeDomInsertion,
+    addDomInsertion, removeDomInsertion, restoreState,
   } = useTweakCtx();
 
   const pathname   = usePathname();
@@ -144,8 +144,25 @@ export function TweakEditor() {
   const [toast,         setToast]         = useState<{msg:string;ok:boolean}|null>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
 
-  const histRef       = useRef<string[]>([]);
-  const histIdxRef    = useRef(-1);
+  type HistEntry = {
+    dom:        string;
+    tweaks:     Record<string, TweakOverride>;
+    domIns:     DomInsertion[];
+    cssVars:    Record<string, string>;
+    blockOrder: Record<string, string[]>;
+  };
+  const histRef        = useRef<HistEntry[]>([]);
+  const histIdxRef     = useRef(-1);
+  // Refs kept in sync with state so pushHistory can read them without deps
+  const tweaksRef      = useRef(tweaks);
+  const domInsRef      = useRef(domInsertions);
+  const cssVarsRef     = useRef(cssVars);
+  const blockOrderRef  = useRef(blockOrder);
+  useEffect(()=>{ tweaksRef.current = tweaks; },     [tweaks]);
+  useEffect(()=>{ domInsRef.current = domInsertions; },[domInsertions]);
+  useEffect(()=>{ cssVarsRef.current = cssVars; },    [cssVars]);
+  useEffect(()=>{ blockOrderRef.current = blockOrder; },[blockOrder]);
+
   const copiedStyleRef= useRef<Record<string,string>>({});
   const kbRef         = useRef<(e:KeyboardEvent)=>void>(null!);
   const [canUndo, setCanUndo] = useState(false);
@@ -163,10 +180,18 @@ export function TweakEditor() {
   },[]);
 
   /* ── History ─────────────────────────────────────────────────────── */
+  // Snapshot complet : DOM + état React (tweaks, domInsertions, cssVars, blockOrder)
+  // Évite le désync DOM/state qui causait les doublons et bugs après Cmd+Z
   const pushHistory = useCallback(()=>{
-    const snap=getRoot().innerHTML;
+    const entry: HistEntry = {
+      dom:        getRoot().innerHTML,
+      tweaks:     tweaksRef.current,
+      domIns:     domInsRef.current,
+      cssVars:    cssVarsRef.current,
+      blockOrder: blockOrderRef.current,
+    };
     const hist=histRef.current.slice(0,histIdxRef.current+1);
-    hist.push(snap); if(hist.length>40) hist.shift();
+    hist.push(entry); if(hist.length>40) hist.shift();
     histRef.current=hist; histIdxRef.current=hist.length-1;
     setCanUndo(hist.length>1); setCanRedo(false);
   },[]);
@@ -174,18 +199,22 @@ export function TweakEditor() {
   const undo=useCallback(()=>{
     if(histIdxRef.current<=0) return;
     histIdxRef.current--;
-    getRoot().innerHTML=histRef.current[histIdxRef.current];
+    const entry=histRef.current[histIdxRef.current];
+    getRoot().innerHTML=entry.dom;
+    restoreState({ tweaks: entry.tweaks, domInsertions: entry.domIns, cssVars: entry.cssVars, blockOrder: entry.blockOrder });
     setCanUndo(histIdxRef.current>0); setCanRedo(true);
     setTimeout(rescan,50);
-  },[rescan]);
+  },[rescan, restoreState]);
 
   const redo=useCallback(()=>{
     if(histIdxRef.current>=histRef.current.length-1) return;
     histIdxRef.current++;
-    getRoot().innerHTML=histRef.current[histIdxRef.current];
+    const entry=histRef.current[histIdxRef.current];
+    getRoot().innerHTML=entry.dom;
+    restoreState({ tweaks: entry.tweaks, domInsertions: entry.domIns, cssVars: entry.cssVars, blockOrder: entry.blockOrder });
     setCanUndo(true); setCanRedo(histIdxRef.current<histRef.current.length-1);
     setTimeout(rescan,50);
-  },[rescan]);
+  },[rescan, restoreState]);
 
   /* ── Insert ──────────────────────────────────────────────────────── */
   // mode "after"  → insérer APRÈS anchorId (Insert panel)
