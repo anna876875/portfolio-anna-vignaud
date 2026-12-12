@@ -232,6 +232,14 @@
     "auto-h2-une-s-ance-guid-e-u": {
       "text": "Insights et résultats coté patient",
       "style": {}
+    },
+    "ins-h2-1797073211847": {
+      "text": "Fonctionnalités coté patient&nbsp;",
+      "style": {
+        "fontSize": "24px",
+        "fontFamily": "'Clash Display', sans-serif",
+        "fontWeight": "600"
+      }
     }
   },
   "additions": [],
