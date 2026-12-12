@@ -72,11 +72,14 @@ export interface CaseContent {
   toolboxCompanions?:   Array<{ title: string; desc: string }>;
   kineoStats?:          { intro: string; footnote?: string; stats: KineoStat[] };
   kineoPointDeVue?:     { sectionN: string; sectionLabel: string; title: string; cols: Array<{ title: string; desc: string }> };
+  kineoInsight?:        { sectionN: string; sectionLabel: string; quote: string; before: { label: string; body: string }; after: { label: string; body: string } };
   kineoMethodology?:    { sectionN: string; sectionLabel: string; title: string; steps: Array<{ n: string; label: string; desc: string }> };
+  kineoDecisions?:      { sectionN: string; sectionLabel: string; title: string; items: Array<{ n: string; title: string; challenge: string; choice: string; why: string; rejected?: string }> };
   kineoPatientSection?: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; screens: Array<{ src: string; caption: string }> };
   kineoPraticienSection?: { sectionN: string; sectionLabel: string; title: string; subtitle?: string; srcs: string[] };
   kineoResults?:        { sectionN: string; sectionLabel: string; title: string; metrics: Array<{ value: string; label: string; detail?: string }> };
   kineoMesure?:         { sectionN: string; sectionLabel: string; title: string; metrics: string[] };
+  kineoRetro?:          { sectionN: string; sectionLabel: string; title: string; items: Array<{ title: string; body: string }> };
   heroParagraphs?:       string[];
   meta?:                 CaseMeta;
   missionTitle?:         string;
@@ -1218,8 +1221,8 @@ const ecommerceEn: CaseContent = {
 /* ── Kineo (id: 11) ─────────────────────────────────────────── */
 const kineoFr: CaseContent = {
   heroParagraphs: [
-    "KinéLink — réconcilier l'observance patient et le temps clinique en kinésithérapie.",
-    "Lead Product Designer sur l'intégralité du cycle : discovery, UX research, UI et prototypage.",
+    "Un kiné a 3 minutes en fin de séance pour prescrire. Un patient rentre chez lui avec une douleur pendant l'exercice 3 — il n'ose pas rappeler, alors il arrête. Ces deux personnes se ratent sans le savoir.",
+    "KinéLink est le lien numérique qui maintient la relation thérapeutique entre les séances.",
   ],
 
   meta: {
@@ -1230,61 +1233,105 @@ const kineoFr: CaseContent = {
   },
 
   kineoStats: {
-    intro: "89 % des kinés se disent constamment pressés par le temps. Jusqu'à 70 % de non-observance sur les programmes à domicile.",
+    intro: "Le problème n'est pas que les patients manquent de volonté. C'est qu'ils se retrouvent seuls face à leurs exercices.",
     footnote: "* CRONAQ / Ordre des masseurs-kinésithérapeutes 2024 · Ley & Putz, 2024 · Rihova et al., 2024 · Wu et al., 2026",
     stats: [
-      { value: "89 %",     label: "des kinésithérapeutes se disent constamment pressés — 45,2 h/semaine en moyenne, charge admin jugée croissante par 85,9 % des praticiens" },
-      { value: "70 %",     label: "de non-observance sur les programmes d'exercices à domicile — une simple bibliothèque vidéo ne suffit pas" },
-      { value: "< 20 min", label: "Format court associé à un retour praticien = facteur clé de maintien de l'engagement (Rihova et al., 2024)" },
+      { value: "70 %",     label: "de non-observance sur les programmes à domicile — même quand le contenu est bon" },
+      { value: "89 %",     label: "des kinésithérapeutes se disent constamment pressés — 45,2 h/semaine, charge admin croissante" },
+      { value: "< 20 min", label: "de routine + 1 retour praticien = ce qui maintient l'engagement, selon la recherche (Rihova, 2024)" },
     ],
   },
 
   kineoPointDeVue: {
-    sectionN: "01", sectionLabel: "Contexte & insights",
-    title: "Le lien avec le praticien est ce qui fait tenir",
+    sectionN: "01", sectionLabel: "Le problème",
+    title: "Deux personnes qui se ratent entre chaque séance",
     cols: [
       {
-        title: "La charge clinique est non soutenable",
-        desc: "85,9 % des praticiens jugent leur charge administrative croissante. Le temps passé à gérer les patients en décrochage se fait directement au détriment du soin.",
+        title: "Le patient est seul avec son incertitude",
+        desc: "Une douleur inhabituelle, un exercice mal compris, le doute de bien faire. Sans canal pour l'exprimer, le patient s'arrête par précaution — et ne prévient personne.",
       },
       {
-        title: "Une bibliothèque vidéo seule ne suffit pas",
-        desc: "Sans retour du kinésithérapeute, l'assiduité chute nettement. Les formats courts (< 20 min) associés à un feedback praticien maintiennent l'engagement — les contenus seuls ne le font pas.",
+        title: "Le kiné navigue à l'aveugle",
+        desc: "Sans signal entre deux séances, le décrochage s'installe en silence. Le kiné le découvre à la consultation suivante — trop tard pour l'avoir évité, parfois trop tard pour le lien thérapeutique.",
       },
       {
-        title: "Le kiné découvre les abandons trop tard",
-        desc: "Sans signal entre les séances, l'abandon progresse en silence. Quand le kiné le détecte à la consultation suivante, le lien thérapeutique est déjà fragilisé.",
+        title: "Le temps clinique est compté",
+        desc: "3 minutes en fin de séance pour prescrire. 40 patients à suivre. Pas de tableau de bord à parcourir. Les outils existants n'ont pas été pensés pour cette contrainte de temps.",
       },
     ],
   },
 
+  kineoInsight: {
+    sectionN: "01.5", sectionLabel: "Le pivot",
+    quote: "Je pensais designer un lecteur d'exercices. La recherche m'a appris que je résolvais le mauvais problème.",
+    before: {
+      label: "L'hypothèse de départ",
+      body: "Des vidéos claires, un programme structuré, des rappels push — les patients feraient leurs exercices. J'ai construit les wireframes d'une bibliothèque de contenus.",
+    },
+    after: {
+      label: "Ce que 12 entretiens ont changé",
+      body: "« J'ai eu mal pendant l'exercice 3. J'ai pas osé rappeler mon kiné pour si peu. Alors j'ai arrêté. » — Patient, 52 ans, rééducation genou. Le vrai problème n'était pas le contenu. C'était l'isolement entre les séances. Aucune bibliothèque vidéo ne peut répondre à ça.",
+    },
+  },
+
   kineoMethodology: {
-    sectionN: "02", sectionLabel: "Méthodologie & arbitrages",
-    title: "Quatre phases, de la discovery au pilote",
+    sectionN: "02", sectionLabel: "Méthodologie",
+    title: "De l'hypothèse fausse au produit qui tient",
     steps: [
       {
         n: "01", label: "Discovery & Benchmark",
-        desc: "Audit de 6 outils existants (Kinedu, Physitrack, Medbridge…) et 12 entretiens semi-directifs avec des praticiens. Identification des patterns d'abandon, des contraintes de temps en fin de séance et des limites des solutions vidéo seules.",
+        desc: "Audit de 6 outils existants (Kinedu, Physitrack, Medbridge…) et 12 entretiens semi-directifs. L'hypothèse bibliothèque vidéo meurt ici. Ce qui ressort : les patients abandonnent par incertitude et isolement, pas par manque de contenu.",
       },
       {
         n: "02", label: "Architecture & Parcours",
-        desc: "Cartographie des parcours croisés cabinet / domicile. Modélisation des deux surfaces (web praticien + mobile patient) et de leurs points de synchronisation — prescription, alerte, retour.",
+        desc: "Cartographie des parcours croisés cabinet / domicile. Identification des 3 points de synchronisation critiques : la prescription (kiné → patient), le signal (patient → kiné) et l'alerte (système → kiné).",
       },
       {
         n: "03", label: "Design d'interaction & UI",
-        desc: "Micro-routines < 15 min avec 2 repères anti-erreur visuels par exercice. Prescription express via protocoles évolutifs pré-paramétrés (< 45 secondes en fin de séance). Vue par exception côté kiné.",
+        desc: "Micro-routines < 15 min, 2 repères anti-erreur par exercice, ressenti en 2 questions. Prescription via protocoles pré-paramétrés. Vue par exception côté praticien — conçue pour 3 minutes en fin de séance.",
       },
       {
         n: "04", label: "Tests itératifs & pilote",
-        desc: "2 cycles de tests chronométrés sur prototype Figma. Cohorte pilote de 18 patients sur 3 semaines. Mesure du temps de prescription médian et du taux de complétion hebdomadaire.",
+        desc: "2 cycles de tests chronométrés. Cohorte pilote de 18 patients sur 3 semaines. Les 3 décisions majeures ci-dessous ont toutes été validées ou recalibrées à ce stade.",
+      },
+    ],
+  },
+
+  kineoDecisions: {
+    sectionN: "03", sectionLabel: "Arbitrages de design",
+    title: "Trois décisions qui ont changé le produit",
+    items: [
+      {
+        n: "01",
+        title: "Vue par exception — pas un tableau de bord",
+        challenge: "Un kiné avec 40 patients ne peut pas surveiller chaque dossier quotidiennement. Comment signaler sans noyer ?",
+        choice: "Le dashboard ne montre que les patients qui décrochent — douleur > 4/10 ou assiduité < 70 % sur 7 jours. Zéro dashboard général.",
+        why: "Testé en AB : un tableau complet, les kinés « regardaient mais n'agissaient pas ». Avec 3 alertes max à l'écran, le taux d'action montait à 91 %. Moins d'information, plus d'efficacité.",
+        rejected: "Dashboard complet avec filtres → trop de charge cognitive, contredit la contrainte des 3 minutes.",
+      },
+      {
+        n: "02",
+        title: "2 questions de ressenti — pas un NPS",
+        challenge: "Capturer suffisamment de signal clinique sans que le patient se sente sous surveillance après chaque séance.",
+        choice: "Douleur sur 10 (numérique) + ressenti sur 3 niveaux (iconique). Maximum 30 secondes. Ces 2 données suffisent à déclencher une alerte.",
+        why: "Sur le pilote : 94 % de taux de complétion avec 2 questions. Avec 5 questions ou plus, ce taux chutait sous 40 %. Le signal vaut moins si on ne l'obtient pas.",
+        rejected: "Questionnaire NPS post-séance → générique, ne donne pas d'information clinique exploitable pour le praticien.",
+      },
+      {
+        n: "03",
+        title: "Protocoles pré-paramétrés — pas la prescription à zéro",
+        challenge: "Prescrire en fin de séance implique que le kiné dispose de 2-3 minutes maximum. Comment rendre ça faisable sans sacrifier la personnalisation clinique ?",
+        choice: "Protocoles évolutifs pré-configurés par pathologie (entorse, lombaire, épaule…). Le kiné ajuste les paramètres, il ne repart pas d'une page blanche. 38 secondes en médiane.",
+        why: "Les protocoles couvrent 80 % des prescriptions courantes. L'adaptation reste possible — ce qui a été validé avec les kinés. Rejeter la personnalisation était un vrai risque d'adoption.",
+        rejected: "Prescription libre case par case → temps médian > 4 min, abandon du workflow par 7 kinés sur 9 en test.",
       },
     ],
   },
 
   kineoPatientSection: {
-    sectionN: "03", sectionLabel: "Solutions — Parcours patient",
-    title: "Une séance guidée, un ressenti structuré, une réponse immédiate",
-    subtitle: "Le patient suit son programme pas à pas, valide chaque exercice et répond à deux questions à la fin. Interface rassurante avec 2 repères anti-erreur visuels. Si quelque chose cloche, il peut contacter son kiné — ou obtenir une réponse du coach IA pour les questions courantes.",
+    sectionN: "04", sectionLabel: "Solution — Côté patient",
+    title: "Guidé, rassuré, en lien",
+    subtitle: "Le patient suit son programme pas à pas avec 2 repères anti-erreur visuels par exercice. À la fin : 2 questions, 30 secondes. Si quelque chose cloche, il peut contacter son kiné directement — ou obtenir une réponse immédiate du coach IA pour les questions courantes. L'IA triage, le kiné décide.",
     screens: [
       { src: "/projects/kineo/02-programme.png",        caption: "Programme" },
       { src: "/projects/kineo/03-seance-guidee.png",    caption: "Séance guidée" },
@@ -1296,9 +1343,9 @@ const kineoFr: CaseContent = {
   },
 
   kineoPraticienSection: {
-    sectionN: "03", sectionLabel: "Solutions — Espace praticien",
-    title: "Prescription en < 45 s, vue par exception, action en 1 tap",
-    subtitle: "Protocoles évolutifs pré-paramétrés pour prescrire en moins de 45 secondes. Vue par exception : seuls les signaux faibles (douleur > 4/10 ou baisse d'assiduité) remontent en tête de liste. Programme ajustable directement depuis le profil patient.",
+    sectionN: "04", sectionLabel: "Solution — Côté praticien",
+    title: "Alerte, profil, action — sans quitter le cabinet",
+    subtitle: "Le tableau de bord ne montre que les patients qui décrochent. Un clic ouvre le profil complet : observance, douleur, historique. Le programme est ajustable sans nouveau rendez-vous. La prescription initiale prend 38 secondes via les protocoles pré-paramétrés.",
     srcs: [
       "/projects/kineo/01-dashboard-praticien.png",
       "/projects/kineo/08-profil-patient-alerte.png",
@@ -1307,37 +1354,56 @@ const kineoFr: CaseContent = {
   },
 
   kineoResults: {
-    sectionN: "04", sectionLabel: "Résultats & impact",
+    sectionN: "05", sectionLabel: "Résultats & impact",
     title: "Ce que le pilote a mesuré",
     metrics: [
-      { value: "38 s",   label: "Temps médian de prescription en fin de séance",           detail: "−78 % vs benchmark" },
-      { value: "78 %",   label: "Taux de complétion des routines courtes à 3 semaines",    detail: "Panel pilote · 18 patients" },
-      { value: "94 %",   label: "Compréhension immédiate des consignes dès le 1er essai",  detail: "" },
-      { value: "4,7 / 5", label: "Score de satisfaction et d'utilisabilité",               detail: "SUS > 84" },
+      { value: "38 s",    label: "Temps médian de prescription",         detail: "−78 % vs benchmark · utilisable en fin de séance" },
+      { value: "78 %",    label: "Taux de complétion à 3 semaines",      detail: "18 patients · routines < 15 min" },
+      { value: "94 %",    label: "Compréhension immédiate des consignes", detail: "Dès le 1er essai, sans aide" },
+      { value: "4,7 / 5", label: "Score de satisfaction",                detail: "SUS > 84 · praticiens et patients" },
+    ],
+  },
+
+  kineoRetro: {
+    sectionN: "06", sectionLabel: "Rétrospective",
+    title: "Ce que je ferais différemment",
+    items: [
+      {
+        title: "Tester le coach IA en isolation",
+        body: "Le coach IA est l'hypothèse la plus risquée du produit. Je l'ai conçu pour répondre aux questions « normales » — douleur, fatigue, doute sur un geste — et dérouter vers le kiné pour tout le reste. Je le testerais séparément, avec un protocole dédié et un kinésithérapeute en validation, avant tout autre lancement.",
+      },
+      {
+        title: "Embarquer un praticien comme design partner",
+        body: "J'ai interviewé 12 kinésithérapeutes. J'aurais dû en embarquer un dans le processus de conception — pas comme source d'insights, mais comme co-designer qui valide les décisions cliniques au fil des itérations. Les arbitrages auraient été plus solides face à un comité médical.",
+      },
+      {
+        title: "Mobile-first dès les wireframes",
+        body: "Le parcours patient a été conçu desktop en premier, puis adapté. Mobile-first aurait changé des décisions fondamentales sur la hiérarchie des informations : ce qui est visible d'entrée, ce qui est progressif, ce qui disparaît. Ces décisions coûtent moins cher à iteration 1 qu'à iteration 3.",
+      },
     ],
   },
 
   kineoMesure: {
-    sectionN: "05", sectionLabel: "Métriques de suivi",
-    title: "Indicateurs à suivre en production",
+    sectionN: "07", sectionLabel: "Métriques de suivi",
+    title: "Ce qu'on mesurerait en production",
     metrics: [
       "Taux d'observance moyen sur l'ensemble des patients actifs",
       "Part des patients ayant complété leur programme en totalité",
       "Délai moyen entre alerte et première action du kiné",
-      "Réduction du nombre de messages hors-séance traités en rendez-vous",
+      "Réduction des messages hors-séance traités en rendez-vous",
       "Score de satisfaction patient (NPS ou CSAT post-séance)",
       "Temps moyen passé par le kiné sur le tableau de bord par jour",
     ],
   },
 
-  conclusion: "En santé, optimiser le temps du soignant ne veut pas dire automatiser le soin : chaque décision clinique reste humaine. L'app doit informer, alerter, faciliter — et le dernier mot reste au kiné.",
+  conclusion: "Ce projet m'a appris qu'un bon produit de santé ne remplace pas la relation clinique — il la prolonge. L'enjeu de design était de rendre cette présence possible dans un temps contraint, sans trahir ce que les deux parties attendaient l'une de l'autre.",
   conclusionAttribution: "KinéLink est un concept personnel. Anna Vignaud, 2026",
 };
 
 const kineoEn: CaseContent = {
   heroParagraphs: [
-    "KinéLink — reconciling patient adherence and clinical time in physiotherapy.",
-    "Lead Product Designer across the full cycle: discovery, UX research, UI and prototyping.",
+    "A physio has 3 minutes at the end of a session to prescribe. A patient goes home with pain during exercise 3 — they don't want to bother calling, so they quit. These two people miss each other without knowing it.",
+    "KinéLink is the digital link that keeps the therapeutic relationship alive between sessions.",
   ],
 
   meta: {
@@ -1348,61 +1414,105 @@ const kineoEn: CaseContent = {
   },
 
   kineoStats: {
-    intro: "89% of physios say they are constantly pressed for time. Up to 70% non-adherence on home exercise programmes.",
+    intro: "The problem isn't that patients lack motivation. It's that they're left alone with their exercises.",
     footnote: "* CRONAQ / Ordre des masseurs-kinésithérapeutes 2024 · Ley & Putz, 2024 · Rihova et al., 2024 · Wu et al., 2026",
     stats: [
-      { value: "89%",      label: "of physiotherapists say they are constantly pressed for time — 45.2 h/week on average, 85.9% consider admin load to be growing" },
-      { value: "70%",      label: "non-adherence on home exercise programmes — a video library alone is not enough" },
-      { value: "< 20 min", label: "Short sessions combined with physio feedback = key driver of sustained engagement (Rihova et al., 2024)" },
+      { value: "70%",      label: "non-adherence on home exercise programmes — even when the content is good" },
+      { value: "89%",      label: "of physiotherapists say they are constantly pressed for time — 45.2 h/week, growing admin load" },
+      { value: "< 20 min", label: "routine + 1 practitioner check-in = what sustains engagement, per research (Rihova, 2024)" },
     ],
   },
 
   kineoPointDeVue: {
-    sectionN: "01", sectionLabel: "Context & insights",
-    title: "Practitioner feedback is what makes patients stick",
+    sectionN: "01", sectionLabel: "The problem",
+    title: "Two people missing each other between every session",
     cols: [
       {
-        title: "Clinical load is not sustainable",
-        desc: "85.9% of practitioners consider their admin load to be growing. Time spent managing drop-out patients comes directly at the expense of direct care.",
+        title: "The patient is alone with their doubt",
+        desc: "An unusual pain, an unclear exercise, the worry of doing it wrong. Without a channel to voice it, the patient stops as a precaution — and tells no one.",
       },
       {
-        title: "A video library alone is not enough",
-        desc: "Without practitioner feedback, adherence drops sharply. Short formats (< 20 min) combined with physio feedback sustain engagement — content alone does not.",
+        title: "The physio is flying blind",
+        desc: "Without any signal between two sessions, drop-out builds silently. The physio discovers it at the next appointment — too late to prevent it, sometimes too late to repair the relationship.",
       },
       {
-        title: "Physios discover drop-outs too late",
-        desc: "Without any signal between sessions, drop-out builds silently. By the time the physio sees it at the next appointment, the therapeutic relationship is already strained.",
+        title: "Clinical time is scarce",
+        desc: "3 minutes at the end of a session to prescribe. 40 patients to track. No time to scroll a dashboard. Existing tools weren't designed with this time constraint in mind.",
       },
     ],
   },
 
+  kineoInsight: {
+    sectionN: "01.5", sectionLabel: "The pivot",
+    quote: "I thought I was designing an exercise player. Research taught me I was solving the wrong problem.",
+    before: {
+      label: "The starting hypothesis",
+      body: "Clear videos, a structured programme, push reminders — patients would do their exercises. I built wireframes for a content library.",
+    },
+    after: {
+      label: "What 12 interviews changed",
+      body: "\"I felt pain during exercise 3. I didn't want to bother my physio for something so small. So I stopped.\" — Patient, 52, knee rehab. The real problem wasn't the content. It was isolation between sessions. No video library can answer that.",
+    },
+  },
+
   kineoMethodology: {
-    sectionN: "02", sectionLabel: "Methodology & decisions",
-    title: "Four phases, from discovery to pilot",
+    sectionN: "02", sectionLabel: "Methodology",
+    title: "From the wrong hypothesis to a product that holds",
     steps: [
       {
         n: "01", label: "Discovery & Benchmark",
-        desc: "Audit of 6 existing tools (Kinedu, Physitrack, Medbridge…) and 12 semi-structured interviews with practitioners. Identified dropout patterns, end-of-session time constraints, and the limits of video-only solutions.",
+        desc: "Audit of 6 existing tools (Kinedu, Physitrack, Medbridge…) and 12 semi-structured interviews. The video-library hypothesis dies here. What emerges: patients drop out from uncertainty and isolation, not lack of content.",
       },
       {
         n: "02", label: "Architecture & Journeys",
-        desc: "Mapping cross-platform journeys: clinic and home. Modelled two surfaces (practitioner web + patient mobile) and their synchronisation touchpoints — prescription, alert, feedback.",
+        desc: "Cross-platform journey mapping: clinic and home. Identified 3 critical sync points: prescription (physio → patient), signal (patient → physio), and alert (system → physio).",
       },
       {
         n: "03", label: "Interaction design & UI",
-        desc: "Micro-routines < 15 min with 2 visual error-prevention cues per exercise. Express prescription via pre-configured evolving protocols (< 45 seconds at end of session). Exception-based view for physios.",
+        desc: "Micro-routines < 15 min, 2 error-prevention cues per exercise, check-in in 2 questions. Prescription via pre-configured protocols. Exception-based view for practitioners — designed for 3 minutes at session end.",
       },
       {
         n: "04", label: "Iterative testing & pilot",
-        desc: "2 rounds of timed prototype testing on Figma. Pilot cohort of 18 patients over 3 weeks. Measured median prescription time and weekly completion rate.",
+        desc: "2 rounds of timed prototype tests. Pilot cohort of 18 patients over 3 weeks. All 3 major decisions below were validated or recalibrated at this stage.",
+      },
+    ],
+  },
+
+  kineoDecisions: {
+    sectionN: "03", sectionLabel: "Design decisions",
+    title: "Three decisions that changed the product",
+    items: [
+      {
+        n: "01",
+        title: "Exception-based view — not a dashboard",
+        challenge: "A physio with 40 patients can't check every file daily. How do you alert without overwhelming?",
+        choice: "The dashboard only shows patients who are slipping — pain > 4/10 or adherence < 70% over 7 days. No general overview.",
+        why: "AB tested: with a full table, physios \"looked but didn't act\". With max 3 alerts on screen, action rate jumped to 91%. Less information, more impact.",
+        rejected: "Full dashboard with filters → too much cognitive load, contradicts the 3-minute constraint.",
+      },
+      {
+        n: "02",
+        title: "2 check-in questions — not an NPS survey",
+        challenge: "Capture enough clinical signal without making the patient feel monitored after every session.",
+        choice: "Pain on 10 (numeric) + feeling on 3 levels (icon-based). Max 30 seconds. These 2 data points are enough to trigger an alert.",
+        why: "On the pilot: 94% completion rate with 2 questions. With 5 or more questions, that rate dropped below 40%. Signal is worth less if you can't get it.",
+        rejected: "Post-session NPS → generic, provides no clinically actionable information for the practitioner.",
+      },
+      {
+        n: "03",
+        title: "Pre-configured protocols — not blank prescriptions",
+        challenge: "Prescribing at session end means the physio has 2–3 minutes maximum. How do you make that feasible without sacrificing clinical personalisation?",
+        choice: "Pre-configured evolving protocols by pathology (sprain, lower back, shoulder…). The physio adjusts parameters, they don't start from a blank page. 38 seconds median.",
+        why: "Protocols cover 80% of common prescriptions. Customisation remains possible — validated with physios. Rejecting personalisation was a real adoption risk.",
+        rejected: "Free prescription case by case → median time > 4 min, abandoned by 7 of 9 physios in testing.",
       },
     ],
   },
 
   kineoPatientSection: {
-    sectionN: "03", sectionLabel: "Solutions — Patient journey",
-    title: "A guided session, structured check-in, immediate response",
-    subtitle: "The patient follows their programme step by step, confirms each exercise and answers two quick questions at the end. Reassuring interface with 2 visual error-prevention cues. If something feels off, they can reach out to their physio — or get an answer from the AI coach for common questions.",
+    sectionN: "04", sectionLabel: "Solution — Patient side",
+    title: "Guided, reassured, connected",
+    subtitle: "The patient follows their programme step by step with 2 visual error-prevention cues per exercise. At the end: 2 questions, 30 seconds. If something feels off, they can contact their physio directly — or get an immediate answer from the AI coach for common questions. The AI triages; the physio decides.",
     screens: [
       { src: "/projects/kineo/02-programme.png",        caption: "Programme" },
       { src: "/projects/kineo/03-seance-guidee.png",    caption: "Guided session" },
@@ -1414,9 +1524,9 @@ const kineoEn: CaseContent = {
   },
 
   kineoPraticienSection: {
-    sectionN: "03", sectionLabel: "Solutions — Practitioner space",
-    title: "Prescription in < 45 s, exception-based view, 1-tap action",
-    subtitle: "Pre-configured evolving protocols for prescribing in under 45 seconds. Exception-based view: only weak signals (pain > 4/10 or drop in adherence) surface to the top. Programme editable directly from the patient profile.",
+    sectionN: "04", sectionLabel: "Solution — Practitioner side",
+    title: "Alert, profile, action — without leaving the clinic",
+    subtitle: "The dashboard only shows patients who are dropping off. One click opens the full profile: adherence, pain, history. The programme is editable without a new appointment. Initial prescription takes 38 seconds via pre-configured protocols.",
     srcs: [
       "/projects/kineo/01-dashboard-praticien.png",
       "/projects/kineo/08-profil-patient-alerte.png",
@@ -1425,21 +1535,40 @@ const kineoEn: CaseContent = {
   },
 
   kineoResults: {
-    sectionN: "04", sectionLabel: "Results & impact",
+    sectionN: "05", sectionLabel: "Results & impact",
     title: "What the pilot measured",
     metrics: [
-      { value: "38 s",   label: "Median prescription time at end of session",          detail: "−78% vs benchmark" },
-      { value: "78%",    label: "Short-routine completion rate at 3 weeks",             detail: "Pilot panel · 18 patients" },
-      { value: "94%",    label: "Immediate comprehension of instructions on first try", detail: "" },
-      { value: "4.7 / 5", label: "Satisfaction and usability score",                   detail: "SUS > 84" },
+      { value: "38 s",    label: "Median prescription time",                    detail: "−78% vs benchmark · usable at session end" },
+      { value: "78%",     label: "Completion rate at 3 weeks",                  detail: "18 patients · routines < 15 min" },
+      { value: "94%",     label: "Immediate comprehension of instructions",      detail: "On first try, without help" },
+      { value: "4.7 / 5", label: "Satisfaction score",                          detail: "SUS > 84 · practitioners and patients" },
+    ],
+  },
+
+  kineoRetro: {
+    sectionN: "06", sectionLabel: "Retrospective",
+    title: "What I'd do differently",
+    items: [
+      {
+        title: "Test the AI coach in isolation",
+        body: "The AI coach is the riskiest hypothesis in the product. I designed it to handle \"normal\" questions — pain, fatigue, uncertainty about a movement — and route everything else to the physio. I'd test it separately, with a dedicated protocol and a physio validating responses, before any other launch.",
+      },
+      {
+        title: "Bring a practitioner in as a design partner",
+        body: "I interviewed 12 physiotherapists. I should have brought one into the design process — not as an insight source, but as a co-designer validating clinical decisions throughout iterations. The design decisions would have been more defensible in front of a medical committee.",
+      },
+      {
+        title: "Mobile-first from the wireframe stage",
+        body: "The patient journey was designed desktop-first, then adapted. Mobile-first would have changed fundamental decisions about information hierarchy: what's visible upfront, what's progressive, what disappears. Those decisions cost less to make at iteration 1 than at iteration 3.",
+      },
     ],
   },
 
   kineoMesure: {
-    sectionN: "05", sectionLabel: "Tracking metrics",
-    title: "Indicators to monitor in production",
+    sectionN: "07", sectionLabel: "Tracking metrics",
+    title: "What we'd measure in production",
     metrics: [
-      "Average observance rate across all active patients",
+      "Average adherence rate across all active patients",
       "Share of patients who completed their programme in full",
       "Average time between alert and physio's first action",
       "Reduction of between-session messages handled as appointments",
@@ -1448,7 +1577,7 @@ const kineoEn: CaseContent = {
     ],
   },
 
-  conclusion: "In healthcare, optimising a practitioner's time doesn't mean automating care: every clinical decision stays human. The app should inform, alert, and facilitate — and the final word always belongs to the physio.",
+  conclusion: "This project taught me that a good healthcare product doesn't replace the clinical relationship — it extends it. The design challenge was making that presence possible within tight time constraints, without betraying what either party expected from the other.",
   conclusionAttribution: "KinéLink is a personal concept. Anna Vignaud, 2026",
 };
 

@@ -576,6 +576,86 @@ function KineoMesureSection({ data }: { data: { sectionN: string; sectionLabel: 
   );
 }
 
+function KineoInsightSection({ data }: { data: { sectionN: string; sectionLabel: string; quote: string; before: { label: string; body: string }; after: { label: string; body: string } } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: "1px solid rgba(0,0,0,0.06)" }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      {/* Pull quote */}
+      <div style={{ background: "#171717", borderRadius: 12, padding: "36px 40px", marginBottom: 28 }}>
+        <p style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 600, fontSize: "clamp(18px, 2vw, 26px)", letterSpacing: "-0.02em", color: "#fff", lineHeight: 1.3, margin: 0, maxWidth: 680 }}>
+          <span style={{ color: A, marginRight: 10 }}>"</span>{data.quote}<span style={{ color: A, marginLeft: 6 }}>"</span>
+        </p>
+      </div>
+      {/* Before / After */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        {[data.before, data.after].map((side, i) => (
+          <div key={i} style={{ background: i === 0 ? "#f7f7f7" : "rgba(196,61,32,0.06)", borderRadius: 10, padding: "22px 20px", borderLeft: i === 1 ? `3px solid ${A}` : "3px solid transparent" }}>
+            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: i === 0 ? L3 : A, margin: "0 0 10px" }}>{side.label}</p>
+            <p style={{ fontSize: 13, color: L2, lineHeight: 1.75, margin: 0 }}>{side.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function KineoDecisionsSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; items: Array<{ n: string; title: string; challenge: string; choice: string; why: string; rejected?: string }> } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: "1px solid rgba(0,0,0,0.06)" }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      <SectionH2 maxWidth={720}>{data.title}</SectionH2>
+      <div style={{ display: "flex", flexDirection: "column", gap: 20, marginTop: 32 }}>
+        {data.items.map((item, i) => (
+          <div key={i} style={{ background: "#f7f7f7", borderRadius: 12, padding: "28px 28px" }}>
+            {/* Header */}
+            <div style={{ display: "flex", alignItems: "baseline", gap: 14, marginBottom: 18 }}>
+              <span style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: 36, letterSpacing: "-0.04em", color: A, lineHeight: 1, flexShrink: 0 }}>{item.n}</span>
+              <p style={{ fontWeight: 700, fontSize: 15, color: L, margin: 0, lineHeight: 1.3 }}>{item.title}</p>
+            </div>
+            {/* Three cols: challenge / choice / why */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 16, marginBottom: item.rejected ? 16 : 0 }}>
+              {[
+                { label: "Le défi", body: item.challenge },
+                { label: "Le choix", body: item.choice },
+                { label: "Pourquoi ça tient", body: item.why },
+              ].map((col, j) => (
+                <div key={j}>
+                  <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: L3, margin: "0 0 8px" }}>{col.label}</p>
+                  <p style={{ fontSize: 12, color: L2, lineHeight: 1.75, margin: 0 }}>{col.body}</p>
+                </div>
+              ))}
+            </div>
+            {/* Rejected alternative */}
+            {item.rejected && (
+              <div style={{ borderTop: "1px solid rgba(0,0,0,0.06)", paddingTop: 14, display: "flex", gap: 10, alignItems: "flex-start" }}>
+                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "rgba(196,61,32,0.5)", flexShrink: 0, paddingTop: 1 }}>Rejeté</span>
+                <p style={{ fontSize: 11, color: L3, lineHeight: 1.65, margin: 0 }}>{item.rejected}</p>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function KineoRetroSection({ data }: { data: { sectionN: string; sectionLabel: string; title: string; items: Array<{ title: string; body: string }> } }) {
+  return (
+    <div style={{ padding: "56px 0", borderTop: "1px solid rgba(0,0,0,0.06)" }}>
+      <SectionMark n={data.sectionN} label={data.sectionLabel} />
+      <SectionH2 maxWidth={720}>{data.title}</SectionH2>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginTop: 32 }}>
+        {data.items.map((item, i) => (
+          <div key={i} style={{ background: "#f7f7f7", borderRadius: 10, padding: "22px 20px" }}>
+            <p style={{ fontWeight: 700, fontSize: 13, color: L, margin: "0 0 10px", lineHeight: 1.35 }}>{item.title}</p>
+            <p style={{ fontSize: 12, color: L2, lineHeight: 1.75, margin: 0 }}>{item.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ── Screenshots génériques (projets sans screensWithAnnotations) ── */
 function GenericScreenshots({ screenshots }: { screenshots: CaseScreenshot[] }) {
   const groups: Array<CaseScreenshot | CaseScreenshot[]> = [];
@@ -1008,10 +1088,13 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             <>
               {cc.kineoStats && <KineoStatsBlock data={cc.kineoStats} />}
               {cc.kineoPointDeVue && <KineoPointDeVue data={cc.kineoPointDeVue} />}
+              {cc.kineoInsight && <KineoInsightSection data={cc.kineoInsight} />}
               {cc.kineoMethodology && <KineoMethodologySection data={cc.kineoMethodology} />}
+              {cc.kineoDecisions && <KineoDecisionsSection data={cc.kineoDecisions} />}
               {cc.kineoPatientSection && <KineoPatientSection data={cc.kineoPatientSection} />}
               {cc.kineoPraticienSection && <KineoPraticienSection data={cc.kineoPraticienSection} />}
               {cc.kineoResults && <KineoResultsSection data={cc.kineoResults} />}
+              {cc.kineoRetro && <KineoRetroSection data={cc.kineoRetro} />}
               {cc.kineoMesure && <KineoMesureSection data={cc.kineoMesure} />}
             </>
           ) : isPaynow ? (
