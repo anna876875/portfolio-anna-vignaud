@@ -395,10 +395,16 @@ export function TweakEditor() {
       if(e.key==="Escape"){setSelectedId(null);setCtxMenu(null);}
       if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key==="z"){e.preventDefault();undo();}
       if((e.metaKey||e.ctrlKey)&&(e.key==="y"||(e.shiftKey&&e.key==="z"))){e.preventDefault();redo();}
+      // Delete selected element (only when no input/textarea/contenteditable focused)
+      if(e.key==="Delete"&&selectedId){
+        const ae=document.activeElement;
+        const inInput=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||(ae as HTMLElement).isContentEditable);
+        if(!inInput){e.preventDefault();deleteNode(selectedId);}
+      }
     };
     window.addEventListener("keydown",h);
     return()=>window.removeEventListener("keydown",h);
-  },[editMode,setSelectedId,undo,redo]);
+  },[editMode,setSelectedId,undo,redo,selectedId,deleteNode]);
 
   /* ── Save ────────────────────────────────────────────────────────── */
   async function handleSave(){
@@ -761,6 +767,20 @@ function PropertiesPanel({id,tweak,onUpdate,onClose}:{
   }
   const initText=tweak.text??(document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null)?.innerHTML??"";
   const isFlex=/^(flex|grid|inline-flex|inline-grid)$/.test(String(s.display||comp.display||""));
+  const taRef=useRef<HTMLTextAreaElement>(null);
+
+  function insertBr(){
+    const ta=taRef.current; if(!ta) return;
+    const start=ta.selectionStart??ta.value.length;
+    const end=ta.selectionEnd??start;
+    const newVal=ta.value.slice(0,start)+"<br>"+ta.value.slice(end);
+    ta.value=newVal;
+    ta.selectionStart=ta.selectionEnd=start+4;
+    const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    if(domEl) domEl.innerHTML=newVal;
+    onUpdate({text:newVal});
+  }
+
   return(
     <div data-tweak-editor="1" style={{position:"fixed",top:44,right:0,bottom:0,width:PROPS_W,zIndex:9999,background:panelBg,backdropFilter:"blur(16px)",borderLeft:panelBd,display:"flex",flexDirection:"column",fontFamily:"'Inter',sans-serif",overflowY:"auto"}}>
       <div style={{padding:"10px 12px 8px",borderBottom:panelBd,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
@@ -768,8 +788,15 @@ function PropertiesPanel({id,tweak,onUpdate,onClose}:{
         <button onClick={onClose} style={{background:"none",border:"none",cursor:"pointer",color:muted,fontSize:14,padding:0,lineHeight:1}}>✕</button>
       </div>
       <Sec title="Contenu">
-        <label style={{fontSize:10,color:muted,display:"block",marginBottom:4}}>Texte HTML</label>
-        <textarea defaultValue={initText} rows={3} style={{...inp,resize:"vertical",fontSize:11}}
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
+          <label style={{fontSize:10,color:muted}}>Texte HTML</label>
+          <button onClick={insertBr}
+            title="Insérer un saut de ligne à la position du curseur"
+            style={{background:"rgba(0,0,0,0.05)",border:panelBd,borderRadius:4,cursor:"pointer",fontSize:10,padding:"2px 7px",fontFamily:"'Inter',sans-serif",color:ink}}>
+            ↵ saut de ligne
+          </button>
+        </div>
+        <textarea ref={taRef} defaultValue={initText} rows={3} style={{...inp,resize:"vertical",fontSize:11}}
           onChange={e=>{const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;if(domEl) domEl.innerHTML=e.target.value;onUpdate({text:e.target.value});}}/>
       </Sec>
       <Sec title="Typographie">
