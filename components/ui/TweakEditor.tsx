@@ -440,8 +440,11 @@ export function TweakEditor() {
   const handleSave=useCallback(async()=>{
     setSaving(true);
     const r=await save(); setSaving(false);
-    setToast({msg:r.ok?"✓ Publié":`Erreur : ${r.error}`,ok:!!r.ok});
-    setTimeout(()=>setToast(null),3500);
+    const msg=r.ok
+      ? (r.local ? "✓ Sauvegardé (config GitHub manquante)" : "✓ Publié sur GitHub")
+      : `Erreur : ${r.error}`;
+    setToast({msg,ok:!!r.ok});
+    setTimeout(()=>setToast(null),4500);
   },[save]);
 
   /* ── Keyboard handler (ref pattern — fresh closure, registers once) ── */

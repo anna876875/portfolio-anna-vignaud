@@ -73,10 +73,26 @@ interface TweakCtx {
   reparentAddition(id: string, newParentId: string | undefined): void;
   addDomInsertion(ins: DomInsertion): void;
   removeDomInsertion(id: string): void;
-  save(): Promise<{ ok: boolean; error?: string }>;
+  save(): Promise<{ ok: boolean; local?: boolean; error?: string }>;
 }
 
 const Ctx = createContext<TweakCtx | null>(null);
+
+const LS_KEY = "portfolio-tweaks-v1";
+
+function applyStore(data: Partial<TweakStore>, setters: {
+  setTweaks: (v: Record<string, TweakOverride>) => void;
+  setAdditions: (v: TweakAddition[]) => void;
+  setCssVars: (v: Record<string, string>) => void;
+  setBlockOrderSt: (v: Record<string, string[]>) => void;
+  setDomInsertions: (v: DomInsertion[]) => void;
+}) {
+  if (data.overrides)     setters.setTweaks(data.overrides);
+  if (data.additions)     setters.setAdditions(data.additions);
+  if (data.cssVars)       setters.setCssVars(data.cssVars);
+  if (data.blockOrder)    setters.setBlockOrderSt(data.blockOrder);
+  if (data.domInsertions) setters.setDomInsertions(data.domInsertions);
+}
 
 export function TweakProvider({ children }: { children: ReactNode }) {
   const [tweaks, setTweaks]               = useState<Record<string, TweakOverride>>({});
@@ -89,15 +105,21 @@ export function TweakProvider({ children }: { children: ReactNode }) {
   const [dirtySet, setDirtySet]           = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    const setters = { setTweaks, setAdditions, setCssVars, setBlockOrderSt, setDomInsertions };
+
+    // localStorage: persistence immédiate dans le navigateur
+    try {
+      const local = localStorage.getItem(LS_KEY);
+      if (local) {
+        applyStore(JSON.parse(local) as Partial<TweakStore>, setters);
+        return; // localStorage a priorité sur tweaks.json déployé
+      }
+    } catch {}
+
+    // Fallback: tweaks.json déployé (premier chargement ou localStorage vide)
     fetch("/api/tweaks")
       .then(r => r.json())
-      .then((data: Partial<TweakStore>) => {
-        if (data.overrides)      setTweaks(data.overrides);
-        if (data.additions)      setAdditions(data.additions);
-        if (data.cssVars)        setCssVars(data.cssVars);
-        if (data.blockOrder)     setBlockOrderSt(data.blockOrder);
-        if (data.domInsertions)  setDomInsertions(data.domInsertions);
-      })
+      .then((data: Partial<TweakStore>) => applyStore(data, setters))
       .catch(() => {});
   }, []);
 
@@ -166,6 +188,12 @@ export function TweakProvider({ children }: { children: ReactNode }) {
 
   const save = useCallback(async () => {
     const store: TweakStore = { overrides: tweaks, additions, cssVars, blockOrder, domInsertions };
+
+    // Toujours sauvegarder en localStorage (synchrone, fonctionne partout)
+    try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch {}
+    setDirtySet(new Set());
+
+    // Essayer GitHub API (commit dans le repo → redéploiement Vercel)
     try {
       const res    = await fetch("/api/tweaks", {
         method: "POST",
@@ -173,10 +201,10 @@ export function TweakProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify(store),
       });
       const result = await res.json();
-      if (result.ok) setDirtySet(new Set());
-      return result as { ok: boolean; error?: string };
+      if (result.ok) return { ok: true, local: false };
+      return { ok: true, local: true, error: result.error };
     } catch (e) {
-      return { ok: false, error: String(e) };
+      return { ok: true, local: true, error: String(e) };
     }
   }, [tweaks, additions, cssVars, blockOrder, domInsertions]);
 
