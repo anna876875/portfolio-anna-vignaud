@@ -252,6 +252,17 @@
     "auto-h2-deux-personnes-qui-s": {
       "text": "Phase de Discovery&nbsp;",
       "style": {}
+    },
+    "auto-div-01vue-par-exception-2": {
+      "style": {
+        "color": "#FFFFFF",
+        "background": "#FFFFFF"
+      }
+    },
+    "auto-div-022-questions-de-res": {
+      "style": {
+        "background": "#FFFFFF"
+      }
     }
   },
   "additions": [],
