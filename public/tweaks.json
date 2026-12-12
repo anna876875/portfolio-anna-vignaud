@@ -176,7 +176,7 @@
       "style": {}
     },
     "auto-p-des-patients-suivent": {
-      "text": "<h3 class=\"mt-3 text-lg font-semibold leading-snug text-slate-800\" style=\"border-color: rgb(229, 231, 235); font-size: 1.125rem; font-weight: 600; margin-top: 0.75rem; line-height: 1.375; color: rgb(30, 41, 59); caret-color: rgb(30, 41, 59); font-family: Inter, sans-serif;\"><br></h3>",
+      "text": "<h3 class=\"mt-3 text-lg font-semibold leading-snug text-slate-800\" style=\"border-color: rgb(229, 231, 235); font-size: 1.125rem; font-weight: 600; margin-top: 0.75rem; line-height: 1.375; color: rgb(30, 41, 59); caret-color: rgb(30, 41, 59); font-family: Inter, sans-serif;\">Des kinésithérapeutes se disent constamment pressés par le temps</h3><h3 class=\"mt-3 text-lg font-semibold leading-snug text-slate-800\" style=\"border-color: rgb(229, 231, 235); font-size: 1.125rem; font-weight: 600; margin-top: 0.75rem; line-height: 1.375; color: rgb(30, 41, 59); caret-color: rgb(30, 41, 59); font-family: Inter, sans-serif;\"><p class=\"mt-3 text-sm leading-relaxed text-slate-600\" style=\"font-weight: 400; border-color: rgb(229, 231, 235); margin-top: 0.75rem; font-size: 0.875rem; line-height: 1.625; color: rgb(71, 85, 105);\">Avec 45,2 h travaillées par semaine en moyenne en France et une charge administrative jugée plus exigeante par 85,9 % des praticiens, le suivi à distance manque de fluidité.</p></h3>",
       "style": {}
     },
     "auto-p-15": {
@@ -186,7 +186,7 @@
       }
     },
     "auto-p-pass-es-en-s-ances-d": {
-      "text": "<h3 class=\"mt-3 text-lg font-semibold leading-snug text-slate-800\" style=\"border-color: rgb(229, 231, 235); font-size: 1.125rem; font-weight: 600; margin-top: 0.75rem; line-height: 1.375; color: rgb(30, 41, 59); caret-color: rgb(30, 41, 59); font-family: Inter, sans-serif;\"><br></h3>",
+      "text": "<h3 class=\"mt-3 text-lg font-semibold leading-snug text-slate-800\" style=\"border-color: rgb(229, 231, 235); font-size: 1.125rem; font-weight: 600; margin-top: 0.75rem; line-height: 1.375; color: rgb(30, 41, 59); caret-color: rgb(30, 41, 59); font-family: Inter, sans-serif;\">De non-observance sur les exercices à domicile</h3><h3 class=\"mt-3 text-lg font-semibold leading-snug text-slate-800\" style=\"border-color: rgb(229, 231, 235); font-size: 1.125rem; font-weight: 600; margin-top: 0.75rem; line-height: 1.375; color: rgb(30, 41, 59); caret-color: rgb(30, 41, 59); font-family: Inter, sans-serif;\"><p class=\"mt-3 text-sm leading-relaxed text-slate-600\" style=\"font-weight: 400; border-color: rgb(229, 231, 235); margin-top: 0.75rem; font-size: 0.875rem; line-height: 1.625; color: rgb(71, 85, 105);\">Beaucoup de patients arrêtent ou espacent leurs exercices faute de repères clairs sur le geste, d’oubli des consignes ou de séances perçues comme trop longues.</p></h3>",
       "style": {}
     },
     "auto-p-7-8-h-s": {
@@ -202,7 +202,7 @@
       "text": "Chute de l'assiduité"
     },
     "auto-p-des-patients-abandon": {
-      "text": "<h3 class=\"mt-3 text-lg font-semibold leading-snug text-slate-800\" style=\"border-color: rgb(229, 231, 235); font-size: 1.125rem; font-weight: 600; margin-top: 0.75rem; line-height: 1.375; color: rgb(30, 41, 59); caret-color: rgb(30, 41, 59); font-family: Inter, sans-serif;\"><p class=\"text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900 leading-tight\" style=\"border-color: rgb(229, 231, 235); font-size: 26px; line-height: 1.25; letter-spacing: -0.025em; color: rgb(15, 23, 42);\"><span style=\"font-weight: 400; letter-spacing: normal; caret-color: rgb(71, 85, 105); color: rgb(71, 85, 105); font-size: 14.000001px; background-color: rgb(255, 255, 255);\">uand le patient n’a aucun retour ni échange avec un professionnel, il décroche plus vite. Garder le lien avec son kiné reste essentiel pour tenir dans la durée.</span><br></p></h3>",
+      "text": "<h3 class=\"mt-3 text-lg font-semibold leading-snug text-slate-800\" style=\"border-color: rgb(229, 231, 235); font-size: 1.125rem; font-weight: 600; margin-top: 0.75rem; line-height: 1.375; color: rgb(30, 41, 59); caret-color: rgb(30, 41, 59); font-family: Inter, sans-serif;\"><p class=\"text-2xl sm:text-[26px] font-extrabold tracking-tight text-slate-900 leading-tight\" style=\"border-color: rgb(229, 231, 235); font-size: 26px; line-height: 1.25; letter-spacing: -0.025em; color: rgb(15, 23, 42);\"><span style=\"font-weight: 400; letter-spacing: normal; caret-color: rgb(71, 85, 105); color: rgb(71, 85, 105); font-size: 14.000001px; background-color: rgb(255, 255, 255);\">Quand le patient n’a aucun retour ni échange avec un professionnel, il décroche plus vite. Garder le lien avec son kiné reste essentiel pour tenir dans la durée.</span><br></p></h3>",
       "style": {
         "paddingTop": "0px",
         "paddingRight": "0px",
