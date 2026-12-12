@@ -145,7 +145,7 @@
       }
     },
     "kineo-badge": {
-      "text": "Créer une application permettant d'optimiser le temps de travail des praticiens kinésithérapeute.&nbsp;",
+      "text": "Créer une application permettant d'optimiser le temps de travail des praticiens kinésithérapeute. À l'origine, le cabinet médical suivaient les patients par dossiers papiers, tableaux Excel, et dossiers en locale. Il envisageait déjà la création d'un outil de centralisation.<br>",
       "style": {
         "color": "#171717",
         "marginBottom": "-1px"
