@@ -736,6 +736,8 @@ function PropertiesPanel({id,tweak,onUpdate,onClose}:{
       fontWeight:cs.fontWeight,color:toHex(cs.color),background:toHex(cs.backgroundColor),
       paddingTop:round(cs.paddingTop),paddingRight:round(cs.paddingRight),
       paddingBottom:round(cs.paddingBottom),paddingLeft:round(cs.paddingLeft),
+      marginTop:round(cs.marginTop),marginRight:round(cs.marginRight),
+      marginBottom:round(cs.marginBottom),marginLeft:round(cs.marginLeft),
       borderRadius:round(cs.borderRadius),display:cs.display,flexDirection:cs.flexDirection,
       gap:cs.gap!=="normal"?cs.gap:"",lineHeight:round(cs.lineHeight),
       letterSpacing:cs.letterSpacing,textAlign:cs.textAlign,opacity:cs.opacity,
@@ -765,21 +767,7 @@ function PropertiesPanel({id,tweak,onUpdate,onClose}:{
     if(domEl) readComp();
     onUpdate({style:su as CSSProperties});
   }
-  const initText=tweak.text??(document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null)?.innerHTML??"";
   const isFlex=/^(flex|grid|inline-flex|inline-grid)$/.test(String(s.display||comp.display||""));
-  const taRef=useRef<HTMLTextAreaElement>(null);
-
-  function insertBr(){
-    const ta=taRef.current; if(!ta) return;
-    const start=ta.selectionStart??ta.value.length;
-    const end=ta.selectionEnd??start;
-    const newVal=ta.value.slice(0,start)+"<br>"+ta.value.slice(end);
-    ta.value=newVal;
-    ta.selectionStart=ta.selectionEnd=start+4;
-    const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
-    if(domEl) domEl.innerHTML=newVal;
-    onUpdate({text:newVal});
-  }
 
   return(
     <div data-tweak-editor="1" style={{position:"fixed",top:44,right:0,bottom:0,width:PROPS_W,zIndex:9999,background:panelBg,backdropFilter:"blur(16px)",borderLeft:panelBd,display:"flex",flexDirection:"column",fontFamily:"'Inter',sans-serif",overflowY:"auto"}}>
@@ -787,18 +775,6 @@ function PropertiesPanel({id,tweak,onUpdate,onClose}:{
         <span style={{fontSize:11,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",color:muted}}>Propriétés</span>
         <button onClick={onClose} style={{background:"none",border:"none",cursor:"pointer",color:muted,fontSize:14,padding:0,lineHeight:1}}>✕</button>
       </div>
-      <Sec title="Contenu">
-        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
-          <label style={{fontSize:10,color:muted}}>Texte HTML</label>
-          <button onClick={insertBr}
-            title="Insérer un saut de ligne à la position du curseur"
-            style={{background:"rgba(0,0,0,0.05)",border:panelBd,borderRadius:4,cursor:"pointer",fontSize:10,padding:"2px 7px",fontFamily:"'Inter',sans-serif",color:ink}}>
-            ↵ saut de ligne
-          </button>
-        </div>
-        <textarea ref={taRef} defaultValue={initText} rows={3} style={{...inp,resize:"vertical",fontSize:11}}
-          onChange={e=>{const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;if(domEl) domEl.innerHTML=e.target.value;onUpdate({text:e.target.value});}}/>
-      </Sec>
       <Sec title="Typographie">
         <Row label="Taille">
           <input type="number" style={{...inp,width:70}} value={parsePxNum(String(s.fontSize??comp.fontSize??""))??""} onChange={e=>set("fontSize",e.target.value?`${e.target.value}px`:"")}/>
@@ -847,18 +823,34 @@ function PropertiesPanel({id,tweak,onUpdate,onClose}:{
         </Row>
       </Sec>
       <Sec title="Espacement">
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
-          {(["paddingTop","paddingRight","paddingBottom","paddingLeft"] as const).map(prop=>(
+        <div style={{fontSize:9,color:muted,fontWeight:700,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:5}}>Padding</div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}>
+          {([
+            ["paddingTop","↑ Haut"],["paddingRight","→ Droite"],
+            ["paddingBottom","↓ Bas"],["paddingLeft","← Gauche"],
+          ] as const).map(([prop,lbl])=>(
             <div key={prop}>
-              <label style={{fontSize:9,color:muted,display:"block",marginBottom:2}}>{prop.replace("padding","P ").toUpperCase().slice(0,4)}</label>
+              <label style={{fontSize:9,color:muted,display:"block",marginBottom:2}}>{lbl}</label>
               <input type="number" style={inp} value={parsePxNum(String(s[prop]??comp[prop]??""))??""} onChange={e=>set(prop,e.target.value?`${e.target.value}px`:"")}/>
             </div>
           ))}
         </div>
-        <div style={{display:"flex",gap:4,marginTop:6,flexWrap:"wrap"}}>
+        <div style={{display:"flex",gap:4,marginBottom:12,flexWrap:"wrap"}}>
           {[0,8,16,24,32,48].map(v=>(
             <button key={v} onClick={()=>setMulti({paddingTop:`${v}px`,paddingRight:`${v}px`,paddingBottom:`${v}px`,paddingLeft:`${v}px`})}
               style={{background:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,padding:"2px 7px",fontFamily:"'Inter',sans-serif"}}>{v}</button>
+          ))}
+        </div>
+        <div style={{fontSize:9,color:muted,fontWeight:700,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:5}}>Margin</div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
+          {([
+            ["marginTop","↑ Haut"],["marginRight","→ Droite"],
+            ["marginBottom","↓ Bas"],["marginLeft","← Gauche"],
+          ] as const).map(([prop,lbl])=>(
+            <div key={prop}>
+              <label style={{fontSize:9,color:muted,display:"block",marginBottom:2}}>{lbl}</label>
+              <input type="number" style={inp} value={parsePxNum(String(s[prop]??comp[prop]??""))??""} onChange={e=>set(prop,e.target.value?`${e.target.value}px`:"")}/>
+            </div>
           ))}
         </div>
       </Sec>
@@ -893,8 +885,14 @@ function PropertiesPanel({id,tweak,onUpdate,onClose}:{
         </>)}
       </Sec>
       <Sec title="Dimensions">
-        <Row label="Largeur"><input type="text" style={inp} defaultValue={String(s.width||"")} placeholder={comp.width||"auto"} onBlur={e=>set("width",e.target.value)}/></Row>
-        <Row label="Hauteur"><input type="text" style={inp} defaultValue={String(s.height||"")} placeholder={comp.height||"auto"} onBlur={e=>set("height",e.target.value)}/></Row>
+        <Row label="Largeur">
+          <input type="text" style={inp} value={String(s.width||"")} placeholder={comp.width||"auto"} onChange={e=>set("width",e.target.value)}/>
+          <span style={{fontSize:10,color:muted,whiteSpace:"nowrap"}}>{comp.width}</span>
+        </Row>
+        <Row label="Hauteur">
+          <input type="text" style={inp} value={String(s.height||"")} placeholder={comp.height||"auto"} onChange={e=>set("height",e.target.value)}/>
+          <span style={{fontSize:10,color:muted,whiteSpace:"nowrap"}}>{comp.height}</span>
+        </Row>
       </Sec>
     </div>
   );
