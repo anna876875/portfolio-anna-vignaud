@@ -1034,7 +1034,7 @@ export default function ProjectPageContent({ slug }: { slug: string }) {
             </div>
 
             {/* Titre + meta en 2 colonnes */}
-            <div style={{ display: "grid", gridTemplateColumns: meta ? "1fr 220px" : "1fr", gap: 48, alignItems: "start" }}>
+            <div style={{ display: "grid", gridTemplateColumns: meta ? "1fr 220px" : "1fr", gap: 96, alignItems: "start" }}>
               {/* Gauche : titre + paragraphes */}
               <div>
                 <h1 data-tweak-id={`${tile.slug}-title`} style={{ fontFamily: "'Clash Display', sans-serif", fontWeight: 700, fontSize: "clamp(42px, 5.5vw, 72px)", letterSpacing: "-0.04em", lineHeight: 1.05, color: L, margin: "0 0 24px" }}>
