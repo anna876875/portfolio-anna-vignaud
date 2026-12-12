@@ -240,6 +240,10 @@
         "fontFamily": "'Clash Display', sans-serif",
         "fontWeight": "600"
       }
+    },
+    "auto-p-le-patient-suit-son": {
+      "text": "Le patient suit son programme pas à pas, valide chaque exercice et répond à deux questions à la fin. Si quelque chose cloche, il peut contacter son kiné — ou obtenir une réponse du coach IA pour les questions courantes.",
+      "style": {}
     }
   },
   "additions": [],
