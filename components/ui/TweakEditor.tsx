@@ -167,6 +167,7 @@ export function TweakEditor() {
   const kbRef         = useRef<(e:KeyboardEvent)=>void>(null!);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
+  const [isInlineEditing, setIsInlineEditing] = useState(false);
 
   /* ── Scan ────────────────────────────────────────────────────────── */
   const rescan = useCallback(()=>{
@@ -331,7 +332,8 @@ export function TweakEditor() {
     el.setAttribute("contenteditable","true"); el.focus();
     const range=document.createRange(); range.selectNodeContents(el);
     window.getSelection()?.removeAllRanges(); window.getSelection()?.addRange(range);
-    const finish=()=>{ el.removeAttribute("contenteditable"); setTweak(id,{text:el.innerHTML,style:{}}); };
+    setIsInlineEditing(true);
+    const finish=()=>{ el.removeAttribute("contenteditable"); setTweak(id,{text:el.innerHTML,style:{}}); setIsInlineEditing(false); };
     el.addEventListener("blur",finish,{once:true});
     el.addEventListener("keydown",(e)=>{if(e.key==="Escape") el.blur();},{once:true});
   },[pushHistory,setTweak]);
@@ -674,7 +676,7 @@ export function TweakEditor() {
       {/* Canvas overlay */}
       <div ref={overlayRef} data-tweak-editor="1"
         onClick={handleOverlayClick} onDoubleClick={handleOverlayDbl} onContextMenu={handleOverlayCtx}
-        style={{position:"fixed",inset:0,zIndex:9000,cursor:"crosshair",pointerEvents:"auto"}}
+        style={{position:"fixed",inset:0,zIndex:9000,cursor:"crosshair",pointerEvents:isInlineEditing?"none":"auto"}}
         onWheel={e=>{const sc=document.querySelector("[data-page-scroll]") as HTMLElement|null;if(sc)sc.scrollTop+=e.deltaY;}}
       />
 
