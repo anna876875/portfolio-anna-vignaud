@@ -275,6 +275,10 @@
     "auto-h2-trois-d-cisions-qui": {
       "text": "Insights clés à l'issus du tri par cartes&nbsp;",
       "style": {}
+    },
+    "auto-header-accessibilit-a-accue": {
+      "label": "AccessibilitéA.AccueilÀ proposfr",
+      "style": {}
     }
   },
   "additions": [],
@@ -300,6 +304,5 @@
       "style": "border:none;border-top:1px solid rgba(0,0,0,0.12);margin:0;",
       "after": "auto-div-r-leux-ui-designer"
     }
-  ],
-  "_test": 1
+  ]
 }
