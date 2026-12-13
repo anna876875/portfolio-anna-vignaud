@@ -80,15 +80,28 @@ export async function POST(req: Request) {
 
     try {
       const { execSync } = await import("child_process");
-      const cwd    = process.cwd();
-      execSync("git add public/tweaks.json", { cwd });
-      const staged = execSync("git status --porcelain public/tweaks.json", { cwd }).toString().trim();
+      const cwd  = process.cwd();
+      const opts = { cwd, stdio: "pipe" as const };
+
+      execSync("git add public/tweaks.json", opts);
+      const staged = execSync("git status --porcelain public/tweaks.json", opts).toString().trim();
+
       if (staged) {
-        execSync(`git commit -m "Tweaks ${stamp}"`, { cwd });
-        execSync("git push origin main",             { cwd });
+        execSync(`git commit -m "Tweaks ${stamp}"`, opts);
+
+        // Mettre à jour la ref remote avant de pousser
+        // (évite le rejet fast-forward quand le code a été poussé entre-temps)
+        try {
+          execSync("git fetch origin main", opts);
+          execSync("git rebase origin/main", opts);
+        } catch {
+          // si le rebase échoue, on tente le push quand même
+        }
+
+        execSync("git push origin main", opts);
       }
     } catch {
-      // git peut ne pas être disponible selon l'environnement
+      // git indisponible ou conflit non résolvable — tweaks.json écrit sur le disque
     }
 
     return NextResponse.json({ ok: true });
