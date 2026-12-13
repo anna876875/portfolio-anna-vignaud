@@ -145,7 +145,7 @@
       }
     },
     "kineo-badge": {
-      "text": "Un kiné a 3 minutes en fin de séance pour prescrire. Un patient rentre chez lui avec une douleur pendant l'exercice 3 — il n'ose pas rappeler, alors il arrête. Ces deux personnes se ratent sans le savoir.",
+      "text": "Comment créer une application permettant de faire gagner du temps aux soignants ? À l'origine, le cabinet suivait les patients via des dossiers papiers, des fichiers Excel et des documents stockés en local. Ils promettaient déjà d'automatiser et de centraliser leu",
       "style": {
         "color": "#171717",
         "marginBottom": "-1px"
