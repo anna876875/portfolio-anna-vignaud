@@ -380,14 +380,13 @@ export function TweakEditor() {
   useEffect(()=>{
     const EL="tweak-editor-css"; document.getElementById(EL)?.remove();
     if(!editMode||previewMode) return;
-    const left=`${PANEL_W}px`, right=selectedId?`${PROPS_W}px`:"0px";
     const s=document.createElement("style"); s.id=EL;
     s.textContent=`
       [data-tweak-id]{outline:1.5px dashed rgba(196,61,32,0.25)!important;outline-offset:2px;}
       [data-tweak-id]:hover{outline:2px solid ${rouge}!important;cursor:pointer!important;}
       [data-tweak-selected="true"]{outline:2px solid ${rouge}!important;box-shadow:0 0 0 4px rgba(196,61,32,0.1)!important;}
-      [data-page-scroll]{top:44px!important;left:${left}!important;right:${right}!important;bottom:0!important;position:fixed!important;overflow-y:auto!important;background:#fff!important;box-shadow:0 0 0 1px rgba(0,0,0,0.1),0 8px 48px rgba(0,0,0,0.18)!important;}
-      html,body{background:#e8e8e8!important;overflow:hidden!important;}
+      [data-page-scroll]{top:44px!important;left:0!important;right:0!important;bottom:0!important;position:fixed!important;overflow-y:auto!important;background:#fff!important;}
+      html,body{overflow:hidden!important;}
     `;
     document.head.appendChild(s);
     return()=>{document.getElementById(EL)?.remove();};
