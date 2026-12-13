@@ -145,7 +145,7 @@
       }
     },
     "kineo-badge": {
-      "text": "Créer une application permettant d'optimiser le temps de travail des praticiens kinésithérapeute. À l'origine, le cabinet médical suivaient les patients par dossiers papiers, tableaux Excel, et dossiers en locale. Il envisageait déjà la création d'un outil de centralisation.<br>",
+      "text": "Un kiné a 3 minutes en fin de séance pour prescrire. Un patient rentre chez lui avec une douleur pendant l'exercice 3 — il n'ose pas rappeler, alors il arrête. Ces deux personnes se ratent sans le savoir.",
       "style": {
         "color": "#171717",
         "marginBottom": "-1px"
@@ -297,6 +297,10 @@
         "paddingBottom": "16px",
         "paddingLeft": "16px"
       }
+    },
+    "auto-p-kin-link-est-le-lien": {
+      "text": "<br>",
+      "style": {}
     }
   },
   "additions": [],
