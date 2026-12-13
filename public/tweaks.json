@@ -279,6 +279,14 @@
     "auto-header-accessibilit-a-accue": {
       "label": "AccessibilitéA.AccueilÀ proposfr",
       "style": {}
+    },
+    "auto-p-de-non-observance-su": {
+      "text": "de non-observance sur les programmes à domicile — même quand le contenu est bon",
+      "style": {}
+    },
+    "ins-p-1797196875627": {
+      "text": "E<span style=\"caret-color: rgb(71, 85, 105); color: rgb(71, 85, 105); font-family: Inter, sans-serif; background-color: rgb(250, 250, 250);\">n rééducation musculo-squelettique, la séance au cabinet ne représente qu’une fraction du traitement : l’essentiel de la récupération repose sur la régularité des exercices à domicile. Pourtant, l’analyse croisée de la littérature clinique récente (2024–2026) et de nos entretiens terrain révèle un blocage structurel des deux côtés de la relation de soin.</span>",
+      "style": {}
     }
   },
   "additions": [],
@@ -303,6 +311,12 @@
       "html": "",
       "style": "border:none;border-top:1px solid rgba(0,0,0,0.12);margin:0;",
       "after": "auto-div-r-leux-ui-designer"
+    },
+    {
+      "id": "ins-p-1797196875627",
+      "tag": "p",
+      "html": "Votre texte ici.",
+      "after": "auto-div-le-probl-me-n-est-pa"
     }
   ]
 }
