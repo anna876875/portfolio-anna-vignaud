@@ -85,7 +85,7 @@ export async function POST(req: Request) {
       const staged = execSync("git status --porcelain public/tweaks.json", { cwd }).toString().trim();
       if (staged) {
         execSync(`git commit -m "Tweaks ${stamp}"`, { cwd });
-        execSync("git push",                        { cwd });
+        execSync("git push origin main",             { cwd });
       }
     } catch {
       // git peut ne pas être disponible selon l'environnement
