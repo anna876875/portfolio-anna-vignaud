@@ -334,6 +334,14 @@
     "auto-p-ce-que-je-retiens": {
       "text": "<br>",
       "style": {}
+    },
+    "auto-div-deux-personnes-qui-s": {
+      "hidden": true,
+      "style": {}
+    },
+    "auto-p-je-pensais-designer": {
+      "text": "<span style=\"letter-spacing: normal; caret-color: rgb(15, 23, 42); color: rgb(15, 23, 42); font-family: &quot;Plus Jakarta Sans&quot;, sans-serif; font-size: 20px; background-color: rgba(240, 253, 250, 0.7);\">« Comment permettre au patient de se sentir guidé et rassuré chaque jour à domicile, tout en réduisant le temps de prescription et de suivi administratif du kinésithérapeute à moins de 45 secondes ? »</span><br>",
+      "style": {}
     }
   },
   "additions": [],
