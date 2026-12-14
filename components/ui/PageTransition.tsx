@@ -59,9 +59,9 @@ function PageLayer({ children }: { children: React.ReactNode }) {
   return (
     <motion.div
       data-page-scroll=""
-      initial={v.initial}
-      animate={v.animate}
-      exit={EXIT}
+      initial={{ ...v.initial, zIndex: 2 }}
+      animate={{ ...v.animate, zIndex: 2 }}
+      exit={{ opacity: 0, zIndex: 1, transition: { duration: 0.28, ease: "easeIn" } }}
       transition={v.transition}
       style={{
         position: "fixed",

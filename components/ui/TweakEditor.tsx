@@ -168,6 +168,7 @@ export function TweakEditor() {
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
   const [isInlineEditing, setIsInlineEditing] = useState(false);
+  const [zoom, setZoom] = useState(100); // %
 
   /* ── Scan ────────────────────────────────────────────────────────── */
   const rescan = useCallback(()=>{
@@ -370,27 +371,44 @@ export function TweakEditor() {
     setDraggingId(null); setDropSt(null); setTimeout(rescan,50);
   },[draggingId,dropSt,pushHistory,rescan]);
 
-  /* ── All existing effects (unchanged) ───────────────────────────── */
+  /* ── Scan DOM + apply tweaks ─────────────────────────────────────── */
   useEffect(()=>{
-    if(!editMode){setNodes([]);return;}
+    if(!editMode){
+      // En mode vue : tagger les éléments pour que les CSS [data-tweak-id] matchent
+      const t=setTimeout(()=>{
+        rescan();
+        // Les tweaks CSS s'appliquent automatiquement dès que l'attribut est présent.
+        // Les tweaks texte ont besoin d'une ré-application explicite (useLayoutEffect
+        // a tourné avant que les éléments soient taggués).
+        for(const[id,tw] of Object.entries(tweaksRef.current)){
+          if(!tw.text) continue;
+          const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+          if(el&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
+        }
+      },300);
+      return()=>clearTimeout(t);
+    }
     const t=setTimeout(()=>{rescan();pushHistory();},600);
     return()=>clearTimeout(t);
   },[editMode,pathname,rescan,pushHistory]);
 
   useEffect(()=>{
-    const EL="tweak-editor-css"; document.getElementById(EL)?.remove();
-    if(!editMode||previewMode) return;
-    const s=document.createElement("style"); s.id=EL;
-    s.textContent=`
+    const EL="tweak-editor-css";
+    if(!editMode||previewMode){ document.getElementById(EL)?.remove(); return; }
+    const css=`
       [data-tweak-id]{outline:1.5px dashed rgba(196,61,32,0.25)!important;outline-offset:2px;}
       [data-tweak-id]:hover{outline:2px solid ${rouge}!important;cursor:pointer!important;}
       [data-tweak-selected="true"]{outline:2px solid ${rouge}!important;box-shadow:0 0 0 4px rgba(196,61,32,0.1)!important;}
-      [data-page-scroll]{top:44px!important;left:0!important;right:0!important;bottom:0!important;position:fixed!important;overflow-y:auto!important;background:#fff!important;}
-      html,body{overflow:hidden!important;}
+      [data-page-scroll]{top:44px!important;left:0!important;right:0!important;bottom:0!important;position:fixed!important;overflow-y:auto!important;background:#d8d8d8!important;}
+      [data-page-scroll]>*{zoom:${zoom/100}!important;transition:zoom .15s ease!important;}
+      html,body{background:#d8d8d8!important;overflow:hidden!important;}
     `;
-    document.head.appendChild(s);
-    return()=>{document.getElementById(EL)?.remove();};
-  },[editMode,previewMode,selectedId]);
+    let s=document.getElementById(EL) as HTMLStyleElement|null;
+    if(!s){s=document.createElement("style");s.id=EL;document.head.appendChild(s);}
+    s.textContent=css;
+  },[editMode,previewMode,selectedId,zoom]);
+
+  useEffect(()=>()=>{document.getElementById("tweak-editor-css")?.remove();},[]);
 
   useLayoutEffect(()=>{
     const EL="tweak-css-vars";
@@ -618,9 +636,27 @@ export function TweakEditor() {
     ov.style.pointerEvents="none";
     const hit=document.elementFromPoint(e.clientX,e.clientY) as HTMLElement|null;
     ov.style.pointerEvents="auto";
-    const tagged=hit?.closest("[data-tweak-id]") as HTMLElement|null;
-    if(tagged) startInlineEdit(tagged.getAttribute("data-tweak-id")!);
-  },[startInlineEdit]);
+    if(!hit||hit.closest("[data-tweak-editor]")) return;
+
+    // Find closest editable text element from the click point (traverse up)
+    const EDITABLE=["p","h1","h2","h3","h4","h5","h6","span","a","li","button","blockquote","strong","em","label","figcaption"];
+    let target: HTMLElement|null=null;
+    let cur: HTMLElement|null=hit;
+    while(cur&&cur!==document.body){
+      if(EDITABLE.includes(cur.tagName.toLowerCase())){target=cur;break;}
+      cur=cur.parentElement;
+    }
+    if(!target) return;
+
+    // Tag it if not already tagged
+    if(!target.getAttribute("data-tweak-id")){
+      const id=genStableId(target);
+      target.setAttribute("data-tweak-id",id);
+      setTweak(id,{label:inferLabel(target),style:{}});
+      setTimeout(rescan,50);
+    }
+    startInlineEdit(target.getAttribute("data-tweak-id")!);
+  },[startInlineEdit,setTweak,rescan]);
 
   const handleOverlayCtx=useCallback((e:React.MouseEvent)=>{
     e.preventDefault();
@@ -692,6 +728,10 @@ export function TweakEditor() {
         <Divider/>
         <TopBtn onClick={undo} title="Annuler (⌘Z)" style={{opacity:canUndo?1:0.3}}>↩</TopBtn>
         <TopBtn onClick={redo} title="Rétablir (⌘⇧Z)" style={{opacity:canRedo?1:0.3}}>↪</TopBtn>
+        <Divider/>
+        <TopBtn onClick={()=>setZoom(z=>Math.max(60,z-10))} title="Zoom arrière">−</TopBtn>
+        <span style={{fontSize:11,color:muted,minWidth:36,textAlign:"center",fontVariantNumeric:"tabular-nums"}}>{zoom}%</span>
+        <TopBtn onClick={()=>setZoom(z=>Math.min(100,z+10))} title="Zoom avant">+</TopBtn>
         <Divider/>
         <span style={{flex:1,fontSize:11,color:muted,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
           {selectedId?(tweaks[selectedId]?.label??selectedId):"Cliquer · Double-clic éditer · Clic droit menu"}
