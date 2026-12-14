@@ -20,10 +20,10 @@ function AccessibilityIcon() {
 }
 
 const PORTFOLIO_ROUTES = [
-  "/projets/lisiere",
-  "/projets/kineo",
-  "/projets/paynow",
+  "/projets/e-commerce",
   "/projets/lcb-ft",
+  "/projets/paynow",
+  "/projets/kineo",
   "/boite-a-outils",
 ];
 

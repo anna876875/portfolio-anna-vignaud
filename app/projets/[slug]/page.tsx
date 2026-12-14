@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PROJECT_TILES, MODAL_CONTENT, TILE_TYPES } from "@/lib/projects-data";
 import ProjectPageContent from "./ProjectPageContent";
+import { PortfolioHtmlPage, hasPortfolioHtml } from "./PortfolioHtmlPage";
 
 export async function generateStaticParams() {
   return PROJECT_TILES.map(t => ({ slug: t.slug }));
@@ -31,6 +32,10 @@ export default async function ProjectPage(
   const { slug } = await params;
   const tile = PROJECT_TILES.find(t => t.slug === slug);
   if (!tile) notFound();
+
+  if (hasPortfolioHtml(slug)) {
+    return <PortfolioHtmlPage slug={slug} />;
+  }
 
   return <ProjectPageContent slug={slug} />;
 }
