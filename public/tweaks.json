@@ -354,6 +354,12 @@
     "auto-span-revue-de-litt-rature": {
       "label": "Revue de littérature médicale, a",
       "style": {}
+    },
+    "auto-div-2": {
+      "style": {
+        "background": "transparent",
+        "backgroundColor": "transparent"
+      }
     }
   },
   "additions": [],
