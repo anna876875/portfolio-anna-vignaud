@@ -81,6 +81,16 @@ const Ctx = createContext<TweakCtx | null>(null);
 
 const LS_KEY = "portfolio-tweaks-v1";
 
+/* Lit localStorage de façon synchrone — retourne {} côté serveur (pas de window). */
+function readLS(): Partial<TweakStore> {
+  if (typeof window === "undefined") return {};
+  try {
+    const r = localStorage.getItem(LS_KEY);
+    if (r) return JSON.parse(r) as Partial<TweakStore>;
+  } catch {}
+  return {};
+}
+
 function applyStore(data: Partial<TweakStore>, setters: {
   setTweaks: (v: Record<string, TweakOverride>) => void;
   setAdditions: (v: TweakAddition[]) => void;
@@ -96,28 +106,25 @@ function applyStore(data: Partial<TweakStore>, setters: {
 }
 
 export function TweakProvider({ children }: { children: ReactNode }) {
-  const [tweaks, setTweaks]               = useState<Record<string, TweakOverride>>({});
-  const [additions, setAdditions]         = useState<TweakAddition[]>([]);
-  const [domInsertions, setDomInsertions] = useState<DomInsertion[]>([]);
-  const [cssVars, setCssVars]             = useState<Record<string, string>>({});
-  const [blockOrder, setBlockOrderSt]     = useState<Record<string, string[]>>({});
+  /* Initialisation synchrone depuis localStorage : les tweaks sont connus
+     dès le premier rendu, donc useLayoutEffect peut injecter le CSS avant
+     le premier paint — plus de flash de l'ancien contenu au refresh. */
+  const [tweaks, setTweaks]               = useState<Record<string, TweakOverride>>(()=>readLS().overrides??{});
+  const [additions, setAdditions]         = useState<TweakAddition[]>(()=>readLS().additions??[]);
+  const [domInsertions, setDomInsertions] = useState<DomInsertion[]>(()=>readLS().domInsertions??[]);
+  const [cssVars, setCssVars]             = useState<Record<string, string>>(()=>readLS().cssVars??{});
+  const [blockOrder, setBlockOrderSt]     = useState<Record<string, string[]>>(()=>readLS().blockOrder??{});
   const [editMode, setEditMode]           = useState(false);
   const [selectedId, setSelectedId]       = useState<string | null>(null);
   const [dirtySet, setDirtySet]           = useState<Set<string>>(new Set());
 
   useEffect(() => {
+    // Si localStorage avait des données, l'état est déjà correct — pas de double-chargement.
+    // On va chercher tweaks.json uniquement au premier chargement (localStorage vide).
+    if (typeof window !== "undefined" && localStorage.getItem(LS_KEY)) return;
+
+    // Fallback: tweaks.json déployé (premier chargement ou localStorage effacé)
     const setters = { setTweaks, setAdditions, setCssVars, setBlockOrderSt, setDomInsertions };
-
-    // localStorage: persistence immédiate dans le navigateur
-    try {
-      const local = localStorage.getItem(LS_KEY);
-      if (local) {
-        applyStore(JSON.parse(local) as Partial<TweakStore>, setters);
-        return; // localStorage a priorité sur tweaks.json déployé
-      }
-    } catch {}
-
-    // Fallback: tweaks.json déployé (premier chargement ou localStorage vide)
     fetch("/api/tweaks")
       .then(r => r.json())
       .then((data: Partial<TweakStore>) => applyStore(data, setters))
