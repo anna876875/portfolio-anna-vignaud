@@ -1,11 +1,23 @@
 import type { Metadata } from "next";
 import { Inter, Caveat } from "next/font/google";
+import fs   from "fs";
+import path from "path";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { LanguageProvider } from "@/components/ui/LanguageContext";
 import { SiteHeader } from "@/components/ui/SiteHeader";
-import { TweakProvider } from "@/lib/tweak-context";
+import { TweakProvider, type TweakStore } from "@/lib/tweak-context";
 import { TweakEditor } from "@/components/ui/TweakEditor";
 import "./globals.css";
+
+/* Lit tweaks.json sur le serveur — synchrone, disponible dès le premier render.
+   Priorité côté client : localStorage > ce SSR data > vide. */
+function getServerTweaks(): Partial<TweakStore> {
+  try {
+    const file = path.join(process.cwd(), "public", "tweaks.json");
+    if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf-8")) as Partial<TweakStore>;
+  } catch {}
+  return {};
+}
 
 const inter = Inter({
   subsets: ["latin"],
@@ -41,10 +53,11 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const initialTweaks = getServerTweaks();
   return (
     <html lang="fr" className={`h-full ${inter.variable} ${caveat.variable}`} style={{ colorScheme: "light", backgroundColor: "#ffffff" }}>
       <body className="min-h-full flex flex-col antialiased" style={{ backgroundColor: "#ffffff", color: "#000000", colorScheme: "light", overflow: "hidden" }}>
-        <TweakProvider>
+        <TweakProvider initialData={initialTweaks}>
           <LanguageProvider>
             <SiteHeader />
             <PageTransition>{children}</PageTransition>

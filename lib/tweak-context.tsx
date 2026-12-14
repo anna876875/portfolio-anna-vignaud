@@ -43,7 +43,7 @@ export interface DomInsertion {
                      // si ni before ni after → append au root
 }
 
-interface TweakStore {
+export interface TweakStore {
   overrides: Record<string, TweakOverride>;
   additions: TweakAddition[];
   cssVars?: Record<string, string>;
@@ -105,30 +105,31 @@ function applyStore(data: Partial<TweakStore>, setters: {
   if (data.domInsertions) setters.setDomInsertions(data.domInsertions);
 }
 
-export function TweakProvider({ children }: { children: ReactNode }) {
-  /* Initialisation synchrone depuis localStorage : les tweaks sont connus
-     dès le premier rendu, donc useLayoutEffect peut injecter le CSS avant
-     le premier paint — plus de flash de l'ancien contenu au refresh. */
-  const [tweaks, setTweaks]               = useState<Record<string, TweakOverride>>(()=>readLS().overrides??{});
-  const [additions, setAdditions]         = useState<TweakAddition[]>(()=>readLS().additions??[]);
-  const [domInsertions, setDomInsertions] = useState<DomInsertion[]>(()=>readLS().domInsertions??[]);
-  const [cssVars, setCssVars]             = useState<Record<string, string>>(()=>readLS().cssVars??{});
-  const [blockOrder, setBlockOrderSt]     = useState<Record<string, string[]>>(()=>readLS().blockOrder??{});
+export function TweakProvider({ children, initialData }: { children: ReactNode; initialData?: Partial<TweakStore> }) {
+  /* Priorité : localStorage (modifs non publiées) > initialData (tweaks.json SSR) > vide.
+     L'initialisation est synchrone → useLayoutEffect injecte CSS avant le premier paint. */
+  const [tweaks, setTweaks]               = useState<Record<string, TweakOverride>>(()=>{ const ls=readLS(); return ls.overrides!==undefined?ls.overrides??{}:initialData?.overrides??{}; });
+  const [additions, setAdditions]         = useState<TweakAddition[]>(()=>{ const ls=readLS(); return ls.additions!==undefined?ls.additions??[]:initialData?.additions??[]; });
+  const [domInsertions, setDomInsertions] = useState<DomInsertion[]>(()=>{ const ls=readLS(); return ls.domInsertions!==undefined?ls.domInsertions??[]:initialData?.domInsertions??[]; });
+  const [cssVars, setCssVars]             = useState<Record<string, string>>(()=>{ const ls=readLS(); return ls.cssVars!==undefined?ls.cssVars??{}:initialData?.cssVars??{}; });
+  const [blockOrder, setBlockOrderSt]     = useState<Record<string, string[]>>(()=>{ const ls=readLS(); return ls.blockOrder!==undefined?ls.blockOrder??{}:initialData?.blockOrder??{}; });
   const [editMode, setEditMode]           = useState(false);
   const [selectedId, setSelectedId]       = useState<string | null>(null);
   const [dirtySet, setDirtySet]           = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    // Si localStorage avait des données, l'état est déjà correct — pas de double-chargement.
-    // On va chercher tweaks.json uniquement au premier chargement (localStorage vide).
+    // Skip si localStorage a des données (état déjà correct)
     if (typeof window !== "undefined" && localStorage.getItem(LS_KEY)) return;
+    // Skip si le serveur a fourni des données via initialData
+    if (initialData && Object.keys(initialData.overrides ?? {}).length > 0) return;
 
-    // Fallback: tweaks.json déployé (premier chargement ou localStorage effacé)
+    // Dernier recours : fetch tweaks.json (premier chargement sans localStorage ni SSR data)
     const setters = { setTweaks, setAdditions, setCssVars, setBlockOrderSt, setDomInsertions };
     fetch("/api/tweaks")
       .then(r => r.json())
       .then((data: Partial<TweakStore>) => applyStore(data, setters))
       .catch(() => {});
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setTweak = useCallback((id: string, partial: TweakOverride) => {
