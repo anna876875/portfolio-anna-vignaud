@@ -159,7 +159,9 @@
     "auto-p-projet-esd-toulouse": {
       "style": {
         "color": "#171717"
-      }
+      },
+      "label": "Projet ESD Toulouse – concept pe",
+      "text": "Projet ESD Toulouse – concept personnel"
     },
     "auto-p-app-mobile-patient": {
       "style": {
@@ -246,7 +248,7 @@
       "style": {}
     },
     "auto-p-le-probl-me-n-est-pa": {
-      "text": "Problématique centrale",
+      "text": "USER RESEARCH",
       "style": {
         "fontSize": "24px"
       }
