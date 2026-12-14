@@ -56,6 +56,8 @@ interface LH {
 /* ── Tree-scan helpers ─────────────────────────────────────────────── */
 const SKIP_TAGS  = new Set(["script","style","noscript","template","svg","canvas","path","g"]);
 const FRAME_TAGS = new Set(["section","article","main","header","footer","nav","aside","ul","ol","figure","form","div"]);
+// Éléments qui peuvent recevoir contenteditable — utilisé dans startInlineEdit ET handleOverlayDbl
+const INLINE_EDITABLE = new Set(["p","h1","h2","h3","h4","h5","h6","span","a","li","button","blockquote","strong","em","label","figcaption","td","th","caption","dt","dd"]);
 
 function getRoot(): HTMLElement {
   // During Framer Motion transitions multiple [data-page-scroll] can coexist.
@@ -332,10 +334,14 @@ export function TweakEditor() {
 
   /* ── Inline text edit ────────────────────────────────────────────── */
   const startInlineEdit=useCallback((id:string)=>{
-    const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    let el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
     if(!el) return;
-    const EDITABLE=new Set(["p","h1","h2","h3","h4","h5","h6","span","a","li","button","blockquote"]);
-    if(!EDITABLE.has(el.tagName.toLowerCase())) return;
+    // Si l'élément lui-même n'est pas inline-éditable, chercher le premier enfant texte
+    if(!INLINE_EDITABLE.has(el.tagName.toLowerCase())){
+      const child=el.querySelector(Array.from(INLINE_EDITABLE).join(",")) as HTMLElement|null;
+      if(!child) return;
+      el=child;
+    }
     pushHistory();
     el.setAttribute("contenteditable","true"); el.focus();
     const range=document.createRange(); range.selectNodeContents(el);
@@ -678,12 +684,11 @@ export function TweakEditor() {
     ov.style.pointerEvents="auto";
     if(!hit||hit.closest("[data-tweak-editor]")) return;
 
-    // Find closest editable text element from the click point (traverse up)
-    const EDITABLE=["p","h1","h2","h3","h4","h5","h6","span","a","li","button","blockquote","strong","em","label","figcaption"];
+    // Trouver l'élément texte le plus proche du point de clic (remonte le DOM)
     let target: HTMLElement|null=null;
     let cur: HTMLElement|null=hit;
     while(cur&&cur!==document.body){
-      if(EDITABLE.includes(cur.tagName.toLowerCase())){target=cur;break;}
+      if(INLINE_EDITABLE.has(cur.tagName.toLowerCase())){target=cur;break;}
       cur=cur.parentElement;
     }
     if(!target) return;
