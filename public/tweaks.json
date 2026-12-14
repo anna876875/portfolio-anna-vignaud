@@ -326,6 +326,14 @@
     "auto-span-app-sant": {
       "hidden": true,
       "style": {}
+    },
+    "auto-p-kin-link-est-un-conc": {
+      "hidden": true,
+      "style": {}
+    },
+    "auto-p-ce-que-je-retiens": {
+      "text": "<br>",
+      "style": {}
     }
   },
   "additions": [],
