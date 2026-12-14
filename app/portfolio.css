@@ -1,0 +1,120 @@
+/* ── Shared styles for portfolio HTML pages ───────────────────── */
+
+.portfolio-page {
+  font-family: 'Fira Sans', Arial, sans-serif;
+  color: #000000;
+  background: #FFFFFF;
+}
+
+.portfolio-page a {
+  color: #C93C1A;
+}
+
+/* Prata display class */
+.portfolio-page .d {
+  font-family: 'Prata', Georgia, serif;
+  font-weight: 400;
+}
+
+/* Primary CTA button — hover/focus turns text yellow */
+.portfolio-page .cta {
+  transition: color 0.2s;
+}
+.portfolio-page .cta:hover,
+.portfolio-page .cta:focus-visible {
+  color: #EEFF00 !important;
+}
+
+/* Underlined link — static underline, re-draws on hover */
+.portfolio-page a.ul {
+  text-decoration: none !important;
+  background: linear-gradient(#C93C1A, #C93C1A) 0 100% / 100% 3px no-repeat;
+  padding-bottom: 4px;
+}
+.portfolio-page a.ul:hover {
+  animation: pf-ul 0.45s ease-out;
+}
+@keyframes pf-ul {
+  from { background-size: 0 3px; }
+  to   { background-size: 100% 3px; }
+}
+
+/* Nav link — underline draws in on hover / aria-current */
+.portfolio-page a.nl {
+  text-decoration: none !important;
+  background: linear-gradient(#C93C1A, #C93C1A) 0 100% / 0 3px no-repeat;
+  padding-bottom: 6px;
+  transition: background-size 0.35s ease-out;
+}
+.portfolio-page a.nl:hover,
+.portfolio-page a.nl[aria-current] {
+  background-size: 100% 3px;
+}
+
+/* Lisière — mockup chrome (DM Sans scope) */
+.portfolio-page .mk {
+  font-family: 'DM Sans', Helvetica, Arial, sans-serif;
+  color: #111111;
+  text-align: left;
+}
+
+/* Lisière — annotation pin */
+.portfolio-page .pin {
+  position: absolute;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #000;
+  color: #EEFF00;
+  font: 700 13px/30px 'Fira Sans', sans-serif;
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* Lisière — mockup form elements */
+.portfolio-page .in {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  height: 48px;
+  border: 1px solid #C9C9C9;
+  border-radius: 4px;
+  padding: 0 14px;
+  font: 15px 'DM Sans', Helvetica, sans-serif;
+  color: #111;
+  background: #fff;
+}
+.portfolio-page .lb {
+  display: block;
+  font: 500 13px 'DM Sans', Helvetica, sans-serif;
+  color: #111;
+  margin-bottom: 6px;
+}
+.portfolio-page .hint {
+  font: 13px 'DM Sans', Helvetica, sans-serif;
+  color: #666666;
+  margin-top: 6px;
+}
+.portfolio-page .badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  min-width: 34px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border: 1px solid #D6D6D6;
+  border-radius: 3px;
+  font: 600 10px 'DM Sans', sans-serif;
+  letter-spacing: 0.04em;
+  color: #222;
+  background: #fff;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-page a.ul:hover { animation: none; }
+  .portfolio-page a.nl,
+  .portfolio-page .cta       { transition: none; }
+}

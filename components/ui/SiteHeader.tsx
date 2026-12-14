@@ -19,6 +19,14 @@ function AccessibilityIcon() {
   );
 }
 
+const PORTFOLIO_ROUTES = [
+  "/projets/lisiere",
+  "/projets/kineo",
+  "/projets/paynow",
+  "/projets/lcb-ft",
+  "/boite-a-outils",
+];
+
 export function SiteHeader() {
   const { lang, setLang } = useLang();
   const tLang = lang === "en" ? "en" : "fr";
@@ -26,6 +34,10 @@ export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
+
+  if (PORTFOLIO_ROUTES.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+    return null;
+  }
 
   function go(href: string, type: NavType = "right") {
     setNavDir(type);
