@@ -142,6 +142,7 @@ export function TweakEditor() {
   const [previewMode,   setPreviewMode]   = useState(false);
   const [saving,        setSaving]        = useState(false);
   const [toast,         setToast]         = useState<{msg:string;ok:boolean}|null>(null);
+  const [lastSaved,     setLastSaved]     = useState<{time:string;count:number;github:boolean}|null>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
 
   type HistEntry = {
@@ -519,6 +520,11 @@ export function TweakEditor() {
   const handleSave=useCallback(async()=>{
     setSaving(true);
     const r=await save(); setSaving(false);
+    if(r.ok){
+      const d=new Date();
+      const hm=`${d.getHours().toString().padStart(2,"0")}:${d.getMinutes().toString().padStart(2,"0")}`;
+      setLastSaved({time:hm, count:Object.keys(tweaksRef.current).length, github:!r.local});
+    }
     const msg=r.ok
       ? (r.local ? "✓ Sauvegardé (config GitHub manquante)" : "✓ Publié sur GitHub")
       : `Erreur : ${r.error}`;
@@ -767,7 +773,12 @@ export function TweakEditor() {
         <span style={{flex:1,fontSize:11,color:muted,textAlign:"center",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
           {selectedId?(tweaks[selectedId]?.label??selectedId):"Cliquer · Double-clic éditer · Clic droit menu"}
         </span>
-        {dirty&&<span style={{fontSize:10,color:rouge,fontWeight:600}}>{pendingCount} modif.</span>}
+        {dirty&&<span style={{fontSize:10,color:rouge,fontWeight:600}}>{pendingCount} non publiées</span>}
+        {!dirty&&lastSaved&&(
+          <span style={{fontSize:10,color:lastSaved.github?"#3c9e3c":"#888",fontWeight:500,whiteSpace:"nowrap"}} title={lastSaved.github?"Publié sur GitHub":"Sauvegardé localement seulement"}>
+            {lastSaved.github?"✓ GitHub":"✓ local"} · {lastSaved.count} overrides · {lastSaved.time}
+          </span>
+        )}
         <TopBtn onClick={()=>setShowShortcuts(p=>!p)} title="Raccourcis clavier (?)" style={{fontWeight:700,fontSize:13}}>?</TopBtn>
         <TopBtn onClick={()=>setPreviewMode(true)}>👁 Aperçu</TopBtn>
         <TopBtn onClick={handleSave} style={{background:saving?undefined:rouge,color:saving?undefined:"#fff",borderColor:rouge}}>
