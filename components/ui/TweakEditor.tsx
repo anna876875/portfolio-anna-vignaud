@@ -254,9 +254,15 @@ export function TweakEditor() {
     pushHistory();
     document.querySelector(`[data-tweak-id="${id}"]`)?.remove();
     if(selectedId===id) setSelectedId(null);
-    removeDomInsertion(id); // purge from persisted insertions if applicable
+    // Élément inséré par l'éditeur → retirer de domInsertions (ne sera pas recréé)
+    // Élément source React → marquer hidden:true pour que display:none persiste au reload
+    if(domInsertions.some(ins=>ins.id===id)){
+      removeDomInsertion(id);
+    } else {
+      setTweak(id,{hidden:true,style:{}});
+    }
     setTimeout(rescan,50);
-  },[pushHistory,selectedId,setSelectedId,rescan,removeDomInsertion]);
+  },[pushHistory,selectedId,setSelectedId,rescan,removeDomInsertion,domInsertions,setTweak]);
 
   /* ── Move ↑/↓ ───────────────────────────────────────────────────── */
   const moveElement=useCallback((id:string,dir:-1|1)=>{
