@@ -334,23 +334,22 @@ export function TweakEditor() {
 
   /* ── Inline text edit ────────────────────────────────────────────── */
   const startInlineEdit=useCallback((id:string)=>{
-    let el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
-    if(!el) return;
-    // Si l'élément lui-même n'est pas inline-éditable, chercher le premier enfant texte
-    if(!INLINE_EDITABLE.has(el.tagName.toLowerCase())){
-      const child=el.querySelector(Array.from(INLINE_EDITABLE).join(",")) as HTMLElement|null;
-      if(!child) return;
-      el=child;
-    }
+    const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+    if(!el||!INLINE_EDITABLE.has(el.tagName.toLowerCase())) return;
     pushHistory();
     el.setAttribute("contenteditable","true"); el.focus();
     const range=document.createRange(); range.selectNodeContents(el);
     window.getSelection()?.removeAllRanges(); window.getSelection()?.addRange(range);
     setIsInlineEditing(true);
-    const finish=()=>{ el.removeAttribute("contenteditable"); setTweak(id,{text:el.innerHTML,style:{}}); setIsInlineEditing(false); };
+    const finish=()=>{
+      el.removeAttribute("contenteditable");
+      setTweak(id,{text:el.innerHTML});
+      setIsInlineEditing(false);
+      setTimeout(rescan,80);
+    };
     el.addEventListener("blur",finish,{once:true});
-    el.addEventListener("keydown",(e)=>{if(e.key==="Escape") el.blur();},{once:true});
-  },[pushHistory,setTweak]);
+    el.addEventListener("keydown",(e:KeyboardEvent)=>{if(e.key==="Escape") el.blur();},{once:true});
+  },[pushHistory,setTweak,rescan]);
 
   /* ── Context menu dispatch ───────────────────────────────────────── */
   const ctxAction=useCallback((action:string,nodeId:string|null)=>{
@@ -404,7 +403,9 @@ export function TweakEditor() {
       if(document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
       const el=document.createElement(ins.tag);
       el.setAttribute("data-tweak-id",ins.id);
-      if(ins.html) el.innerHTML=ins.html;
+      const twIns=tweaksRef.current[ins.id];
+      if(twIns?.text) el.innerHTML=twIns.text;
+      else if(ins.html) el.innerHTML=ins.html;
       if(ins.style) el.style.cssText=ins.style;
       if(ins.before){
         const ref=document.querySelector(`[data-tweak-id="${ins.before}"]`);
@@ -504,7 +505,9 @@ export function TweakEditor() {
       if(document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
       const el=document.createElement(ins.tag);
       el.setAttribute("data-tweak-id",ins.id);
-      if(ins.html) el.innerHTML=ins.html;
+      const twIns2=tweaksRef.current[ins.id];
+      if(twIns2?.text) el.innerHTML=twIns2.text;
+      else if(ins.html) el.innerHTML=ins.html;
       if(ins.style) el.style.cssText=ins.style; // restore initial styles (hr border, div flex…)
       if(ins.before){
         const ref=document.querySelector(`[data-tweak-id="${ins.before}"]`);
@@ -869,10 +872,12 @@ function LayerItem({node,depth,selectedId,expanded,draggingId,dropSt,tweaks,lh}:
   tweaks:Record<string,{hidden?:boolean}>; lh:LH;
 }) {
   const [hovered,setHovered]=useState(false);
+  const itemRef=useRef<HTMLDivElement>(null);
   const isSel  = selectedId===node.id;
   const isExp  = expanded.has(node.id);
   const hasKids= node.children.length>0;
   const isHide = !!tweaks[node.id]?.hidden;
+  useEffect(()=>{if(isSel&&itemRef.current)itemRef.current.scrollIntoView({block:"nearest",behavior:"smooth"});},[isSel]);
   const isDrag = draggingId===node.id;
   const isBefore=dropSt?.targetId===node.id&&dropSt.pos==="before";
   const isAfter =dropSt?.targetId===node.id&&dropSt.pos==="after";
@@ -883,7 +888,7 @@ function LayerItem({node,depth,selectedId,expanded,draggingId,dropSt,tweaks,lh}:
   return(
     <div>
       {isBefore&&<div style={{height:2,background:rouge,margin:`0 ${indentPx}px`,borderRadius:1}}/>}
-      <div
+      <div ref={itemRef}
         draggable
         onDragStart={()=>lh.dragStart(node.id)}
         onDragEnd={lh.dragEnd}
@@ -990,180 +995,332 @@ function InsertBtn({def,onInsert}:{def:{label:string;tag:string;icon:string};onI
 }
 
 /* ════════════════════════════════════════════════════════════════════
-   PROPERTIES PANEL
+   PROPERTIES PANEL — style Figma
    ════════════════════════════════════════════════════════════════════ */
+
+function PanSec({title,skey,open,onToggle,children}:{title:string;skey:string;open:boolean;onToggle:(k:string)=>void;children:React.ReactNode}){
+  return(
+    <div>
+      <div onClick={()=>onToggle(skey)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",
+        padding:"7px 12px 5px",cursor:"pointer",userSelect:"none",borderBottom:panelBd,background:"rgba(0,0,0,0.015)"}}>
+        <span style={{fontSize:9,fontWeight:700,letterSpacing:"0.1em",textTransform:"uppercase",color:muted,fontFamily:"'Inter',sans-serif"}}>{title}</span>
+        <span style={{fontSize:9,color:muted,lineHeight:1}}>{open?"▾":"▸"}</span>
+      </div>
+      {open&&<div style={{borderBottom:panelBd}}>{children}</div>}
+    </div>
+  );
+}
+
+function PanNum({lbl,value,onChange,placeholder,w}:{lbl:string;value:number|string;onChange:(v:string)=>void;placeholder?:string;w?:number}){
+  return(
+    <div style={{display:"flex",flexDirection:"column",gap:2}}>
+      <span style={{fontSize:9,color:muted,textAlign:"center",fontFamily:"'Inter',sans-serif"}}>{lbl}</span>
+      <input type="number" value={value===""||value==null?"":value} placeholder={placeholder??"—"}
+        onChange={e=>onChange(e.target.value)}
+        style={{...inp,width:w??52,textAlign:"center",padding:"4px 2px",fontSize:11,boxSizing:"border-box"}}/>
+    </div>
+  );
+}
+
 function PropertiesPanel({id,tweak,onUpdate,onClose}:{
   id:string; tweak:{text?:string;style?:CSSProperties;hidden?:boolean};
   onUpdate:(partial:{text?:string;style?:CSSProperties})=>void; onClose:()=>void;
 }) {
   const[comp,setComp]=useState<Record<string,string>>({});
+  const[colSecs,setColSecs]=useState<Set<string>>(new Set<string>());
+
   const readComp=useCallback(()=>{
     const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null; if(!el) return;
     const cs=window.getComputedStyle(el);
-    const round=(v:string)=>v.replace(/(\d+\.\d{3,})/g,m=>String(Math.round(Number(m)*100)/100));
     setComp({
-      fontSize:round(cs.fontSize),fontFamily:cs.fontFamily.split(",")[0].replace(/['"]/g,"").trim(),
-      fontWeight:cs.fontWeight,color:toHex(cs.color),background:toHex(cs.backgroundColor),
-      paddingTop:round(cs.paddingTop),paddingRight:round(cs.paddingRight),
-      paddingBottom:round(cs.paddingBottom),paddingLeft:round(cs.paddingLeft),
-      marginTop:round(cs.marginTop),marginRight:round(cs.marginRight),
-      marginBottom:round(cs.marginBottom),marginLeft:round(cs.marginLeft),
-      borderRadius:round(cs.borderRadius),display:cs.display,flexDirection:cs.flexDirection,
-      gap:cs.gap!=="normal"?cs.gap:"",lineHeight:round(cs.lineHeight),
-      letterSpacing:cs.letterSpacing,textAlign:cs.textAlign,opacity:cs.opacity,
-      width:round(cs.width),height:round(cs.height),
+      tag:          el.tagName.toLowerCase(),
+      width:        String(el.offsetWidth)+"px",
+      height:       String(el.offsetHeight)+"px",
+      display:      cs.display,
+      flexDirection:cs.flexDirection,
+      gap:          cs.gap!=="normal"?cs.gap:"",
+      alignItems:   cs.alignItems,
+      justifyContent:cs.justifyContent,
+      paddingTop:   cs.paddingTop,  paddingRight: cs.paddingRight,
+      paddingBottom:cs.paddingBottom,paddingLeft: cs.paddingLeft,
+      marginTop:    cs.marginTop,   marginRight:  cs.marginRight,
+      marginBottom: cs.marginBottom,marginLeft:   cs.marginLeft,
+      fontSize:     cs.fontSize,    fontFamily:   cs.fontFamily,
+      fontWeight:   cs.fontWeight,  lineHeight:   cs.lineHeight,
+      letterSpacing:cs.letterSpacing,textAlign:   cs.textAlign,
+      color:        cs.color,       backgroundColor:cs.backgroundColor,
+      borderRadius: cs.borderRadius,borderWidth:  cs.borderWidth,
+      borderColor:  cs.borderColor||cs.borderTopColor||"",
+      opacity:      cs.opacity,
     });
   },[id]);
   useLayoutEffect(()=>{readComp();},[readComp]);
-  const s=(tweak.style??{}) as Record<string,string|number>;
-  function set(prop:string,value:string|number){
+
+  const style: CSSProperties = tweak.style ?? {};
+  const sv  = (k:string)=>{const v=(style as Record<string,unknown>)[k];return v!=null?String(v):"";};
+  const c   = (k:string)=>sv(k)||comp[k]||"";
+  const set = (k:string,v:string)=>{
     const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
-    if(domEl){
-      const cp=prop.replace(/([A-Z])/g,m=>"-"+m.toLowerCase());
-      if(value) domEl.style.setProperty(cp,String(value),"important");
-      else domEl.style.removeProperty(cp);
-      readComp();
-    }
-    onUpdate({style:{[prop]:value||undefined}});
-  }
-  function setMulti(patches:Record<string,string>){
+    if(domEl){const cp=k.replace(/([A-Z])/g,m=>"-"+m.toLowerCase());if(v)domEl.style.setProperty(cp,v,"important");else domEl.style.removeProperty(cp);setTimeout(readComp,30);}
+    onUpdate({style:{[k]:v||undefined} as unknown as CSSProperties});
+  };
+  const setMult=(props:Record<string,string>)=>{
     const domEl=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
-    const su:Record<string,string|undefined>={};
-    for(const[prop,value] of Object.entries(patches)){
-      const cp=prop.replace(/([A-Z])/g,m=>"-"+m.toLowerCase());
-      if(domEl){if(value) domEl.style.setProperty(cp,value,"important"); else domEl.style.removeProperty(cp);}
-      su[prop]=value||undefined;
-    }
-    if(domEl) readComp();
-    onUpdate({style:su as CSSProperties});
-  }
-  const isFlex=/^(flex|grid|inline-flex|inline-grid)$/.test(String(s.display||comp.display||""));
+    for(const[k,v] of Object.entries(props)){const cp=k.replace(/([A-Z])/g,m=>"-"+m.toLowerCase());if(domEl){if(v)domEl.style.setProperty(cp,v,"important");else domEl.style.removeProperty(cp);}}
+    if(domEl) setTimeout(readComp,30);
+    onUpdate({style:props as unknown as CSSProperties});
+  };
+  const color=(k:string)=>{const v=c(k);if(!v||v==="transparent"||v.includes("0, 0, 0, 0"))return"#ffffff";return v.startsWith("rgb")?toHex(v):v||"#000000";};
+  const num =(k:string)=>parsePxNum(c(k));
+  const isFlex=c("display").includes("flex");
+  const isText=INLINE_EDITABLE.has(comp.tag??"");
+  const tog=(k:string)=>setColSecs(p=>{const n=new Set(p);n.has(k)?n.delete(k):n.add(k);return n;});
+  const open=(k:string)=>!colSecs.has(k);
+  const rawText=tweak.text?tweak.text.replace(/<[^>]+>/g,"").trim().slice(0,24):"";
 
   return(
-    <div data-tweak-editor="1" style={{position:"fixed",top:44,right:0,bottom:0,width:PROPS_W,zIndex:9999,background:panelBg,backdropFilter:"blur(16px)",borderLeft:panelBd,display:"flex",flexDirection:"column",fontFamily:"'Inter',sans-serif",overflowY:"auto"}}>
-      <div style={{padding:"10px 12px 8px",borderBottom:panelBd,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-        <span style={{fontSize:11,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",color:muted}}>Propriétés</span>
+    <div data-tweak-editor="1" style={{position:"fixed",top:44,right:0,bottom:0,width:PROPS_W,
+      zIndex:9999,background:panelBg,backdropFilter:"blur(16px)",borderLeft:panelBd,display:"flex",
+      flexDirection:"column",fontFamily:"'Inter',sans-serif",overflowY:"auto"}}>
+
+      {/* Header */}
+      <div style={{padding:"10px 12px 8px",borderBottom:panelBd,flexShrink:0,display:"flex",alignItems:"center",gap:6}}>
+        <span style={{fontSize:9,fontWeight:700,color:muted,background:"rgba(0,0,0,0.06)",borderRadius:4,padding:"2px 7px",letterSpacing:"0.04em",textTransform:"uppercase",fontFamily:"monospace"}}>
+          {`<${comp.tag||"…"}>`}
+        </span>
+        <span style={{flex:1,fontSize:10,color:ink,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
+          {rawText||comp.tag||id.split("-").slice(0,3).join("-")}
+        </span>
         <button onClick={onClose} style={{background:"none",border:"none",cursor:"pointer",color:muted,fontSize:14,padding:0,lineHeight:1}}>✕</button>
       </div>
-      <Sec title="Typographie">
-        <Row label="Taille">
-          <input type="number" style={{...inp,width:70}} value={parsePxNum(String(s.fontSize??comp.fontSize??""))??""} onChange={e=>set("fontSize",e.target.value?`${e.target.value}px`:"")}/>
-          <span style={{fontSize:10,color:muted}}>px</span>
-        </Row>
-        <Row label="Graisse">
-          <select style={inp} value={String(s.fontWeight||comp.fontWeight||"400")} onChange={e=>set("fontWeight",e.target.value)}>
-            {["100","200","300","400","500","600","700","800","900"].map(w=><option key={w} value={w}>{w}</option>)}
-          </select>
-        </Row>
-        <Row label="Police">
-          <select style={inp} value={String(s.fontFamily||comp.fontFamily||"")} onChange={e=>set("fontFamily",e.target.value)}>
-            <option value="">— auto —</option>
-            {DS_FONTS.map(f=><option key={f.value} value={f.value}>{f.label}</option>)}
-          </select>
-        </Row>
-        <Row label="Couleur">
-          <input type="color" value={String(s.color||comp.color||"#000000")} onChange={e=>set("color",e.target.value)} style={{width:32,height:24,padding:0,border:panelBd,borderRadius:4,cursor:"pointer"}}/>
-          <div style={{display:"flex",flexWrap:"wrap",gap:3}}>
-            {DS_COLORS.map(hex=><button key={hex} onClick={()=>set("color",hex)} style={{width:16,height:16,borderRadius:3,background:hex,border:"1px solid rgba(0,0,0,0.15)",cursor:"pointer",padding:0}}/>)}
+
+      {/* DIMENSIONS */}
+      <PanSec title="Dimensions" skey="dims" open={open("dims")} onToggle={tog}>
+        <div style={{padding:"10px 12px"}}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4,marginBottom:6}}>
+            <PanNum lbl="W" value={num("width")??""} placeholder={comp.width} onChange={v=>set("width",v?`${v}px`:"")}/>
+            <PanNum lbl="H" value={num("height")??""} placeholder={comp.height} onChange={v=>set("height",v?`${v}px`:"")}/>
+            <PanNum lbl="⌐ Radius" value={num("borderRadius")??""} onChange={v=>set("borderRadius",v?`${v}px`:"0px")}/>
           </div>
-        </Row>
-        <Row label="Align">
-          {(["left","center","right"] as const).map(a=>(
-            <button key={a} onClick={()=>set("textAlign",a)} style={{flex:1,background:String(s.textAlign||comp.textAlign||"")===a?rouge:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,color:String(s.textAlign||comp.textAlign||"")===a?"#fff":ink,padding:"3px 0"}}>
-              {a==="left"?"⟵":a==="center"?"⟺":"⟶"}
-            </button>
-          ))}
-        </Row>
-      </Sec>
-      <Sec title="Apparence">
-        <Row label="Fond">
-          <input type="color" value={String(s.background||comp.background||"#ffffff")} onChange={e=>set("background",e.target.value)} style={{width:32,height:24,padding:0,border:panelBd,borderRadius:4,cursor:"pointer"}}/>
-          <div style={{display:"flex",flexWrap:"wrap",gap:3}}>
-            {DS_COLORS.map(hex=><button key={hex} onClick={()=>set("background",hex)} style={{width:16,height:16,borderRadius:3,background:hex,border:"1px solid rgba(0,0,0,0.15)",cursor:"pointer",padding:0}}/>)}
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4}}>
+            <div style={{display:"flex",flexDirection:"column",gap:2}}>
+              <span style={{fontSize:9,color:muted,textAlign:"center"}}>W (texte)</span>
+              <input type="text" value={sv("width")} placeholder={comp.width||"auto"}
+                onChange={e=>set("width",e.target.value)}
+                style={{...inp,textAlign:"center",padding:"4px 2px",fontSize:11,boxSizing:"border-box"}}/>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",gap:2}}>
+              <span style={{fontSize:9,color:muted,textAlign:"center"}}>H (texte)</span>
+              <input type="text" value={sv("height")} placeholder={comp.height||"auto"}
+                onChange={e=>set("height",e.target.value)}
+                style={{...inp,textAlign:"center",padding:"4px 2px",fontSize:11,boxSizing:"border-box"}}/>
+            </div>
           </div>
-        </Row>
-        <button onClick={()=>setMulti({background:"transparent",backgroundColor:"transparent"})} style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:muted,padding:"2px 0",fontFamily:"'Inter',sans-serif"}}>× Pas de fond</button>
-        <Row label="Radius">
-          <input type="number" style={{...inp,width:70}} value={parsePxNum(String(s.borderRadius??comp.borderRadius??""))??""} onChange={e=>set("borderRadius",e.target.value?`${e.target.value}px`:"")}/>
-          <span style={{fontSize:10,color:muted}}>px</span>
-        </Row>
-        <Row label="Opacité">
-          <input type="range" min="0" max="1" step="0.05" value={Number(s.opacity??comp.opacity??1)} onChange={e=>set("opacity",e.target.value)} style={{flex:1}}/>
-          <span style={{fontSize:10,color:muted,width:28}}>{Math.round(Number(s.opacity??comp.opacity??1)*100)}%</span>
-        </Row>
-      </Sec>
-      <Sec title="Espacement">
-        <div style={{fontSize:9,color:muted,fontWeight:700,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:5}}>Padding</div>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}>
-          {([
-            ["paddingTop","↑ Haut"],["paddingRight","→ Droite"],
-            ["paddingBottom","↓ Bas"],["paddingLeft","← Gauche"],
-          ] as const).map(([prop,lbl])=>(
-            <div key={prop}>
-              <label style={{fontSize:9,color:muted,display:"block",marginBottom:2}}>{lbl}</label>
-              <input type="number" style={inp} value={parsePxNum(String(s[prop]??comp[prop]??""))??""} onChange={e=>set(prop,e.target.value?`${e.target.value}px`:"")}/>
+        </div>
+      </PanSec>
+
+      {/* AUTO LAYOUT */}
+      {isFlex&&(
+        <PanSec title="Auto Layout" skey="al" open={open("al")} onToggle={tog}>
+          <div style={{padding:"10px 12px"}}>
+            <div style={{display:"flex",gap:4,alignItems:"flex-end",marginBottom:8}}>
+              <div style={{display:"flex",gap:2,flex:1}}>
+                {(["row","column"] as const).map(d=>{
+                  const active=c("flexDirection")===d||(d==="row"&&!c("flexDirection"));
+                  return(
+                    <button key={d} onClick={()=>set("flexDirection",d)}
+                      style={{flex:1,background:active?rouge:"rgba(0,0,0,0.05)",border:`1px solid ${active?rouge:"rgba(0,0,0,0.1)"}`,
+                        borderRadius:5,cursor:"pointer",fontSize:9,padding:"6px 0",color:active?"#fff":ink,fontFamily:"'Inter',sans-serif"}}>
+                      {d==="row"?"⟷ Ligne":"↕ Col"}
+                    </button>
+                  );
+                })}
+              </div>
+              <PanNum lbl="Gap" value={num("gap")??""} onChange={v=>set("gap",v?`${v}px`:"0px")}/>
             </div>
-          ))}
-        </div>
-        <div style={{display:"flex",gap:4,marginBottom:12,flexWrap:"wrap"}}>
-          {[0,8,16,24,32,48].map(v=>(
-            <button key={v} onClick={()=>setMulti({paddingTop:`${v}px`,paddingRight:`${v}px`,paddingBottom:`${v}px`,paddingLeft:`${v}px`})}
-              style={{background:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,padding:"2px 7px",fontFamily:"'Inter',sans-serif"}}>{v}</button>
-          ))}
-        </div>
-        <div style={{fontSize:9,color:muted,fontWeight:700,letterSpacing:"0.06em",textTransform:"uppercase",marginBottom:5}}>Margin</div>
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
-          {([
-            ["marginTop","↑ Haut"],["marginRight","→ Droite"],
-            ["marginBottom","↓ Bas"],["marginLeft","← Gauche"],
-          ] as const).map(([prop,lbl])=>(
-            <div key={prop}>
-              <label style={{fontSize:9,color:muted,display:"block",marginBottom:2}}>{lbl}</label>
-              <input type="number" style={inp} value={parsePxNum(String(s[prop]??comp[prop]??""))??""} onChange={e=>set(prop,e.target.value?`${e.target.value}px`:"")}/>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:8}}>
+              <div>
+                <label style={{fontSize:9,color:muted,display:"block",marginBottom:3,textTransform:"uppercase",letterSpacing:"0.06em",fontFamily:"'Inter',sans-serif"}}>Align</label>
+                <select style={{...inp,fontSize:10,padding:"4px 4px"}} value={c("alignItems")||"flex-start"} onChange={e=>set("alignItems",e.target.value)}>
+                  {[["flex-start","Début"],["center","Centré"],["flex-end","Fin"],["stretch","Étiré"],["baseline","Baseline"]].map(([v,l])=>(
+                    <option key={v} value={v}>{l}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label style={{fontSize:9,color:muted,display:"block",marginBottom:3,textTransform:"uppercase",letterSpacing:"0.06em",fontFamily:"'Inter',sans-serif"}}>Justify</label>
+                <select style={{...inp,fontSize:10,padding:"4px 4px"}} value={c("justifyContent")||"flex-start"} onChange={e=>set("justifyContent",e.target.value)}>
+                  {[["flex-start","Début"],["center","Centre"],["flex-end","Fin"],["space-between","Space btwn"],["space-around","Around"]].map(([v,l])=>(
+                    <option key={v} value={v}>{l}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-          ))}
+            <span style={{fontSize:9,color:muted,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.06em",display:"block",marginBottom:6,fontFamily:"'Inter',sans-serif"}}>Padding</span>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gridTemplateRows:"auto auto auto",gap:3,marginBottom:6}}>
+              <div/><PanNum lbl="↑" value={num("paddingTop")??""} onChange={v=>set("paddingTop",v?`${v}px`:"0px")}/><div/>
+              <PanNum lbl="←" value={num("paddingLeft")??""} onChange={v=>set("paddingLeft",v?`${v}px`:"0px")}/>
+              <div style={{background:"rgba(0,0,0,0.04)",borderRadius:4,display:"flex",alignItems:"center",justifyContent:"center",minHeight:28}}>
+                <span style={{fontSize:10,color:muted}}>⬡</span>
+              </div>
+              <PanNum lbl="→" value={num("paddingRight")??""} onChange={v=>set("paddingRight",v?`${v}px`:"0px")}/>
+              <div/><PanNum lbl="↓" value={num("paddingBottom")??""} onChange={v=>set("paddingBottom",v?`${v}px`:"0px")}/><div/>
+            </div>
+            <div style={{fontSize:9,color:muted,marginBottom:3,fontFamily:"'Inter',sans-serif"}}>Presets padding</div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:3,marginBottom:8}}>
+              {[0,4,8,12,16,24,32,48].map(v=>(
+                <button key={v} onClick={()=>setMult({paddingTop:`${v}px`,paddingRight:`${v}px`,paddingBottom:`${v}px`,paddingLeft:`${v}px`})}
+                  style={{background:"rgba(0,0,0,0.05)",border:"1px solid rgba(0,0,0,0.08)",borderRadius:3,cursor:"pointer",fontSize:9,padding:"2px 6px",fontFamily:"'Inter',sans-serif",color:ink}}>{v}</button>
+              ))}
+            </div>
+            <div style={{fontSize:9,color:muted,marginBottom:3,fontFamily:"'Inter',sans-serif"}}>Presets gap</div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:3}}>
+              {[0,4,8,12,16,24,32,48].map(v=>(
+                <button key={v} onClick={()=>set("gap",`${v}px`)}
+                  style={{background:"rgba(0,0,0,0.05)",border:"1px solid rgba(0,0,0,0.08)",borderRadius:3,cursor:"pointer",fontSize:9,padding:"2px 6px",fontFamily:"'Inter',sans-serif",color:ink}}>{v}</button>
+              ))}
+            </div>
+          </div>
+        </PanSec>
+      )}
+
+      {/* TYPOGRAPHIE */}
+      {isText&&(
+        <PanSec title="Typographie" skey="type" open={open("type")} onToggle={tog}>
+          <div style={{padding:"10px 12px"}}>
+            <div style={{display:"grid",gridTemplateColumns:"1fr auto",gap:4,marginBottom:6,alignItems:"flex-end"}}>
+              <div>
+                <label style={{fontSize:9,color:muted,display:"block",marginBottom:2,textTransform:"uppercase",letterSpacing:"0.05em",fontFamily:"'Inter',sans-serif"}}>Police</label>
+                <select style={{...inp,fontSize:10,padding:"4px 4px",width:"100%"}} value={c("fontFamily")} onChange={e=>set("fontFamily",e.target.value)}>
+                  <option value="">— auto —</option>
+                  {DS_FONTS.map(f=><option key={f.value} value={f.value}>{f.label}</option>)}
+                </select>
+              </div>
+              <PanNum lbl="Taille" value={num("fontSize")??""} onChange={v=>set("fontSize",v?`${v}px`:"")}/>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:4,marginBottom:6}}>
+              <div>
+                <label style={{fontSize:9,color:muted,display:"block",marginBottom:2,fontFamily:"'Inter',sans-serif"}}>Graisse</label>
+                <select style={{...inp,fontSize:10,padding:"3px 2px"}} value={c("fontWeight")||"400"} onChange={e=>set("fontWeight",e.target.value)}>
+                  {["100","200","300","400","500","600","700","800","900"].map(w=><option key={w} value={w}>{w}</option>)}
+                </select>
+              </div>
+              <PanNum lbl="Interl." value={num("lineHeight")??""} onChange={v=>set("lineHeight",v?`${v}px`:"")}/>
+              <PanNum lbl="Espac." value={num("letterSpacing")??""} onChange={v=>set("letterSpacing",v?`${v}px`:"")}/>
+            </div>
+            <div style={{display:"flex",gap:3,marginBottom:8}}>
+              {(["left","center","right","justify"] as const).map(a=>{
+                const active=(c("textAlign")||"left")===a;
+                return(
+                  <button key={a} onClick={()=>set("textAlign",a)}
+                    style={{flex:1,background:active?rouge:"rgba(0,0,0,0.05)",border:`1px solid ${active?rouge:"rgba(0,0,0,0.1)"}`,
+                      borderRadius:4,cursor:"pointer",fontSize:12,color:active?"#fff":ink,padding:"4px 0"}}>
+                    {a==="left"?"⟵":a==="center"?"⟺":a==="right"?"⟶":"⟸⟹"}
+                  </button>
+                );
+              })}
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:6}}>
+              <input type="color" value={color("color")} onChange={e=>set("color",e.target.value)}
+                style={{width:28,height:28,padding:0,border:panelBd,borderRadius:4,cursor:"pointer",flexShrink:0}}/>
+              <div style={{display:"flex",flexWrap:"wrap",gap:3,flex:1}}>
+                {DS_COLORS.map(hex=>(
+                  <button key={hex} onClick={()=>set("color",hex)}
+                    style={{width:16,height:16,borderRadius:3,background:hex,border:"1px solid rgba(0,0,0,0.15)",cursor:"pointer",padding:0}}/>
+                ))}
+              </div>
+            </div>
+          </div>
+        </PanSec>
+      )}
+
+      {/* FOND */}
+      <PanSec title="Fond" skey="fill" open={open("fill")} onToggle={tog}>
+        <div style={{padding:"10px 12px"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+            <input type="color" value={color("backgroundColor")} onChange={e=>set("background",e.target.value)}
+              style={{width:28,height:28,padding:0,border:panelBd,borderRadius:4,cursor:"pointer",flexShrink:0}}/>
+            <div style={{display:"flex",flexWrap:"wrap",gap:3,flex:1}}>
+              {DS_COLORS.map(hex=>(
+                <button key={hex} onClick={()=>set("background",hex)}
+                  style={{width:16,height:16,borderRadius:3,background:hex,border:"1px solid rgba(0,0,0,0.15)",cursor:"pointer",padding:0}}/>
+              ))}
+            </div>
+          </div>
+          <button onClick={()=>setMult({background:"transparent",backgroundColor:"transparent"})}
+            style={{background:"none",border:"none",cursor:"pointer",fontSize:10,color:muted,padding:"0 0 6px",fontFamily:"'Inter',sans-serif"}}>
+            × Pas de fond
+          </button>
+          <div style={{display:"flex",alignItems:"center",gap:6}}>
+            <span style={{fontSize:10,color:muted,width:46,flexShrink:0,fontFamily:"'Inter',sans-serif"}}>Opacité</span>
+            <input type="range" min="0" max="1" step="0.05"
+              value={Number(sv("opacity")||comp.opacity||1)}
+              onChange={e=>set("opacity",e.target.value)} style={{flex:1}}/>
+            <span style={{fontSize:10,color:muted,width:28,textAlign:"right",fontFamily:"'Inter',sans-serif"}}>
+              {Math.round(Number(sv("opacity")||comp.opacity||1)*100)}%
+            </span>
+          </div>
         </div>
-      </Sec>
-      <Sec title="Auto Layout">
-        <div style={{display:"flex",gap:4,marginBottom:8}}>
-          {(["flex","grid","block"] as const).map(d=>(
-            <button key={d} onClick={()=>set("display",d)} style={{flex:1,background:String(s.display||comp.display||"")===d?rouge:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,color:String(s.display||comp.display||"")===d?"#fff":ink,padding:"4px 0"}}>{d}</button>
-          ))}
+      </PanSec>
+
+      {/* CONTOUR */}
+      <PanSec title="Contour" skey="stroke" open={open("stroke")} onToggle={tog}>
+        <div style={{padding:"10px 12px"}}>
+          <div style={{display:"flex",alignItems:"center",gap:6}}>
+            <input type="color" value={color("borderColor")}
+              onChange={e=>setMult({borderStyle:"solid",borderColor:e.target.value})}
+              style={{width:28,height:28,padding:0,border:panelBd,borderRadius:4,cursor:"pointer"}}/>
+            <div style={{flex:1}}>
+              <label style={{fontSize:9,color:muted,display:"block",marginBottom:2,fontFamily:"'Inter',sans-serif"}}>Épaisseur</label>
+              <input type="number" value={num("borderWidth")??0}
+                onChange={e=>setMult({borderStyle:"solid",borderWidth:e.target.value?`${e.target.value}px`:"0px"})}
+                style={{...inp,textAlign:"center",padding:"3px 4px",fontSize:11}}/>
+            </div>
+            <div style={{flex:1}}>
+              <label style={{fontSize:9,color:muted,display:"block",marginBottom:2,fontFamily:"'Inter',sans-serif"}}>Radius</label>
+              <input type="number" value={num("borderRadius")??0}
+                onChange={e=>set("borderRadius",e.target.value?`${e.target.value}px`:"0px")}
+                style={{...inp,textAlign:"center",padding:"3px 4px",fontSize:11}}/>
+            </div>
+          </div>
         </div>
-        {isFlex&&(<>
-          <Row label="Direction">
-            {(["row","column"] as const).map(d=>(
-              <button key={d} onClick={()=>set("flexDirection",d)} style={{flex:1,background:String(s.flexDirection||comp.flexDirection||"")===d?ink:"rgba(0,0,0,0.05)",border:"none",borderRadius:4,cursor:"pointer",fontSize:10,color:String(s.flexDirection||comp.flexDirection||"")===d?"#fff":ink,padding:"4px 0"}}>
-                {d==="row"?"→ Ligne":"↓ Col"}
-              </button>
+      </PanSec>
+
+      {/* ESPACEMENT */}
+      <PanSec title="Espacement" skey="spacing" open={open("spacing")} onToggle={tog}>
+        <div style={{padding:"10px 12px"}}>
+          {!isFlex&&(<>
+            <div style={{fontSize:9,color:muted,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:6,fontFamily:"'Inter',sans-serif"}}>Padding</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4,marginBottom:6}}>
+              {([["paddingTop","↑ Haut"],["paddingRight","→ Dr."],["paddingBottom","↓ Bas"],["paddingLeft","← G."]] as const).map(([prop,lbl])=>(
+                <div key={prop}>
+                  <label style={{fontSize:9,color:muted,display:"block",marginBottom:2,fontFamily:"'Inter',sans-serif"}}>{lbl}</label>
+                  <input type="number" value={num(prop)??""} placeholder="0"
+                    onChange={e=>set(prop,e.target.value?`${e.target.value}px`:"0px")}
+                    style={{...inp,textAlign:"center",padding:"3px 4px",fontSize:11}}/>
+                </div>
+              ))}
+            </div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:3,marginBottom:10}}>
+              {[0,8,16,24,32,48].map(v=>(
+                <button key={v} onClick={()=>setMult({paddingTop:`${v}px`,paddingRight:`${v}px`,paddingBottom:`${v}px`,paddingLeft:`${v}px`})}
+                  style={{background:"rgba(0,0,0,0.05)",border:"1px solid rgba(0,0,0,0.08)",borderRadius:3,cursor:"pointer",fontSize:9,padding:"2px 6px",fontFamily:"'Inter',sans-serif",color:ink}}>{v}</button>
+              ))}
+            </div>
+          </>)}
+          <div style={{fontSize:9,color:muted,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:6,fontFamily:"'Inter',sans-serif"}}>Margin</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4}}>
+            {([["marginTop","↑ Haut"],["marginRight","→ Dr."],["marginBottom","↓ Bas"],["marginLeft","← G."]] as const).map(([prop,lbl])=>(
+              <div key={prop}>
+                <label style={{fontSize:9,color:muted,display:"block",marginBottom:2,fontFamily:"'Inter',sans-serif"}}>{lbl}</label>
+                <input type="number" value={num(prop)??""} placeholder="0"
+                  onChange={e=>set(prop,e.target.value?`${e.target.value}px`:"")}
+                  style={{...inp,textAlign:"center",padding:"3px 4px",fontSize:11}}/>
+              </div>
             ))}
-          </Row>
-          <Row label="Gap">
-            <input type="number" style={{...inp,width:70}} value={parsePxNum(String(s.gap??comp.gap??""))??""} onChange={e=>set("gap",e.target.value?`${e.target.value}px`:"")}/>
-            <span style={{fontSize:10,color:muted}}>px</span>
-          </Row>
-          <Row label="Align">
-            <select style={inp} value={String(s.alignItems||comp.alignItems||"")} onChange={e=>set("alignItems",e.target.value)}>
-              {["flex-start","center","flex-end","stretch","baseline"].map(v=><option key={v} value={v}>{v}</option>)}
-            </select>
-          </Row>
-          <Row label="Justify">
-            <select style={inp} value={String(s.justifyContent||comp.justifyContent||"")} onChange={e=>set("justifyContent",e.target.value)}>
-              {["flex-start","center","flex-end","space-between","space-around"].map(v=><option key={v} value={v}>{v}</option>)}
-            </select>
-          </Row>
-        </>)}
-      </Sec>
-      <Sec title="Dimensions">
-        <Row label="Largeur">
-          <input type="text" style={inp} value={String(s.width||"")} placeholder={comp.width||"auto"} onChange={e=>set("width",e.target.value)}/>
-          <span style={{fontSize:10,color:muted,whiteSpace:"nowrap"}}>{comp.width}</span>
-        </Row>
-        <Row label="Hauteur">
-          <input type="text" style={inp} value={String(s.height||"")} placeholder={comp.height||"auto"} onChange={e=>set("height",e.target.value)}/>
-          <span style={{fontSize:10,color:muted,whiteSpace:"nowrap"}}>{comp.height}</span>
-        </Row>
-      </Sec>
+          </div>
+        </div>
+      </PanSec>
     </div>
   );
 }
