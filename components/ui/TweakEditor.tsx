@@ -380,16 +380,41 @@ export function TweakEditor() {
   /* ── Scan DOM + apply tweaks ─────────────────────────────────────── */
   useEffect(()=>{
     if(!editMode){
-      // En mode vue : tagger les éléments pour que les CSS [data-tweak-id] matchent
       const t=setTimeout(()=>{
+        // 1. Poser les data-tweak-id sur tous les éléments source
         rescan();
-        // Les tweaks CSS s'appliquent automatiquement dès que l'attribut est présent.
-        // Les tweaks texte ont besoin d'une ré-application explicite (useLayoutEffect
-        // a tourné avant que les éléments soient taggués).
+
+        // 2. Tweaks texte (useLayoutEffect a tourné avant que les IDs soient là)
         for(const[id,tw] of Object.entries(tweaksRef.current)){
           if(!tw.text) continue;
           const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
           if(el&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
+        }
+
+        // 3. DOM insertions — les ancres auto-* ont maintenant leurs IDs
+        for(const ins of domInsRef.current){
+          if(document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
+          const el=document.createElement(ins.tag);
+          el.setAttribute("data-tweak-id",ins.id);
+          if(ins.html) el.innerHTML=ins.html;
+          if(ins.style) el.style.cssText=ins.style;
+          if(ins.before){
+            const ref=document.querySelector(`[data-tweak-id="${ins.before}"]`);
+            if(ref?.parentElement) ref.parentElement.insertBefore(el,ref);
+          } else if(ins.after){
+            const ref=document.querySelector(`[data-tweak-id="${ins.after}"]`);
+            if(ref?.parentElement) ref.parentElement.insertBefore(el,ref.nextSibling);
+          } else { getRoot().appendChild(el); }
+        }
+
+        // 4. Block order — parents et enfants ont maintenant leurs IDs
+        for(const[parentId,childIds] of Object.entries(blockOrderRef.current)){
+          const parent=document.querySelector(`[data-tweak-id="${parentId}"]`);
+          if(!parent) continue;
+          for(const childId of childIds){
+            const child=parent.querySelector(`:scope > [data-tweak-id="${childId}"]`);
+            if(child) parent.appendChild(child);
+          }
         }
       },300);
       return()=>clearTimeout(t);
