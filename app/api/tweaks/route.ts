@@ -66,7 +66,11 @@ export async function POST(req: Request) {
         }
       );
 
-      if (putRes.ok) return NextResponse.json({ ok: true });
+      if (putRes.ok) {
+        // Maintenir le fichier local en sync (utile en dev, no-op sur Vercel read-only)
+        try { fs.writeFileSync(FILE, content); } catch {}
+        return NextResponse.json({ ok: true });
+      }
 
       const errJson = await putRes.json().catch(() => ({}));
       return NextResponse.json(
