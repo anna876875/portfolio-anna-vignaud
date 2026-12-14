@@ -247,7 +247,9 @@
     },
     "auto-p-le-probl-me-n-est-pa": {
       "text": "Problématique centrale",
-      "style": {}
+      "style": {
+        "fontSize": "24px"
+      }
     },
     "auto-h2-deux-personnes-qui-s": {
       "text": "Phase de Discovery&nbsp;",
