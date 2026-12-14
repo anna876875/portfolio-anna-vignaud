@@ -378,48 +378,51 @@ export function TweakEditor() {
     setDraggingId(null); setDropSt(null); setTimeout(rescan,50);
   },[draggingId,dropSt,pushHistory,rescan]);
 
-  /* ── Scan DOM + apply tweaks ─────────────────────────────────────── */
-  useEffect(()=>{
-    if(!editMode){
-      const t=setTimeout(()=>{
-        // 1. Poser les data-tweak-id sur tous les éléments source
-        rescan();
+  /* ── Mode vue : appliquer les tweaks AVANT le premier paint (pas de flash) ── */
+  useLayoutEffect(()=>{
+    if(editMode) return;
 
-        // 2. Tweaks texte (useLayoutEffect a tourné avant que les IDs soient là)
-        for(const[id,tw] of Object.entries(tweaksRef.current)){
-          if(!tw.text) continue;
-          const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
-          if(el&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
-        }
+    // rescan() pose data-tweak-id sur tous les éléments source
+    // → les règles CSS [data-tweak-id="X"]{...} matchent immédiatement
+    rescan();
 
-        // 3. DOM insertions — les ancres auto-* ont maintenant leurs IDs
-        for(const ins of domInsRef.current){
-          if(document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
-          const el=document.createElement(ins.tag);
-          el.setAttribute("data-tweak-id",ins.id);
-          if(ins.html) el.innerHTML=ins.html;
-          if(ins.style) el.style.cssText=ins.style;
-          if(ins.before){
-            const ref=document.querySelector(`[data-tweak-id="${ins.before}"]`);
-            if(ref?.parentElement) ref.parentElement.insertBefore(el,ref);
-          } else if(ins.after){
-            const ref=document.querySelector(`[data-tweak-id="${ins.after}"]`);
-            if(ref?.parentElement) ref.parentElement.insertBefore(el,ref.nextSibling);
-          } else { getRoot().appendChild(el); }
-        }
-
-        // 4. Block order — parents et enfants ont maintenant leurs IDs
-        for(const[parentId,childIds] of Object.entries(blockOrderRef.current)){
-          const parent=document.querySelector(`[data-tweak-id="${parentId}"]`);
-          if(!parent) continue;
-          for(const childId of childIds){
-            const child=parent.querySelector(`:scope > [data-tweak-id="${childId}"]`);
-            if(child) parent.appendChild(child);
-          }
-        }
-      },300);
-      return()=>clearTimeout(t);
+    // Tweaks texte : useLayoutEffect([tweaks]) a tourné avant que les IDs soient là
+    for(const[id,tw] of Object.entries(tweaksRef.current)){
+      if(!tw.text) continue;
+      const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+      if(el&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
     }
+
+    // DOM insertions — ancres auto-* ont maintenant leurs IDs
+    for(const ins of domInsRef.current){
+      if(document.querySelector(`[data-tweak-id="${ins.id}"]`)) continue;
+      const el=document.createElement(ins.tag);
+      el.setAttribute("data-tweak-id",ins.id);
+      if(ins.html) el.innerHTML=ins.html;
+      if(ins.style) el.style.cssText=ins.style;
+      if(ins.before){
+        const ref=document.querySelector(`[data-tweak-id="${ins.before}"]`);
+        if(ref?.parentElement) ref.parentElement.insertBefore(el,ref);
+      } else if(ins.after){
+        const ref=document.querySelector(`[data-tweak-id="${ins.after}"]`);
+        if(ref?.parentElement) ref.parentElement.insertBefore(el,ref.nextSibling);
+      } else { getRoot().appendChild(el); }
+    }
+
+    // Block order
+    for(const[parentId,childIds] of Object.entries(blockOrderRef.current)){
+      const parent=document.querySelector(`[data-tweak-id="${parentId}"]`);
+      if(!parent) continue;
+      for(const childId of childIds){
+        const child=parent.querySelector(`:scope > [data-tweak-id="${childId}"]`);
+        if(child) parent.appendChild(child);
+      }
+    }
+  },[editMode,pathname,rescan]);
+
+  /* ── Mode édition : rescan + history après animation d'entrée (600ms) ── */
+  useEffect(()=>{
+    if(!editMode) return;
     const t=setTimeout(()=>{rescan();pushHistory();},600);
     return()=>clearTimeout(t);
   },[editMode,pathname,rescan,pushHistory]);
