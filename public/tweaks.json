@@ -346,6 +346,14 @@
     "auto-h2-de-l-hypoth-se-fauss": {
       "text": "Méthodologie UX",
       "style": {}
+    },
+    "auto-p-audit-de-6-outils-ex": {
+      "text": "<span style=\"caret-color: rgb(71, 85, 105); color: rgb(71, 85, 105); font-family: Inter, sans-serif; font-size: 14.000001px; background-color: rgb(250, 250, 250);\">Revue de littérature médicale, audit UX de 6 applications existantes (confirmant l’absence de progression graduée) et 12 entretiens semi-directifs avec des kinés libéraux.</span><br>",
+      "style": {}
+    },
+    "auto-span-revue-de-litt-rature": {
+      "label": "Revue de littérature médicale, a",
+      "style": {}
     }
   },
   "additions": [],
