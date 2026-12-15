@@ -7,9 +7,23 @@ import { useLang } from "@/components/ui/LanguageContext";
 import { useTweakTarget } from "@/lib/tweak-context";
 import {
   PROJECT_TILES as TILES,
+  MODAL_CONTENT,
   type Tile, type TileKind, type PosterKind,
   TW, TH, TILE_TYPES, TILE_DESCS,
 } from "@/lib/projects-data";
+
+const PROJECT_TYPE_BADGE: Record<number, { fr: string; en: string }> = {
+  1:  { fr: "Refonte",        en: "Redesign"       },
+  2:  { fr: "Product Design", en: "Product Design"  },
+  3:  { fr: "Refonte",        en: "Redesign"        },
+  4:  { fr: "UX/UI",          en: "UX/UI"           },
+  5:  { fr: "User Research",  en: "User Research"   },
+  7:  { fr: "UX/UI",          en: "UX/UI"           },
+  8:  { fr: "Design System",  en: "Design System"   },
+  10: { fr: "Product Design", en: "Product Design"  },
+  11: { fr: "UX/UI",          en: "UX/UI"           },
+  12: { fr: "Livre blanc",    en: "White Paper"     },
+};
 
 /* ─── i18n ─── */
 interface PageStrings {
@@ -1103,6 +1117,41 @@ function PPlanning() {
 }
 
 
+/* ═══════════════════════════════════════
+   LIVRE BLANC  —  document éditorial
+═══════════════════════════════════════ */
+function PLivreBlanc() {
+  return (
+    <div style={{ background:"#171717", width:"100%", height:"100%", padding:"12px 14px",
+      boxSizing:"border-box", position:"relative", overflow:"hidden" }}>
+      <div style={{ position:"absolute", top:0, left:0, right:0, height:3, background:"#C43D20" }} />
+      <div style={{ display:"flex", flexDirection:"column", height:"100%", justifyContent:"space-between", paddingTop:6 }}>
+        <div>
+          <span style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontWeight:700,
+            fontSize:7, letterSpacing:"0.16em", textTransform:"uppercase",
+            color:"rgba(255,255,255,0.4)", display:"block", marginBottom:8 }}>Livre blanc</span>
+          <div style={{ fontFamily:"'Prata', Georgia, serif", fontWeight:400, fontSize:12,
+            color:"#fff", lineHeight:1.35, letterSpacing:"-0.01em" }}>
+            L&apos;accessibilité<br/>dans le monde<br/>du paiement
+          </div>
+        </div>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+          <div style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontSize:7,
+            color:"rgba(255,255,255,0.3)", letterSpacing:"0.06em", textTransform:"uppercase" }}>
+            UX Research · 2026
+          </div>
+          <div style={{ width:16, height:20, border:"1.5px solid rgba(255,255,255,0.25)", borderRadius:1,
+            display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:2.5 }}>
+            {[0,1,2].map(i => (
+              <div key={i} style={{ width:8, height:1, background:"rgba(255,255,255,0.3)" }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function TilePoster({ tile }: { tile: Tile }) {
   /* ── images Figma ── */
   if (tile.coverImage) return <PImage tile={tile} />;
@@ -1125,6 +1174,7 @@ function TilePoster({ tile }: { tile: Tile }) {
       case "toolcase":   return <PToolcase />;
       case "medical":    return <PMedical />;
       case "planning":   return <PPlanning />;
+      case "livreblanc": return <PLivreBlanc />;
       case "process":    return <PProcess />;
       case "location":   return <PLocation />;
       case "available":  return <PAvailable />;
@@ -1147,45 +1197,43 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
   const { lang } = useLang();
   const tLang = lang === "en" ? "en" : "fr";
   const t = T[tLang];
-  const desc = TILE_DESCS[tile.id]?.[tLang] ?? tile.desc;
-  const tileType = TILE_TYPES[tile.id]?.[tLang];
+  const badge = PROJECT_TYPE_BADGE[tile.id]?.[tLang];
+  const contextBody = MODAL_CONTENT[tile.id]?.[tLang]?.contextBody;
+  const desc = contextBody
+    ? (contextBody.length > 220 ? contextBody.slice(0, 220) + "…" : contextBody)
+    : tile.desc;
   const W = 300;
   const left = x + 20 + W > window.innerWidth ? x - W - 12 : x + 16;
-  const top  = Math.min(y + 10, window.innerHeight - 230);
+  const top  = Math.min(y + 10, window.innerHeight - 260);
   return (
     <div style={{ position: "fixed", left, top, width: W, zIndex: 1000,
-      background: "#fff", borderRadius: 0, padding: 16,
+      background: "#fff", borderRadius: 6, padding: 16,
       boxShadow: "0 8px 24px rgba(0,0,0,0.12),0 2px 6px rgba(0,0,0,0.06)",
-      border: "1px solid #000000",
+      border: "1px solid rgba(0,0,0,0.12)",
       pointerEvents: "none",
       animation: "hoverCardIn 0.22s cubic-bezier(0.34,1.56,0.64,1) forwards" }}>
-      <div style={{ width: "100%", height: 110, borderRadius: 0, overflow: "hidden", marginBottom: 11,
-        border: "1px solid rgba(0,0,0,0.1)" }}>
+      <div style={{ width: "100%", height: 110, borderRadius: 4, overflow: "hidden", marginBottom: 11,
+        border: "1px solid rgba(0,0,0,0.07)" }}>
         <TilePoster tile={tile} />
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-        <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
-          fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#000000" }}>
-          {tile.label}
+      {badge && (
+        <span style={{ display: "inline-block", fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+          fontSize: 9, padding: "3px 8px", borderRadius: 4,
+          background: "rgba(0,0,0,0.06)", color: "#000000", letterSpacing: "0.08em",
+          textTransform: "uppercase", marginBottom: 8 }}>
+          {badge}
         </span>
-        {tileType && (
-          <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
-            fontSize: 9, padding: "2px 7px", borderRadius: 0,
-            background: "rgba(0,0,0,0.07)", color: "#000000", letterSpacing: "0.02em" }}>
-            {tileType}
-          </span>
-        )}
-      </div>
+      )}
       <p style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
-        fontSize: 20, color: "#000000", margin: "0 0 4px", letterSpacing: "-0.01em" }}>
+        fontSize: 20, color: "#000000", margin: "0 0 6px", letterSpacing: "-0.01em" }}>
         {tile.title}
       </p>
       <p style={{ fontFamily: "'Fira Sans', Arial, sans-serif",
-        fontSize: 13, color: "#000000", margin: "0 0 12px", lineHeight: 1.4 }}>
+        fontSize: 12, color: "rgba(0,0,0,0.6)", margin: "0 0 12px", lineHeight: 1.5 }}>
         {desc}
       </p>
       <span style={{ display: "inline-block", fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
-        fontSize: 12, padding: "5px 12px", borderRadius: 0, background: "#000000", color: "#ffffff" }}>
+        fontSize: 12, padding: "5px 12px", borderRadius: 4, background: "#000000", color: "#ffffff" }}>
         {tile.kind === "contact" ? t.hoverContact
           : tile.kind === "project" ? t.hoverProject
           : t.hoverMore}
@@ -1659,7 +1707,6 @@ export default function RibbonPage() {
         animation: "frameUp 0.6s 1.2s both",
       }}>
         <span>© 2026 ANNA</span>
-        <span>CURATED BY ANNA</span>
       </footer>
 
       {/* ── HOVER CARD ── */}
