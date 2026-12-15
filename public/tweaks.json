@@ -375,6 +375,11 @@
     "auto-div-17": {
       "hidden": true,
       "style": {}
+    },
+    "hero-subtext": {
+      "style": {
+        "fontSize": "16px"
+      }
     }
   },
   "additions": [],
