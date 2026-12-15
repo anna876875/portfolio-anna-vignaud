@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     })();
 
     /* ── Mode production : GitHub API (Vercel ne permet pas d'écrire sur le FS) ── */
-    if (GITHUB_TOKEN) {
+    if (GITHUB_TOKEN && process.env.NODE_ENV === "production") {
       // 1. Récupérer le SHA actuel du fichier (obligatoire pour le PUT)
       let sha: string | undefined;
       const getRes = await fetch(
