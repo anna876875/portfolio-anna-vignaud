@@ -6,6 +6,8 @@ const HTML_FILES: Record<string, string> = {
   "lcb-ft":     "lcb-ft.html",
   "paynow":     "paynow.html",
   "kineo":      "kineo.html",
+  "calendrier": "lycee-don-bosco.html",
+  "pennyjuice": "pennyjuice.html",
 };
 
 export function hasPortfolioHtml(slug: string): boolean {
