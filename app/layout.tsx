@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Caveat } from "next/font/google";
 import fs   from "fs";
 import path from "path";
@@ -33,10 +33,13 @@ const caveat = Caveat({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  colorScheme: "light",
+};
+
 export const metadata: Metadata = {
   title: "Anna · Vibe Coder",
   description: "Portfolio d'Anna, vibe coder. Je crée des produits centrés sur l'utilisateur que les gens aiment utiliser.",
-  colorScheme: "light",
   openGraph: {
     title: "Anna · Vibe Coder",
     description: "Portfolio d'Anna, vibe coder. UI/UX · React · Figma · 3D.",
