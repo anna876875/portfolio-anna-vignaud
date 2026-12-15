@@ -902,57 +902,60 @@ function PRgaa() {
    TOOL-CASE  —  violet design system
 ═══════════════════════════════════════ */
 function PToolcase() {
-  const tokens = ["#5b00e8","#C43D20","#ffffff","#f07d00","#4ade80"];
+  const phases: Array<{ name: string; sub: string }> = [
+    { name: "Découvrir",  sub: "diverger"  },
+    { name: "Définir",    sub: "converger" },
+    { name: "Développer", sub: "diverger"  },
+    { name: "Livrer",     sub: "converger" },
+  ];
   return (
-    <div style={{ background:"#5b00e8", width:"100%", height:"100%", padding:"11px 0 11px 12px",
+    <div style={{ background:"#fff", width:"100%", height:"100%", padding:"11px 0 11px 12px",
       boxSizing:"border-box", display:"flex", gap:0, overflow:"hidden" }}>
-      <div style={{ flex:"0 0 46%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
+      {/* Left col */}
+      <div style={{ flex:"0 0 44%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
-          <div style={{ fontFamily:"'Clash Display',sans-serif", fontWeight:700, fontSize:15,
-            letterSpacing:"-0.03em", color:"#fff", lineHeight:1, marginBottom:4 }}>Tool-<br/>case</div>
-          <div style={{ width:24, height:1.5, background:"rgba(255,255,255,0.4)", marginBottom:6 }} />
-          <div style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontSize:7, letterSpacing:"0.07em",
-            textTransform:"uppercase", color:"rgba(255,255,255,0.7)", lineHeight:1.4 }}>Design<br/>System</div>
+          <div style={{ fontFamily:"'Prata',Georgia,serif", fontWeight:400, fontSize:14,
+            color:"#000", lineHeight:1.1, marginBottom:4 }}>Méthodes<br/>&amp; outils UX</div>
+          <div style={{ width:20, height:1.5, background:"#000", marginBottom:5 }} />
+          <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:7, letterSpacing:"0.07em",
+            textTransform:"uppercase", color:"rgba(0,0,0,0.5)", lineHeight:1.4 }}>4 phases<br/>30+ méthodes</div>
         </div>
         <div>
-          <div style={{ display:"flex", gap:3, marginBottom:3, flexWrap:"wrap" }}>
-            {["Figma","React","Tokens"].map(t => (
-              <span key={t} style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontWeight:700, fontSize:5.5,
-                padding:"1.5px 4px", borderRadius:3, background:"rgba(255,255,255,0.2)",
-                color:"rgba(255,255,255,0.85)", letterSpacing:"0.05em" }}>{t}</span>
+          <div style={{ display:"flex", gap:3, flexWrap:"wrap", marginBottom:3 }}>
+            {["Figma","Miro","Maze","Notion"].map(t => (
+              <span key={t} style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontWeight:700, fontSize:5.5,
+                padding:"1.5px 4px", background:"rgba(0,0,0,0.07)", color:"#000", letterSpacing:"0.05em" }}>{t}</span>
             ))}
           </div>
-          <div style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontSize:6, letterSpacing:"0.1em",
-            color:"rgba(255,255,255,0.55)", textTransform:"uppercase" }}>Kit · Docs</div>
+          <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:6, letterSpacing:"0.1em",
+            color:"rgba(0,0,0,0.5)", textTransform:"uppercase" }}>UX · Recherche</div>
         </div>
       </div>
-      <div style={{ flex:1, background:"rgba(0,0,0,0.22)", borderRadius:"8px 0 0 8px",
-        padding:"9px 10px", display:"flex", flexDirection:"column", gap:5 }}>
-        <div style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontSize:6, letterSpacing:"0.1em",
-          textTransform:"uppercase", color:"rgba(255,255,255,0.55)" }}>Composants</div>
-        {/* Button preview */}
-        <div style={{ display:"flex", gap:4 }}>
-          <div style={{ background:"#fff", borderRadius:12, padding:"3.5px 8px",
-            fontFamily:"var(--font-inter),'Inter',sans-serif", fontWeight:700, fontSize:7, color:"#5b00e8" }}>Primary</div>
-          <div style={{ background:"transparent", borderRadius:12, padding:"3px 7px",
-            border:"1px solid rgba(255,255,255,0.45)",
-            fontFamily:"var(--font-inter),'Inter',sans-serif", fontWeight:700, fontSize:7, color:"rgba(255,255,255,0.8)" }}>Ghost</div>
-        </div>
-        {/* Input preview */}
-        <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:5, padding:"4px 7px",
-          border:"1px solid rgba(255,255,255,0.2)", display:"flex", alignItems:"center", gap:4 }}>
-          <div style={{ width:16, height:3, background:"rgba(255,255,255,0.2)", borderRadius:2 }} />
-          <span style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontSize:6.5, color:"rgba(255,255,255,0.5)" }}>Placeholder…</span>
-        </div>
-        {/* Color tokens */}
-        <div style={{ display:"flex", gap:3, alignItems:"center" }}>
-          {tokens.map(c => (
-            <div key={c} style={{ width:10, height:10, borderRadius:3, background:c, flexShrink:0,
-              outline: c==="#ffffff" ? "1px solid rgba(255,255,255,0.3)" : "none",
-              outlineOffset:0 }} />
+      {/* Right col: double diamond */}
+      <div style={{ flex:1, background:"rgba(0,0,0,0.03)", borderRadius:"8px 0 0 8px",
+        padding:"9px 8px", display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
+        <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:6, letterSpacing:"0.1em",
+          textTransform:"uppercase", color:"rgba(0,0,0,0.45)" }}>Double diamant</div>
+        <svg viewBox="20 50 960 290" style={{ width:"100%", height:"auto", display:"block" }}>
+          {/* Left diamond */}
+          <polygon points="40,190 260,50 480,190 260,330" fill="none" stroke="#000" strokeWidth="5"/>
+          {/* Right diamond */}
+          <polygon points="520,190 740,50 960,190 740,330" fill="none" stroke="#000" strokeWidth="5"/>
+          {/* Gap */}
+          <line x1="480" y1="190" x2="520" y2="190" stroke="#000" strokeWidth="5"/>
+          {/* Junction circles */}
+          <circle cx="40"  cy="190" r="18" fill="#000"/>
+          <circle cx="500" cy="190" r="18" fill="#C93C1A"/>
+          <circle cx="960" cy="190" r="18" fill="#000"/>
+        </svg>
+        <div style={{ display:"flex", justifyContent:"space-around" }}>
+          {phases.map((p, i) => (
+            <div key={p.name} style={{ textAlign:"center" }}>
+              <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:5.5, color:"#000" }}>{p.name}</div>
+              <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:4.5,
+                color: i % 2 === 0 ? "#C93C1A" : "rgba(0,0,0,0.45)" }}>{p.sub}</div>
+            </div>
           ))}
-          <span style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontSize:5.5,
-            color:"rgba(255,255,255,0.55)", marginLeft:1 }}>+18</span>
         </div>
       </div>
     </div>
