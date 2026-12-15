@@ -81,14 +81,18 @@ const Ctx = createContext<TweakCtx | null>(null);
 
 const LS_KEY = "portfolio-tweaks-v1";
 
-/* Lit localStorage de façon synchrone — retourne {} côté serveur (pas de window). */
+/* Cache lecture localStorage — les 5 lazy initializers appellent readLS() en un seul
+   JSON.parse. Reset après le premier cycle de rendu. */
+let _lsCache: Partial<TweakStore> | null = null;
 function readLS(): Partial<TweakStore> {
   if (typeof window === "undefined") return {};
+  if (_lsCache !== null) return _lsCache;
   try {
     const r = localStorage.getItem(LS_KEY);
-    if (r) return JSON.parse(r) as Partial<TweakStore>;
-  } catch {}
-  return {};
+    _lsCache = r ? JSON.parse(r) as Partial<TweakStore> : {};
+  } catch { _lsCache = {}; }
+  setTimeout(() => { _lsCache = null; }, 0);
+  return _lsCache;
 }
 
 function applyStore(data: Partial<TweakStore>, setters: {

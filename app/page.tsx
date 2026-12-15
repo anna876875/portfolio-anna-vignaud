@@ -14,7 +14,6 @@ import {
 /* ─── i18n ─── */
 interface PageStrings {
   openFor: string;
-  headline: string;
   subtext: string; nowPassing: string;
   hoverProject: string; hoverContact: string; hoverMore: string;
   mobileTitle: string;
@@ -23,7 +22,6 @@ interface PageStrings {
 const T: Record<"fr" | "en", PageStrings> = {
   fr: {
     openFor: "OPEN FOR PROJECTS",
-    headline: 'Je conçois des produits digitaux qui <em data-tweak-id="hero-h1-em1" style="font-family:\'Prata\',Georgia,serif;font-style:italic">simplifient</em> le parcours utilisateur et <em data-tweak-id="hero-h1-em2" style="font-family:\'Prata\',Georgia,serif;font-style:italic">boostent</em> votre conversion.',
     subtext: "UX/UI indépendante. Transformez vos interfaces complexes et vos sites obsolètes en expériences fluides, intuitives et performantes.",
     nowPassing: "NOW PASSING",
     hoverProject: "Cliquer pour ouvrir le projet ↗",
@@ -36,7 +34,6 @@ const T: Record<"fr" | "en", PageStrings> = {
   },
   en: {
     openFor: "OPEN FOR PROJECTS",
-    headline: 'I design digital products that <em data-tweak-id="hero-h1-em1" style="font-family:\'Prata\',Georgia,serif;font-style:italic">simplify</em> the user journey and <em data-tweak-id="hero-h1-em2" style="font-family:\'Prata\',Georgia,serif;font-style:italic">boost</em> your conversion.',
     subtext: "Freelance UX/UI designer. Turn your complex interfaces and outdated websites into smooth, intuitive, high-performing experiences.",
     nowPassing: "NOW PASSING",
     hoverProject: "Click to open project ↗",
@@ -1207,6 +1204,8 @@ export default function RibbonPage() {
   /* ── Tweaks ── */
   const twOpenFor = useTweakTarget("hero-open-for");
   const twH1      = useTweakTarget("hero-h1");
+  const twEm1     = useTweakTarget("hero-h1-em1");
+  const twEm2     = useTweakTarget("hero-h1-em2");
   const twSub     = useTweakTarget("hero-subtext");
   /* animation via refs (no re-renders) */
   const tickRef         = useRef<((now: number) => void) | null>(null);
@@ -1550,8 +1549,27 @@ export default function RibbonPage() {
               fontWeight: 400, lineHeight: 1.1, letterSpacing: "-0.02em",
               fontSize: "clamp(32px,3.2vw,52px)", color: "#000000", margin: "0 0 16px",
               ...twH1.style }}
-            dangerouslySetInnerHTML={{ __html: twH1.text ?? t.headline }}
-          />
+          >
+            {tLang === "fr"
+              ? "Je conçois des produits digitaux qui "
+              : "I design digital products that "}
+            <em
+              data-tweak-id="hero-h1-em1"
+              style={{ fontFamily: "'Prata', Georgia, serif", fontStyle: "italic", ...twEm1.style }}
+            >
+              {twEm1.text ?? (tLang === "fr" ? "simplifient" : "simplify")}
+            </em>
+            {tLang === "fr"
+              ? " le parcours utilisateur et "
+              : " the user journey and "}
+            <em
+              data-tweak-id="hero-h1-em2"
+              style={{ fontFamily: "'Prata', Georgia, serif", fontStyle: "italic", ...twEm2.style }}
+            >
+              {twEm2.text ?? (tLang === "fr" ? "boostent" : "boost")}
+            </em>
+            {tLang === "fr" ? " votre conversion." : " your conversion."}
+          </h1>
           <p
             data-tweak-id="hero-subtext"
             style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 13,
