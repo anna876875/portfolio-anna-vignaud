@@ -387,6 +387,10 @@
     "hero-h1-em1": {
       "text": "simplifient",
       "style": {}
+    },
+    "auto-div-travaillons-ensemble": {
+      "hidden": true,
+      "style": {}
     }
   },
   "additions": [],
