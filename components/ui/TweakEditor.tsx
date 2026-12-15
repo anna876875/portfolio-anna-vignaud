@@ -20,11 +20,12 @@ const inp: CSSProperties = {
   borderRadius:5, color:ink, fontSize:12, padding:"4px 8px",
   fontFamily:"'Inter',sans-serif", width:"100%", outline:"none", boxSizing:"border-box",
 };
-const DS_COLORS = ["#171717","#C43D20","#FFFFFF","#F5F5F7","#5c5f66","#000000","#0d99ff","#8B5CF6"];
+const DS_COLORS = ["#000000","#FFFFFF","#C93C1A","#EEFF00","#171717","#F5F5F5","#0d99ff","#8B5CF6"];
 const DS_FONTS  = [
-  { value:"'Clash Display', sans-serif", label:"Clash Display" },
+  { value:"'Prata', Georgia, serif",     label:"Prata"          },
+  { value:"'Fira Sans', Arial, sans-serif", label:"Fira Sans"   },
+  { value:"'Clash Display', sans-serif", label:"Clash Display"  },
   { value:"'Inter', sans-serif",         label:"Inter"          },
-  { value:"'Caveat', cursive",           label:"Caveat"         },
 ];
 
 /* ── Insert definitions ────────────────────────────────────────────── */
@@ -441,8 +442,8 @@ export function TweakEditor() {
       [data-tweak-id]{outline:1.5px dashed rgba(196,61,32,0.25)!important;outline-offset:2px;}
       [data-tweak-id]:hover{outline:2px solid ${rouge}!important;cursor:pointer!important;}
       [data-tweak-selected="true"]{outline:2px solid ${rouge}!important;box-shadow:0 0 0 4px rgba(196,61,32,0.1)!important;}
-      [data-page-scroll]{top:44px!important;left:0!important;right:0!important;bottom:0!important;position:fixed!important;overflow-y:auto!important;background:#d8d8d8!important;}
-      [data-page-scroll]>*{zoom:${zoom/100}!important;transition:zoom .15s ease!important;}
+      [data-page-scroll],[data-page-root]{top:44px!important;left:0!important;right:0!important;bottom:0!important;position:fixed!important;overflow:auto!important;background:#d8d8d8!important;}
+      [data-page-scroll]>*,[data-page-root]>*{zoom:${zoom/100}!important;transition:zoom .15s ease!important;}
       html,body{background:#d8d8d8!important;overflow:hidden!important;}
     `;
     let s=document.getElementById(EL) as HTMLStyleElement|null;

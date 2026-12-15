@@ -23,7 +23,7 @@ interface PageStrings {
 const T: Record<"fr" | "en", PageStrings> = {
   fr: {
     openFor: "OPEN FOR PROJECTS",
-    headline: 'Je conçois des produits digitaux qui <em style="font-family:\'Prata\',Georgia,serif;font-style:italic">simplifient</em> le parcours utilisateur et <em style="font-family:\'Prata\',Georgia,serif;font-style:italic">boostent</em> votre conversion.',
+    headline: 'Je conçois des produits digitaux qui <em data-tweak-id="hero-h1-em1" style="font-family:\'Prata\',Georgia,serif;font-style:italic">simplifient</em> le parcours utilisateur et <em data-tweak-id="hero-h1-em2" style="font-family:\'Prata\',Georgia,serif;font-style:italic">boostent</em> votre conversion.',
     subtext: "UX/UI indépendante. Transformez vos interfaces complexes et vos sites obsolètes en expériences fluides, intuitives et performantes.",
     nowPassing: "NOW PASSING",
     hoverProject: "Cliquer pour ouvrir le projet ↗",
@@ -36,7 +36,7 @@ const T: Record<"fr" | "en", PageStrings> = {
   },
   en: {
     openFor: "OPEN FOR PROJECTS",
-    headline: 'I design digital products that <em style="font-family:\'Prata\',Georgia,serif;font-style:italic">simplify</em> the user journey and <em style="font-family:\'Prata\',Georgia,serif;font-style:italic">boost</em> your conversion.',
+    headline: 'I design digital products that <em data-tweak-id="hero-h1-em1" style="font-family:\'Prata\',Georgia,serif;font-style:italic">simplify</em> the user journey and <em data-tweak-id="hero-h1-em2" style="font-family:\'Prata\',Georgia,serif;font-style:italic">boost</em> your conversion.',
     subtext: "Freelance UX/UI designer. Turn your complex interfaces and outdated websites into smooth, intuitive, high-performing experiences.",
     nowPassing: "NOW PASSING",
     hoverProject: "Click to open project ↗",
