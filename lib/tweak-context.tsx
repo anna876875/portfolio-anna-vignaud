@@ -144,16 +144,26 @@ export function TweakProvider({ children, initialData }: { children: ReactNode; 
   }, []);
 
   const setTweak = useCallback((id: string, partial: TweakOverride) => {
-    setTweaks(prev => ({
-      ...prev,
-      [id]: {
-        ...(prev[id] ?? {}),
-        ...(partial.text    !== undefined ? { text:   partial.text    } : {}),
-        ...(partial.label   !== undefined ? { label:  partial.label   } : {}),
-        ...(partial.hidden  !== undefined ? { hidden: partial.hidden  } : {}),
-        style: { ...(prev[id]?.style ?? {}), ...(partial.style ?? {}) },
-      },
-    }));
+    setTweaks(prev => {
+      const next = {
+        ...prev,
+        [id]: {
+          ...(prev[id] ?? {}),
+          ...(partial.text    !== undefined ? { text:   partial.text    } : {}),
+          ...(partial.label   !== undefined ? { label:  partial.label   } : {}),
+          ...(partial.hidden  !== undefined ? { hidden: partial.hidden  } : {}),
+          style: { ...(prev[id]?.style ?? {}), ...(partial.style ?? {}) },
+        },
+      };
+      // Write synchronously so a browser refresh never loses the latest change
+      if (typeof window !== "undefined") {
+        try {
+          const ls: Partial<TweakStore> = JSON.parse(localStorage.getItem(LS_KEY) ?? "{}");
+          localStorage.setItem(LS_KEY, JSON.stringify({ ...ls, overrides: next }));
+        } catch {}
+      }
+      return next;
+    });
     setDirtySet(prev => new Set(prev).add(id));
   }, []);
 
