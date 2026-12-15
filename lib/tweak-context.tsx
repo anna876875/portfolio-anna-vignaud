@@ -121,6 +121,13 @@ export function TweakProvider({ children, initialData }: { children: ReactNode; 
   const [selectedId, setSelectedId]       = useState<string | null>(null);
   const [dirtySet, setDirtySet]           = useState<Set<string>>(new Set());
 
+  // Auto-save to localStorage on every change so a refresh never loses work
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const store = { overrides: tweaks, additions, cssVars, blockOrder, domInsertions };
+    try { localStorage.setItem(LS_KEY, JSON.stringify(store)); } catch {}
+  }, [tweaks, additions, cssVars, blockOrder, domInsertions]);
+
   useEffect(() => {
     // Skip si localStorage a des données (état déjà correct)
     if (typeof window !== "undefined" && localStorage.getItem(LS_KEY)) return;
