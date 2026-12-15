@@ -1,4 +1,5 @@
 @import url("https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Prata&family=Fira+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap");
 @import "tailwindcss";
 
 /* Scrollbar modale — fine et discrète */
@@ -2254,3 +2255,76 @@ body {
 .pn-desktop-only-banner { display: none !important; }
 
 .about-back-link:hover { color: var(--color-label) !important; }
+
+
+/* ================================================================
+   CHARTE GRAPHIQUE — Overrides
+   Prata (titres) · Fira Sans (texte) · #000 · #fff · #C93C1A · #EEFF00
+   Angles droits partout · pas de gris · pas de fond coloré
+   ================================================================ */
+:root {
+  --noir:         #000000;
+  --blanc:        #FFFFFF;
+  --brique:       #C93C1A;
+  --jaune:        #EEFF00;
+  --police-titre: 'Prata', Georgia, serif;
+  --police-texte: 'Fira Sans', Arial, sans-serif;
+
+  /* Remap font variables */
+  --font-nova-title:  var(--police-titre);
+  --font-nova-body:   var(--police-texte);
+  --font-nova-accent: var(--police-titre);
+  --nova-rouge:       var(--brique);
+  --nova-bordeaux:    var(--brique);
+  --nova-vermillion:  var(--brique);
+  --nova-charcoal:    var(--noir);
+
+  /* Remap Apple grey tokens → noir */
+  --color-label-2:    #000000;
+  --color-label-3:    rgba(0,0,0,0.6);
+  --color-label-4:    rgba(0,0,0,0.3);
+  --color-sep-opaque: #000000;
+  --color-bg-secondary: #F5F5F5;
+
+  /* Accent → brique */
+  --color-accent:      var(--brique);
+  --color-blue:        var(--brique);
+  --color-indigo:      var(--noir);
+  --color-purple:      var(--brique);
+  --color-teal:        var(--brique);
+  --color-cyan:        var(--brique);
+}
+
+body {
+  font-family: var(--police-texte) !important;
+  color: var(--noir) !important;
+}
+
+/* Prata sur les titres HIG */
+.hig-display,
+.hig-largetitle,
+.hig-title1,
+.hig-title2,
+.hig-title3 {
+  font-family: var(--police-titre);
+}
+
+/* Focus ring sans coins */
+:focus-visible {
+  outline: 2px solid var(--noir);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+/* Badges — charter noir/blanc uniquement */
+.badge-blue, .badge-green, .badge-red, .badge-orange,
+.badge-purple, .badge-teal, .badge-pink, .badge-indigo {
+  background: rgba(0,0,0,0.08);
+  color: var(--noir);
+}
+
+/* Selection */
+::selection {
+  background-color: color-mix(in srgb, var(--brique) 20%, transparent);
+  color: var(--noir);
+}

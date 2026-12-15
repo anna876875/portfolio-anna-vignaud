@@ -23,7 +23,7 @@ interface PageStrings {
 const T: Record<"fr" | "en", PageStrings> = {
   fr: {
     openFor: "OPEN FOR PROJECTS",
-    headline: 'Je conçois des produits digitaux qui <strong style="color:#C43D20;font-family:var(--font-caveat),\'Caveat\',cursive;font-weight:600;font-size:1.25em">simplifient</strong> le parcours utilisateur et <strong style="color:#C43D20;font-family:var(--font-caveat),\'Caveat\',cursive;font-weight:600;font-size:1.25em">boostent</strong> votre conversion.',
+    headline: 'Je conçois des produits digitaux qui <em style="font-family:\'Prata\',Georgia,serif;font-style:italic">simplifient</em> le parcours utilisateur et <em style="font-family:\'Prata\',Georgia,serif;font-style:italic">boostent</em> votre conversion.',
     subtext: "UX/UI indépendante. Transformez vos interfaces complexes et vos sites obsolètes en expériences fluides, intuitives et performantes.",
     nowPassing: "NOW PASSING",
     hoverProject: "Cliquer pour ouvrir le projet ↗",
@@ -36,7 +36,7 @@ const T: Record<"fr" | "en", PageStrings> = {
   },
   en: {
     openFor: "OPEN FOR PROJECTS",
-    headline: 'I design digital products that <strong style="color:#C43D20;font-family:var(--font-caveat),\'Caveat\',cursive;font-weight:600;font-size:1.25em">simplify</strong> the user journey and <strong style="color:#C43D20;font-family:var(--font-caveat),\'Caveat\',cursive;font-weight:600;font-size:1.25em">boost</strong> your conversion.',
+    headline: 'I design digital products that <em style="font-family:\'Prata\',Georgia,serif;font-style:italic">simplify</em> the user journey and <em style="font-family:\'Prata\',Georgia,serif;font-style:italic">boost</em> your conversion.',
     subtext: "Freelance UX/UI designer. Turn your complex interfaces and outdated websites into smooth, intuitive, high-performing experiences.",
     nowPassing: "NOW PASSING",
     hoverProject: "Click to open project ↗",
@@ -1154,37 +1154,38 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
   const top  = Math.min(y + 10, window.innerHeight - 230);
   return (
     <div style={{ position: "fixed", left, top, width: W, zIndex: 1000,
-      background: "#fff", borderRadius: 20, padding: 16,
-      boxShadow: "0 24px 48px rgba(0,0,0,0.18),0 4px 12px rgba(0,0,0,0.08)",
+      background: "#fff", borderRadius: 0, padding: 16,
+      boxShadow: "0 8px 24px rgba(0,0,0,0.12),0 2px 6px rgba(0,0,0,0.06)",
+      border: "1px solid #000000",
       pointerEvents: "none",
       animation: "hoverCardIn 0.22s cubic-bezier(0.34,1.56,0.64,1) forwards" }}>
-      <div style={{ width: "100%", height: 110, borderRadius: 10, overflow: "hidden", marginBottom: 11,
-        border: "1px solid rgba(0,0,0,0.06)" }}>
+      <div style={{ width: "100%", height: 110, borderRadius: 0, overflow: "hidden", marginBottom: 11,
+        border: "1px solid rgba(0,0,0,0.1)" }}>
         <TilePoster tile={tile} />
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6 }}>
-        <span style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-          fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66" }}>
+        <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+          fontSize: 9, letterSpacing: "0.14em", textTransform: "uppercase", color: "#000000" }}>
           {tile.label}
         </span>
         {tileType && (
-          <span style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-            fontSize: 9, padding: "2px 7px", borderRadius: 100,
-            background: "#F5F7FA", color: "#5c5f66", letterSpacing: "0.02em" }}>
+          <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+            fontSize: 9, padding: "2px 7px", borderRadius: 0,
+            background: "rgba(0,0,0,0.07)", color: "#000000", letterSpacing: "0.02em" }}>
             {tileType}
           </span>
         )}
       </div>
-      <p style={{ fontFamily: "'Clash Display',var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-        fontSize: 20, color: "#171717", margin: "0 0 4px", letterSpacing: "-0.02em" }}>
+      <p style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
+        fontSize: 20, color: "#000000", margin: "0 0 4px", letterSpacing: "-0.01em" }}>
         {tile.title}
       </p>
-      <p style={{ fontFamily: "var(--font-inter),'Inter',sans-serif",
-        fontSize: 13, color: "#5c5f66", margin: "0 0 12px", lineHeight: 1.4 }}>
+      <p style={{ fontFamily: "'Fira Sans', Arial, sans-serif",
+        fontSize: 13, color: "#000000", margin: "0 0 12px", lineHeight: 1.4 }}>
         {desc}
       </p>
-      <span style={{ display: "inline-block", fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-        fontSize: 12, padding: "5px 12px", borderRadius: 100, background: "#f5e642", color: "#171717" }}>
+      <span style={{ display: "inline-block", fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+        fontSize: 12, padding: "5px 12px", borderRadius: 0, background: "#000000", color: "#ffffff" }}>
         {tile.kind === "contact" ? t.hoverContact
           : tile.kind === "project" ? t.hoverProject
           : t.hoverMore}
@@ -1440,7 +1441,7 @@ export default function RibbonPage() {
       data-page-root=""
       style={{
         position: "fixed", inset: 0, overflow: "hidden",
-        background: "radial-gradient(ellipse at 50% 46%,#fbfbfc 25%,#F5F7FA 65%,#e6e8ec 100%)",
+        background: "#ffffff",
         userSelect: "none",
         touchAction: "none",
         willChange: "transform",
@@ -1450,7 +1451,7 @@ export default function RibbonPage() {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      {/* ── FROSTED GLASS OVAL — behind the wheel ── */}
+      {/* ── OVAL — behind the wheel ── */}
       <div style={{
         position: "absolute",
         left: "50%", top: mobile ? "53%" : "50%",
@@ -1458,10 +1459,8 @@ export default function RibbonPage() {
         width: TW + 32,
         height: TH * 3.2,
         borderRadius: "50%",
-        backdropFilter: "blur(20px) brightness(1.03) saturate(1.1)",
-        WebkitBackdropFilter: "blur(20px) brightness(1.03) saturate(1.1)",
-        background: "rgba(255,255,255,0.22)",
-        border: "1px solid rgba(255,255,255,0.55)",
+        background: "rgba(0,0,0,0.03)",
+        border: "1px solid rgba(0,0,0,0.08)",
         pointerEvents: "none",
         zIndex: 9,
       }} />
@@ -1530,16 +1529,16 @@ export default function RibbonPage() {
             {twOpenFor.text ? (
               <span
                 data-tweak-id="hero-open-for"
-                style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-                  fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+                style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+                  fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#000000",
                   ...twOpenFor.style }}
                 dangerouslySetInnerHTML={{ __html: twOpenFor.text }}
               />
             ) : (
               <span
                 data-tweak-id="hero-open-for"
-                style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-                  fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#5c5f66",
+                style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+                  fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#000000",
                   ...twOpenFor.style }}>
                 {t.openFor}
               </span>
@@ -1547,16 +1546,16 @@ export default function RibbonPage() {
           </div>
           <h1
             data-tweak-id="hero-h1"
-            style={{ fontFamily: "'Clash Display',sans-serif",
-              fontWeight: 700, lineHeight: 1.1, letterSpacing: "-0.04em",
-              fontSize: "clamp(32px,3.2vw,52px)", color: "#171717", margin: "0 0 16px",
+            style={{ fontFamily: "'Prata', Georgia, serif",
+              fontWeight: 400, lineHeight: 1.1, letterSpacing: "-0.02em",
+              fontSize: "clamp(32px,3.2vw,52px)", color: "#000000", margin: "0 0 16px",
               ...twH1.style }}
             dangerouslySetInnerHTML={{ __html: twH1.text ?? t.headline }}
           />
           <p
             data-tweak-id="hero-subtext"
-            style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 13,
-              color: "#5c5f66", lineHeight: 1.6, margin: 0, maxWidth: 360,
+            style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 13,
+              color: "#000000", lineHeight: 1.6, margin: 0, maxWidth: 360,
               ...twSub.style }}
             dangerouslySetInnerHTML={{ __html: twSub.text ?? t.subtext }}
           />
@@ -1567,31 +1566,31 @@ export default function RibbonPage() {
       {!mobile && (
         <div style={{ position: "absolute", bottom: 42, right: 32, width: 220,
           textAlign: "right", zIndex: 20, animation: "frameUp 0.7s 1.1s both" }}>
-          <p style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-            fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "#5c5f66",
+          <p style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+            fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "#000000",
             margin: "0 0 4px" }}>
             {t.nowPassing}
           </p>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "flex-end",
             gap: 2, marginBottom: 8 }}>
-            <span style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-              fontSize: "clamp(64px,7vw,88px)", color: "#171717", lineHeight: 1,
-              letterSpacing: "-0.05em" }}>
+            <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
+              fontSize: "clamp(64px,7vw,88px)", color: "#000000", lineHeight: 1,
+              letterSpacing: "-0.03em" }}>
               {String(frontIdx + 1).padStart(2, "0")}
             </span>
-            <span style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-              fontSize: 16, color: "#5c5f66" }}>/{N}</span>
+            <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+              fontSize: 16, color: "#000000" }}>/{N}</span>
           </div>
           <button
             onClick={() => navigateToProject(frontTile)}
             style={{ background: "none", border: "none", cursor: "pointer",
               textAlign: "right", padding: 0, display: "block", width: "100%" }}>
-            <span style={{ fontFamily: "'Clash Display',var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-              fontSize: 16, color: "#171717", letterSpacing: "-0.02em" }}>
+            <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
+              fontSize: 16, color: "#000000", letterSpacing: "-0.01em" }}>
               {frontTile.title} ↗
             </span>
             <br />
-            <span style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontSize: 12, color: "#5c5f66" }}>
+            <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 12, color: "#000000" }}>
               {td(frontTile.id) || frontTile.desc}
             </span>
           </button>
@@ -1601,9 +1600,9 @@ export default function RibbonPage() {
       {/* ── MOBILE top title ── */}
       {mobile && (
         <div style={{ position: "absolute", top: 60, left: 20, right: 20, zIndex: 20 }}>
-          <h1 style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-            fontSize: "clamp(36px,8.4vw,48px)", letterSpacing: "-0.05em", lineHeight: 1,
-            color: "#171717", margin: "0 0 4px" }}>
+          <h1 style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
+            fontSize: "clamp(36px,8.4vw,48px)", letterSpacing: "-0.02em", lineHeight: 1,
+            color: "#000000", margin: "0 0 4px" }}>
             {t.mobileTitle}
           </h1>
         </div>
@@ -1614,15 +1613,15 @@ export default function RibbonPage() {
         <div style={{ position: "absolute", bottom: 40, left: 0, right: 0,
           textAlign: "center", zIndex: 20 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 2 }}>
-            <span style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-              fontSize: 48, color: "#171717", letterSpacing: "-0.06em" }}>
+            <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
+              fontSize: 48, color: "#000000", letterSpacing: "-0.03em" }}>
               {String(frontIdx + 1).padStart(2, "0")}
             </span>
-            <span style={{ fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-              fontSize: 14, color: "#5c5f66" }}>/{N}</span>
+            <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+              fontSize: 14, color: "#000000" }}>/{N}</span>
           </div>
-          <p style={{ fontFamily: "'Clash Display',sans-serif", fontWeight: 700,
-            fontSize: 14, color: "#171717", margin: "2px 0 0", letterSpacing: "-0.01em" }}>
+          <p style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
+            fontSize: 14, color: "#000000", margin: "2px 0 0", letterSpacing: "0em" }}>
             {frontTile.title}
           </p>
         </div>
@@ -1633,8 +1632,8 @@ export default function RibbonPage() {
         position: "absolute", bottom: 0, left: 0, right: 0, height: 32,
         display: "flex", alignItems: "center", justifyContent: "space-between",
         padding: "0 28px", zIndex: 20,
-        fontFamily: "var(--font-inter),'Inter',sans-serif", fontWeight: 700,
-        fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "#5c5f66",
+        fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+        fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "#000000",
         animation: "frameUp 0.6s 1.2s both",
       }}>
         <span>© 2026 ANNA</span>
