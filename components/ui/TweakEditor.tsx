@@ -485,7 +485,7 @@ export function TweakEditor() {
     for(const[id,tw] of Object.entries(tweaks)){
       if(!tw.text) continue;
       const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
-      if(el&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
+      if(el&&!el.hasAttribute("data-no-text-tweak")&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
     }
   },[tweaks]);
 
