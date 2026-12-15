@@ -360,6 +360,15 @@
         "background": "transparent",
         "backgroundColor": "transparent"
       }
+    },
+    "auto-span-booste": {
+      "label": "booste",
+      "style": {
+        "fontFamily": "'Clash Display', sans-serif",
+        "fontSize": "48px",
+        "fontWeight": "600"
+      },
+      "text": "booste"
     }
   },
   "additions": [],
