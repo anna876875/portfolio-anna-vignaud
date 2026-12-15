@@ -392,11 +392,23 @@ export function TweakEditor() {
     // → les règles CSS [data-tweak-id="X"]{...} matchent immédiatement
     rescan();
 
+    // Tweaks style : réappliquer directement au DOM à la fermeture de l'éditeur
+    for(const[id,tw] of Object.entries(tweaksRef.current)){
+      const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
+      if(!el) continue;
+      if(tw.hidden){ el.style.setProperty("display","none","important"); continue; }
+      for(const[k,v] of Object.entries(tw.style??{})){
+        if(!v&&v!==0) continue;
+        const cp=k.replace(/([A-Z])/g,m=>"-"+m.toLowerCase());
+        el.style.setProperty(cp,String(v),"important");
+      }
+    }
+
     // Tweaks texte : useLayoutEffect([tweaks]) a tourné avant que les IDs soient là
     for(const[id,tw] of Object.entries(tweaksRef.current)){
       if(!tw.text) continue;
       const el=document.querySelector(`[data-tweak-id="${id}"]`) as HTMLElement|null;
-      if(el&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
+      if(el&&!el.hasAttribute("data-no-text-tweak")&&el.innerHTML!==tw.text) el.innerHTML=tw.text;
     }
 
     // DOM insertions — ancres auto-* ont maintenant leurs IDs
@@ -479,7 +491,7 @@ export function TweakEditor() {
       return props.length?`[data-tweak-id="${id}"]{${props.join(";")}}`:"";
     }).filter(Boolean).join("\n");
     el.textContent=rules;
-  },[tweaks]);
+  },[tweaks,editMode]);
 
   useLayoutEffect(()=>{
     for(const[id,tw] of Object.entries(tweaks)){
