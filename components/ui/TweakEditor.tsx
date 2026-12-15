@@ -442,8 +442,9 @@ export function TweakEditor() {
       [data-tweak-id]{outline:1.5px dashed rgba(196,61,32,0.25)!important;outline-offset:2px;}
       [data-tweak-id]:hover{outline:2px solid ${rouge}!important;cursor:pointer!important;}
       [data-tweak-selected="true"]{outline:2px solid ${rouge}!important;box-shadow:0 0 0 4px rgba(196,61,32,0.1)!important;}
-      [data-page-scroll],[data-page-root]{top:44px!important;left:0!important;right:0!important;bottom:0!important;position:fixed!important;overflow:auto!important;background:#d8d8d8!important;}
-      [data-page-scroll]>*,[data-page-root]>*{zoom:${zoom/100}!important;transition:zoom .15s ease!important;}
+      [data-page-scroll]{top:44px!important;left:0!important;right:0!important;bottom:0!important;position:fixed!important;overflow-y:auto!important;background:#d8d8d8!important;}
+      [data-page-scroll]>*{zoom:${zoom/100}!important;transition:zoom .15s ease!important;}
+      [data-page-root]{top:44px!important;left:${PANEL_W}px!important;right:0!important;bottom:0!important;position:fixed!important;overflow:hidden!important;transform:scale(${zoom/100})!important;transform-origin:center center!important;transition:transform .15s ease!important;}
       html,body{background:#d8d8d8!important;overflow:hidden!important;}
     `;
     let s=document.getElementById(EL) as HTMLStyleElement|null;
