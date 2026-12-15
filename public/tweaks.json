@@ -45,7 +45,7 @@
       "style": {}
     },
     "hero-h1": {
-      "text": "Le design qui <span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"color: rgb(196, 61, 32);\"><span style=\"font-family: Caveat, cursive; font-weight: 400;\"><span style=\"font-size: 62px;\">booste</span> </span></span></span></span></span>votre taux de conversion ",
+      "text": "Je simplifie vos parcours et booste votre conversion",
       "style": {
         "fontSize": "46px",
         "fontFamily": "'Prata', Georgia, serif",
@@ -383,6 +383,10 @@
       "style": {
         "fontSize": "16px"
       }
+    },
+    "hero-h1-em1": {
+      "text": "simplifient",
+      "style": {}
     }
   },
   "additions": [],
