@@ -43,6 +43,7 @@ export function SiteHeader() {
       display: "grid", gridTemplateColumns: "1fr auto 1fr",
       alignItems: "center", padding: "0 24px",
       background: "#ffffff", boxSizing: "border-box",
+      borderBottom: "1px solid rgba(0,0,0,0.08)",
     }}>
 
       {/* LEFT — Mode accessible */}
