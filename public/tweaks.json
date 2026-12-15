@@ -46,7 +46,9 @@
     },
     "hero-h1": {
       "text": "Le design qui <span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"font-weight: 700;\"><span style=\"color: rgb(196, 61, 32);\"><span style=\"font-family: Caveat, cursive; font-weight: 400;\"><span style=\"font-size: 62px;\">booste</span> </span></span></span></span></span>votre taux de conversion ",
-      "style": {}
+      "style": {
+        "fontSize": "46px"
+      }
     },
     "paynow-badge": {
       "text": "<span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\"><span style=\"color: rgb(23, 23, 23);\">PayNow est un back-office paiement B2B permettant aux commerçants en ligne de piloter leurs encaissements, gérer leurs transactions et configurer leurs moyens de paiement. L'outil était performant mais datait des années 2010.</span></span></span>",
@@ -365,7 +367,7 @@
       "label": "booste",
       "style": {
         "fontFamily": "'Clash Display', sans-serif",
-        "fontSize": "48px",
+        "fontSize": "46px",
         "fontWeight": "600"
       },
       "text": "booste"
