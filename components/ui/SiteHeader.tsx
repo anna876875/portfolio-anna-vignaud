@@ -16,6 +16,9 @@ const PORTFOLIO_ROUTES = [
   "/projets/lcb-ft",
   "/projets/paynow",
   "/projets/kineo",
+  "/projets/calendrier",
+  "/projets/pennyjuice",
+  "/projets/tool-case",
   "/boite-a-outils",
 ];
 
