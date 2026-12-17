@@ -1581,7 +1581,7 @@ export default function RibbonPage() {
               fontSize: "clamp(42px,4.4vw,68px)", color: "#000000", margin: "0 0 16px",
               ...twH1.style }}
           >
-            Boostez vos{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span>{" "}en replaçant l&rsquo;humain au cœur du design.
+            Boostez vos{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span>{" "}en replaçant l&rsquo;humain au{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>cœur</span>{" "}du design.
           </h1>
           <p
             data-tweak-id="hero-subtext"
