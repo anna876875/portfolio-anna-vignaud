@@ -46,9 +46,9 @@ export function SiteHeader() {
           onClick={() => setA11y(v => !v)}
           style={{
             background: "none", border: "none", cursor: "pointer",
-            padding: "4px 8px", borderRadius: 6,
+            padding: "8px 18px", borderRadius: 6,
             fontFamily: "'Fira Sans', Arial, sans-serif",
-            fontWeight: a11y ? 700 : 400, fontSize: 11, letterSpacing: "0.04em",
+            fontWeight: a11y ? 700 : 400, fontSize: 13, letterSpacing: "0.04em",
             color: "#000000", transition: "background 0.15s",
           }}
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(0,0,0,0.07)"; }}
