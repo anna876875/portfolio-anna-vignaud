@@ -12,13 +12,6 @@ const L = {
 };
 
 const PORTFOLIO_ROUTES = [
-  "/projets/e-commerce",
-  "/projets/lcb-ft",
-  "/projets/paynow",
-  "/projets/kineo",
-  "/projets/calendrier",
-  "/projets/pennyjuice",
-  "/projets/tool-case",
   "/boite-a-outils",
 ];
 
