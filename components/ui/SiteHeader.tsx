@@ -51,10 +51,15 @@ export function SiteHeader() {
             color: "#000000", textDecoration: "underline",
             textDecorationColor: "rgba(0,0,0,0.5)", textUnderlineOffset: 3,
             transition: "font-weight 0.1s",
+            display: "inline-flex", alignItems: "center", gap: 5,
           }}
           onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.fontWeight = "700"; }}
           onMouseLeave={e => { if (!a11y) (e.currentTarget as HTMLButtonElement).style.fontWeight = "400"; }}
         >
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor" aria-hidden="true">
+            <circle cx="6.5" cy="4" r="2.5"/>
+            <path d="M1 13c0-3.3 2.5-5.5 5.5-5.5S12 9.7 12 13z"/>
+          </svg>
           Mode accessible
         </button>
       </div>
