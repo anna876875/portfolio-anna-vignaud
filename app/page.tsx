@@ -1578,10 +1578,10 @@ export default function RibbonPage() {
             data-no-text-tweak="true"
             style={{ fontFamily: "'Fira Sans', Arial, sans-serif",
               fontWeight: 300, lineHeight: 1.1, letterSpacing: "-0.01em",
-              fontSize: "clamp(32px,3.2vw,52px)", color: "#000000", margin: "0 0 16px",
+              fontSize: "clamp(42px,4.4vw,68px)", color: "#000000", margin: "0 0 16px",
               ...twH1.style }}
           >
-            Boostez vos{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400 }}>metrics</span>{" "}en remplaçant l&rsquo;humain au cœur du design.
+            Boostez vos{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span>{" "}en remplaçant l&rsquo;humain au cœur du design.
           </h1>
           <p
             data-tweak-id="hero-subtext"
