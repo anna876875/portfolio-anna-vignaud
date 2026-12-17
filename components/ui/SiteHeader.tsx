@@ -11,9 +11,7 @@ const L = {
   en: { home: "Home",    about: "About",    cta: "Let's talk ↗"    },
 };
 
-const PORTFOLIO_ROUTES = [
-  "/boite-a-outils",
-];
+const PORTFOLIO_ROUTES: string[] = [];
 
 export function SiteHeader() {
   const { lang, setLang } = useLang();

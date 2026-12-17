@@ -1573,27 +1573,6 @@ export default function RibbonPage() {
       {!mobile && (
         <div style={{ position: "absolute", bottom: 42, left: 32, width: 380, zIndex: 20,
           animation: "frameUp 0.7s 1s both" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 16 }}>
-            <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#3fd13f",
-              boxShadow: "0 0 0 3px rgba(63,209,63,0.25)" }} />
-            {twOpenFor.text ? (
-              <span
-                data-tweak-id="hero-open-for"
-                style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
-                  fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#000000",
-                  ...twOpenFor.style }}
-                dangerouslySetInnerHTML={{ __html: twOpenFor.text }}
-              />
-            ) : (
-              <span
-                data-tweak-id="hero-open-for"
-                style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
-                  fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: "#000000",
-                  ...twOpenFor.style }}>
-                {t.openFor}
-              </span>
-            )}
-          </div>
           <h1
             data-tweak-id="hero-h1"
             data-no-text-tweak="true"
@@ -1602,25 +1581,7 @@ export default function RibbonPage() {
               fontSize: "clamp(32px,3.2vw,52px)", color: "#000000", margin: "0 0 16px",
               ...twH1.style }}
           >
-            {tLang === "fr"
-              ? "Je conçois des produits digitaux qui "
-              : "I design digital products that "}
-            <em
-              data-tweak-id="hero-h1-em1"
-              style={{ fontFamily: "'Prata', Georgia, serif", fontStyle: "italic", ...twEm1.style }}
-            >
-              {twEm1.text ?? (tLang === "fr" ? "simplifient" : "simplify")}
-            </em>
-            {tLang === "fr"
-              ? " le parcours utilisateur et "
-              : " the user journey and "}
-            <em
-              data-tweak-id="hero-h1-em2"
-              style={{ fontFamily: "'Prata', Georgia, serif", fontStyle: "italic", ...twEm2.style }}
-            >
-              {twEm2.text ?? (tLang === "fr" ? "boostent" : "boost")}
-            </em>
-            {tLang === "fr" ? " votre conversion." : " your conversion."}
+            Boostez vos metrics en replacant l&rsquo;humain au coeur du design.
           </h1>
           <p
             data-tweak-id="hero-subtext"
