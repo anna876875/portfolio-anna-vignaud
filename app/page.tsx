@@ -36,7 +36,7 @@ interface PageStrings {
 const T: Record<"fr" | "en", PageStrings> = {
   fr: {
     openFor: "OPEN FOR PROJECTS",
-    subtext: "UX/UI indépendante. Transformez vos interfaces complexes et vos sites obsolètes en expériences fluides, intuitives et performantes.",
+    subtext: "Product designer depuis 3 ans, je transforme vos interfaces complexes en expériences fluides et intuitives, optimisées pour la conversion.",
     nowPassing: "NOW PASSING",
     hoverProject: "Cliquer pour ouvrir le projet ↗",
     hoverContact: "Cliquer pour m'envoyer un e-mail ↗",
