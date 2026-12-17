@@ -1571,7 +1571,7 @@ export default function RibbonPage() {
 
       {/* ── BOTTOM LEFT — editorial ── */}
       {!mobile && (
-        <div style={{ position: "absolute", bottom: 42, left: 32, width: 380, zIndex: 20,
+        <div style={{ position: "absolute", bottom: 42, left: 32, width: 460, zIndex: 20,
           animation: "frameUp 0.7s 1s both" }}>
           <h1
             data-tweak-id="hero-h1"
