@@ -1576,10 +1576,10 @@ export default function RibbonPage() {
           <h1
             data-tweak-id="hero-h1"
             data-no-text-tweak="true"
-            style={{ fontFamily: "'Fira Sans', Arial, sans-serif",
+            style={{ ...twH1.style,
+              fontFamily: "'Fira Sans', Arial, sans-serif",
               fontWeight: 300, lineHeight: 1.1, letterSpacing: "-0.01em",
-              fontSize: "clamp(42px,4.4vw,68px)", color: "#000000", margin: "0 0 16px",
-              ...twH1.style }}
+              fontSize: "clamp(42px,4.4vw,68px)", color: "#000000", margin: "0 0 16px" }}
           >
             Boostez vos{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span>{" "}en replaçant l&rsquo;humain au{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>cœur</span>{" "}du design.
           </h1>
