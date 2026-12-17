@@ -14,7 +14,7 @@ const L = {
 const PORTFOLIO_ROUTES: string[] = [];
 
 export function SiteHeader() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const tLang = lang === "en" ? "en" : "fr";
   const labels = L[tLang];
   const pathname = usePathname();
@@ -45,21 +45,15 @@ export function SiteHeader() {
         <button
           onClick={() => setA11y(v => !v)}
           style={{
-            background: "none", border: "none", cursor: "pointer", padding: "2px 0",
+            background: "none", border: "none", cursor: "pointer",
+            padding: "4px 8px", borderRadius: 6,
             fontFamily: "'Fira Sans', Arial, sans-serif",
             fontWeight: a11y ? 700 : 400, fontSize: 11, letterSpacing: "0.04em",
-            color: "#000000", textDecoration: "underline",
-            textDecorationColor: "rgba(0,0,0,0.5)", textUnderlineOffset: 3,
-            transition: "font-weight 0.1s",
-            display: "inline-flex", alignItems: "center", gap: 5,
+            color: "#000000", transition: "background 0.15s",
           }}
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.fontWeight = "700"; }}
-          onMouseLeave={e => { if (!a11y) (e.currentTarget as HTMLButtonElement).style.fontWeight = "400"; }}
+          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = "rgba(0,0,0,0.07)"; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = "none"; }}
         >
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor" aria-hidden="true">
-            <circle cx="6.5" cy="4" r="2.5"/>
-            <path d="M1 13c0-3.3 2.5-5.5 5.5-5.5S12 9.7 12 13z"/>
-          </svg>
           Mode accessible
         </button>
       </div>
@@ -83,22 +77,6 @@ export function SiteHeader() {
         <div style={{ display: "flex", gap: 24 }}>
           <NavLink label={labels.home}  onClick={() => go("/", "zoom-out")} active={pathname === "/"} />
           <NavLink label={labels.about} onClick={() => go("/about")}        active={pathname === "/about"} />
-        </div>
-
-        {/* Langue — largeur fixe pour éviter le décalage */}
-        <div style={{ display: "flex", gap: 2 }}>
-          {(["fr", "en"] as const).map((l) => (
-            <button key={l} onClick={() => setLang(l)} style={{
-              background: "none", border: "none", cursor: "pointer",
-              fontFamily: "'Fira Sans', Arial, sans-serif",
-              fontWeight: 700, fontSize: 12, letterSpacing: "0.08em",
-              color: lang === l ? "#000000" : "rgba(0,0,0,0.3)",
-              padding: "2px 0", minWidth: 32, textAlign: "center",
-              textTransform: "uppercase",
-              borderBottom: lang === l ? "1.5px solid #000000" : "1.5px solid transparent",
-              transition: "color 0.2s ease, border-color 0.2s ease",
-            }}>{l.toUpperCase()}</button>
-          ))}
         </div>
 
         {/* CTA */}
