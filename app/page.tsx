@@ -729,7 +729,7 @@ function PSkills({ tile }: { tile: Tile }) {
 ═══════════════════════════════════════ */
 function PImage({ tile }: { tile: Tile }) {
   return (
-    <div style={{ width:"100%", height:"100%", background: tile.coverBg ?? "#F5F7FA",
+    <div style={{ width:"100%", height:"100%", background: "#000000",
       display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={tile.coverImage} alt={tile.title}
