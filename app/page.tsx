@@ -1581,7 +1581,7 @@ export default function RibbonPage() {
               fontSize: "clamp(32px,3.2vw,52px)", color: "#000000", margin: "0 0 16px",
               ...twH1.style }}
           >
-            Boostez vos metrics en replacant l&rsquo;humain au coeur du design.
+            Boostez vos <strong>metrics</strong> en remplaçant l&rsquo;humain au cœur du design.
           </h1>
           <p
             data-tweak-id="hero-subtext"
