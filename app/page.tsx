@@ -1570,7 +1570,7 @@ export default function RibbonPage() {
             style={{
               fontFamily: "'Fira Sans', Arial, sans-serif",
               fontWeight: 300, lineHeight: 1.1, letterSpacing: "-0.01em",
-              fontSize: "clamp(28px,3vw,46px)", color: "#000000", margin: "0 0 16px" }}
+              fontSize: "clamp(32px,3.4vw,52px)", color: "#000000", margin: "0 0 16px" }}
           >
             Boostez vos{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span>{" "}en replaçant l&rsquo;humain au{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>cœur</span>{" "}du design.
           </h1>
