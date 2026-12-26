@@ -219,7 +219,7 @@ export default function AboutPage() {
 
               <div
                 className="grid gap-[var(--sp-4)]"
-                style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", maxWidth: 720 }}
+                style={{ gridTemplateColumns: "repeat(4, 1fr)" }}
               >
                 {CONFERENCES.map(conf => (
                   <div
