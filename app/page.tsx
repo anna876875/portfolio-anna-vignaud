@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { setNavDir } from "@/components/ui/navDir";
 import { useLang } from "@/components/ui/LanguageContext";
-import { useTweakTarget } from "@/lib/tweak-context";
 import {
   PROJECT_TILES as TILES,
   MODAL_CONTENT,
@@ -1252,12 +1251,6 @@ export default function RibbonPage() {
   const t = T[tLang];
   const td = (id: number) => TILE_DESCS[id]?.[tLang] ?? "";
 
-  /* ── Tweaks ── */
-  const twOpenFor = useTweakTarget("hero-open-for");
-  const twH1      = useTweakTarget("hero-h1");
-  const twEm1     = useTweakTarget("hero-h1-em1");
-  const twEm2     = useTweakTarget("hero-h1-em2");
-  const twSub     = useTweakTarget("hero-subtext");
   /* animation via refs (no re-renders) */
   const tickRef         = useRef<((now: number) => void) | null>(null);
   const ringRef         = useRef<HTMLDivElement>(null);
@@ -1574,9 +1567,7 @@ export default function RibbonPage() {
         <div style={{ position: "absolute", bottom: 42, left: 32, width: 460, zIndex: 20,
           animation: "frameUp 0.7s 1s both" }}>
           <h1
-            data-tweak-id="hero-h1"
-            data-no-text-tweak="true"
-            style={{ ...twH1.style,
+            style={{
               fontFamily: "'Fira Sans', Arial, sans-serif",
               fontWeight: 300, lineHeight: 1.1, letterSpacing: "-0.01em",
               fontSize: "clamp(42px,4.4vw,68px)", color: "#000000", margin: "0 0 16px" }}
@@ -1584,11 +1575,9 @@ export default function RibbonPage() {
             Boostez vos{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span>{" "}en replaçant l&rsquo;humain au{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>cœur</span>{" "}du design.
           </h1>
           <p
-            data-tweak-id="hero-subtext"
             style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 13,
-              color: "#000000", lineHeight: 1.6, margin: 0, maxWidth: 360,
-              ...twSub.style }}
-            dangerouslySetInnerHTML={{ __html: twSub.text ?? t.subtext }}
+              color: "#000000", lineHeight: 1.6, margin: 0, maxWidth: 360 }}
+            dangerouslySetInnerHTML={{ __html: t.subtext }}
           />
         </div>
       )}

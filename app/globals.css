@@ -2066,9 +2066,6 @@ body {
     justify-content: center !important;
   }
 
-  /* Masquer TweaksDrawer sur mobile */
-  .tw-fab { display: none !important; }
-
   /* ── Tokens spacing réduits sur mobile ── */
   :root {
     --sp-20: 48px;
