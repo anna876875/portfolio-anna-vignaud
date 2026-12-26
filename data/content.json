@@ -194,8 +194,48 @@
         "title": "Product / UX Designer en alternance",
         "organization": "Lyra",
         "location": "Labège",
-        "description": "Refonte d'un back-office de paiement, widget de paiement, application bancaire pour TPE et outil anti-blanchiment utilisé 24 h/24. Design system, tests utilisateurs, travail quotidien avec les développeurs.",
+        "description": "Refonte du back-office PayNow (gestion des paiements marchands dans plusieurs pays), widget de paiement embarqué, application bancaire pour TPE et outil de conformité LCB-FT actif 24 h/24. Contribution au design system multi-produits, tests utilisateurs sur Maze, travail en sprints agile avec les équipes développement front et back.",
         "current": false
+      },
+      {
+        "period": "2025",
+        "type": "Conférence",
+        "badgeColor": "teal",
+        "title": "L'IA dans le métier de designer",
+        "organization": "Lyra Network",
+        "location": "Labège",
+        "current": false,
+        "description": "Conférence interne : panorama des outils IA utilisés en design produit, bonnes pratiques, limites et cadre d'usage éthique au sein des équipes."
+      },
+      {
+        "period": "2025",
+        "type": "Conférence",
+        "badgeColor": "teal",
+        "title": "Quelle IA pour mon métier ?",
+        "organization": "Meetup UX / IA",
+        "location": "Toulouse",
+        "current": false,
+        "description": "Comparatif des outils IA appliqués au design (Claude, Figma AI, Midjourney) et retour d'expérience sur leur intégration dans un workflow produit réel."
+      },
+      {
+        "period": "2025",
+        "type": "Conférence",
+        "badgeColor": "teal",
+        "title": "Accessibilité et RGPD : deux contraintes, une même logique",
+        "organization": "Formation interne",
+        "location": "Labège",
+        "current": false,
+        "description": "Atelier de sensibilisation à destination des équipes produit et conformité sur les obligations RGAA 4.1 et RGPD appliquées aux interfaces de paiement."
+      },
+      {
+        "period": "2025",
+        "type": "Conférence",
+        "badgeColor": "teal",
+        "title": "Claude Code pour les non-développeurs",
+        "organization": "Conf UX",
+        "location": "Toulouse",
+        "current": false,
+        "description": "Retour d'expérience sur le prototypage rapide avec Claude Code : comment un designer peut produire un prototype fonctionnel sans écrire de code à la main."
       },
       {
         "period": "2026",
@@ -204,7 +244,7 @@
         "title": "Master UX Design",
         "organization": "École Supérieure du Digital",
         "location": "Toulouse",
-        "description": "Sciences cognitives, prototypage avancé, design mobile et accessibilité.",
+        "description": "Mémoire sur l'accessibilité des interfaces de paiement. Conception centrée utilisateur de bout en bout : recherche terrain, cadrage, wireframes, prototypage haute fidélité et tests. Spécialisation en sciences cognitives appliquées au design et en conformité WCAG 2.1 / RGAA 4.1.",
         "current": false
       },
       {
@@ -214,7 +254,7 @@
         "title": "Bachelor Chef de projet digital",
         "organization": "Digital Campus",
         "location": "Bordeaux",
-        "description": "Gestion de projet, UI/UX, HTML/CSS, SEO et WordPress.",
+        "description": "Projets clients en contexte agence : refonte de sites, e-commerce, landing pages. Gestion de projet digital, bases du front-end (HTML/CSS), référencement naturel. Premiers travaux en design thinking, wireframing et tests utilisateurs.",
         "current": false
       },
       {
