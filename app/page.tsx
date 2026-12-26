@@ -1497,7 +1497,7 @@ export default function RibbonPage() {
       {/* ── OVAL — behind the wheel ── */}
       <div style={{
         position: "absolute",
-        left: mobile ? "50%" : "55%", top: mobile ? "53%" : "46%",
+        left: mobile ? "50%" : "55%", top: mobile ? "53%" : "50%",
         transform: "translate(-50%, -50%)",
         width: TW + 32,
         height: TH * 3.2,
@@ -1511,7 +1511,7 @@ export default function RibbonPage() {
       {/* ── 3D SCENE ── */}
       <div style={{
         position: "absolute",
-        left: mobile ? "50%" : "55%", top: mobile ? "53%" : "46%",
+        left: mobile ? "50%" : "55%", top: mobile ? "53%" : "50%",
         transform: "translate(-50%, -50%)",
         perspective: "1800px",
         perspectiveOrigin: "50% 50%",
