@@ -216,7 +216,7 @@
         "type": "Diplôme",
         "badgeColor": "neutral",
         "title": "Baccalauréat",
-        "organization": "[Lycée]",
+        "organization": "Lycée Paul Éluard",
         "location": "Saint-Junien",
         "description": "Histoire-géographie, géopolitique, anglais, littérature, option droit.",
         "current": false
