@@ -106,10 +106,16 @@ export default function AboutPage() {
           {CA.hero.bio1}
         </p>
         <p
-          className="hig-body max-w-[480px] mx-auto mb-[var(--sp-8)]"
+          className="hig-body max-w-[480px] mx-auto mb-[var(--sp-4)]"
           style={{ color: "var(--color-label-2)", lineHeight: "1.65" }}
         >
           {CA.hero.bio2}
+        </p>
+        <p
+          className="hig-body max-w-[480px] mx-auto mb-[var(--sp-8)]"
+          style={{ color: "var(--color-label-2)", lineHeight: "1.65" }}
+        >
+          {(CA.hero as unknown as Record<string, string>).bio3}
         </p>
 
         {/* Outils */}
@@ -153,20 +159,6 @@ export default function AboutPage() {
           </Button>
         </div>
 
-        {/* Scroll indicator — subtil, animation CSS */}
-        <div
-          className="absolute bottom-[var(--sp-8)] left-1/2 -translate-x-1/2
-                     flex flex-col items-center gap-[var(--sp-2)]"
-          aria-hidden="true"
-        >
-          <p
-            className="hig-caption2 uppercase tracking-[0.1em]"
-            style={{ color: "var(--color-label-4)" }}
-          >
-            Défiler
-          </p>
-          <ScrollChevron />
-        </div>
       </section>
 
 
@@ -198,15 +190,13 @@ export default function AboutPage() {
               className="hig-title1 font-bold"
               style={{ color: "var(--color-label)", letterSpacing: "-0.02em" }}
             >
-              De la curiosité
-              à la création.
+              Mon parcours
             </h2>
             <p
               className="hig-body mt-[var(--sp-4)]"
               style={{ color: "var(--color-label-2)" }}
             >
-              Chaque étape m'a appris quelque chose de nouveau sur le design,
-              le code et surtout les utilisateurs.
+              Du projet digital au design d&rsquo;interfaces de paiement.
             </p>
           </div>
 
@@ -281,37 +271,6 @@ export default function AboutPage() {
 /* ════════════════════════════════════════════════════════════════
    SUB-COMPONENTS
    ════════════════════════════════════════════════════════════════ */
-
-/* ── Scroll Chevron animé ─────────────────────────────────────── */
-function ScrollChevron() {
-  return (
-    <svg
-      width="16"
-      height="10"
-      viewBox="0 0 16 10"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      style={{
-        color: "var(--color-label-4)",
-        animation: "bounce-y 2s ease-in-out infinite",
-      }}
-    >
-      <path
-        d="M1 1L8 8L15 1"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <style>{`
-        @keyframes bounce-y {
-          0%, 100% { transform: translateY(0);    opacity: 0.4; }
-          50%       { transform: translateY(4px);  opacity: 0.8; }
-        }
-      `}</style>
-    </svg>
-  );
-}
 
 
 /* ── Timeline Item ────────────────────────────────────────────── */

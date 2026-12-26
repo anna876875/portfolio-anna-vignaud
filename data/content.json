@@ -168,66 +168,57 @@
   "about": {
     "hero": {
       "greeting": "Bonjour,\nje suis Anna.",
-      "role": "Designer UX/UI & Développeuse Frontend",
-      "bio1": "Diplômée d'un Bachelor Chef de projet digital (2024) puis d'un Master UX Design (2026), j'ai travaillé sur des interfaces complexes dans le secteur bancaire — là où performance, sécurité et clarté d'usage se jouent en même temps.",
-      "bio2": "Je conçois des produits qui tiennent autant aux objectifs métiers qu'à l'expérience des utilisateurs. J'aime les sujets techniques, les équipes pluridisciplinaires, et les interfaces qui se sentent simples.",
+      "role": "UX/UI Designer. Je conçois des interfaces que tout le monde peut utiliser.",
+      "bio1": "Je crois qu'une bonne interface ne laisse personne de côté. Payer en ligne, remplir un formulaire, trouver une information : ces gestes simples restent un parcours d'obstacles pour beaucoup de gens. C'est là que je veux être utile.",
+      "bio2": "Je défends un design éthique : des parcours clairs et honnêtes, sans piège, accessibles et sobres. J'ai écrit un livre blanc sur l'accessibilité des paiements en ligne, et je donne des conférences sur l'IA, ses usages et ses risques.",
+      "bio3": "Mon terrain de jeu, ce sont les sujets complexes : la finance, la conformité, les outils métiers. J'aime les démêler avec les équipes, puis prototyper vite avec l'IA pour tester mes idées.",
       "tools": [
         "Figma",
-        "Git",
-        "GitHub",
-        "Claude",
-        "Flupa"
+        "FigJam",
+        "Maze",
+        "Notion",
+        "Claude"
       ]
     },
     "parcours": [
       {
-        "period": "2025 à aujourd'hui",
-        "type": "Formation",
+        "period": "2024 – 2026",
+        "type": "Alternance",
         "badgeColor": "blue",
-        "title": "[Nom de ta formation]",
-        "organization": "[École / Bootcamp / Organisme]",
-        "location": "[Ville, France]",
-        "description": "Spécialisation en UX/UI Design et développement Frontend, Next.js, TypeScript, Tailwind CSS, Figma, Apple Human Interface Guidelines. [Ajoute ici ce que tu fais concrètement.]",
-        "current": true
+        "title": "Product / UX Designer en alternance",
+        "organization": "Lyra",
+        "location": "Labège",
+        "description": "Refonte d'un back-office de paiement, widget de paiement, application bancaire pour TPE et outil anti-blanchiment utilisé 24 h/24. Design system, tests utilisateurs, travail quotidien avec les développeurs.",
+        "current": false
       },
       {
         "period": "2026",
-        "type": "Projet",
+        "type": "Diplôme",
         "badgeColor": "purple",
-        "title": "Portfolio & Design System Apple HIG",
-        "organization": "Projet personnel",
-        "location": "Remote",
-        "description": "Conception et développement d'un design system complet inspiré des Human Interface Guidelines d'Apple. Tokens CSS, 15 composants réutilisables (Button, Card, Glass, NavBar, Toggle, Toast…), animations spring, mesh gradients et glass effects.",
+        "title": "Master UX Design",
+        "organization": "École Supérieure du Digital",
+        "location": "Toulouse",
+        "description": "Sciences cognitives, prototypage avancé, design mobile et accessibilité.",
         "current": false
       },
       {
         "period": "2024",
-        "type": "Projet",
+        "type": "Diplôme",
         "badgeColor": "green",
-        "title": "Application Mobile iOS",
-        "organization": "Projet académique",
-        "location": "France",
-        "description": "Design et développement d'une application mobile native-feel avec React Native et Expo. Parcours utilisateur centré iOS, animations Reanimated, gestion d'état avec Zustand.",
+        "title": "Bachelor Chef de projet digital",
+        "organization": "Digital Campus",
+        "location": "[Ville]",
+        "description": "Gestion de projet, UI/UX, HTML/CSS, SEO et WordPress.",
         "current": false
       },
       {
-        "period": "2023",
-        "type": "Projet",
-        "badgeColor": "orange",
-        "title": "Dashboard Analytics",
-        "organization": "Projet académique",
-        "location": "France",
-        "description": "Interface de visualisation de données temps réel avec React, D3.js, GraphQL. Conception des filtres, graphiques interactifs et export PDF des rapports.",
-        "current": false
-      },
-      {
-        "period": "2022",
+        "period": "2021",
         "type": "Diplôme",
         "badgeColor": "neutral",
-        "title": "[Ton diplôme / Baccalauréat]",
-        "organization": "[Lycée / Université]",
-        "location": "[Ville, France]",
-        "description": "[Mention, spécialité, points forts.] Début de ma passion pour le design et le développement web, premiers projets HTML/CSS/JavaScript.",
+        "title": "Baccalauréat",
+        "organization": "[Lycée]",
+        "location": "[Ville]",
+        "description": "Histoire-géographie, géopolitique, anglais, littérature, option droit.",
         "current": false
       }
     ]
