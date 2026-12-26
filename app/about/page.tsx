@@ -91,7 +91,7 @@ export default function AboutPage() {
         {/* Bio */}
         <p
           className="hig-body max-w-[500px] mx-auto mb-[var(--sp-8)]"
-          style={{ color: "var(--color-label-2)", lineHeight: "1.75", whiteSpace: "pre-line" }}
+          style={{ color: "var(--color-label-2)", lineHeight: "1.75" }}
         >
           {CA.hero.bio1}
         </p>

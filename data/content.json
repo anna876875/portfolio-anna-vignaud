@@ -169,7 +169,7 @@
     "hero": {
       "greeting": "Bonjour,\nje suis Anna.",
       "role": "UX/UI Designer. Je conçois des interfaces que tout le monde peut utiliser.",
-      "bio1": "Je suis Anna, UX/UI designer freelance à Toulouse. Je rends vos sites et vos applications simples à utiliser — pour tout le monde.\n\nJ'ai passé deux ans à concevoir des interfaces de paiement, là où une étape mal pensée suffit à perdre un client. J'y ai appris à rendre clair ce qui est compliqué, et à le vérifier avec de vrais utilisateurs.\n\nRésultat : des maquettes testées, accessibles et prêtes pour vos développeurs.",
+      "bio1": "Je suis Anna, UX/UI designer freelance à Toulouse. Je rends vos sites et vos applications simples à utiliser. J'ai passé deux ans à concevoir des interfaces de paiement, là où une étape mal pensée suffit à perdre un client. J'y ai appris à rendre clair ce qui est compliqué, et à le vérifier avec de vrais utilisateurs. Résultat : des maquettes testées, accessibles et prêtes pour vos développeurs.",
       "tools": [
         "Figma",
         "FigJam",
