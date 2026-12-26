@@ -207,7 +207,7 @@
         "badgeColor": "green",
         "title": "Bachelor Chef de projet digital",
         "organization": "Digital Campus",
-        "location": "[Ville]",
+        "location": "Bordeaux",
         "description": "Gestion de projet, UI/UX, HTML/CSS, SEO et WordPress.",
         "current": false
       },
@@ -217,7 +217,7 @@
         "badgeColor": "neutral",
         "title": "Baccalauréat",
         "organization": "[Lycée]",
-        "location": "[Ville]",
+        "location": "Saint-Junien",
         "description": "Histoire-géographie, géopolitique, anglais, littérature, option droit.",
         "current": false
       }

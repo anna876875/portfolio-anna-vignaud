@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, MessageSquare } from "lucide-react";
+import { ArrowLeft, MessageSquare } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import _C from "@/data/content.json";
 const CA = _C.about;
@@ -141,17 +141,10 @@ export default function AboutPage() {
           ))}
         </div>
 
-        {/* CTAs */}
+        {/* CTA */}
         <div className="flex flex-wrap items-center justify-center gap-[var(--sp-4)]">
           <Button
             variant="filled"
-            size="large"
-            icon={<ArrowRight size={18} strokeWidth={1.5} />}
-          >
-            Voir mes projets
-          </Button>
-          <Button
-            variant="plain"
             size="large"
             icon={<MessageSquare size={18} strokeWidth={1.5} />}
           >
