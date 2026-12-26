@@ -1961,6 +1961,7 @@ export default function LcbFtDashboard() {
     <div style={{
       display: "flex", flexDirection: "column", fontFamily: "Inter, system-ui, sans-serif",
       background: C.bg, minHeight: "100vh", colorScheme: "light",
+      paddingTop: 56,
     }}>
       {/* Bandeau retour portfolio */}
       <div style={{ borderBottom: `1px solid ${C.brd}`, background: C.card, flexShrink: 0 }}>
