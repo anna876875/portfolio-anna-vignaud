@@ -200,20 +200,20 @@ export default function AboutPage() {
           {CONFERENCES.length > 0 && (
             <div className="mt-[var(--sp-16)]">
               <div
-                className="flex items-center gap-[var(--sp-2)] mb-[var(--sp-6)]"
+                className="flex items-center gap-[var(--sp-3)] mb-[var(--sp-6)]"
               >
                 <Mic
-                  size={15}
-                  strokeWidth={1.6}
-                  style={{ color: "var(--color-label-3)", flexShrink: 0 }}
+                  size={18}
+                  strokeWidth={1.5}
+                  style={{ color: "var(--color-label-2)", flexShrink: 0 }}
                   aria-hidden="true"
                 />
-                <p
-                  className="hig-caption2 font-semibold uppercase tracking-[0.1em]"
-                  style={{ color: "var(--color-label-3)" }}
+                <h3
+                  className="hig-title3 font-semibold"
+                  style={{ color: "var(--color-label)", letterSpacing: "-0.01em" }}
                 >
                   Conférences &amp; prises de parole
-                </p>
+                </h3>
               </div>
 
               <div
