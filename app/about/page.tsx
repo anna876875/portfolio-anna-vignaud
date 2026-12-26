@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, MessageSquare } from "lucide-react";
+import { ArrowLeft, MessageSquare, Mic } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import _C from "@/data/content.json";
 const CA = _C.about;
@@ -8,23 +8,23 @@ const CA = _C.about;
    PAGE À PROPOS — "Mon Parcours"
    Style : Apple.com — minimalisme extrême, whitespace généreux,
    typographie massive, timeline verticale ultra-clean.
-
-   DÉCISIONS UX :
-   - Hero centré plein écran : le NOM est le message. Pas de distraction.
-   - Timeline fond gris très clair (#F5F5F7) : sépare visuellement
-     le "qui je suis" (hero blanc) du "d'où je viens" (parcours gris).
-   - Footer calqué sur apple.com : 3 colonnes de liens, 12px gris, border-top.
    ══════════════════════════════════════════════════════════════════ */
 
-/* ── Données de la timeline ──────────────────────────────────────
-   👉 Remplace chaque champ [entre crochets] par tes vraies informations.
-   ─────────────────────────────────────────────────────────────── */
 type BadgeColor = "blue" | "purple" | "green" | "orange" | "teal" | "red" | "neutral";
+
 const PARCOURS = (CA.parcours as Array<{
   period: string; type: string; badgeColor: string;
   title: string; organization: string; location: string;
   description: string; current: boolean;
 }>).map((p, i) => ({ ...p, id: i + 1, badgeColor: p.badgeColor as BadgeColor }));
+
+interface ConferenceData {
+  year: string; title: string; event: string; location: string; description: string;
+}
+const CONFERENCES =
+  ((CA as unknown as Record<string, unknown>).conferences as ConferenceData[]) ?? [];
+
+const TOOLS = CA.hero.tools as string[];
 
 /* ══════════════════════════════════════════════════════════════════
    PAGE COMPONENT
@@ -38,12 +38,11 @@ export default function AboutPage() {
 
       {/* ══════════════════════════════════════════════════════════
           HERO — Plein écran centré, style Apple keynote
-          Maxime Apple : "The product is the hero." Ici le hero, c'est toi.
           ══════════════════════════════════════════════════════════ */}
       <section
         className="min-h-[100dvh] flex flex-col items-center justify-center
                    text-center px-[var(--sp-5)]
-                   pt-[60px]" /* compense la nav fixed */
+                   pt-[60px] pb-[var(--sp-16)]"
         style={{ backgroundColor: "#FFFFFF" }}
         aria-labelledby="hero-name"
       >
@@ -64,7 +63,7 @@ export default function AboutPage() {
           }}
         >
           <ArrowLeft size={14} strokeWidth={1.8} />
-          Revenir à la page d'accueil
+          Revenir à la page d&rsquo;accueil
         </Link>
 
         {/* Eyebrow */}
@@ -75,11 +74,10 @@ export default function AboutPage() {
           À propos
         </p>
 
-        {/* Headline principale — volontairement massive */}
+        {/* Headline */}
         <h1
           id="hero-name"
-          className="hig-display font-bold mb-[var(--sp-5)]
-                     max-w-[800px] mx-auto"
+          className="hig-display font-bold mb-[var(--sp-5)] max-w-[800px] mx-auto"
           style={{
             color: "var(--color-label)",
             letterSpacing: "-0.04em",
@@ -90,7 +88,7 @@ export default function AboutPage() {
           {CA.hero.greeting}
         </h1>
 
-        {/* Sous-titre rôle — gris secondaire, sobre */}
+        {/* Rôle */}
         <p
           className="hig-title3 font-normal mb-[var(--sp-5)] max-w-[600px] mx-auto"
           style={{ color: "var(--color-label-2)" }}
@@ -98,68 +96,63 @@ export default function AboutPage() {
           {CA.hero.role}
         </p>
 
-        {/* Description courte */}
+        {/* Bio */}
         <p
-          className="hig-body max-w-[520px] mx-auto mb-[var(--sp-4)]"
-          style={{ color: "var(--color-label-2)", lineHeight: "1.65" }}
+          className="hig-body max-w-[500px] mx-auto mb-[var(--sp-8)]"
+          style={{ color: "var(--color-label-2)", lineHeight: "1.75", whiteSpace: "pre-line" }}
         >
           {CA.hero.bio1}
         </p>
-        <p
-          className="hig-body max-w-[480px] mx-auto mb-[var(--sp-4)]"
-          style={{ color: "var(--color-label-2)", lineHeight: "1.65" }}
-        >
-          {CA.hero.bio2}
-        </p>
-        <p
-          className="hig-body max-w-[480px] mx-auto mb-[var(--sp-8)]"
-          style={{ color: "var(--color-label-2)", lineHeight: "1.65" }}
-        >
-          {(CA.hero as unknown as Record<string, string>).bio3}
-        </p>
 
-        {/* Outils */}
+        {/* Outils — 2 lignes : design/IA | dev/accessibilité */}
         <div
-          className="flex flex-wrap items-center justify-center gap-[var(--sp-2)] mb-[var(--sp-10)]"
+          className="flex flex-col items-center gap-[var(--sp-2)] mb-[var(--sp-14)]"
           aria-label="Outils"
         >
-          {(CA.hero.tools as string[]).map(tool => (
-            <span
-              key={tool}
-              className="hig-footnote"
-              style={{
-                padding: "5px 14px",
-                borderRadius: 100,
-                background: "var(--color-bg-secondary)",
-                border: "1px solid var(--color-sep-opaque)",
-                color: "var(--color-label-2)",
-                fontWeight: 500,
-              }}
+          {[TOOLS.slice(0, 6), TOOLS.slice(6)].map((row, ri) => (
+            <div
+              key={ri}
+              className="flex flex-wrap items-center justify-center gap-[var(--sp-2)]"
             >
-              {tool}
-            </span>
+              {row.map(tool => (
+                <span
+                  key={tool}
+                  className="hig-footnote"
+                  style={{
+                    padding: "5px 14px",
+                    borderRadius: 100,
+                    background: "var(--color-bg-secondary)",
+                    border: "1px solid var(--color-sep-opaque)",
+                    color: "var(--color-label-2)",
+                    fontWeight: 500,
+                  }}
+                >
+                  {tool}
+                </span>
+              ))}
+            </div>
           ))}
-        </div>
-
-        {/* CTA */}
-        <div className="flex flex-wrap items-center justify-center gap-[var(--sp-4)]">
-          <Button
-            variant="filled"
-            size="large"
-            icon={<MessageSquare size={18} strokeWidth={1.5} />}
-          >
-            Me contacter
-          </Button>
         </div>
 
       </section>
 
+      {/* CTA — à cheval sur le fond blanc (hero) et le fond gris (parcours) */}
+      <div
+        className="relative flex justify-center"
+        style={{ zIndex: 10, marginTop: "-28px", marginBottom: "-28px" }}
+      >
+        <Button
+          variant="filled"
+          size="large"
+          icon={<MessageSquare size={18} strokeWidth={1.5} />}
+        >
+          Me contacter
+        </Button>
+      </div>
+
 
       {/* ══════════════════════════════════════════════════════════
-          TIMELINE "Mon Parcours"
-          Fond : #F5F5F7 (gris très clair d'Apple)
-          Ligne : 1px, couleur sep-opaque
-          Dot : 10px, couleur badge selon le type
+          PARCOURS + CONFÉRENCES — fond gris Apple #F5F5F7
           ══════════════════════════════════════════════════════════ */}
       <section
         aria-labelledby="parcours-title"
@@ -195,14 +188,11 @@ export default function AboutPage() {
 
           {/* Timeline */}
           <div className="relative max-w-[720px]">
-
-            {/* Ligne verticale continue */}
             <div
               className="absolute left-[7px] top-[10px] bottom-[10px] w-px"
               style={{ backgroundColor: "var(--color-sep-opaque)" }}
               aria-hidden="true"
             />
-
             <ol className="space-y-0" aria-label="Frise chronologique">
               {PARCOURS.map((item, idx) => (
                 <TimelineItem
@@ -214,14 +204,95 @@ export default function AboutPage() {
             </ol>
           </div>
 
+          {/* Conférences — cards sous la frise */}
+          {CONFERENCES.length > 0 && (
+            <div className="mt-[var(--sp-16)]">
+              <div
+                className="flex items-center gap-[var(--sp-2)] mb-[var(--sp-6)]"
+              >
+                <Mic
+                  size={15}
+                  strokeWidth={1.6}
+                  style={{ color: "var(--color-label-3)", flexShrink: 0 }}
+                  aria-hidden="true"
+                />
+                <p
+                  className="hig-caption2 font-semibold uppercase tracking-[0.1em]"
+                  style={{ color: "var(--color-label-3)" }}
+                >
+                  Conférences &amp; prises de parole
+                </p>
+              </div>
+
+              <div
+                className="grid gap-[var(--sp-4)]"
+                style={{ gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", maxWidth: 720 }}
+              >
+                {CONFERENCES.map(conf => (
+                  <div
+                    key={conf.title}
+                    style={{
+                      background: "#FFFFFF",
+                      border: "1px solid var(--color-sep-opaque)",
+                      borderRadius: 12,
+                      padding: "20px 20px 18px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "baseline",
+                        marginBottom: 10,
+                      }}
+                    >
+                      <span
+                        className="hig-caption1 font-semibold"
+                        style={{ color: "var(--color-label-3)" }}
+                      >
+                        {conf.year}
+                      </span>
+                      <span
+                        className="hig-caption2"
+                        style={{ color: "var(--color-label-4)" }}
+                      >
+                        {conf.location}
+                      </span>
+                    </div>
+                    <h3
+                      className="hig-subhead font-semibold"
+                      style={{
+                        color: "var(--color-label)",
+                        letterSpacing: "-0.01em",
+                        marginBottom: 4,
+                      }}
+                    >
+                      {conf.title}
+                    </h3>
+                    <p
+                      className="hig-caption1"
+                      style={{ color: "var(--color-blue)", marginBottom: 10 }}
+                    >
+                      {conf.event}
+                    </p>
+                    <p
+                      className="hig-caption1"
+                      style={{ color: "var(--color-label-2)", lineHeight: "1.6" }}
+                    >
+                      {conf.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
         </div>
       </section>
 
 
       {/* ══════════════════════════════════════════════════════════
           FOOTER — Calqué sur apple.com
-          Fond : #F5F5F7 / Texte : 12px gris / Border-top : 1px
-          Structure : copyright + 3 colonnes liens
           ══════════════════════════════════════════════════════════ */}
       <footer style={{ backgroundColor: "#fff", borderTop: "1px solid #D2D2D7" }}
         role="contentinfo"
@@ -265,13 +336,11 @@ export default function AboutPage() {
    SUB-COMPONENTS
    ════════════════════════════════════════════════════════════════ */
 
-
-/* ── Timeline Item ────────────────────────────────────────────── */
 interface TimelineItemData {
   id:           number;
   period:       string;
   type:         string;
-  badgeColor:   "blue" | "purple" | "green" | "orange" | "teal" | "red" | "neutral";
+  badgeColor:   BadgeColor;
   title:        string;
   organization: string;
   location:     string;
@@ -332,7 +401,7 @@ function TimelineItem({
           )}
         </div>
 
-        {/* Titre de l'étape */}
+        {/* Titre */}
         <h3
           className="hig-title3 font-semibold mb-[var(--sp-1)]"
           style={{ color: "var(--color-label)", letterSpacing: "-0.01em" }}
@@ -365,4 +434,3 @@ function TimelineItem({
     </li>
   );
 }
-

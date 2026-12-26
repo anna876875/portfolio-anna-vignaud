@@ -169,9 +169,7 @@
     "hero": {
       "greeting": "Bonjour,\nje suis Anna.",
       "role": "UX/UI Designer. Je conçois des interfaces que tout le monde peut utiliser.",
-      "bio1": "Je crois qu'une bonne interface ne laisse personne de côté. Payer en ligne, remplir un formulaire, trouver une information : ces gestes simples restent un parcours d'obstacles pour beaucoup de gens. C'est là que je veux être utile.",
-      "bio2": "Je défends un design éthique : des parcours clairs et honnêtes, sans piège, accessibles et sobres. J'ai écrit un livre blanc sur l'accessibilité des paiements en ligne, et je donne des conférences sur l'IA, ses usages et ses risques.",
-      "bio3": "Mon terrain de jeu, ce sont les sujets complexes : la finance, la conformité, les outils métiers. J'aime les démêler avec les équipes, puis prototyper vite avec l'IA pour tester mes idées.",
+      "bio1": "Je suis Anna, UX/UI designer freelance à Toulouse. Je rends vos sites et vos applications simples à utiliser — pour tout le monde.\n\nJ'ai passé deux ans à concevoir des interfaces de paiement, là où une étape mal pensée suffit à perdre un client. J'y ai appris à rendre clair ce qui est compliqué, et à le vérifier avec de vrais utilisateurs.\n\nRésultat : des maquettes testées, accessibles et prêtes pour vos développeurs.",
       "tools": [
         "Figma",
         "FigJam",
@@ -196,46 +194,6 @@
         "location": "Labège",
         "description": "Refonte du back-office PayNow (gestion des paiements marchands dans plusieurs pays), widget de paiement embarqué, application bancaire pour TPE et outil de conformité LCB-FT actif 24 h/24. Contribution au design system multi-produits, tests utilisateurs sur Maze, travail en sprints agile avec les équipes développement front et back.",
         "current": false
-      },
-      {
-        "period": "2025",
-        "type": "Conférence",
-        "badgeColor": "teal",
-        "title": "L'IA dans le métier de designer",
-        "organization": "Lyra Network",
-        "location": "Labège",
-        "current": false,
-        "description": "Conférence interne : panorama des outils IA utilisés en design produit, bonnes pratiques, limites et cadre d'usage éthique au sein des équipes."
-      },
-      {
-        "period": "2025",
-        "type": "Conférence",
-        "badgeColor": "teal",
-        "title": "Quelle IA pour mon métier ?",
-        "organization": "Meetup UX / IA",
-        "location": "Toulouse",
-        "current": false,
-        "description": "Comparatif des outils IA appliqués au design (Claude, Figma AI, Midjourney) et retour d'expérience sur leur intégration dans un workflow produit réel."
-      },
-      {
-        "period": "2025",
-        "type": "Conférence",
-        "badgeColor": "teal",
-        "title": "Accessibilité et RGPD : deux contraintes, une même logique",
-        "organization": "Formation interne",
-        "location": "Labège",
-        "current": false,
-        "description": "Atelier de sensibilisation à destination des équipes produit et conformité sur les obligations RGAA 4.1 et RGPD appliquées aux interfaces de paiement."
-      },
-      {
-        "period": "2025",
-        "type": "Conférence",
-        "badgeColor": "teal",
-        "title": "Claude Code pour les non-développeurs",
-        "organization": "Conf UX",
-        "location": "Toulouse",
-        "current": false,
-        "description": "Retour d'expérience sur le prototypage rapide avec Claude Code : comment un designer peut produire un prototype fonctionnel sans écrire de code à la main."
       },
       {
         "period": "2026",
@@ -266,6 +224,36 @@
         "location": "Saint-Junien",
         "description": "Histoire-géographie, géopolitique, anglais, littérature, option droit.",
         "current": false
+      }
+    ],
+    "conferences": [
+      {
+        "year": "2025",
+        "title": "L'IA dans le métier de designer",
+        "event": "Lyra Network",
+        "location": "Labège",
+        "description": "Conférence interne : panorama des outils IA utilisés en design produit, bonnes pratiques, limites et cadre d'usage éthique au sein des équipes."
+      },
+      {
+        "year": "2025",
+        "title": "Quelle IA pour mon métier ?",
+        "event": "Meetup UX / IA",
+        "location": "Toulouse",
+        "description": "Comparatif des outils IA appliqués au design (Claude, Figma AI, Midjourney) et retour d'expérience sur leur intégration dans un workflow produit réel."
+      },
+      {
+        "year": "2025",
+        "title": "Accessibilité et RGPD : deux contraintes, une même logique",
+        "event": "Formation interne",
+        "location": "Labège",
+        "description": "Atelier de sensibilisation à destination des équipes produit et conformité sur les obligations RGAA 4.1 et RGPD appliquées aux interfaces de paiement."
+      },
+      {
+        "year": "2025",
+        "title": "Claude Code pour les non-développeurs",
+        "event": "Conf UX",
+        "location": "Toulouse",
+        "description": "Retour d'expérience sur le prototypage rapide avec Claude Code : comment un designer peut produire un prototype fonctionnel sans écrire de code à la main."
       }
     ]
   },
