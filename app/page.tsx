@@ -1578,8 +1578,8 @@ export default function RibbonPage() {
             <span style={{ display: "block" }}>au <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>cœur</span> du design.</span>
           </h1>
           <p
-            style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 13,
-              color: "#000000", lineHeight: 1.6, margin: 0, maxWidth: 360 }}
+            style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 16,
+              color: "#000000", lineHeight: 1.6, margin: 0, maxWidth: 400 }}
             dangerouslySetInnerHTML={{ __html: t.subtext }}
           />
         </div>
