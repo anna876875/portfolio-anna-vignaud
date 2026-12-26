@@ -1564,13 +1564,14 @@ export default function RibbonPage() {
 
       {/* ── BOTTOM LEFT — editorial ── */}
       {!mobile && (
-        <div style={{ position: "absolute", bottom: 42, left: 32, width: 460, zIndex: 20,
+        <div style={{ position: "absolute", bottom: 42, left: 32, width: 540, zIndex: 20,
           animation: "frameUp 0.7s 1s both" }}>
           <h1
             style={{
               fontFamily: "'Fira Sans', Arial, sans-serif",
-              fontWeight: 300, lineHeight: 1.1, letterSpacing: "-0.01em",
-              fontSize: "clamp(32px,3.4vw,52px)", color: "#000000", margin: "0 0 16px" }}
+              fontWeight: 300, lineHeight: 1.15, letterSpacing: "-0.01em",
+              fontSize: "clamp(28px,3vw,46px)", color: "#000000", margin: "0 0 16px",
+              whiteSpace: "nowrap" }}
           >
             <span style={{ display: "block" }}>Boostez vos <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span></span>
             <span style={{ display: "block" }}>en plaçant l&rsquo;humain</span>
