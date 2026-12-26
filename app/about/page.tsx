@@ -42,29 +42,30 @@ export default function AboutPage() {
       <section
         className="min-h-[100dvh] flex flex-col items-center justify-center
                    text-center px-[var(--sp-5)]
-                   pt-[60px] pb-[var(--sp-16)]"
+                   pt-[60px] pb-[var(--sp-16)] relative"
         style={{ backgroundColor: "#FFFFFF" }}
         aria-labelledby="hero-name"
       >
-        {/* Retour accueil */}
-        <Link
-          href="/"
-          className="hig-footnote about-back-link"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            color: "var(--color-label-2)",
-            textDecoration: "underline",
-            textUnderlineOffset: 3,
-            textDecorationColor: "var(--color-sep-opaque)",
-            marginBottom: "var(--sp-10)",
-            transition: "color 0.15s",
-          }}
-        >
-          <ArrowLeft size={14} strokeWidth={1.8} />
-          Revenir à la page d&rsquo;accueil
-        </Link>
+        {/* Retour accueil — top-left comme les pages projets */}
+        <div style={{ position: "absolute", top: 72, left: 32 }}>
+          <Link
+            href="/"
+            className="hig-footnote about-back-link"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              color: "var(--color-label-2)",
+              textDecoration: "underline",
+              textUnderlineOffset: 3,
+              textDecorationColor: "var(--color-sep-opaque)",
+              transition: "color 0.15s",
+            }}
+          >
+            <ArrowLeft size={14} strokeWidth={1.8} />
+            Revenir à la page d&rsquo;accueil
+          </Link>
+        </div>
 
         {/* Eyebrow */}
         <p
