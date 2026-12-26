@@ -1572,9 +1572,9 @@ export default function RibbonPage() {
               fontWeight: 300, lineHeight: 1.1, letterSpacing: "-0.01em",
               fontSize: "clamp(32px,3.4vw,52px)", color: "#000000", margin: "0 0 16px" }}
           >
-            Boostez vos{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span>
-            <br />en plaçant l&rsquo;humain
-            <br />au{" "}<span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>cœur</span>{" "}du design.
+            <span style={{ display: "block" }}>Boostez vos <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span></span>
+            <span style={{ display: "block" }}>en plaçant l&rsquo;humain</span>
+            <span style={{ display: "block" }}>au <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>cœur</span> du design.</span>
           </h1>
           <p
             style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 13,
