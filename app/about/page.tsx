@@ -88,14 +88,6 @@ export default function AboutPage() {
           {CA.hero.greeting}
         </h1>
 
-        {/* Rôle */}
-        <p
-          className="hig-title3 font-normal mb-[var(--sp-5)] max-w-[600px] mx-auto"
-          style={{ color: "var(--color-label-2)" }}
-        >
-          {CA.hero.role}
-        </p>
-
         {/* Bio */}
         <p
           className="hig-body max-w-[500px] mx-auto mb-[var(--sp-8)]"
