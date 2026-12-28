@@ -1,0 +1,37 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://annavignaud.fr/#anna",
+      "name": "Anna Vignaud",
+      "jobTitle": "Product Designer UX/UI",
+      "url": "https://annavignaud.fr",
+      "sameAs": [
+        "https://www.linkedin.com/in/anna-vignaud-559367208"
+      ],
+      "knowsAbout": [
+        "UX Design",
+        "UI Design",
+        "Figma",
+        "React",
+        "Accessibilité RGAA",
+        "Interfaces de paiement"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Toulouse",
+        "addressCountry": "FR"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://annavignaud.fr/#website",
+      "url": "https://annavignaud.fr",
+      "name": "Anna Vignaud · Product Designer UX/UI",
+      "description": "Product designer UX/UI depuis 3 ans — interfaces de paiement, audit RGAA, conversion. Figma · React · Next.js.",
+      "author": { "@id": "https://annavignaud.fr/#anna" },
+      "inLanguage": "fr-FR"
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "audit_meta": {
+    "site": "https://annavignaud.fr",
+    "tech_stack": "Next.js 15 App Router, Vercel, Server Components + Client Components",
+    "audit_date": "2026-12-28",
+    "data_source": "cached_html + source_files",
+    "technical_score": 62
+  },
+
+  "categories": {
+    "crawlability": {
+      "score": 90,
+      "status": "pass",
+      "issues": [
+        {
+          "id": "crawl-01",
+          "severity": "low",
+          "title": "No Disallow directives — entire site open",
+          "detail": "robots.txt allows all bots with no exclusions. /lcb-ft is a confidential client project accessible to crawlers.",
+          "recommendation": "If /lcb-ft or /boite-a-outils should not be indexed, add Disallow rules."
+        }
+      ],
+      "passes": [
+        "robots.txt well-formed, served at /robots.txt",
+        "Sitemap declared in robots.txt: https://annavignaud.fr/sitemap.xml",
+        "13 URLs in sitemap, all use canonical production base URL",
+        "All pages return HTTP 200",
+        "Nav <a href> tags are crawlable (href present even with JS e.preventDefault)"
+      ]
+    },
+
+    "indexability": {
+      "score": 55,
+      "status": "fail",
+      "issues": [
+        {
+          "id": "index-01",
+          "severity": "critical",
+          "title": "No canonical tag on any page",
+          "detail": "Zero <link rel='canonical'> tags exist across all 13 pages (/, /about, /boite-a-outils, 10 project pages). Without canonicals, Googlebot has no authoritative URL signal. The bilingual toggle (fr/en via client-side LanguageContext) means content is served at the same URL in two languages — Google may eventually perceive duplicate content.",
+          "recommendation": "Add alternates.canonical to every page's generateMetadata(). For the root layout, set metadataBase to https://annavignaud.fr (already done) AND add canonical: '/' to the root metadata export. For dynamic project pages, add canonical: `${baseUrl}/projets/${slug}` inside generateMetadata().",
+          "code_fix": "// In app/layout.tsx metadata export:\nexport const metadata: Metadata = {\n  metadataBase: new URL(SITE_URL),\n  alternates: { canonical: '/' }, // <— add this\n  ...\n};\n\n// In app/projets/[slug]/page.tsx generateMetadata():\nreturn {\n  alternates: { canonical: `${baseUrl}/projets/${slug}` },\n  ...\n};"
+        },
+        {
+          "id": "index-02",
+          "severity": "high",
+          "title": "og:image uses localhost URL in dev HTML",
+          "detail": "The cached HTML shows og:image content='http://localhost:3000/opengraph-image?...' and twitter:image points to localhost. If Vercel previews inherit this, social sharing will produce broken images. metadataBase is correctly set to process.env.NEXT_PUBLIC_SITE_URL, so this should resolve in production — but must be verified.",
+          "recommendation": "Confirm NEXT_PUBLIC_SITE_URL=https://annavignaud.fr is set in Vercel environment variables (not just locally). Run a production build check: fetch og:image from the live URL and verify the absolute production URL appears in the meta tag."
+        },
+        {
+          "id": "index-03",
+          "severity": "medium",
+          "title": "Bilingual site with no hreflang annotations",
+          "detail": "The site supports French and English via a client-side LanguageContext toggle. Both languages are served at identical URLs (e.g. / renders in fr or en depending on React state). There are no hreflang attributes. Google cannot discover the English variant, and the same URL serves two language variants, risking duplicate-content penalties over time.",
+          "recommendation": "Either (a) implement separate URL paths for each language (e.g. /en/ vs /) with proper hreflang, or (b) accept that only French is indexed (en is effectively hidden from Google as it requires JS interaction). If separate URLs are not feasible, at minimum add <link rel='alternate' hreflang='fr' href='https://annavignaud.fr/' /> and <link rel='alternate' hreflang='en' href='https://annavignaud.fr/' /> as self-referencing annotations to suppress duplicate warnings."
+        },
+        {
+          "id": "index-04",
+          "severity": "low",
+          "title": "Sitemap lastModified always equals build time",
+          "detail": "sitemap.ts uses `new Date()` for all lastModified values. Every deployment touches all 13 URLs simultaneously, which is accurate for a static rebuild but provides no freshness signal to crawlers.",
+          "recommendation": "Store a per-page ISO date constant in projects-data.ts and use it in sitemap.ts so lastModified reflects actual content updates."
+        },
+        {
+          "id": "index-05",
+          "severity": "low",
+          "title": "Project og:type is 'website' not 'article'",
+          "detail": "All project pages use og:type: 'website'. For portfolio case study pages, 'article' would be more semantically correct and may improve LinkedIn/Facebook rich previews.",
+          "recommendation": "Change og:type to 'article' in generateMetadata() for /projets/[slug] pages."
+        }
+      ]
+    },
+
+    "security": {
+      "score": 35,
+      "status": "fail",
+      "issues": [
+        {
+          "id": "sec-01",
+          "severity": "high",
+          "title": "No Content-Security-Policy header",
+          "detail": "No CSP header is present. The site loads resources from https://fonts.googleapis.com, https://fonts.gstatic.com, https://api.fontshare.com, and https://annavignaud.fr. Without CSP, any XSS attack has full execution scope.",
+          "recommendation": "Add a CSP in next.config headers(). A starter policy for this site:\nContent-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com; font-src 'self' data: https://fonts.gstatic.com https://api.fontshare.com; img-src 'self' data: https:; connect-src 'self';"
+        },
+        {
+          "id": "sec-02",
+          "severity": "high",
+          "title": "No X-Content-Type-Options header",
+          "detail": "X-Content-Type-Options: nosniff is absent. This allows MIME-type sniffing attacks.",
+          "recommendation": "Add X-Content-Type-Options: nosniff to next.config security headers."
+        },
+        {
+          "id": "sec-03",
+          "severity": "high",
+          "title": "No X-Frame-Options / frame-ancestors CSP directive",
+          "detail": "The page has no clickjacking protection. Any site can embed annavignaud.fr in an iframe.",
+          "recommendation": "Add X-Frame-Options: SAMEORIGIN or include frame-ancestors 'self' in the CSP."
+        },
+        {
+          "id": "sec-04",
+          "severity": "medium",
+          "title": "No Referrer-Policy header",
+          "detail": "Referrer-Policy is absent. Full referrers are sent to third-party font CDNs.",
+          "recommendation": "Add Referrer-Policy: strict-origin-when-cross-origin."
+        },
+        {
+          "id": "sec-05",
+          "severity": "medium",
+          "title": "No Permissions-Policy header",
+          "detail": "Permissions-Policy is absent. Unnecessary browser features (camera, microphone, payment) are implicitly available to the page.",
+          "recommendation": "Add Permissions-Policy: camera=(), microphone=(), payment=()."
+        },
+        {
+          "id": "sec-06",
+          "severity": "low",
+          "title": "X-Powered-By: Next.js header present",
+          "detail": "Exposes the framework version to attackers.",
+          "recommendation": "In next.config.js, set poweredByHeader: false."
+        }
+      ],
+      "passes": [
+        "HTTPS enforced at Vercel level",
+        "No sensitive data exposed in page source",
+        "No X-Robots-Tag header (clean, allows indexing)"
+      ]
+    },
+
+    "url_structure": {
+      "score": 85,
+      "status": "pass",
+      "issues": [
+        {
+          "id": "url-01",
+          "severity": "low",
+          "title": "/boite-a-outils uses non-ASCII character in URL",
+          "detail": "The accented 'i' in 'boite-a-outils' (actually ASCII hyphenated, this is OK). URL is clean slug — no issue if confirmed ASCII only.",
+          "detail_corrected": "URL /boite-a-outils is clean ASCII. No issue."
+        }
+      ],
+      "passes": [
+        "All URLs use lowercase slugs",
+        "All URLs use hyphens as word separators",
+        "No trailing slashes inconsistency observed",
+        "No redirect chains detected",
+        "Project URLs follow logical hierarchy: /projets/{slug}"
+      ]
+    },
+
+    "mobile": {
+      "score": 70,
+      "status": "partial",
+      "issues": [
+        {
+          "id": "mob-01",
+          "severity": "high",
+          "title": "Homepage hero is a fixed 3D carousel — mobile UX is severely degraded",
+          "detail": "The homepage uses position:fixed, touch-action:none, overflow:hidden, and a 3D CSS transform carousel. On mobile, touch scrolling is disabled (touch-action:none on the page root div). Users on mobile devices cannot scroll the page normally. The 3D canvas is designed for mouse hover. The h1 is positioned absolute at bottom:42px left:32px which may overlap the fixed carousel on small screens.",
+          "recommendation": "The CSS includes mobile-specific nav hiding at max-width:768px but no mobile-specific homepage layout. Implement a separate mobile layout that shows a flat list of project cards instead of the 3D carousel."
+        },
+        {
+          "id": "mob-02",
+          "severity": "medium",
+          "title": "Viewport tag missing 'interactive-widget' or maximum-scale",
+          "detail": "The viewport meta is content='width=device-width, initial-scale=1'. This is correct baseline. However, there is no viewport export with maximumScale or other touch hints in the Next.js Viewport config beyond colorScheme.",
+          "recommendation": "Current viewport is sufficient. No action needed unless CLS issues are observed on resize."
+        },
+        {
+          "id": "mob-03",
+          "severity": "low",
+          "title": "Nav links hidden on mobile with no hamburger menu",
+          "detail": "At max-width:768px the nav buttons (.pf-header-nav) are hidden. There is no mobile menu component in the codebase. Users on mobile have no way to navigate to /about or /boite-a-outils via the header.",
+          "recommendation": "Implement a mobile hamburger menu or bottom tab bar for mobile navigation."
+        }
+      ],
+      "passes": [
+        "viewport meta tag present on all pages",
+        "lang='fr' set on <html>",
+        "overflow-x:hidden on html and body prevents horizontal scroll",
+        "CTA button (Contactez-moi) has adequate touch target size (8px 18px padding)"
+      ]
+    },
+
+    "core_web_vitals": {
+      "score": 45,
+      "status": "fail",
+      "note": "Lab estimates from source analysis — no field data available from localhost",
+      "issues": [
+        {
+          "id": "cwv-01",
+          "severity": "critical",
+          "title": "LCP risk: Clash Display loaded via CSS @import (render-blocking)",
+          "detail": "globals.css line 1: @import url('https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap'). CSS @import is synchronous and render-blocking. The browser cannot parse the rest of the stylesheet until this external CSS file resolves. Clash Display is used for the homepage h1 hero text — it is likely the LCP element. This creates a chain: CSS parse → @import fetch → Fontshare CSS → woff2 fetch → font render → LCP paint.",
+          "recommendation": "Replace @import with a <link rel='preload' as='font' type='font/woff2' crossorigin href='...'> in layout.tsx <head>. Better yet, self-host the Clash Display woff2 files in /public/fonts/ and reference them with @font-face in globals.css — eliminating the third-party CDN dependency entirely."
+        },
+        {
+          "id": "cwv-02",
+          "severity": "critical",
+          "title": "LCP risk: Google Fonts loaded via CSS @import (second render-blocking chain)",
+          "detail": "globals.css line 2: @import url('https://fonts.googleapis.com/css2?family=Prata&family=Fira+Sans:...&display=swap'). Same issue as Clash Display — this is a second synchronous @import chain. Prata is used for the homepage hero h1 inline text spans and the logo. Fira Sans is used for nav, body, CTA button — all visible above the fold.",
+          "recommendation": "Inter and Caveat are already correctly loaded via next/font/google (which uses link preload + self-hosting). Migrate Prata and Fira Sans to next/font/google as well, removing both @import lines from globals.css."
+        },
+        {
+          "id": "cwv-03",
+          "severity": "high",
+          "title": "CLS risk: page transition system uses position:fixed with will-change:transform",
+          "detail": "PageTransition.tsx wraps every page in a position:fixed div. The fixed positioning stacks pages on top of each other (z-index 2 for entering, z-index 1 for exiting). During transition, two full-page elements are painted. The will-change:transform on the fixed container promotes it to a composite layer. Framer Motion AnimatePresence mode='sync' means both old and new page exist simultaneously. Any layout change during transition (e.g. image loading, font swap) in either layer can produce CLS.",
+          "recommendation": "Current setup is intentional for the SPA feel. To reduce CLS: (1) use font-display:swap only after fonts preloaded to minimize FOUT, (2) set explicit width/height on all images to reserve space before load, (3) consider layout-stable animations (opacity-only) instead of translateY."
+        },
+        {
+          "id": "cwv-04",
+          "severity": "high",
+          "title": "INP risk: homepage uses requestAnimationFrame loop for 3D carousel",
+          "detail": "The homepage 3D carousel uses a continuous rAF animation loop (tickRef in RibbonPage). Heavy per-frame work on the main thread competes with user interactions. pointer events (mousemove, click) drive tile highlighting and hover card positioning. On lower-end devices, the continuous rAF loop will delay input processing, increasing INP above the 200ms threshold.",
+          "recommendation": "Move the 3D animation to a CSS animation or Web Animations API where possible. Use requestIdleCallback for non-critical state updates. Throttle mousemove handlers with requestAnimationFrame."
+        },
+        {
+          "id": "cwv-05",
+          "severity": "high",
+          "title": "CLS risk: body has overflow:hidden, PageTransition uses position:fixed",
+          "detail": "body overflow is set to hidden in both globals.css and layout.tsx inline style. The scrollable container is the PageTransition fixed div. This means the browser's scroll position is always at top, and the actual scroll is a custom overflow-y:auto container. This breaks browser scroll restoration and can cause jumps on navigation that contribute to CLS.",
+          "recommendation": "If possible, use the standard body scroll rather than a fixed-container scroll. This also improves INP as scroll events fire natively."
+        },
+        {
+          "id": "cwv-06",
+          "severity": "medium",
+          "title": "No explicit width/height on tile images",
+          "detail": "Carousel tile images (miniatures/lisiere.webp, etc.) use width:100% height:100% with objectFit:contain inside fixed-size 300x148 containers. The container dimensions are defined in JS constants (TW=300, TH=148). While the container has set dimensions, the img tags lack width= and height= HTML attributes — browsers use these for aspect ratio reservation before CSS loads.",
+          "recommendation": "Add width={300} height={148} props to all carousel img elements. For the PImage component, add explicit width/height to the img tag."
+        },
+        {
+          "id": "cwv-07",
+          "severity": "medium",
+          "title": "No loading='lazy' or priority on above-fold images",
+          "detail": "Tile images use a plain <img> tag with eslint-disable-next-line @next/next/no-img-element comment, bypassing Next.js Image optimization. No loading='eager' on above-fold tiles or loading='lazy' on below-fold tiles. No fetchPriority='high' on the first visible tile.",
+          "recommendation": "Replace carousel img tags with Next.js <Image> component where possible, or add loading='eager' fetchPriority='high' to the first 2-3 visible tiles and loading='lazy' to others."
+        }
+      ],
+      "passes": [
+        "SSR: initial HTML is fully rendered server-side — meta tags, h1, nav all present without JS",
+        "font-display: swap used for Inter and Caveat (next/font/google)",
+        "2 woff2 font files are preloaded via Link headers on homepage",
+        "CSS animations use transform and opacity (compositor-friendly)",
+        "Schema.org JSON-LD rendered server-side in initial HTML"
+      ]
+    },
+
+    "structured_data": {
+      "score": 78,
+      "status": "pass",
+      "issues": [
+        {
+          "id": "sd-01",
+          "severity": "medium",
+          "title": "Person schema missing image, email, and telephone properties",
+          "detail": "The Person schema has name, jobTitle, url, sameAs, knowsAbout. Google's Rich Results for Person entities benefit from image (headshot URL) and email fields.",
+          "recommendation": "Add image: 'https://annavignaud.fr/photo-anna.jpg' and email: 'vignaudanna87520@gmail.com' to the Person schema in layout.tsx."
+        },
+        {
+          "id": "sd-02",
+          "severity": "low",
+          "title": "WebSite schema missing potentialAction (SearchAction)",
+          "detail": "Adding a SearchAction to the WebSite schema enables the Google Sitelinks Search Box for brand queries.",
+          "recommendation": "Only worthwhile once the site has a search feature. Skip for now."
+        },
+        {
+          "id": "sd-03",
+          "severity": "low",
+          "title": "Project pages use CreativeWork schema — missing dateCreated/datePublished",
+          "detail": "CreativeWork schema on project pages is missing dateCreated and datePublished properties.",
+          "recommendation": "Add datePublished to PROJECT_TILES data and include it in the schema generation in app/projets/[slug]/page.tsx."
+        }
+      ],
+      "passes": [
+        "Person + WebSite @graph schema present in root layout — rendered SSR",
+        "CreativeWork schema on each project page",
+        "@id anchors used for entity linking between schemas",
+        "inLanguage: fr-FR present",
+        "sameAs LinkedIn URL present"
+      ]
+    },
+
+    "javascript_rendering": {
+      "score": 85,
+      "status": "pass",
+      "issues": [
+        {
+          "id": "js-01",
+          "severity": "medium",
+          "title": "Homepage is a 'use client' page — project content not in SSR HTML",
+          "detail": "app/page.tsx is marked 'use client'. The initial SSR HTML contains the structural shell (header, h1, tiles) but the full project modal content (MODAL_CONTENT) is rendered client-side. Google can crawl the tile titles but modal/expanded content requires JS execution.",
+          "recommendation": "This is acceptable for a portfolio. The project case studies have dedicated SSR pages at /projets/{slug}. Ensure all important content (titles, descriptions) is reachable via those SSR pages."
+        },
+        {
+          "id": "js-02",
+          "severity": "low",
+          "title": "Language toggle changes content without URL change",
+          "detail": "EN/FR toggle lives in LanguageContext (React state). Google only indexes the default state (French). English content is invisible to search engines.",
+          "recommendation": "Acceptable for a personal portfolio. Document that only French is indexed."
+        }
+      ],
+      "passes": [
+        "Next.js App Router: layout.tsx, about page, project pages are Server Components",
+        "Meta tags, title, description, og:tags present in raw SSR HTML",
+        "Schema.org JSON-LD rendered in initial HTML payload",
+        "Nav links have real href attributes — crawlable without JS",
+        "Project pages at /projets/* are Server Components with generateStaticParams — full SSR content"
+      ]
+    },
+
+    "favicon_icons": {
+      "score": 40,
+      "status": "fail",
+      "issues": [
+        {
+          "id": "fav-01",
+          "severity": "high",
+          "title": "No apple-touch-icon",
+          "detail": "Only /favicon.ico (256x256) is defined. No apple-touch-icon (180x180 PNG) exists. When a user adds the site to their iOS home screen, iOS falls back to a screenshot — producing a poor bookmark icon.",
+          "recommendation": "Create /public/apple-touch-icon.png at 180x180px and add <link rel='apple-touch-icon' href='/apple-touch-icon.png'> to layout.tsx <head>."
+        },
+        {
+          "id": "fav-02",
+          "severity": "medium",
+          "title": "No SVG favicon (maskable icon for modern browsers)",
+          "detail": "Modern browsers prefer a scalable SVG favicon that works in both light and dark mode. Only a .ico is provided.",
+          "recommendation": "Add /public/favicon.svg and reference it as <link rel='icon' href='/favicon.svg' type='image/svg+xml'>. Keep the .ico as fallback."
+        },
+        {
+          "id": "fav-03",
+          "severity": "medium",
+          "title": "No web app manifest (manifest.json)",
+          "detail": "No manifest.webmanifest or manifest.json is linked. PWA installability is unavailable.",
+          "recommendation": "Create a minimal manifest.json with name, short_name, icons (192x192 and 512x512 PNG), theme_color: '#ffffff', background_color: '#ffffff', display: 'standalone'. Reference it in layout.tsx."
+        }
+      ],
+      "passes": [
+        "favicon.ico present and served",
+        "favicon.ico is 256x256 (adequate for Windows browser tabs)"
+      ]
+    },
+
+    "indexnow": {
+      "score": 0,
+      "status": "not_implemented",
+      "issues": [
+        {
+          "id": "inow-01",
+          "severity": "low",
+          "title": "IndexNow not implemented",
+          "detail": "No IndexNow key file or API calls found. IndexNow would allow instant Bing/Yandex cache invalidation on content updates.",
+          "recommendation": "Given this is a personal portfolio with infrequent updates and Google as the primary target, IndexNow is optional. If desired, generate a key at bing.com/indexnow and add an API route in Next.js to submit URLs on sitemap update."
+        }
+      ]
+    }
+  },
+
+  "priority_matrix": {
+    "critical": [
+      "index-01: Missing canonical tags on all 13 pages",
+      "cwv-01: Clash Display loaded via render-blocking CSS @import",
+      "cwv-02: Prata + Fira Sans loaded via render-blocking CSS @import"
+    ],
+    "high": [
+      "index-02: og:image uses localhost URL — verify production env var",
+      "sec-01: No Content-Security-Policy header",
+      "sec-02: No X-Content-Type-Options header",
+      "sec-03: No X-Frame-Options header",
+      "mob-01: Homepage touch-action:none breaks mobile scrolling",
+      "cwv-03: CLS risk from page transition fixed positioning",
+      "cwv-04: INP risk from continuous rAF loop on homepage",
+      "cwv-05: Custom scroll container breaks browser scroll restoration",
+      "fav-01: No apple-touch-icon"
+    ],
+    "medium": [
+      "index-03: Bilingual site with no hreflang",
+      "sec-04: No Referrer-Policy",
+      "sec-05: No Permissions-Policy",
+      "mob-03: No mobile navigation menu",
+      "cwv-06: No explicit width/height on tile images",
+      "cwv-07: No loading strategy on carousel images",
+      "sd-01: Person schema missing image property",
+      "fav-02: No SVG favicon",
+      "fav-03: No web app manifest"
+    ],
+    "low": [
+      "crawl-01: /lcb-ft accessible to crawlers (confidential client)",
+      "index-04: Sitemap lastModified always = build time",
+      "index-05: Project og:type should be 'article'",
+      "sec-06: X-Powered-By header exposed",
+      "js-01: Homepage is client-only — modal content not in SSR",
+      "js-02: Language toggle hides EN from Google",
+      "sd-02: No SearchAction on WebSite schema",
+      "sd-03: CreativeWork missing datePublished",
+      "inow-01: IndexNow not implemented"
+    ]
+  }
+}

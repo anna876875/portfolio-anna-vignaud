@@ -1,0 +1,118 @@
+{
+  "skill": "seo-schema",
+  "audited_url": "https://annavignaud.fr",
+  "source_root": "/Users/anna/Desktop/Portfolio/mon-portfolio",
+  "schema_detected": [
+    {
+      "page": "all pages (layout.tsx)",
+      "format": "JSON-LD",
+      "types": ["Person", "WebSite"],
+      "graph": true,
+      "valid": true,
+      "issues": [
+        "Person.image missing — required for knowledge panel thumbnail",
+        "Person.email missing — recommended",
+        "Person.alumniOf missing — recommended"
+      ]
+    },
+    {
+      "page": "/projets/[slug]",
+      "format": "JSON-LD",
+      "types": ["CreativeWork"],
+      "graph": false,
+      "valid": true,
+      "issues": [
+        "keywords is a string; array preferred",
+        "dateCreated missing — recommended",
+        "image missing — recommended"
+      ]
+    },
+    {
+      "page": "/about",
+      "format": "none",
+      "types": [],
+      "graph": false,
+      "valid": false,
+      "issues": [
+        "No page-specific schema — ProfilePage opportunity missed"
+      ]
+    }
+  ],
+  "validation_summary": {
+    "blocking_errors": 0,
+    "warnings": 2,
+    "info": 7
+  },
+  "answers": {
+    "person_complete": false,
+    "person_missing_critical": ["image"],
+    "person_missing_recommended": ["email", "alumniOf", "address"],
+    "creative_work_type_correct": true,
+    "creative_work_note": "CreativeWork is the right type. Article/BlogPosting would be semantically incorrect and trigger unmet Article rich result checks. DigitalDocument is for downloadable files only.",
+    "id_references_consistent": true,
+    "id_consistency_note": "All creator/@id values match the global Person @id exactly. Two separate script tags on project pages is valid.",
+    "website_search_action_missing": true,
+    "website_search_action_priority": "low — Sitelinks Searchbox is reserved for large-traffic sites; no practical benefit for a personal portfolio",
+    "validation_errors": "None blocking. Minor: keywords as string vs array; two @context declarations on project pages (harmless).",
+    "additional_schema_opportunities": [
+      {
+        "type": "ProfilePage",
+        "page": "/about",
+        "priority": "high",
+        "rationale": "Rich biography page with career timeline and conference history. ProfilePage signals professional identity to crawlers."
+      },
+      {
+        "type": "BreadcrumbList",
+        "page": "/projets/[slug]",
+        "priority": "high",
+        "rationale": "Confirmed Google rich result. Displays breadcrumb trail in SERPs (Accueil > Projets > [Project name])."
+      },
+      {
+        "type": "image on Person",
+        "page": "global",
+        "priority": "medium",
+        "rationale": "Enables knowledge panel thumbnail. Requires a stable public headshot URL."
+      }
+    ],
+    "do_not_add": ["FAQPage (retired May 2026)", "HowTo (deprecated Sept 2023)", "SpecialAnnouncement (deprecated July 2025)"]
+  },
+  "unconfirmed_facts": [
+    {
+      "property": "Person.image",
+      "note": "Public absolute URL to Anna's headshot. Must exist in public/ and be reachable. Not confirmed."
+    },
+    {
+      "property": "Person.alumniOf",
+      "note": "Exact school name(s) and graduation year(s). Brand context mentions ESD Toulouse; official name and dates unconfirmed."
+    },
+    {
+      "property": "Person.email",
+      "note": "Gmail address visible in page.tsx source (vignaudanna87520@gmail.com). Whether to expose in public schema is Anna's decision."
+    },
+    {
+      "property": "CreativeWork.dateCreated",
+      "note": "Year each project was produced. Not present in projects-data.ts."
+    },
+    {
+      "property": "CreativeWork.image",
+      "note": "Representative screenshot per project. Some coverImage paths exist in projects-data.ts but need to be verified as publicly accessible absolute URLs."
+    }
+  ],
+  "fix_files": [
+    {
+      "file": "fixes/01-person-website-schema.jsonld",
+      "description": "Improved global Person + WebSite @graph with address (Toulouse, FR). Replaces current layout.tsx schema object.",
+      "contains_unconfirmed": false
+    },
+    {
+      "file": "fixes/02-project-creativework-schema.jsonld",
+      "description": "Improved CreativeWork template + BreadcrumbList for a project page. keywords as array. Parameterised with TO CONFIRM placeholders removed.",
+      "contains_unconfirmed": false
+    },
+    {
+      "file": "fixes/03-about-profilepage-schema.jsonld",
+      "description": "ProfilePage + BreadcrumbList for /about. References Person @id.",
+      "contains_unconfirmed": false
+    }
+  ]
+}

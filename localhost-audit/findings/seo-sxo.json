@@ -1,0 +1,254 @@
+{
+  "meta": {
+    "analyzed_at": "2026-12-28",
+    "pages_analyzed": [
+      "https://annavignaud.fr",
+      "https://annavignaud.fr/about",
+      "https://annavignaud.fr/projets/e-commerce"
+    ],
+    "keywords_analyzed": [
+      "portfolio UX designer France",
+      "designer UX checkout e-commerce",
+      "product designer UX/UI Paris recrutement"
+    ],
+    "data_source": "localhost cache (raw/homepage.html, raw/about.html, raw/projet-ecommerce.html)"
+  },
+  "supplementary": {
+    "sxo": {
+      "sxo_gap_score": 62,
+      "score_max": 100,
+      "mismatch_severity": "MEDIUM",
+      "mismatch_detail": "Homepage classified as Landing Page; SERP rewards Service Page (Portfolio). Carousel architecture hides project content from crawler.",
+      "critical_bug": {
+        "type": "og_image_localhost",
+        "description": "og:image and twitter:image resolve to http://localhost:3000/ in production meta tags. Social preview cards will not render.",
+        "affected_pages": ["homepage"],
+        "priority": "CRITICAL"
+      },
+      "gap_scores": {
+        "page_type": { "score": 9, "max": 15 },
+        "content_depth": { "score": 9, "max": 15 },
+        "ux_signals": { "score": 10, "max": 15 },
+        "schema": { "score": 11, "max": 15 },
+        "media": { "score": 7, "max": 15 },
+        "authority": { "score": 9, "max": 15 },
+        "freshness": { "score": 7, "max": 10 }
+      },
+      "persona_scores": [
+        {
+          "persona": "Recruiter HR",
+          "relevance": 18,
+          "clarity": 10,
+          "trust": 12,
+          "action": 14,
+          "total": 54,
+          "rating": "Needs Work"
+        },
+        {
+          "persona": "Startup Founder",
+          "relevance": 20,
+          "clarity": 12,
+          "trust": 10,
+          "action": 15,
+          "total": 57,
+          "rating": "Needs Work"
+        },
+        {
+          "persona": "Fellow Designer",
+          "relevance": 22,
+          "clarity": 15,
+          "trust": 14,
+          "action": 11,
+          "total": 62,
+          "rating": "Needs Work"
+        },
+        {
+          "persona": "Agency HR",
+          "relevance": 16,
+          "clarity": 8,
+          "trust": 11,
+          "action": 10,
+          "total": 45,
+          "rating": "Needs Work"
+        }
+      ],
+      "weakest_persona": {
+        "name": "Agency HR",
+        "total": 45,
+        "primary_issue": "About page H1 provides zero role context; no positioning statement before timeline",
+        "quick_fix": "Add 3-sentence positioning paragraph after H1 on /about, before 'Mon parcours'"
+      },
+      "systemic_issues": [
+        {
+          "dimension": "Clarity",
+          "avg_score": 11.25,
+          "pattern": "Homepage interactive carousel prioritizes visual impact over information scent; H1 is persuasive but not descriptive"
+        },
+        {
+          "dimension": "Trust",
+          "avg_score": 11.75,
+          "pattern": "No testimonials, no photo of Anna, no numerical outcome metrics on homepage, broken OG image"
+        }
+      ],
+      "priority_actions": [
+        {
+          "rank": 1,
+          "persona": "Agency HR",
+          "action": "Add positioning paragraph to /about above 'Mon parcours'",
+          "impact": "Clarity +8, Trust +4"
+        },
+        {
+          "rank": 2,
+          "persona": "All",
+          "action": "Fix OG image URL (localhost:3000 → production domain)",
+          "impact": "Critical bug — blocks social preview cards"
+        },
+        {
+          "rank": 3,
+          "persona": "Recruiter HR",
+          "action": "Add indexable project list to homepage in static HTML",
+          "impact": "Content Depth +3, Page Type +3, Clarity +5"
+        },
+        {
+          "rank": 4,
+          "persona": "Startup Founder",
+          "action": "Change Lisière H1 to include keyword context: 'Lisière — Refonte UX tunnel d'achat e-commerce'",
+          "impact": "Keyword alignment, snippet eligibility"
+        },
+        {
+          "rank": 5,
+          "persona": "Fellow Designer",
+          "action": "Add crawlable annotated images to Lisière case study (currently 0 in static HTML)",
+          "impact": "Media score +4, Trust +3"
+        },
+        {
+          "rank": 6,
+          "persona": "All",
+          "action": "Add ProfilePage schema to /about",
+          "impact": "Schema +2, entity recognition"
+        },
+        {
+          "rank": 7,
+          "persona": "All",
+          "action": "Add Article/BlogPosting schema with datePublished to case studies",
+          "impact": "Featured snippet eligibility, Freshness +2"
+        }
+      ]
+    }
+  },
+  "serp_features": {
+    "keyword_portfolio_ux_designer_france": {
+      "ai_overview": "probable",
+      "featured_snippet": "paragraph — portfolio evaluation advice",
+      "paa_status": "hidden_in_websearch",
+      "paa_note": "Question-mining fallback: 'Comment structurer un portfolio UX?', 'Combien d'études de cas?', 'Processus vs livrables?'",
+      "video_pack": "unknown",
+      "image_pack": "possible",
+      "local_pack": false,
+      "serp_dominant_type": "Service Page (Portfolio)",
+      "serp_dominant_confidence": 0.5,
+      "total_results_analyzed": 10,
+      "type_distribution": {
+        "service_page_portfolio": 5,
+        "blog_post": 4,
+        "comparison_page": 1
+      }
+    },
+    "keyword_designer_ux_checkout_ecommerce": {
+      "ai_overview": "very_likely",
+      "featured_snippet": "list — checkout UX best practices",
+      "paa_status": "hidden_in_websearch",
+      "paa_note": "Question-mining fallback: 'Comment réduire l'abandon de panier?', 'Combien d'étapes pour un tunnel?', 'Guest checkout vs compte obligatoire?'",
+      "video_pack": "possible",
+      "local_pack": false,
+      "serp_dominant_type": "Blog Post",
+      "serp_dominant_confidence": 0.8,
+      "total_results_analyzed": 10,
+      "type_distribution": {
+        "blog_post": 8,
+        "service_page": 2
+      }
+    },
+    "keyword_product_designer_paris_recrutement": {
+      "ai_overview": "unlikely",
+      "featured_snippet": false,
+      "paa_status": "hidden_in_websearch",
+      "local_pack": false,
+      "serp_dominant_type": "Job Listing Page",
+      "serp_dominant_confidence": 1.0,
+      "note": "100% job boards — personal portfolio CANNOT rank for this query. Redirect keyword strategy to branded or specialty terms.",
+      "total_results_analyzed": 10,
+      "type_distribution": {
+        "job_listing": 10
+      }
+    }
+  },
+  "page_signals": {
+    "homepage": {
+      "url": "https://annavignaud.fr",
+      "title": "Anna Vignaud · Product Designer UX/UI",
+      "h1": "Boostez vos metrics en plaçant l'humain au cœur du design.",
+      "meta_description": "Product designer UX/UI depuis 3 ans — interfaces de paiement, audit RGAA, conversion. Figma · React · Next.js.",
+      "word_count": 144,
+      "schema_types": ["Person", "WebSite"],
+      "schema_valid": true,
+      "images_total": 6,
+      "images_with_alt": 6,
+      "canonical_missing": true,
+      "og_image_bug": "localhost:3000 URL in production meta tag",
+      "page_type_classified": "Landing Page",
+      "serp_expected_type": "Service Page (Portfolio)",
+      "mismatch": "MEDIUM"
+    },
+    "about": {
+      "url": "https://annavignaud.fr/about",
+      "title": "À propos — Anna Vignaud · Product Designer UX/UI",
+      "h1": "Bonjour, je suis Anna.",
+      "h2": ["Mon parcours"],
+      "word_count": 428,
+      "schema_types": ["Person", "WebSite"],
+      "schema_missing": ["ProfilePage"],
+      "images_total": 0,
+      "no_headshot": true,
+      "first_100_words_answer": false,
+      "page_type_classified": "Service Page (Bio/Portfolio About)"
+    },
+    "lisiere_case_study": {
+      "url": "https://annavignaud.fr/projets/e-commerce",
+      "title": "Lisière — Refonte tunnel d'achat · UX conversion · Anna Vignaud",
+      "h1": "Lisière",
+      "h2_count": 10,
+      "h3_count": 36,
+      "word_count": 2672,
+      "schema_types": ["Person", "WebSite", "CreativeWork"],
+      "schema_missing": ["Article", "BlogPosting", "datePublished"],
+      "images_in_static_html": 0,
+      "images_note": "All images JS-rendered; crawler sees none",
+      "page_type_classified": "Blog Post (Case Study)",
+      "serp_expected_type": "Blog Post",
+      "mismatch": "ALIGNED — but H1 and schema need refinement"
+    }
+  },
+  "keyword_strategy_corrections": [
+    {
+      "current_target": "product designer UX/UI Paris",
+      "problem": "100% job boards — unrankable",
+      "recommended": "portfolio product designer Paris, Anna Vignaud designer (branded)"
+    },
+    {
+      "current_target": "portfolio UX designer France",
+      "problem": "Viable but competitive",
+      "recommended": "Keep — improve homepage crawlable content first"
+    },
+    {
+      "current_target": "designer UX checkout e-commerce",
+      "problem": "Blog Post SERP — case study can rank with Article schema + images",
+      "recommended": "Keep — add Article schema and crawlable images to Lisière"
+    },
+    {
+      "current_target": null,
+      "problem": "Untested high-potential keyword",
+      "recommended": "audit RGAA designer — Anna's specialization, likely lower competition"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "category": "AI Search Readiness",
+  "audited_at": "2026-12-28",
+  "url": "https://annavignaud.fr",
+  "tool_version": "claude-seo 3.0.1",
+  "lighthouse_fraction": {
+    "result": "unavailable",
+    "reason": "PSI HTTP 429 quota exceeded; DNS unreachable from audit machine",
+    "mobile": null,
+    "desktop": null,
+    "lighthouse_version": "13.8.0 (npm, checked 2026-12-12)"
+  },
+  "agent_ux_score": {
+    "score": null,
+    "status": "unavailable",
+    "reason": "DNS resolution failed from audit machine"
+  },
+  "access_policy": {
+    "training": "allow_all",
+    "search": "allow_all",
+    "user_triggered": "allow_all_by_inheritance",
+    "evidence": "robots.ts: single wildcard rule { userAgent: '*', allow: '/' }"
+  },
+  "findings": [
+    {
+      "id": "P1-A",
+      "title": "No llms.txt file",
+      "severity": "P1",
+      "description": "public/llms.txt does not exist. The homepage is entirely client-rendered ('use client'), so plain-HTTP agents see only JSON-LD and meta tags — no prose. Without llms.txt, agents cannot get a structured summary without JS execution.",
+      "recommendation": "Create public/llms.txt with a structured summary of Anna Vignaud's identity, skills, and project links. A draft is provided in agentic.md.",
+      "standard": "llmstxt.org community proposal v2 (not ratified; Lighthouse 13.8.0 checks it; Google Search ignores it; checked 2026-09-23)"
+    },
+    {
+      "id": "P1-B",
+      "title": "Homepage is 'use client' — no SSR prose for plain-HTTP agents",
+      "severity": "P1",
+      "description": "app/page.tsx declares 'use client'. The ribbon animation runs entirely in the browser. Initial SSR HTML contains only the page shell, JSON-LD, title, and meta description. No readable prose is available without JavaScript.",
+      "recommendation": "Add a <noscript> block with the hero text and project list, or move headline content to a Server Component. The llms.txt fix (P1-A) also compensates for this gap.",
+      "standard": "HTTP semantics; Google server-rendering guidance"
+    },
+    {
+      "id": "P1-C",
+      "title": "No ARD manifest (/.well-known/ard.json)",
+      "severity": "P1",
+      "description": "No .well-known directory exists under public/. Lighthouse 13.8.0 probes /.well-known/ard.json and counts its absence as a failure.",
+      "recommendation": "Create public/.well-known/ard.json with a minimal ARD manifest. A draft is provided in agentic.md. This is an opportunity, not a defect.",
+      "standard": "Agentic Resource Discovery 0.91; Lighthouse 13.8.0 ard-schema (checked 2026-12-12)"
+    },
+    {
+      "id": "P2-A",
+      "title": "No Markdown delivery",
+      "severity": "P2",
+      "description": "No .md route, no Vary: Accept header, no rel=alternate type=text/markdown link tag.",
+      "recommendation": "Optional. Add a Next.js route.ts at /api/llms returning Markdown. No consumer agent is confirmed to request text/markdown (checked 2026-09-23).",
+      "standard": "RFC 9110 content negotiation; community practice"
+    },
+    {
+      "id": "P2-B",
+      "title": "Schema.org Person node missing image and hasCreativeWork links",
+      "severity": "P2",
+      "description": "The global JSON-LD graph (layout.tsx) has Person + WebSite. Project pages add CreativeWork. The Person node lacks image (headshot), hasCreativeWork references to project nodes, and email.",
+      "recommendation": "Add image property pointing to the OG image URL and hasCreativeWork array linking to each project's @id.",
+      "standard": "Schema.org Person spec"
+    },
+    {
+      "id": "P2-C",
+      "title": "Sitemap lastModified always equals build time",
+      "severity": "P2",
+      "description": "sitemap.ts stamps every URL with new Date() at build time. All 13 URLs appear equally fresh on every deploy.",
+      "recommendation": "Add real updatedAt timestamps to project data and use them in sitemap entries.",
+      "standard": "Sitemap protocol; Google crawl prioritisation guidance"
+    },
+    {
+      "id": "P3-A",
+      "title": "No WebMCP markup",
+      "severity": "P3",
+      "description": "No <link rel=mcp-server> or Link HTTP header. No callable API endpoints exist on the site, so there is nothing to expose.",
+      "recommendation": "Not recommended at this stage. If a contact/booking API is added later, consider exposing it via WebMCP.",
+      "standard": "WebMCP — Chrome M149-M156 origin trial, no ship milestone (checked 2026-09-23)"
+    }
+  ],
+  "positive_signals": [
+    "robots.txt allows all bots including GPTBot, ClaudeBot, Googlebot — no restrictions",
+    "sitemap.xml covers all 13 URLs with correct priorities",
+    "Schema.org JSON-LD present globally (Person + WebSite) and per project (CreativeWork) — SSR'd in initial HTML",
+    "About page is a Server Component — full prose SSR'd and readable by plain-HTTP agents",
+    "OpenGraph and Twitter Card metadata complete on all routes",
+    "html lang=fr declared",
+    "No robots Disallow for any path"
+  ]
+}

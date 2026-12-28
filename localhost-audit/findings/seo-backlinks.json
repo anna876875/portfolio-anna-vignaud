@@ -1,0 +1,179 @@
+{
+  "domain": "annavignaud.fr",
+  "analysis_date": "2026-12-28",
+  "analyst": "seo-backlinks skill",
+  "tier": 0,
+  "tier_description": "Common Crawl + Verify only (no Bing, no DataForSEO)",
+  "validator_status": "PASS",
+
+  "sources": {
+    "commoncrawl": {
+      "status": "error",
+      "error": "Common Crawl scan exceeded the 500 MiB download limit",
+      "release_attempted": "cc-main-2026-oct-nov-dec",
+      "data": null,
+      "confidence": null
+    },
+    "bing_webmaster": {
+      "status": "unavailable",
+      "reason": "No BING_WEBMASTER_API_KEY configured"
+    },
+    "dataforseo": {
+      "status": "unavailable",
+      "reason": "Not passed by orchestrator; Tier 0 only"
+    },
+    "verify_crawler": {
+      "status": "not_run",
+      "reason": "No known inbound backlink URLs provided to verify"
+    }
+  },
+
+  "health_score": "INSUFFICIENT_DATA",
+  "health_score_note": "0 of 7 scoring factors have data. CC timed out. Score cannot be calculated honestly at Tier 0 without CC data.",
+
+  "factors": {
+    "referring_domain_count":    {"data": null, "source": null, "score": null},
+    "domain_quality_distribution": {"data": null, "source": null, "score": null},
+    "anchor_text_naturalness":   {"data": null, "source": null, "score": null},
+    "toxic_link_ratio":          {"data": null, "source": null, "score": null},
+    "link_velocity_trend":       {"data": null, "source": null, "score": null},
+    "follow_nofollow_ratio":     {"data": null, "source": null, "score": null},
+    "geographic_relevance":      {"data": null, "source": null, "score": null}
+  },
+
+  "homepage_analysis": {
+    "source": "localhost-audit/raw/homepage.html (Parsed, confidence: 0.95)",
+    "platform_detected": "Next.js (dev build, Turbopack — signals: /_next/static/, __next_f, next-devtools)",
+    "robots_meta": "noindex",
+    "robots_meta_severity": "CRITICAL — site is currently invisible to all search engines",
+    "og_image_domain": "localhost:3000 — must be replaced with production domain before deploy",
+    "outbound_links_navigational": [
+      {
+        "url": "https://www.linkedin.com/in/anna-vignaud-559367208",
+        "page": "/about",
+        "rel": "noopener noreferrer",
+        "type": "social_profile",
+        "reciprocal_potential": true,
+        "note": "LinkedIn links back to portfolio is high-value and achievable"
+      }
+    ],
+    "outbound_links_navigational_count": 1,
+    "cdn_preconnects_observed": ["api.fontshare.com", "fonts.googleapis.com", "fonts.gstatic.com"]
+  },
+
+  "inbound_backlinks_known": [],
+  "inbound_backlinks_verified": [],
+
+  "critical_findings": [
+    {
+      "id": "BL-CRIT-01",
+      "priority": "Critical",
+      "title": "robots noindex active — domain is not indexable",
+      "detail": "meta name=robots content=noindex found in homepage HTML. All pages are blocked from Google and Bing indexing. No backlink profile can build while this is active.",
+      "source": "Parsed from localhost-audit/raw/homepage.html (confidence: 0.95)",
+      "action": "Remove noindex from production build. Likely a Next.js development-mode default — verify next.config.js or layout.tsx metadata export."
+    },
+    {
+      "id": "BL-CRIT-02",
+      "priority": "Critical",
+      "title": "OG image URL hardcoded to localhost:3000",
+      "detail": "og:image and twitter:image both point to http://localhost:3000/opengraph-image. When shared on LinkedIn or Twitter, the preview image will be broken.",
+      "source": "Parsed from localhost-audit/raw/homepage.html (confidence: 0.95)",
+      "action": "Set NEXT_PUBLIC_SITE_URL or equivalent env var to https://annavignaud.fr in production environment."
+    }
+  ],
+
+  "high_findings": [
+    {
+      "id": "BL-HIGH-01",
+      "priority": "High",
+      "title": "Zero confirmed inbound backlinks",
+      "detail": "No backlinks detected from any available source. Expected for a recently launched portfolio, but requires an active acquisition strategy.",
+      "source": "CC timeout; no data from any source",
+      "action": "Execute link-building plan — see recommendations."
+    },
+    {
+      "id": "BL-HIGH-02",
+      "priority": "High",
+      "title": "LinkedIn profile not linked back to portfolio",
+      "detail": "The site links out to LinkedIn but no reciprocal link confirmed. The LinkedIn profile website field should point to https://annavignaud.fr to create the most accessible free backlink.",
+      "source": "Inferred from outbound link analysis (confidence: 0.80)",
+      "action": "Add https://annavignaud.fr to LinkedIn profile > Contact info > Website."
+    }
+  ],
+
+  "medium_findings": [
+    {
+      "id": "BL-MED-01",
+      "priority": "Medium",
+      "title": "Single social profile presence (LinkedIn only)",
+      "detail": "Only LinkedIn outbound link found. No Behance, Dribbble, Read.cv, Contra, or GitHub profile links observed across any crawled page.",
+      "source": "Parsed from raw HTML across 5 pages (confidence: 0.95)",
+      "action": "Create profiles on design community platforms and link annavignaud.fr in each bio."
+    },
+    {
+      "id": "BL-MED-02",
+      "priority": "Medium",
+      "title": "Common Crawl data unavailable — reassess in next crawl cycle",
+      "detail": "CC download exceeded 500 MiB limit for release cc-main-2026-oct-nov-dec. Domain metrics (PageRank, in-degree, harmonic centrality) could not be retrieved.",
+      "source": "CC error response",
+      "action": "Re-run after domain is indexed. If indexed, CC data will be available from the cc-main-2027-jan-feb-mar release onward."
+    }
+  ],
+
+  "link_building_recommendations": [
+    {
+      "priority": "Critical — do first",
+      "action": "Fix noindex and localhost OG image before any outreach",
+      "effort": "Low",
+      "impact": "High"
+    },
+    {
+      "priority": "High",
+      "action": "Add portfolio URL to LinkedIn profile website field",
+      "effort": "5 min",
+      "impact": "High — LinkedIn DA is very high; this is the fastest free backlink"
+    },
+    {
+      "priority": "High",
+      "action": "Create Behance or Dribbble case study reposts",
+      "effort": "Medium",
+      "impact": "High — both platforms allow portfolio URL in bio and project descriptions"
+    },
+    {
+      "priority": "High",
+      "action": "Create a Read.cv profile",
+      "effort": "Low",
+      "impact": "Medium-High — popular in the French design community, do-follow profile link"
+    },
+    {
+      "priority": "Medium",
+      "action": "Publish a UX/UI article on Medium or Substack linking to case studies",
+      "effort": "High",
+      "impact": "Medium — editorial content earns more trust than profile links"
+    },
+    {
+      "priority": "Medium",
+      "action": "Submit to French portfolio directories: codrops.com, cssdesignawards.com, awwwards for honorable mention",
+      "effort": "Medium",
+      "impact": "Medium — quality links from design curators"
+    },
+    {
+      "priority": "Medium",
+      "action": "Register site on Malt.fr freelancer profile with website link",
+      "effort": "Low",
+      "impact": "Medium — Malt is widely used in France for UX freelancers"
+    },
+    {
+      "priority": "Low",
+      "action": "Contribute to French UX community forums (UX Republic, Designers.fr, Dribbble comments) with portfolio in signature",
+      "effort": "Ongoing",
+      "impact": "Low-Medium — brand mention over time"
+    }
+  ],
+
+  "upgrade_path": {
+    "tier_1": "Add Bing Webmaster API key (free) — provides actual inbound link list for annavignaud.fr once registered. See https://www.bing.com/webmasters",
+    "tier_2": "DataForSEO backlink API — provides referring domain count, domain quality distribution, anchor text breakdown, toxic link ratio, link velocity. Required for a numeric Backlink Health Score."
+  }
+}

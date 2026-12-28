@@ -1,0 +1,520 @@
+{
+  "meta": {
+    "site": "annavignaud.fr",
+    "audit_mode": true,
+    "language": "fr",
+    "generated": "2026-12-28",
+    "web_searches_used": 10,
+    "volume_data_source": "zero_paid_tool_fallback",
+    "volume_note": "search_volume and difficulty_score are null — no DataForSEO/GSC connected. est_difficulty and opportunity are qualitative inferences from SERP competition observed.",
+    "paa_data_source": "question_mining_fallback — live Google PAA boxes not accessible via WebSearch; questions derived from forum titles, autocomplete patterns, and French recruiter/portfolio articles."
+  },
+
+  "keyword_opportunities": [
+    {
+      "keyword": "portfolio UX designer France",
+      "cluster": "Portfolio Brand Discovery",
+      "intent": "Informational",
+      "est_difficulty": "High",
+      "opportunity": "Low-medium — dominated by aggregator articles (tackk.com, uxdesigninstitute.com, coursera.fr) listing multiple designers; a single-designer portfolio struggles for page-1 placement",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Top Stories", "Image Pack", "Sitelinks for aggregators"],
+      "recommended_action": "Target via About page bio copy and structured data (Person schema already present). Reinforce with consistent anchor text from LinkedIn and GitHub.",
+      "target_url": "https://annavignaud.fr/about"
+    },
+    {
+      "keyword": "product designer UX/UI portfolio",
+      "cluster": "Portfolio Brand Discovery",
+      "intent": "Informational",
+      "est_difficulty": "High",
+      "opportunity": "Low — same aggregator-heavy SERP; brand queries ('Anna Vignaud designer') are more rankable",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Image Pack", "PAA box"],
+      "recommended_action": "Use as secondary keyword in homepage title tag and meta description. Primary effort: brand+specialty combos.",
+      "target_url": "https://annavignaud.fr"
+    },
+    {
+      "keyword": "Anna Vignaud product designer",
+      "cluster": "Portfolio Brand Discovery",
+      "intent": "Navigational",
+      "est_difficulty": "Very Low",
+      "opportunity": "High — brand SERP is fully ownable; site must rank #1 for own name",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Sitelinks", "LinkedIn profile"],
+      "recommended_action": "Ensure homepage title starts with 'Anna Vignaud' (currently correct). Add BreadcrumbList schema and LinkedIn profile verification for sitelinks eligibility.",
+      "target_url": "https://annavignaud.fr"
+    },
+    {
+      "keyword": "designer UX interfaces paiement",
+      "cluster": "Payment UX Specialty",
+      "intent": "Commercial",
+      "est_difficulty": "Medium",
+      "opportunity": "High — very low competition from individual designer portfolios; most results are agencies or job boards; niche specificity is a moat",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Malt profiles", "Agency service pages"],
+      "recommended_action": "Create a dedicated service/specialty page or case study hub: 'UX Design Interfaces de Paiement'. Currently only implicit across case studies — no indexable landing page exists.",
+      "target_url": "https://annavignaud.fr/specialites/paiement [page to create]"
+    },
+    {
+      "keyword": "UX checkout e-commerce designer freelance",
+      "cluster": "Payment UX Specialty",
+      "intent": "Commercial",
+      "est_difficulty": "Medium",
+      "opportunity": "High — matches Lisière case study exactly; Malt profiles and freelance platforms dominate, leaving room for a well-structured case study page",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Malt freelancer grid", "PAA box"],
+      "recommended_action": "Optimize Lisière case study page title/H1 to include 'checkout e-commerce' and 'UX tunnel achat'. Add measurable results (5 steps → 2 steps) in meta description.",
+      "target_url": "https://annavignaud.fr/projets/lisiere"
+    },
+    {
+      "keyword": "refonte tunnel achat UX",
+      "cluster": "Payment UX Specialty",
+      "intent": "Informational/Commercial",
+      "est_difficulty": "Medium",
+      "opportunity": "High — SERP shows agency blog posts and e-commerce guides, no individual designer portfolio is ranking; a detailed case study with process and metrics can compete",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Featured Snippet (how-to format)", "PAA box"],
+      "recommended_action": "Add a contextual H2 on the Lisière case study: 'Refonte du tunnel d'achat : de 5 étapes à 2 — méthodologie UX'. Potential Featured Snippet target if structured correctly.",
+      "target_url": "https://annavignaud.fr/projets/lisiere"
+    },
+    {
+      "keyword": "designer UX PSP back-office SaaS",
+      "cluster": "Payment UX Specialty",
+      "intent": "Commercial",
+      "est_difficulty": "Low",
+      "opportunity": "Very High — extremely niche; almost no competition from individual designers; directly matches PayNow case study with measurable SUS improvement (51→84)",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Organic only — no rich features observed"],
+      "recommended_action": "Ensure PayNow case study page has explicit 'PSP', 'back-office', 'SUS score' and '51→84' in indexable HTML text, not only in JS-rendered components.",
+      "target_url": "https://annavignaud.fr/projets/paynow"
+    },
+    {
+      "keyword": "audit RGAA accessibilité numérique",
+      "cluster": "Accessibility Specialty",
+      "intent": "Commercial",
+      "est_difficulty": "High",
+      "opportunity": "Medium — competitive niche with established experts (albanhaouaci.com, codemedia.fr, Access42) but mostly consultants, not designer-researchers; unique angle is the intersection with UX and payment",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Malt profiles", "Agency pages", "Sitelinks for Access42"],
+      "recommended_action": "Optimize RGAA case study page for 'audit RGAA accessibilité' + add Boîte à outils section anchor links for WCAG/RGAA methodology. Create FAQ schema on the case study page.",
+      "target_url": "https://annavignaud.fr/projets/rgaa"
+    },
+    {
+      "keyword": "audit RGAA UX designer France",
+      "cluster": "Accessibility Specialty",
+      "intent": "Commercial",
+      "est_difficulty": "Medium",
+      "opportunity": "High — intersection query that few individuals occupy; most RGAA experts are developers, not UX designers; this differentiation is a genuine gap",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Malt freelancer grid"],
+      "recommended_action": "Homepage meta description already mentions 'audit RGAA' — good. Cross-link from RGAA case study to About page emphasising the UX+accessibility designer angle.",
+      "target_url": "https://annavignaud.fr/projets/rgaa"
+    },
+    {
+      "keyword": "accessibilité paiement numérique WCAG",
+      "cluster": "Accessibility Specialty",
+      "intent": "Informational",
+      "est_difficulty": "Low",
+      "opportunity": "Very High — white paper topic on site ('L'accessibilité dans le monde du paiement') is a unique content asset with virtually no competition; indexable version would rank",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Organic only"],
+      "recommended_action": "Create a dedicated indexable page or blog post for the white paper content. This is the single highest-potential long-tail content gap identified.",
+      "target_url": "https://annavignaud.fr/ressources/accessibilite-paiement [page to create]"
+    },
+    {
+      "keyword": "designer UX freelance France",
+      "cluster": "Freelance Positioning",
+      "intent": "Commercial",
+      "est_difficulty": "High",
+      "opportunity": "Low-medium — Malt aggregator dominates page 1; individual ranking requires Malt profile optimization more than portfolio site optimization",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Malt grid", "lefreelance.fr guide", "PAA"],
+      "recommended_action": "Target via Malt profile optimization (not portfolio site). On portfolio, use as secondary keyword in About page. TJM context: median 450€/jour useful for anchor copy.",
+      "target_url": "https://annavignaud.fr/about"
+    },
+    {
+      "keyword": "product designer UX freelance Paris Toulouse",
+      "cluster": "Freelance Positioning",
+      "intent": "Commercial",
+      "est_difficulty": "Medium",
+      "opportunity": "Medium — geographic modifier reduces competition; Toulouse anchoring may be relevant (ESD Toulouse case study context)",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Malt profiles", "Local Pack (sometimes)"],
+      "recommended_action": "Add geographic signal to About page bio ('basée à Toulouse, disponible en France'). Do not add to homepage title — it dilutes the brand query.",
+      "target_url": "https://annavignaud.fr/about"
+    },
+    {
+      "keyword": "case study UX design checkout conversion",
+      "cluster": "Case Study Discoverability",
+      "intent": "Informational",
+      "est_difficulty": "Medium",
+      "opportunity": "High — English-language query that surface international recruiters; site has an EN toggle, making this viable if case study pages render in English with proper hreflang",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Image Pack", "PAA"],
+      "recommended_action": "Ensure EN version of Lisière and PayNow case studies are indexable with hreflang tags. Currently unclear if language switch creates separate URLs or just client-side re-renders.",
+      "target_url": "https://annavignaud.fr/en/projets/lisiere [verify URL structure]"
+    },
+    {
+      "keyword": "UX design système de design fintech",
+      "cluster": "Case Study Discoverability",
+      "intent": "Informational",
+      "est_difficulty": "Low",
+      "opportunity": "High — design system case study on site is highly differentiated; few French individual designers publish DS case studies with process detail",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Organic — no features dominant"],
+      "recommended_action": "Optimize design system case study title: 'Design System Fintech — méthodologie, tokens, composants'. Add token count and coverage metrics if available.",
+      "target_url": "https://annavignaud.fr/projets/design-system"
+    },
+    {
+      "keyword": "logiciel conformité LCB-FT UX design",
+      "cluster": "Case Study Discoverability",
+      "intent": "Informational",
+      "est_difficulty": "Very Low",
+      "opportunity": "Very High — essentially zero competition for this precise combination; AML/compliance software UX is a rare and valued specialization",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Organic only"],
+      "recommended_action": "Ensure LCB-FT / Prism / Sentinelle case study title explicitly includes 'conformité', 'LCB-FT', 'RegTech'. Keep client name confidential but sector terms must be in crawlable H1/H2.",
+      "target_url": "https://annavignaud.fr/projets/lcb-ft"
+    },
+    {
+      "keyword": "portfolio UX designer résultats mesurables SUS",
+      "cluster": "Case Study Discoverability",
+      "intent": "Informational",
+      "est_difficulty": "Low",
+      "opportunity": "Very High — recruiters explicitly searching for measurable impact; SUS score improvement (51→84) is a differentiating proof point that should be surfaced in crawlable text",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Organic only"],
+      "recommended_action": "Add a 'Résultats' section with structured data or at minimum a visible HTML stat block on each case study. SUS 51→84 is portfolio gold — it must be in indexable text.",
+      "target_url": "https://annavignaud.fr/projets/paynow"
+    },
+    {
+      "keyword": "livre blanc accessibilité interfaces paiement",
+      "cluster": "Thought Leadership",
+      "intent": "Informational",
+      "est_difficulty": "Very Low",
+      "opportunity": "Very High — no competing content found for this precise combination in French; first-mover advantage is significant",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Organic only"],
+      "recommended_action": "Publish the white paper as a dedicated downloadable page with an indexable HTML summary. Use Article schema. This content alone could generate inbound links from fintech blogs.",
+      "target_url": "https://annavignaud.fr/ressources/livre-blanc-accessibilite-paiement [page to create]"
+    },
+    {
+      "keyword": "méthodes UX design double diamant",
+      "cluster": "Thought Leadership",
+      "intent": "Informational",
+      "est_difficulty": "Medium",
+      "opportunity": "Medium — Boîte à outils page covers this content; needs SEO-friendly headings, meta, and internal links from case studies that apply the methodology",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Featured Snippet (diagram/table)", "Image Pack"],
+      "recommended_action": "Structure Boîte à outils headings as H2/H3 around specific methodology names. Add a visual diagram (SVG already in homepage) with descriptive alt text on the dedicated page.",
+      "target_url": "https://annavignaud.fr/boite-a-outils"
+    },
+    {
+      "keyword": "designer UX Figma React composants accessibles",
+      "cluster": "Thought Leadership",
+      "intent": "Informational",
+      "est_difficulty": "Low",
+      "opportunity": "High — hybrid designer+developer profile is rare and high-demand; homepage already signals Figma+React+Next.js but no dedicated page captures this query",
+      "search_volume": null,
+      "difficulty_score": null,
+      "current_position": null,
+      "current_ranking": null,
+      "serp_features": ["Organic only"],
+      "recommended_action": "Add a skills/process section to About page or Boîte à outils with 'Figma → React → composants accessibles' as crawlable H2. This is a commercial differentiator for clients who need handoff-ready design.",
+      "target_url": "https://annavignaud.fr/about"
+    }
+  ],
+
+  "paa_and_questions": {
+    "data_source": "question_mining_fallback",
+    "note": "Live Google PAA boxes not returned by WebSearch. Questions derived from: French recruiter articles (usabilis.com, mootion.fr, coursera.fr), portfolio guide content (uxfol.io, uxdesigninstitute.com), and inferred patterns from seed keyword SERPs. All labeled with source_type.",
+    "questions": [
+      {
+        "question": "Qu'est-ce qu'un bon portfolio UX designer ?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational",
+        "funnel_stage": "Top",
+        "answered_on_site": false,
+        "target_url": "https://annavignaud.fr/about [add methodology section]",
+        "serp_format": "Featured Snippet (definition + list)",
+        "note": "About page touches on this implicitly but no crawlable prose answers the question directly."
+      },
+      {
+        "question": "Comment un designer UX mesure l'impact de son travail ?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational",
+        "funnel_stage": "Mid",
+        "answered_on_site": true,
+        "target_url": "https://annavignaud.fr/projets/paynow",
+        "serp_format": "Organic result with snippet",
+        "note": "PayNow SUS 51→84 is the best answer on site — but only if the metric is in crawlable HTML text."
+      },
+      {
+        "question": "Quelle est la différence entre UX designer et product designer ?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational",
+        "funnel_stage": "Top",
+        "answered_on_site": false,
+        "target_url": "https://annavignaud.fr/about [add explainer paragraph]",
+        "serp_format": "Featured Snippet",
+        "note": "High-volume educational query; answering it on the About page builds E-E-A-T and captures informational traffic."
+      },
+      {
+        "question": "Qu'est-ce que le RGAA et pourquoi est-il important ?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "Top",
+        "answered_on_site": false,
+        "target_url": "https://annavignaud.fr/projets/rgaa [add intro section]",
+        "serp_format": "Featured Snippet or PAA",
+        "note": "RGAA 5 (based on WCAG 2.2) announced by DINUM for end of 2026 — timely content opportunity."
+      },
+      {
+        "question": "Comment optimiser le tunnel de paiement pour réduire l'abandon de panier ?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational/Commercial",
+        "funnel_stage": "Mid",
+        "answered_on_site": true,
+        "target_url": "https://annavignaud.fr/projets/lisiere",
+        "serp_format": "Long-form article with headers",
+        "note": "Lisière case study directly answers this — Baymard Institute's 70.19% abandonment stat is a strong hook to reference in the case study intro."
+      },
+      {
+        "question": "Combien coûte une mission de designer UX freelance en France ?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Commercial",
+        "funnel_stage": "Bottom",
+        "answered_on_site": false,
+        "target_url": "https://annavignaud.fr/about [add contact/tarif section]",
+        "serp_format": "PAA or pricing page",
+        "note": "Malt 2026 benchmark: TJM median 450€/jour for UX designers. Even a 'Contactez-moi pour discuter de votre projet' CTA addresses this implicitly."
+      },
+      {
+        "question": "Qu'est-ce qu'un audit d'accessibilité RGAA ?",
+        "source_type": "inferred_question",
+        "intent": "Informational",
+        "funnel_stage": "Top",
+        "answered_on_site": false,
+        "target_url": "https://annavignaud.fr/projets/rgaa [add explainer]",
+        "serp_format": "Featured Snippet",
+        "note": "European Accessibility Act now applies since June 2025 — this question has growing search demand."
+      },
+      {
+        "question": "Comment un designer UX travaille-t-il avec des développeurs React ?",
+        "source_type": "inferred_question",
+        "intent": "Commercial",
+        "funnel_stage": "Mid",
+        "answered_on_site": false,
+        "target_url": "https://annavignaud.fr/boite-a-outils [add handoff section]",
+        "serp_format": "Organic result",
+        "note": "Anna's React+Figma hybrid profile directly answers this — no crawlable content currently makes this claim explicitly."
+      },
+      {
+        "question": "Quels résultats un designer UX peut-il apporter concrètement ?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Commercial",
+        "funnel_stage": "Mid-Bottom",
+        "answered_on_site": true,
+        "target_url": "https://annavignaud.fr (homepage stat blocks if rendered server-side)",
+        "serp_format": "Organic result",
+        "note": "Homepage hero mentions 'optimisées pour la conversion' — but measurable stats must be in crawlable HTML to be useful for SEO."
+      },
+      {
+        "question": "Quels outils utilise un designer UX en 2026 ?",
+        "source_type": "autocomplete_or_forum",
+        "intent": "Informational",
+        "funnel_stage": "Top",
+        "answered_on_site": true,
+        "target_url": "https://annavignaud.fr/boite-a-outils",
+        "serp_format": "List / Featured Snippet",
+        "note": "Boîte à outils page is the right target — ensure H2/H3 headings and tool names are in crawlable HTML (not only in JS components)."
+      }
+    ]
+  },
+
+  "competitor_comparison": {
+    "selection_method": "Organic SERP results observed across category queries: 'portfolio UX designer France', 'designer UX interfaces paiement', 'audit RGAA accessibilité numérique'. Selected 3 real organic competitors seen in page-1 results.",
+    "competitors": [
+      {
+        "name": "gabrielnion.fr",
+        "url": "https://gabrielnion.fr",
+        "type": "Individual designer portfolio — Senior, France-based",
+        "serp_queries_seen": ["product designer portfolio France design system"],
+        "dimensions": {
+          "landing_pages": "Dedicated project pages with English/French toggle; clean URL structure (/en/ prefix for EN version)",
+          "content_depth": "Case studies include explicit buyer checkout and merchant flow with live deployment context — measurable proof of shipped work",
+          "proof_elements": "States work went live at Allianz Trade — employer credibility. Clear seniority signal ('Senior Product Designer').",
+          "schema_markup": "Person + CreativeWork schema inferred from indexed result appearance",
+          "tools_assets": "Figma, design system documentation visible in case studies",
+          "pricing_clarity": "No public pricing — contact-based like Anna's site"
+        },
+        "gap_vs_anna": "Gabriel has stronger 'shipped product' proof (live deployment statements). Anna's case studies are strong but need explicit 'résultat final livré / en production' signals where true."
+      },
+      {
+        "name": "guillaumecaillet.fr",
+        "url": "https://www.guillaumecaillet.fr",
+        "type": "Individual designer portfolio — Senior, Nantes",
+        "serp_queries_seen": ["product designer portfolio France design system case study"],
+        "dimensions": {
+          "landing_pages": "Project pages with concrete metric headlines ('30-50% faster design execution')",
+          "content_depth": "B2B SaaS + AI focus with design system case study; metrics in page titles and H1s — directly crawlable",
+          "proof_elements": "Quantified results in headline positions (not buried in body copy). Nantes geographic anchor is explicit.",
+          "schema_markup": "Not assessed",
+          "tools_assets": "Design system + AI tooling highlighted as differentiators",
+          "pricing_clarity": "No public pricing"
+        },
+        "gap_vs_anna": "Guillaume puts quantified metrics in H1/headline positions — this is what makes case studies crawlable and snappable as Featured Snippets. Anna's metrics (SUS 51→84) need to surface at H2 level on each case study page."
+      },
+      {
+        "name": "albanhaouaci.com",
+        "url": "https://albanhaouaci.com",
+        "type": "Individual designer — RGAA accessibility specialist, France",
+        "serp_queries_seen": ["audit RGAA accessibilité numérique designer UX freelance France"],
+        "dimensions": {
+          "landing_pages": "Dedicated service page /services/audit-accessibilite-rgaa — not just a portfolio but a service-first architecture",
+          "content_depth": "RGAA audit service page with pricing signals, methodology, and deliverables listed — treats accessibility as a commercial service, not just a portfolio piece",
+          "proof_elements": "Access42 accreditation mentioned — third-party credibility marker Anna currently lacks",
+          "schema_markup": "Service schema likely present given service-page architecture",
+          "tools_assets": "Explicit methodology section (RGAA 4.1 criteria, deliverables, timeline)",
+          "pricing_clarity": "Starting price context visible (comparable to '€690 HT' category seen in SERP)"
+        },
+        "gap_vs_anna": "Alban treats RGAA as a commercial service with its own landing page, pricing signals, and methodology documentation. Anna has an RGAA case study (proof of past work) but no service-framing page that converts a visitor searching 'audit RGAA freelance' into a lead."
+      }
+    ]
+  },
+
+  "content_gaps": [
+    {
+      "topic": "Page dédiée 'Spécialisation Interfaces de Paiement'",
+      "gap_type": "Missing landing page",
+      "funnel_stage": "Bottom",
+      "why_it_matters": "Recruiters and clients searching 'designer UX paiement' or 'UX checkout e-commerce' land on Malt profiles and agency pages — no individual designer portfolio in France is capturing this niche query with a dedicated page. Anna's case studies (Lisière, PayNow, livre blanc) collectively justify this specialization claim but lack a central indexable hub.",
+      "recommended_format": "Service/specialty landing page (~800 words) listing the 3 payment-related case studies, with explicit mention of PSP, checkout, SUS metrics, and payment accessibility. Schema: Service.",
+      "priority": "P0",
+      "effort": "Medium — requires new page but content exists across case studies"
+    },
+    {
+      "topic": "Livre blanc accessible en ligne — 'L'accessibilité dans le monde du paiement'",
+      "gap_type": "Ungated content asset not indexed",
+      "funnel_stage": "Top-Mid",
+      "why_it_matters": "The white paper exists as a visual card on the homepage carousel but has no crawlable page or downloadable version. This is the site's highest-potential link-earning asset — fintech blogs, accessibility consultants, and regulatory bodies link to this type of content. Currently zero SEO value.",
+      "recommended_format": "Dedicated page with indexable HTML summary (~1200 words), PDF download with email gate optional, Article + FAQPage schema. Target keyword: 'accessibilité interfaces paiement WCAG RGAA'.",
+      "priority": "P0",
+      "effort": "Medium — content exists, needs web publication"
+    },
+    {
+      "topic": "Métriques de résultats en HTML indexable sur chaque case study",
+      "gap_type": "Content rendered in JS / not crawlable",
+      "funnel_stage": "Mid-Bottom",
+      "why_it_matters": "Key proof points (SUS 51→84, 5 étapes → 2, score RGAA 94%) appear to be rendered as inline styles and JS components on the homepage carousel — not on case study pages in crawlable H2/H3 or stat blocks. Googlebot may not index these. 62% of recruiters prioritize measurable results.",
+      "recommended_format": "Add a 'Résultats' section at the top of each case study page with the primary metric as an H2 or large-type stat in server-rendered HTML. No new content needed — just structure changes.",
+      "priority": "P0",
+      "effort": "Low — structural/markup change"
+    },
+    {
+      "topic": "Page À propos — réponse aux questions recruteur fréquentes",
+      "gap_type": "Missing informational content",
+      "funnel_stage": "Mid",
+      "why_it_matters": "90% of UX recruiters check the portfolio before the CV. The About page is the second most-visited page for a recruiter yet currently serves mainly as a bio — it does not answer the 3 most common recruiter questions: 'what do you specialize in?', 'what are your measurable results?', 'how do you work with devs?'",
+      "recommended_format": "Add 3 structured sections: (1) Specializations with anchor links to case studies, (2) Featured result metrics (SUS +33pts, RGAA 94%, tunnel 5→2 steps), (3) Collaboration approach (Figma → React handoff). No schema needed; prose + headers suffice.",
+      "priority": "P1",
+      "effort": "Low"
+    },
+    {
+      "topic": "Hreflang et URLs canoniques pour le toggle langue FR/EN",
+      "gap_type": "Technical SEO gap — international targeting",
+      "funnel_stage": "Top",
+      "why_it_matters": "The site has a language toggle (FR/EN) confirmed by LanguageContext.tsx component. If language switching is client-side only (same URL, JS re-render), Google indexes only one version and international recruiters searching in English ('UX designer checkout case study') get no benefit. The sitemap.xml file was not found as a proper XML — the crawled version returned a 404 HTML page with noindex.",
+      "recommended_format": "Implement separate URL paths (/en/ prefix or lang subdomain) with hreflang tags and proper sitemap entries. At minimum, verify sitemap.xml is accessible and returns 200 with valid XML.",
+      "priority": "P0",
+      "effort": "Medium-High — architecture decision needed"
+    },
+    {
+      "topic": "Boîte à outils — restructuration SEO des titres et méthodes",
+      "gap_type": "Underoptimized existing page",
+      "funnel_stage": "Top",
+      "why_it_matters": "The Boîte à outils page targets informational queries ('méthodes UX design', 'outils designer UX 2026', 'double diamant') but no H2/H3 structure is confirmed in the crawled HTML. If tools and methods are listed as CSS/JS-rendered text without semantic headings, the page has zero Featured Snippet eligibility.",
+      "recommended_format": "Restructure with H2 per method category (Recherche utilisateur, Prototypage, Tests, Accessibilité) and H3 per tool/method. Add a brief 2-3 sentence definition per category — this is exactly the format Google extracts for Featured Snippets.",
+      "priority": "P1",
+      "effort": "Low"
+    },
+    {
+      "topic": "Schema markup CreativeWork / Portfolio sur les pages case study",
+      "gap_type": "Missing schema",
+      "funnel_stage": "Mid",
+      "why_it_matters": "Homepage has Person + WebSite schema (good). Case study pages likely lack CreativeWork or ItemList schema. Competitor gabrielnion.fr indexes with richer SERP appearance. Schema won't rank the pages but enables richer results (image, description, author) in SERPs that display portfolio thumbnails.",
+      "recommended_format": "Add CreativeWork schema per case study with: name, description, author (linked to Person schema), dateCreated, keywords (payment, RGAA, etc.), image. One JSON-LD block per case study page.",
+      "priority": "P2",
+      "effort": "Low — JSON-LD addition only"
+    }
+  ],
+
+  "cannibalization_check": {
+    "risk_pairs": [
+      {
+        "keyword": "audit RGAA accessibilité",
+        "urls": ["https://annavignaud.fr/projets/rgaa", "https://annavignaud.fr/boite-a-outils"],
+        "risk": "Low — different intent (case study vs. methodology reference); ensure internal link from Boîte à outils to RGAA case study is explicit"
+      },
+      {
+        "keyword": "UX checkout / tunnel achat",
+        "urls": ["https://annavignaud.fr/projets/lisiere", "https://annavignaud.fr (homepage)"],
+        "risk": "Low-Medium — homepage carousel features Lisière; Google may index homepage for this query instead of the case study. Add canonical pointing from homepage project cards to case study URLs."
+      }
+    ]
+  }
+}

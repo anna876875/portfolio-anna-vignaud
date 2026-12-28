@@ -1,60 +1,111 @@
-# Action Plan SEO — Portfolio Anna Vignaud
-**Généré le :** 2026-12-28
+# Action Plan SEO — annavignaud.fr
+**Date :** 2026-12-28 | **Recheck :** 2027-01-27
 
 ---
 
-## Quick Wins (< 1h chacun)
+## Quick Wins — ≤ 1h, impact immédiat
 
-| # | Action | Effort | Débloque | Indicateur |
-|---|--------|--------|----------|------------|
-| 1 | Créer `app/robots.ts` | 10 min | Indexation | GSC → robots OK |
-| 2 | Créer `app/sitemap.ts` | 20 min | Découverte des 13 pages | GSC → Sitemaps |
-| 3 | Ajouter `metadataBase` dans layout.tsx | 5 min | OG images en prod | Preview LinkedIn |
-| 4 | Ajouter metadata dans `app/about/page.tsx` | 15 min | Indexation page About | GSC → titre About |
-| 5 | Corriger le titre global → keyword-riche | 5 min | CTR sur impressions | GSC → CTR |
-| 6 | Harmoniser description HTML ↔ OG | 5 min | Cohérence snippets | Snippets Google |
-
----
-
-## Investissements stratégiques (> 1h)
-
-| # | Action | Effort | Priorité | Impact attendu |
-|---|--------|--------|----------|----------------|
-| A | Migrer Prata + Fira Sans vers `next/font` | 1-2h | Haute | LCP -400ms, CLS réduit |
-| B | Ajouter JSON-LD `Person` + `WebSite` | 45 min | Haute | E-E-A-T, visibilité IA |
-| C | JSON-LD `CreativeWork` sur pages projets | 1h | Moyenne | Rich results potentiels |
-| D | Vérifier et corriger nav `<button>` → `<Link>` | 1h | Moyenne | Crawlabilité About |
-| E | OG images dynamiques par projet | 2-3h | Basse | CTR social +20% |
+| # | Action | Fichier / Destination | Effort |
+|---|--------|----------------------|--------|
+| QW-1 | Ajouter `alternates: { canonical }` sur toutes les pages | `layout.tsx`, `about/page.tsx`, `boite-a-outils/page.tsx`, `projets/[slug]/page.tsx` | 20 min |
+| QW-2 | Ajouter security headers dans `next.config.js` | `next.config.js` | 10 min |
+| QW-3 | Créer `public/llms.txt` | nouveau fichier | 10 min |
+| QW-4 | Vérifier `NEXT_PUBLIC_SITE_URL` dans Vercel Production | Vercel Dashboard | 5 min |
+| QW-5 | Mettre à jour headline LinkedIn (supprimer ancien employeur) | LinkedIn | 5 min |
+| QW-6 | GitHub : website → `annavignaud.fr`, mettre à jour README | GitHub profile + README | 5 min |
+| QW-7 | Ajouter `twitter:` metadata sur `/about` | `app/about/page.tsx` | 10 min |
+| QW-8 | Créer profil Malt.fr avec lien portfolio | malt.fr | 30 min |
 
 ---
 
-## Ordre d'exécution recommandé
+## Sprint 1 — Performance fonts (1–2 jours)
 
-**Semaine 1 — Critiques :**
-Robots.ts → Sitemap.ts → metadataBase → Soumettre dans Google Search Console
+**Objectif :** Éliminer les deux chaînes `@import` bloquantes → améliorer LCP.
 
-**Semaine 2 — Metadata :**
-Titre global → About metadata → Descriptions cohérentes → Schema Person
+- Télécharger Clash Display woff2 sur Fontshare → `public/fonts/`
+- Remplacer le `@import` Fontshare par `@font-face` local dans `globals.css`
+- Migrer Prata + Fira Sans vers `next/font/google` dans `layout.tsx`
+  - **Attention :** Utiliser les className CSS générés (ne PAS utiliser `var(--font-prata)` en style inline)
+- Vérifier : `npm run build && npm run start`, naviguer sur toutes les pages
 
-**Semaine 3+ — Performance & enrichissement :**
-Migration next/font → Schema CreativeWork par projet → OG images par projet
-
----
-
-## Vérification finale avant mise en prod
-
-- [ ] `https://DOMAINE.fr/robots.txt` retourne du texte, pas du HTML
-- [ ] `https://DOMAINE.fr/sitemap.xml` retourne du XML valide avec 13+ URLs
-- [ ] Preview LinkedIn/Twitter de la homepage affiche le bon titre + image
-- [ ] Google Rich Results Test détecte le schema Person
-- [ ] Lighthouse Performance ≥ 85 sur mobile
-- [ ] GSC → Couverture → aucune erreur critique
+**Leading indicator :** LCP < 2.5s sur Lighthouse production.
 
 ---
 
-## 30-Day Recheck
+## Sprint 2 — Schema enrichissement (2h)
 
-Après déploiement et soumission du sitemap dans Google Search Console :
-- Vérifier le nombre d'URLs indexées (cible : 13/13)
-- Vérifier que l'erreur robots.txt a disparu
-- Vérifier que l'OG image affiche bien le domaine de prod (pas localhost)
+- ProfilePage schema sur `/about` (fix ready : `localhost-audit/fixes/03-about-profilepage-schema.jsonld`)
+- BreadcrumbList sur les pages projets (fix ready : `localhost-audit/fixes/02-project-creativework-schema.jsonld`)
+- Person node dans `layout.tsx` : ajouter `image` (URL headshot), `alumniOf` (ESD Toulouse), `workLocation` (Toulouse, France)
+- Person `sameAs` : ajouter `"https://github.com/anna876875"` (après avoir corrigé le lien GitHub)
+
+---
+
+## Sprint 3 — Légal (2h)
+
+- Créer `/mentions-legales` : nom, hébergeur (Vercel), contact
+- Créer `/confidentialite` : données collectées, durée conservation, droits RGPD
+- Ajouter ces liens dans le footer
+
+---
+
+## Sprint 4 — Mobile homepage (3–5 jours)
+
+- Détecter mobile (`useWindowSize`) dans `RibbonPage`
+- Sur mobile : hero statique + liste projets scrollable
+- Ajouter menu hamburger ou rendre la nav `SiteHeader` visible en mobile
+- Supprimer `touch-action: none` sur mobile
+
+---
+
+## Sprint 5 — Citabilité homepage (1–2 jours)
+
+Ajouter un bloc Server Component en dessous du carousel — visible en SSR :
+
+```tsx
+// Server Component — visible sans JS
+export function ProjectsSummary() {
+  return (
+    <section aria-label="Études de cas">
+      {PROJECT_TILES.map(t => (
+        <article key={t.slug}>
+          <h2><a href={`/projets/${t.slug}`}>{t.title}</a></h2>
+          <p>{TILE_DESCS[t.id].fr}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+```
+
+---
+
+## Investissements stratégiques (1–3 mois)
+
+| Action | Surface | Impact | Effort |
+|--------|---------|--------|--------|
+| Profil Behance ou Dribbble avec reposts | Off-site | Backlinks + visibilité design | 2–4h |
+| Profil Read.cv (très utilisé FR design) | Off-site | Backlink + communauté | 1h |
+| Article Medium/Substack sur payment UX ou RGAA | Contenu | Backlink + autorité thématique | 4–8h |
+| Page spécialisation "Interfaces de Paiement" | On-site | Hub commercial (3 projets) | 4h |
+| Livre blanc comme page indexable (HTML) | On-site | Link-earning, featured snippet | 4h |
+| Témoignage collègue/client sur LinkedIn | Social proof | E-E-A-T Autorité | n/a |
+
+---
+
+## Vérification (comment savoir si ça a marché)
+
+| Action | Test | Délai |
+|--------|------|-------|
+| Canonicals | `curl https://annavignaud.fr \| grep canonical` | Immédiat |
+| OG image | Partager l'URL sur LinkedIn, vérifier la preview | Immédiat |
+| Font blocking | Lighthouse → LCP < 2.5s | Après déploiement |
+| GitHub backlink | Google Search Console → Liens → Domaines référents | 2–4 semaines |
+| Malt profil indexé | Google : "Anna Vignaud Malt" | 2–4 semaines |
+| Citabilité agents IA | Relancer 6 requêtes WebSearch | 2027-01-27 |
+
+---
+
+## Priorité absolue — 4 actions à faire aujourd'hui
+
+**QW-1 → QW-4 → QW-5 → QW-6** dans cet ordre. Ces 4 quick wins sont réversibles, sans risque de régresser le visuel, et débloquent les signaux les plus critiques pour l'indexation et l'identité de l'entité.

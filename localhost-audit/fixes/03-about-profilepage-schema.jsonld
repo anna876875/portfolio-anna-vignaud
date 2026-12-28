@@ -1,0 +1,32 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Accueil",
+          "item": "https://annavignaud.fr"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "À propos",
+          "item": "https://annavignaud.fr/about"
+        }
+      ]
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": "https://annavignaud.fr/about/#profilepage",
+      "url": "https://annavignaud.fr/about",
+      "name": "À propos — Anna Vignaud · Product Designer UX/UI",
+      "description": "Parcours d'Anna Vignaud, product designer UX/UI spécialisée en interfaces de paiement et conversion. 3 ans d'expérience, Figma, React, accessibilité RGAA.",
+      "inLanguage": "fr-FR",
+      "about": { "@id": "https://annavignaud.fr/#anna" },
+      "mainEntity": { "@id": "https://annavignaud.fr/#anna" }
+    }
+  ]
+}

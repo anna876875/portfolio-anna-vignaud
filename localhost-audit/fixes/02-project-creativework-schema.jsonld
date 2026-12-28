@@ -1,0 +1,42 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Accueil",
+          "item": "https://annavignaud.fr"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Projets",
+          "item": "https://annavignaud.fr/#projets"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Lisière",
+          "item": "https://annavignaud.fr/projets/e-commerce"
+        }
+      ]
+    },
+    {
+      "@type": "CreativeWork",
+      "@id": "https://annavignaud.fr/projets/e-commerce/#work",
+      "name": "Lisière",
+      "description": "Lisière vend des vêtements en ligne à un panier moyen élevé (pièces en laine, flanelle, lin). Les visiteurs ajoutaient au panier, mais une grande partie abandonnait entre le panier et le paiement.",
+      "url": "https://annavignaud.fr/projets/e-commerce",
+      "creator": { "@id": "https://annavignaud.fr/#anna" },
+      "genre": "Portfolio Case Study",
+      "keywords": [
+        "Refonte tunnel d'achat",
+        "UX conversion"
+      ],
+      "inLanguage": "fr-FR"
+    }
+  ]
+}

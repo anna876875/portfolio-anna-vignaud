@@ -1,0 +1,309 @@
+{
+  "audit_date": "2026-12-28",
+  "site": "annavignaud.fr",
+  "site_type": "Personal portfolio — Product Designer UX/UI",
+  "language": "fr (with EN toggle)",
+
+  "content_quality": {
+    "overall_score": 72,
+    "pages": [
+      {
+        "url": "/",
+        "label": "Homepage",
+        "tool_score": 91,
+        "tool_flags": ["thin-content"],
+        "tokens": 112,
+        "unique_tokens": 96,
+        "information_density": 1.0,
+        "repetition_score": 0,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "note": "Extracted text is very thin because the homepage is a full-screen interactive 3D carousel — most content lives in JS-rendered tiles. The H1 and body paragraph deliver genuine, specific positioning. No filler or AI-pattern matches."
+      },
+      {
+        "url": "/about",
+        "label": "About",
+        "tool_score": 86,
+        "tool_flags": [],
+        "tokens": 402,
+        "unique_tokens": 236,
+        "information_density": 0.697,
+        "repetition_score": 6,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "note": "Repetition score 6 is explained by the timeline structure repeating period/type/title/organization fields per entry. Legitimate structural repetition, not content padding."
+      },
+      {
+        "url": "/projets/e-commerce",
+        "label": "Lisière (project case study)",
+        "tool_score": 95,
+        "tool_flags": [],
+        "tokens": 2404,
+        "unique_tokens": 802,
+        "information_density": 0.874,
+        "repetition_score": 14,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "note": "Richest content page. Repetition 14 reflects the FR+EN bilingual data structure — the same blocks appear in both languages. No quality issues."
+      },
+      {
+        "url": "/projets/lcb-ft",
+        "label": "LCB-FT (project case study)",
+        "tool_score": 83,
+        "tool_flags": [],
+        "tokens": 997,
+        "unique_tokens": 431,
+        "information_density": 0.371,
+        "repetition_score": 9,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "note": "Lower information density than Lisière. The LCB-FT page uses the older sections[] layout (3 bullet pairs) rather than the richer blocks[] layout. Opportunity: expand to full blocks[] case study format."
+      },
+      {
+        "url": "/boite-a-outils",
+        "label": "Boîte à outils",
+        "tool_score": 79,
+        "tool_flags": [],
+        "tokens": 780,
+        "unique_tokens": 408,
+        "information_density": 0.282,
+        "repetition_score": 7,
+        "filler_score": 0,
+        "ai_pattern_score": 0,
+        "note": "Lowest information density. Tool listing pages are inherently label-heavy. No thin content flag but density is below 0.3 — the page would benefit from short introductory prose explaining the methodology context."
+      }
+    ]
+  },
+
+  "metadata_template": {
+    "site_risk": "low",
+    "templated_ratio": 0.0,
+    "templated_count": 0,
+    "pages_checked": 13,
+    "shared_cta_phrases": {},
+    "site_flags": [],
+    "method": "heuristic",
+    "secondary_findings": [
+      {
+        "severity": "medium",
+        "type": "twitter_description_mismatch",
+        "page": "/about",
+        "detail": "twitter:title shows 'Anna Vignaud · Product Designer UX/UI' (homepage brand) and twitter:description shows the homepage meta description ('Product designer UX/UI depuis 3 ans — interfaces de paiement…') instead of the about page description. The about page does not define its own twitter: tags — they fall back to layout.tsx defaults. This means any Twitter/X card shared from /about shows homepage copy."
+      },
+      {
+        "severity": "low",
+        "type": "og_description_truncated_at_155",
+        "pages": [
+          "/projets/e-commerce",
+          "/projets/lcb-ft",
+          "/projets/paynow",
+          "/projets/calendrier",
+          "/projets/rgaa",
+          "/projets/pennyjuice",
+          "/projets/tool-case",
+          "/projets/planning",
+          "/projets/kineo"
+        ],
+        "detail": "Project descriptions are auto-truncated by projectDesc() at 155 chars with a trailing ellipsis. While functional, descriptions cut on a contextual sentence mid-thought can underperform in SERP CTR. Some could be replaced with purpose-written ~145-char summaries that land a complete thought."
+      },
+      {
+        "severity": "low",
+        "type": "homepage_title_missing_location",
+        "page": "/",
+        "detail": "Title 'Anna Vignaud · Product Designer UX/UI' has no location signal. For portfolio discovery by recruiters/clients searching 'product designer UX Toulouse', a location anchor improves relevance matching."
+      }
+    ]
+  },
+
+  "eeat": {
+    "overall_score": 68,
+    "breakdown": {
+      "experience": {
+        "score": 72,
+        "weight": 0.20,
+        "weighted_score": 14.4,
+        "positive_signals": [
+          "Real metrics shown across multiple projects: SUS 51→84 (PayNow), RGAA 94/100, checkout completion 24%→41%, cart input errors −63%",
+          "Method specificity: NVDA+VoiceOver keyboard navigation testing, 4 semi-structured interviews 45-60 min, Hotjar session replay, Maze unmoderated testing",
+          "Personal retrospective per project (would-do-differently sections) — genuine reflective practice signal",
+          "Bilingual case studies (FR+EN) showing deliberate international positioning",
+          "Conferences listed on About: 4 speaking engagements at Lyra Network, Toulouse UX meetup, Conf UX (2025)",
+          "Master thesis on payment interface accessibility — demonstrates specialisation depth"
+        ],
+        "gaps": [
+          "No photographs of working sessions, workshops, or in-person deliveries — visual evidence of experience",
+          "No process artefacts shown (affinity maps, wireframe evolution, user interview notes) — currently all outputs, no process",
+          "Vibe Coding project (Don Bosco/Calendrier) has no user testing data by design (noted transparently) — lower experience signal for that case"
+        ]
+      },
+      "expertise": {
+        "score": 74,
+        "weight": 0.25,
+        "weighted_score": 18.5,
+        "positive_signals": [
+          "RGAA 4.1 audit with 127 criteria across 14 views — demonstrable technical compliance knowledge",
+          "Payment domain specialisation: PSP back-office, LCB-FT compliance, ACPR/TRACFIN regulatory requirements, KYB/KYC flows",
+          "Dual qualification: Bachelor Chef de projet digital + Master UX Design",
+          "Specific benchmark methodology cited: 8 tunnels (Sézane, Back Market, Typology etc.), PSP competitors (Stripe, Adyen, Mollie, PayPlug)",
+          "Design system at scale: 320 tokens, 80+ components, Storybook documentation",
+          "Tool breadth: Figma, FigJam, Maze, Hotjar, React, Next.js, Git, VS Code, Claude"
+        ],
+        "gaps": [
+          "No certifications listed on the About page (e.g. CPACC, Google UX Design Certificate, OPQUAST) — credentials strengthen expertise signal for search",
+          "No published articles, talks videos, or external references — expertise is demonstrated within the portfolio but not visible outside it",
+          "LCB-FT project flagged as 'Prototype Figma · Développé par Claude' — the AI development note is transparent but may reduce perceived solo expertise on that case"
+        ]
+      },
+      "authoritativeness": {
+        "score": 55,
+        "weight": 0.25,
+        "weighted_score": 13.75,
+        "positive_signals": [
+          "Schema Person with sameAs LinkedIn (correctly implemented)",
+          "CreativeWork JSON-LD on each project page linking back to the Person entity",
+          "LinkedIn profile linked in footer of About page",
+          "Specific employer named in timeline (alternance 2024-2026 — note: employer name 'Lyra' appears in content.json — see fact contradictions)"
+        ],
+        "gaps": [
+          "Zero external inbound links or mentions (no blog posts, conference talk pages, or awards pointing back to annavignaud.fr)",
+          "No testimonials or client/employer quotes anywhere on the site",
+          "No press mentions, publications, or third-party citations",
+          "No Behance or Dribbble profile linked (supplementary authority signals for the design community)",
+          "No CV downloadable from About page (contact.json has cvLabel field but it's unclear if it resolves to a real PDF)"
+        ]
+      },
+      "trustworthiness": {
+        "score": 62,
+        "weight": 0.30,
+        "weighted_score": 18.6,
+        "positive_signals": [
+          "Direct email contact visible in header CTA and in contact section",
+          "Fictional/concept projects transparently labelled (e.g. 'Projet fictif', 'Concept personnel', 'Concept non commandé par la marque')",
+          "HTTPS site with no localhost references in production metadata",
+          "Copyright year 2026 is current",
+          "Accessible mode toggle in header (trust signal for inclusive design commitment)",
+          "No cookie banners or intrusive pop-ups reported"
+        ],
+        "gaps": [
+          "No physical address or location beyond 'Toulouse' (acceptable for freelancers, but reduces trust slightly for B2B clients who vet vendors)",
+          "No legal mentions / mentions légales page (required under French law for professional websites, even portfolios used for commercial prospection)",
+          "No privacy policy page (RGPD compliance for contact form submissions)",
+          "og:image URL in cached HTML points to localhost:3000 — this will fail in production OG previews if the production build does not rewrite this correctly",
+          "No social proof: 0 testimonials, 0 star ratings, 0 client names (confidentiality is noted for LCB-FT, but other projects could carry anonymised quotes)"
+        ]
+      }
+    }
+  },
+
+  "word_count_coverage": {
+    "homepage": {
+      "extracted_tokens": 112,
+      "floor": 500,
+      "assessment": "BELOW FLOOR — but the low count is a measurement artifact of the JS-first carousel architecture. The 3D ribbon renders 10 project tiles client-side; trafilatura cannot extract them. Visual content and narrative are rich; the SEO risk is that Googlebot must render JavaScript to see that content.",
+      "recommendation": "Add an SSR-rendered text summary of all 10 projects as a visually-hidden or below-fold section so static crawlers index the full portfolio inventory."
+    },
+    "about": {
+      "extracted_tokens": 402,
+      "floor": 500,
+      "assessment": "NEAR FLOOR — About page passes the topical coverage test qualitatively (timeline, bio, tools, conferences) but the token count is below the 500-word floor. Consider expanding the bio or adding a 'Philosophy / Approach' section.",
+      "recommendation": "Add 2-3 short paragraphs: design philosophy, what makes payment UX unique, or accessibility standpoint. This is the page recruiters dwell on."
+    },
+    "lisiere_project": {
+      "extracted_tokens": 2404,
+      "floor": 1500,
+      "assessment": "ABOVE FLOOR — richest case study. Strong topical coverage.",
+      "recommendation": "No action needed."
+    },
+    "lcbft_project": {
+      "extracted_tokens": 997,
+      "floor": 1500,
+      "assessment": "BELOW FLOOR — the case study uses the older sections[] format which only shows 3 short bullet pairs. The blocks[] format used by Lisière, PennyJuice etc. generates significantly more indexable prose.",
+      "recommendation": "Migrate LCB-FT to the blocks[] format with Challenge, Research, Decisions, Results, and Retro sections."
+    },
+    "boite_a_outils": {
+      "extracted_tokens": 780,
+      "floor": 500,
+      "assessment": "ABOVE FLOOR for a resource/toolkit page.",
+      "recommendation": "Consider adding a short methodology intro paragraph (100-150 words) explaining how the double diamond is applied in practice."
+    }
+  },
+
+  "ai_citation_readiness": {
+    "score": 61,
+    "assessment": "Moderate readiness. The site has strong specific data (SUS scores, RGAA percentages, Maze results) that AI overviews can cite directly. Schema.org markup is clean. The main gap is lack of quotable summaries: AI assistants prefer pull-quotes, numbered stats, and clear definitions. The absence of a blog or articles section means the site has no 'citable knowledge' content — only portfolio case studies.",
+    "signals_present": [
+      "Specific measurable outcomes per project (SUS 51→84, RGAA 94/100, checkout completion 24→41%)",
+      "Person schema with sameAs LinkedIn",
+      "CreativeWork schema per project with @id anchors",
+      "Bilingual content increases surface for both FR and EN AI queries"
+    ],
+    "signals_missing": [
+      "No FAQ schema",
+      "No Article schema (no blog)",
+      "No HowTo schema (boîte à outils could use this)",
+      "No BreadcrumbList schema",
+      "No speakable property on key passages"
+    ]
+  },
+
+  "fact_contradictions": [
+    {
+      "severity": "high",
+      "type": "forbidden_entity_name",
+      "field": "content.json > about.parcours[0].organization and about.conferences[0].event",
+      "values": {
+        "content.json": "organization: 'Lyra', event: 'Lyra Network'",
+        "project_memory_rule": "Noms interdits: Jamais 'Lyra' — noms fictifs neutres dans toutes les maquettes"
+      },
+      "detail": "The employer name 'Lyra' appears twice in content.json (About timeline and conference listing). Per the project memory rule, this name is forbidden. It must be replaced with a neutral placeholder (e.g., 'Fintech — confidentiel' or 'PSP — Toulouse') before publication.",
+      "files": ["/Users/anna/Desktop/Portfolio/mon-portfolio/data/content.json lines 193, 233"]
+    },
+    {
+      "severity": "medium",
+      "type": "project_count_mismatch",
+      "detail": "The sitemap and PROJECT_TILES array define 10 project slugs. The lib/projects-data.ts MODAL_CONTENT keys go up to 11 (Kineo, id:11) but id:12 (livre-blanc-accessibilite) has no MODAL_CONTENT entry — it uses a design:'livreblanc' tile type. The tile_types map lists id:11 for 'App santé · Suivi patient · Mobile + Web' and id:9 also for a health app — these overlap semantically. No visible user-facing contradiction but the data model has an orphaned id gap (id:6 is in TILE_TYPES as 'Architecture de l'information' but in PROJECT_TILES id:6 maps to Calendrier/Don Bosco and separately id:4 also maps to it — tile id:6 is listed in TILE_TYPES but absent from PROJECT_TILES). No critical public-facing error but internal consistency should be audited.",
+      "files": ["/Users/anna/Desktop/Portfolio/mon-portfolio/lib/projects-data.ts"]
+    },
+    {
+      "severity": "medium",
+      "type": "about_twitter_fallback",
+      "detail": "The /about page does not define twitter: metadata. As a result, the global layout.tsx twitter tags (homepage title + homepage description) appear on Twitter/X cards shared from /about. Any recruiter sharing the About page link on Twitter will see 'Product designer UX/UI depuis 3 ans — interfaces de paiement…' instead of About-specific copy.",
+      "files": ["/Users/anna/Desktop/Portfolio/mon-portfolio/app/about/page.tsx"]
+    },
+    {
+      "severity": "low",
+      "type": "og_image_localhost_url",
+      "detail": "In the cached homepage.html, og:image and twitter:image resolve to 'http://localhost:3000/opengraph-image?...' — a localhost URL. If the production build does not correctly inject NEXT_PUBLIC_SITE_URL, all OG previews will show broken images. The layout.tsx uses 'metadataBase: new URL(SITE_URL)' which should resolve this in production, but it must be verified post-deploy.",
+      "files": ["/Users/anna/Desktop/Portfolio/mon-portfolio/app/layout.tsx"]
+    },
+    {
+      "severity": "low",
+      "type": "paynow_liveurl_unverified",
+      "detail": "MODAL_CONTENT[3].liveUrl is set to 'https://paynow.fr' for the PayNow case study. PayNow is described as a personal prototype/PSP redesign concept. If paynow.fr is a live commercial site unrelated to this portfolio, the liveUrl creates a false impression that Anna owns or built the production site. Should either be removed or clarified as a prototype URL.",
+      "files": ["/Users/anna/Desktop/Portfolio/mon-portfolio/lib/projects-data.ts line 341"]
+    }
+  ],
+
+  "ai_content_assessment": {
+    "verdict": "No low-quality AI content detected",
+    "detail": "content_quality.py returned ai_pattern_score=0 across all five sampled pages. The case study content is specific (named tools, exact percentages, named participants, concrete friction descriptions), reflective (genuine retro sections), and shows methodological variety. The Lisière benchmark section naming 8 specific brands with differentiated observations is a strong authenticity signal. The LCB-FT badge 'Prototype Figma · Développé par Claude' is a transparent disclosure of AI assistance in development (not content generation) — this is acceptable under QRG September 2025 provided the design decisions themselves are human-authored.",
+    "note": "content_quality.py is advisory only. It flags patterns; it does not make a verdict about Google classification."
+  },
+
+  "keyword_optimization": {
+    "assessment": "Natural and appropriate. No keyword stuffing detected. The homepage meta description efficiently packs the key expertise cluster (UX/UI, paiement, RGAA, conversion, Figma, React, Next.js) in 115 chars. Project titles follow a clear {project} — {type} · Anna Vignaud pattern that is both human-readable and keyword-rich. The main gap is that 'Toulouse' or 'product designer freelance Toulouse' — a high-intent local search term — does not appear in any title or the homepage description."
+  },
+
+  "readability": {
+    "assessment": "High. Sentence length is short and varied. No passive-voice overuse. The French copy uses direct address ('je', 'vos') appropriately for a portfolio. Technical jargon (RGAA, LCB-FT, SUS, PSP) is correctly contextualised with explanations rather than used as filler. English version mirrors French naturally — not machine-translated.",
+    "flag": "h2 on About page duplicates its own label: both the eyebrow 'Mon parcours' and the h2 'Mon parcours' say the same thing. Screen readers will announce the heading twice with identical text."
+  },
+
+  "freshness": {
+    "assessment": "Good. Copyright footer shows 2026. Conference entries are dated 2025. Project dates include 2026 (LCB-FT, livre blanc). The PayNow retro references 'next steps if in production' suggesting ongoing engagement. No stale content signals.",
+    "gaps": [
+      "No visible last-updated date on case study pages",
+      "No blog/news section — the site has no mechanism to generate fresh content signals over time"
+    ]
+  }
+}

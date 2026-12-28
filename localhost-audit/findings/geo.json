@@ -1,0 +1,230 @@
+{
+  "meta": {
+    "audit_date": "2026-12-28",
+    "recheck_date": "2027-01-27",
+    "auditor": "claude-seo GEO skill v3.0.1 (claude-sonnet-4-6)",
+    "site": "annavignaud.fr",
+    "visibility_check_method": "Search & Entity Grounding Check (WebSearch Proxy)",
+    "disclaimer": "WebSearch-only check. AI search responses are non-deterministic, model-dependent, session-dependent, and vary by geography. These 6 queries are directional evidence only, not a measured citation rate."
+  },
+  "geo_health_score": {
+    "total": 51,
+    "max": 100,
+    "note": "Heuristic checklist score only. Does not predict AI citation rate.",
+    "dimensions": {
+      "citability": { "weight": 0.25, "raw_score": 52, "weighted": 13.0 },
+      "structural_readability": { "weight": 0.20, "raw_score": 60, "weighted": 12.0 },
+      "multimodal_content": { "weight": 0.15, "raw_score": 55, "weighted": 8.25 },
+      "authority_brand_signals": { "weight": 0.20, "raw_score": 35, "weighted": 7.0 },
+      "technical_accessibility": { "weight": 0.20, "raw_score": 55, "weighted": 11.0 }
+    }
+  },
+  "ai_crawler_access": {
+    "source": "Audit brief (User-Agent: * / Allow: /). Note: raw/robots.txt file is a localhost 404 artifact, not the real production robots.txt.",
+    "crawlers": [
+      { "name": "OAI-SearchBot", "capability": "ChatGPT Search citation/retrieval", "status": "allowed" },
+      { "name": "Claude-SearchBot", "capability": "Claude AI search citation/retrieval", "status": "allowed" },
+      { "name": "PerplexityBot", "capability": "Perplexity AI citation/retrieval", "status": "allowed" },
+      { "name": "GPTBot", "capability": "OpenAI training only (not ChatGPT Search)", "status": "allowed" },
+      { "name": "ClaudeBot", "capability": "Anthropic training only (not Claude search)", "status": "allowed" },
+      { "name": "Google-Extended", "capability": "Gemini/Vertex training + grounding (not Google Search or AI Overviews)", "status": "allowed" },
+      { "name": "Googlebot", "capability": "Google Search + AI Overviews inclusion", "status": "allowed" },
+      { "name": "Applebot-Extended", "capability": "Apple Intelligence training only (not Siri/Spotlight)", "status": "allowed" },
+      { "name": "CCBot", "capability": "Common Crawl training", "status": "allowed" },
+      { "name": "cohere-ai", "capability": "Cohere training", "status": "allowed" }
+    ]
+  },
+  "llms_txt": {
+    "status": "absent",
+    "url": "https://annavignaud.fr/llms.txt",
+    "note": "No llms.txt found. Recommended to create. Must contain only factual navigation links and summaries — no AI-directed instructions."
+  },
+  "rendering": {
+    "mode": "SSR (Next.js App Router + Server Components)",
+    "js_required_for_content": false,
+    "note": "Homepage and case study pages render full text content in server-side HTML. Confirmed from raw cached HTML files."
+  },
+  "critical_issues": [
+    {
+      "id": "noindex-localhost-artifact",
+      "severity": "critical",
+      "description": "The raw/robots.txt and raw/about.html files in the localhost audit cache both contain HTML 404 pages with <meta name='robots' content='noindex'>. This is a localhost crawl artifact (Next.js dev server intercepted routes). Production must be verified to confirm /robots.txt serves as plain text and /about does not carry noindex."
+    },
+    {
+      "id": "og-image-localhost-url",
+      "severity": "high",
+      "description": "og:image in the cached homepage HTML points to http://localhost:3000/opengraph-image. The Next.js metadataBase config must be set to https://annavignaud.fr to generate correct absolute URLs in production."
+    }
+  ],
+  "schema_analysis": {
+    "types_present": ["Person", "WebSite", "CreativeWork"],
+    "person_id": "https://annavignaud.fr/#anna",
+    "website_id": "https://annavignaud.fr/#website",
+    "sameas_declared": ["https://www.linkedin.com/in/anna-vignaud-559367208"],
+    "missing_person_fields": ["alumniOf", "address", "workLocation", "hasOccupation"],
+    "missing_creativework_fields": ["dateCreated", "dateModified", "thumbnailUrl"],
+    "sameas_gaps": ["https://github.com/anna876875"]
+  },
+  "assistant_visibility": {
+    "source": "Search & Entity Grounding Check (WebSearch Proxy) — 2026-12-28",
+    "tested_date": "2026-12-28",
+    "recheck_date": "2027-01-27",
+    "queries": [
+      {
+        "query": "Anna Vignaud designer portfolio",
+        "query_type": "Brand",
+        "appeared": true,
+        "domain_cited": false,
+        "sources_cited": ["linkedin.com", "github.com/anna876875"],
+        "factual_errors": "LinkedIn title shown as 'Anna Vignaud - Lyra' — Lyra is a past employer appearing as current identity in search results."
+      },
+      {
+        "query": "Anna Vignaud UX designer France",
+        "query_type": "Brand",
+        "appeared": true,
+        "domain_cited": false,
+        "sources_cited": ["fr.linkedin.com"],
+        "factual_errors": "x.com/Anne_UXdes appeared in results — this is a different person (not Anna Vignaud). LinkedIn data (Toulouse, 131 connections) is consistent with known facts."
+      },
+      {
+        "query": "portfolio UX designer Paris interfaces paiement",
+        "query_type": "Category",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": ["malt.fr", "digitalunicorn.fr", "charlesjung-portfolio.webflow.io", "hugo-rgt.fr", "cindymillet.fr"],
+        "factual_errors": "None observed — Anna not surfaced."
+      },
+      {
+        "query": "designer interfaces paiement France RGAA accessibilite",
+        "query_type": "Category",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": ["fbf.fr", "banque-france.fr", "planet-monetic.fr", "journaldunet.com", "cefii.fr", "design-insiders.net"],
+        "factual_errors": "None observed — domain not surfaced; institutional and trade sources dominate."
+      },
+      {
+        "query": "UX designer checkout payment France portfolio case study",
+        "query_type": "Use-Case",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": ["github.com/Deeps1715", "ericandtheweb.com", "maheeka.tech", "inspireca.design"],
+        "factual_errors": "None observed — no French payment UX designers surfaced."
+      },
+      {
+        "query": "audit RGAA accessibilite designer freelance France 2026",
+        "query_type": "Use-Case",
+        "appeared": false,
+        "domain_cited": false,
+        "sources_cited": ["malt.fr", "ipedis.com", "albanhaouaci.com", "helplee.fr", "natachanglade.fr"],
+        "factual_errors": "None observed — Natacha Anglade (Product Designer, Paris) surfaces instead."
+      }
+    ]
+  },
+  "offsite_entity": {
+    "matrix": [
+      {
+        "platform": "LinkedIn",
+        "url": "https://www.linkedin.com/in/anna-vignaud-559367208",
+        "links_to_site": "unknown",
+        "name_match": true,
+        "facts_status": "stale",
+        "notes": "Search snippet shows 'Anna Vignaud - Lyra'. If Lyra is a past employer, headline must be updated. Website field should link to annavignaud.fr."
+      },
+      {
+        "platform": "GitHub",
+        "url": "https://github.com/anna876875",
+        "links_to_site": false,
+        "name_match": "partial",
+        "facts_status": "stale",
+        "notes": "Repository links to anna-vignaud.vercel.app (Vercel preview), not annavignaud.fr. This breaks entity resolution. Must be corrected."
+      },
+      {
+        "platform": "Wikipedia / Wikidata",
+        "url": null,
+        "links_to_site": false,
+        "name_match": false,
+        "facts_status": "absent",
+        "notes": "Expected absence for a junior designer. Neutral finding."
+      },
+      {
+        "platform": "Malt",
+        "url": null,
+        "links_to_site": false,
+        "name_match": false,
+        "facts_status": "absent",
+        "notes": "No Malt profile found. Malt ranks page 1 for all category queries Anna targets. High-priority gap."
+      },
+      {
+        "platform": "Behance",
+        "url": null,
+        "links_to_site": false,
+        "name_match": false,
+        "facts_status": "absent",
+        "notes": "Optional. Would add an indexed design community signal."
+      }
+    ],
+    "fact_contradictions": [
+      {
+        "id": "lyra-identity-leak",
+        "description": "LinkedIn search snippet title 'Anna Vignaud - Lyra' anchors Anna's identity to Lyra (payment company). If Lyra is a past employer, this splits the entity between Anna as an individual designer and Anna-at-Lyra.",
+        "affected_surfaces": ["LinkedIn", "AI engine entity resolution"],
+        "fix": "Update LinkedIn headline to current role/status and ensure Lyra appears only as past experience."
+      },
+      {
+        "id": "github-canonical-mismatch",
+        "description": "GitHub (anna876875/portfolio-anna-vignaud) links to anna-vignaud.vercel.app instead of annavignaud.fr. The GitHub platform is well-indexed; this misdirection means no link authority flows from GitHub to the production domain.",
+        "affected_surfaces": ["GitHub README", "GitHub profile website field", "Person schema sameAs"],
+        "fix": "Update GitHub repo README + profile website to https://annavignaud.fr. Add GitHub URL to Person schema sameAs array."
+      }
+    ]
+  },
+  "platform_readiness": {
+    "note": "Qualitative assessment only — no DataForSEO AI Optimization data provided.",
+    "google_aio": "low — site not observed ranking for any category or use-case queries; AI Overviews cite page-1 sources",
+    "chatgpt_search": "medium-low — OAI-SearchBot allowed, SSR content extractable, but canonical domain absent from Bing-indexed sources",
+    "perplexity": "medium-low — PerplexityBot allowed, case study content is citable, but no Malt/Behance/community profiles indexed",
+    "bing_copilot": "low — same Bing-index dependency as ChatGPT Search"
+  },
+  "top_recommendations": [
+    {
+      "rank": 1,
+      "title": "Fix GitHub canonical link to annavignaud.fr",
+      "surface": "Off-Site Accounts + Codebase/CMS (sameAs)",
+      "effort": "low",
+      "impact": "high",
+      "action": "Change GitHub profile website and README link from anna-vignaud.vercel.app to https://annavignaud.fr. Add github.com/anna876875 to Person schema sameAs array."
+    },
+    {
+      "rank": 2,
+      "title": "Update LinkedIn headline to remove Lyra anchor and add portfolio URL",
+      "surface": "Off-Site Accounts",
+      "effort": "low",
+      "impact": "high",
+      "action": "Set LinkedIn headline to 'Product Designer UX/UI · Interfaces de paiement · RGAA'. Set LinkedIn Contact Info website to https://annavignaud.fr."
+    },
+    {
+      "rank": 3,
+      "title": "Fix production OG image URLs and audit noindex on /about",
+      "surface": "Codebase/CMS",
+      "effort": "low",
+      "impact": "high",
+      "action": "Set metadataBase to new URL('https://annavignaud.fr') in app/layout.tsx. Verify no production page carries <meta name='robots' content='noindex'>."
+    },
+    {
+      "rank": 4,
+      "title": "Create Malt profile with link to annavignaud.fr",
+      "surface": "Off-Site Accounts",
+      "effort": "medium",
+      "impact": "high",
+      "action": "Create malt.fr profile with specializations in payment UX and RGAA accessibility. Link to annavignaud.fr. Malt ranks page 1 for all category queries tested."
+    },
+    {
+      "rank": 5,
+      "title": "Add static SSR project summary grid on homepage + enrich Person schema",
+      "surface": "Codebase/CMS",
+      "effort": "medium",
+      "impact": "medium",
+      "action": "Add an HTML section (SSR-rendered) below the carousel with one-sentence problem statement + quantified outcome per project. Add alumniOf (ESD Toulouse) and workLocation (France) to Person schema. Create /public/llms.txt."
+    }
+  ]
+}

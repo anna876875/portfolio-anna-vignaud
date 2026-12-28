@@ -1,227 +1,252 @@
-# SEO Audit — Portfolio Anna Vignaud
-**URL analysée :** http://localhost:3000 (analyse de source statique)
-**Date :** 2026-12-28
-**Type de site :** Portfolio — Designer UX/UI freelance
-**Score SEO estimé : 44/100**
+# SEO Full Audit Report — annavignaud.fr
+**Date :** 2026-12-28 | **Auditeur :** claude-seo 3.0.1 / claude-sonnet-4-6
+**Stack :** Next.js 15 App Router · Vercel · Server Components + Client Components
+**Source :** HTML SSR + fichiers source Next.js (crawler Python bloqué sur localhost)
 
 ---
 
-## Résumé exécutif
+## Score SEO Global : 65 / 100
 
-Le portfolio est techniquement bien construit (Next.js App Router, OG image dynamique, metadata par page) mais présente **trois lacunes critiques** qui empêchent Google de l'indexer correctement : absence de robots.txt, absence de sitemap, et absence de `metadataBase`. Ces trois points à eux seuls représentent ~30 points perdus sur 100. Le reste des problèmes sont des opportunités de moyens à hauts gains, notamment la faiblesse du titre principal et l'absence de Schema.org.
-
----
-
-## 🔴 CRITICAL — Bloquant pour l'indexation
-
-### C1 — Pas de robots.txt
-**Signal :** `/robots.txt` retourne une page 404 HTML.
-**Impact :** Googlebot reçoit une 404 sur robots.txt. Le comportement par défaut est de tout crawler, mais l'absence est un signal négatif et empêche de bloquer les routes d'API ou de dev.
-**Première observation :** Il n'existe ni `app/robots.ts` ni `public/robots.txt` dans le projet.
-**Comment savoir si le correctif échoue :** Google Search Console rapporte toujours une erreur robots.txt après déploiement.
-**Indicateur de suivi :** Google Search Console → Couverture → Erreurs robots.
-
-**Fix :**
-```ts
-// app/robots.ts
-import type { MetadataRoute } from 'next'
-export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: { userAgent: '*', allow: '/' },
-    sitemap: 'https://VOTRE-DOMAINE.fr/sitemap.xml',
-  }
-}
-```
+| Catégorie | Poids | Score | Pondéré |
+|-----------|-------|-------|---------|
+| Technical SEO | 22 % | 62 | 13.6 |
+| Content Quality (E-E-A-T) | 23 % | 72 | 16.6 |
+| On-Page SEO | 20 % | 68 | 13.6 |
+| Schema / Structured Data | 10 % | 70 | 7.0 |
+| Performance (CWV) | 10 % | 55 | 5.5 |
+| AI Search Readiness (GEO) | 10 % | 51 | 5.1 |
+| Images | 5 % | 78 | 3.9 |
+| **TOTAL** | | | **65.3 / 100** |
 
 ---
 
-### C2 — Pas de sitemap.xml
-**Signal :** `/sitemap.xml` retourne une page 404 HTML.
-**Impact :** Google doit découvrir les 13 pages du site par crawl de liens. Avec une navigation en `<button>` (voir M1), plusieurs pages sont potentiellement non-découvrables.
-**Première observation :** `PROJECT_TILES` contient 10 projets + home + about + boite-a-outils = 13 URLs.
-**Comment savoir si le correctif échoue :** Google Search Console → Sitemaps montre 0 URL ou des erreurs.
-**Indicateur de suivi :** Nombre d'URLs indexées dans GSC 30 jours après soumission du sitemap.
+## Ce qui fonctionne bien ✅
 
-**Fix :**
-```ts
-// app/sitemap.ts
-import type { MetadataRoute } from 'next'
-import { PROJECT_TILES } from '@/lib/projects-data'
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://VOTRE-DOMAINE.fr'
-  const projects = PROJECT_TILES.map(t => ({
-    url: `${baseUrl}/projets/${t.slug}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly' as const,
-    priority: 0.8,
-  }))
-  return [
-    { url: baseUrl,                     lastModified: new Date(), priority: 1.0 },
-    { url: `${baseUrl}/about`,           lastModified: new Date(), priority: 0.9 },
-    { url: `${baseUrl}/boite-a-outils`,  lastModified: new Date(), priority: 0.6 },
-    ...projects,
-  ]
-}
-```
+- SSR correct — meta tags, h1, Schema.org et liens présents dans l'HTML initial sans JavaScript
+- Inter + Caveat via `next/font` — préchargés, auto-hébergés, `display: swap`
+- Titres uniques par page : `{Projet} — {Type} · Anna Vignaud`
+- Descriptions uniques par page — extraites du contextBody, tronquées intelligemment
+- robots.txt — bien formé, sitemap déclaré, tous les bots autorisés
+- Sitemap — 13 URLs production correctes, priorités cohérentes
+- NavLinks — `<a href>` avec vrai href, crawlable sans JS
+- Schema.org — Person + WebSite global, CreativeWork par projet, @id cohérents
+- Toutes les pages HTTP 200 — aucune erreur
+- Alt sur toutes les images
+- Case studies riches — métriques réelles, citations utilisateurs, rétrospectives
 
 ---
 
-### C3 — `metadataBase` absent
-**Signal :** `app/layout.tsx` n'inclut pas `metadataBase` dans l'objet `metadata`.
-**Impact :** Next.js ne peut pas générer des URLs absolues pour `og:image`. En production, l'image OG pointe vers `localhost:3000` au lieu de ton vrai domaine — les previews LinkedIn/Twitter seront cassés.
-**Comment savoir si le correctif échoue :** L'image OG dans la source de prod contient encore `localhost:3000`.
-**Indicateur de suivi :** Vérifier via un outil de preview OG (opengraph.xyz) après déploiement.
+## CRITICAL — Corriger immédiatement
 
-**Fix dans `app/layout.tsx` :**
+### CRIT-01 · Aucun tag canonical sur aucune page (13 URLs concernées)
+
+Sans canonical, Google n'a pas d'URL autoritaire. Le toggle bilingue FR/EN sur le même URL peut déclencher des signaux de contenu dupliqué.
+
+**Fix `app/layout.tsx` :**
 ```ts
 export const metadata: Metadata = {
-  metadataBase: new URL('https://VOTRE-DOMAINE.fr'),
-  title: "Anna Vignaud · Product Designer UX/UI",
-  // ...
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: '/' },   // ← ajouter
+  ...
+};
+```
+
+**Fix `app/projets/[slug]/page.tsx` dans `generateMetadata()` :**
+```ts
+return {
+  alternates: { canonical: `${baseUrl}/projets/${slug}` },
+  ...
+};
+```
+
+**Fix `app/about/page.tsx` et `app/boite-a-outils/page.tsx` :**
+```ts
+alternates: { canonical: 'https://annavignaud.fr/about' },
+```
+
+---
+
+### CRIT-02 · Headers de sécurité absents
+
+X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy — tous absents.
+
+**Fix `next.config.js` :**
+```js
+async headers() {
+  return [{
+    source: '/(.*)',
+    headers: [
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), payment=()' },
+      { key: 'X-Powered-By', value: '' },
+    ]
+  }];
 }
 ```
 
 ---
 
-## 🟠 HIGH — Impact fort sur le ranking
+## HIGH — À corriger cette semaine
 
-### H1 — Titre principal non-optimisé
-**Signal :** `<title>Anna · Vibe Coder</title>`
-**Impact :** "Vibe Coder" est un terme tendance mais sans volume de recherche pour des recruteurs ou des clients. Les cibles réelles (`product designer UX`, `designer freelance France`, `UX/UI designer Paris`) sont absentes du titre.
-**Dépend de :** Définir ton persona recruteur/client avant de réécrire.
-**Comment savoir si le correctif échoue :** Google Search Console montre toujours un CTR < 2% sur les impressions portfolio.
-**Indicateur de suivi :** CTR et position moyenne dans GSC pour les requêtes "designer UX portfolio".
+### HIGH-01 · Clash Display via CSS `@import` — render-blocking
 
-**Propositions :**
-- `Anna Vignaud · Product Designer UX/UI — Portfolio`
-- `Anna Vignaud · Designer UX/UI & Vibe Coder — Portfolio`
-- `Anna Vignaud — Product Designer UX/UI · Figma · React`
+`globals.css` ligne 1 : `@import url("https://api.fontshare.com/...")` — synchrone, bloque le parsing CSS. Clash Display est dans le H1 (élément LCP). Chaîne de 3 requêtes avant le premier paint.
+
+**Fix :** Télécharger les `.woff2` Clash Display → `public/fonts/` → `@font-face` local dans `globals.css`.
 
 ---
 
-### H2 — Polices chargées via CSS @import (render-blocking)
-**Signal :** `globals.css` lignes 1-2 : `@import url("https://api.fontshare.com/...")` et `@import url("https://fonts.googleapis.com/...")`.
-**Impact :** Un `@import` dans une feuille CSS est render-blocking : le navigateur parse le CSS, découvre l'import, puis bloque le rendu pour télécharger la police. Cela nuit à LCP (Largest Contentful Paint) et CLS.
-**Dépend de :** Migration vers `next/font/google` pour Inter (déjà fait), Caveat (déjà fait). À faire pour Prata, Fira Sans, Clash Display.
-**Comment savoir si le correctif échoue :** Lighthouse rapporte un LCP > 2.5s ou un "Eliminate render-blocking resources" persistant.
-**Indicateur de suivi :** Score Lighthouse Performance après migration.
+### HIGH-02 · Prata + Fira Sans via CSS `@import` — deuxième chaîne bloquante
 
-**Fix partiel (Prata + Fira Sans) :**
-```ts
-// app/layout.tsx
-import { Prata, Fira_Sans } from "next/font/google"
-const prata = Prata({ subsets: ["latin"], weight: "400", variable: "--font-prata", display: "swap" })
-const firaSans = Fira_Sans({ subsets: ["latin"], weight: ["300","400","500","700"], variable: "--font-fira", display: "swap" })
-```
-> Clash Display (Fontshare) n'est pas disponible via `next/font/google` — utiliser `next/font/local` avec le fichier téléchargé.
+`globals.css` ligne 2 : `@import url("https://fonts.googleapis.com/...")`. Prata = logo + spans hero. Fira Sans = nav, body, CTA button — tout above-the-fold.
+
+**Fix :** Migrer vers `next/font/google` dans `layout.tsx`. Utiliser les className CSS générés (ne PAS utiliser `var(--font-prata)` en style inline — l'hydration SSR/Turbopack échoue).
 
 ---
 
-### H3 — Pas de Schema.org structuré
-**Signal :** Aucun JSON-LD détecté dans le HTML de la homepage ou des pages projets.
-**Impact :** Google ne peut pas identifier Anna comme une entité `Person` ni les projets comme des `CreativeWork`. Faiblesse E-E-A-T. Les IA (ChatGPT, Perplexity) n'ont pas de données structurées à citer.
-**Comment savoir si le correctif échoue :** Google Rich Results Test ne retourne aucun résultat enrichi après déploiement.
+### HIGH-03 · OG image URL en localhost
 
-**Fix — `app/layout.tsx` :**
+`og:image` pointe vers `http://localhost:3000/opengraph-image?...` en dev. Si `NEXT_PUBLIC_SITE_URL` n'est pas défini en Vercel Production, les partages LinkedIn/X auront une image cassée.
+
+**Fix :** Vérifier Vercel Dashboard → Settings → Environment Variables → `NEXT_PUBLIC_SITE_URL=https://annavignaud.fr` sur Production.
+
+---
+
+### HIGH-04 · Homepage mobile inutilisable
+
+`RibbonPage` : `position:fixed` + `touch-action:none`. Navigation tactile désactivée. Pas de hamburger menu, nav cachée. Les visiteurs mobiles ne peuvent pas naviguer.
+
+**Fix :** Ajouter un layout mobile alternatif — au minimum : nav accessible + hero statique + liste projets scrollable.
+
+---
+
+### HIGH-05 · Pas d'apple-touch-icon
+
+Seul `favicon.ico` (256×256) existe. Icône favoris iOS = screenshot du site.
+
+**Fix :** Ajouter `/public/apple-touch-icon.png` (180×180 px) + dans `layout.tsx` :
 ```tsx
-// Ajouter dans <head>
-<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Anna Vignaud",
-  "jobTitle": "Product Designer UX/UI",
-  "url": "https://VOTRE-DOMAINE.fr",
-  "sameAs": ["https://www.linkedin.com/in/anna-vignaud-559367208"],
-  "knowsAbout": ["UX Design", "UI Design", "Figma", "React", "Accessibilité"],
-}) }} />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 ```
 
 ---
 
-### H4 — Page "À propos" sans metadata
-**Signal :** `app/about/page.tsx` n'exporte pas de `metadata`. La page hérite du titre global "Anna · Vibe Coder".
-**Impact :** Googlebot voit deux pages avec le même titre. La page d'expérience, qui contient ton parcours professionnel (contenu E-E-A-T fort), n'est pas optimisée pour des requêtes comme "Anna Vignaud designer UX".
-**Dépend de :** Réécriture du titre principal (H1) pour cohérence.
-**Comment savoir si le correctif échoue :** Google Search Console montre encore le titre "Anna · Vibe Coder" pour `/about`.
+### HIGH-06 · GitHub pointe vers URL Vercel preview (pas le domaine production)
 
-**Fix — ajouter dans `app/about/page.tsx` :**
-```ts
-export const metadata: Metadata = {
-  title: "À propos — Anna Vignaud · Product Designer UX/UI",
-  description: "Parcours d'Anna Vignaud, product designer UX/UI spécialisée en interfaces de paiement et conversion. 3 ans d'expérience, Figma, React, accessibilité RGAA.",
-  openGraph: { title: "À propos — Anna Vignaud", type: "profile" },
-}
-```
+`anna876875/portfolio-anna-vignaud` pointe vers `anna-vignaud.vercel.app`. GitHub est un domaine haute autorité, indexé. Aucun signal entrant vers `annavignaud.fr`.
+
+**Fix :** GitHub profile settings → Website → `https://annavignaud.fr`. Mettre à jour le README. Puis ajouter `"https://github.com/anna876875"` dans le `sameAs` du schema Person.
 
 ---
 
-## 🟡 MEDIUM — Optimisations importantes
+### HIGH-07 · LinkedIn affiche un ancien employeur comme identité principale
 
-### M1 — Navigation en `<button>` : liens invisibles aux crawlers
-**Signal :** Dans le HTML rendu, les liens "Accueil" et "À propos" sont des `<button>` sans `href`.
-**Impact :** Googlebot ne suit pas les `<button>`. Si la page About n'est pas dans le sitemap ET non-liée via `<a>`, elle peut ne pas être indexée.
-**Comment savoir si le correctif échoue :** Google Search Console → Pages non indexées inclut `/about`.
-**Indicateur de suivi :** `/about` présent dans l'index Google après 4-6 semaines.
-**Note :** Ce point sera corrigé automatiquement une fois le sitemap (C2) en place, mais idéalement la nav devrait utiliser des `<Link>` Next.js.
+Les search snippets montrent "Anna Vignaud - [ancienne entreprise]". Les moteurs d'IA absorbent cette association et ancrent l'identité publique à l'ancien employeur plutôt qu'au portfolio.
+
+**Fix :** Mettre à jour le headline LinkedIn + vérifier que le champ Website LinkedIn pointe vers `https://annavignaud.fr`.
 
 ---
 
-### M2 — Descriptions meta incohérentes
-**Signal :** `metadata.description` = "Je crée des produits centrés sur l'utilisateur..." vs `openGraph.description` = "UI/UX · React · Figma · 3D."
-**Impact :** Google utilise la meta description HTML pour les snippets. L'OG description est utilisée par les réseaux sociaux. Elles devraient être cohérentes et keyword-rich.
-**Fix :** Utiliser la même description compacte et orientée bénéfice partout :
-> "Product designer UX/UI depuis 3 ans — interfaces de paiement, audit RGAA, conversion. Figma · React · Next.js."
+### HIGH-08 · Pas de llms.txt
+
+La homepage est entièrement `"use client"` — un agent HTTP sans JS ne voit que le JSON-LD et les meta tags. `llms.txt` = alternative la plus rapide.
+
+**Fix :** Créer `public/llms.txt` (voir contenu dans localhost-audit/fixes/).
 
 ---
 
-### M3 — Duplication de chargement Prata/Fira Sans
-**Signal :** `globals.css` charge Prata + Fira Sans via @import, ET `app/boite-a-outils/page.tsx` ajoute manuellement des `<link>` Google Fonts pour les mêmes familles.
-**Impact :** Deux requêtes réseau pour les mêmes polices sur la page boîte à outils.
-**Fix :** Supprimer les `<link>` manuels dans `boite-a-outils/page.tsx` une fois la migration `next/font` (H2) effectuée.
+## MEDIUM — Dans le mois
+
+| ID | Action | Fichier |
+|----|--------|---------|
+| MED-01 | ProfilePage schema sur `/about` | Voir fix `03-about-profilepage-schema.jsonld` |
+| MED-02 | BreadcrumbList sur pages projets | Voir fix `02-project-creativework-schema.jsonld` |
+| MED-03 | twitter: metadata sur `/about` (tombe en fallback homepage) | `app/about/page.tsx` |
+| MED-04 | Sitemap `lastModified` = timestamp build → utiliser vraies dates | `app/sitemap.ts` |
+| MED-05 | Mentions Légales + Politique de Confidentialité (obligation légale FR) | Nouvelles pages |
+| MED-06 | Profil Malt.fr (domine toutes les requêtes catégorie UX designer FR) | malt.fr |
+| MED-07 | Bloc SSR de résumé des projets sur la homepage (citabilité agents IA) | `app/page.tsx` |
+| MED-08 | INP risk — mettre en pause le rAF loop quand pas d'interaction | `RibbonPage` |
+| MED-09 | Localisation dans le title/meta ("Toulouse") | `app/layout.tsx` |
+| MED-10 | LCB-FT case study : migrer de sections[] vers blocks[] (density 0.37 → cible > 0.7) | `lib/projects-data.ts` |
 
 ---
 
-### M4 — OG type "article" sans métadonnées article
-**Signal :** `openGraph: { type: "article" }` dans `projets/[slug]/page.tsx` sans `article:published_time` ni `article:author`.
-**Impact :** Facebook/LinkedIn interprète la page comme un article de blog incomplet. `type: "website"` serait plus propre.
-**Fix :** Remplacer `type: "article"` par `type: "website"` dans les pages projets, ou ajouter les champs article manquants.
+## LOW — Backlog
+
+| ID | Finding | Effort |
+|----|---------|--------|
+| LOW-01 | Person schema : ajouter `image` (URL photo headshot) | 5 min |
+| LOW-02 | Person schema : `alumniOf` (ESD Toulouse), `workLocation` (Toulouse, France) | 10 min |
+| LOW-03 | CreativeWork : `keywords` en tableau | 10 min |
+| LOW-04 | CreativeWork : `dateCreated` par projet | 15 min |
+| LOW-05 | og:type sur pages projets : `"website"` → `"article"` | 5 min |
+| LOW-06 | Favicon SVG + web app manifest (192×192, 512×512 PNG) | 30 min |
+| LOW-07 | ARD manifest `public/.well-known/ard.json` | 10 min |
+| LOW-08 | Profil Read.cv (design community française, liens do-follow) | 20 min |
+| LOW-09 | Profil Behance ou Dribbble | 30 min |
+| LOW-10 | Images carousel : `width`/`height` HTML explicites (anti-CLS) | 15 min |
+| LOW-11 | Remplacer `<img>` → `<Image>` Next.js dans le carousel | 30 min |
+| LOW-12 | IndexNow | 15 min |
 
 ---
 
-### M5 — Pas de hreflang malgré un `LanguageContext`
-**Signal :** `LanguageContext` et `LanguageProvider` suggèrent un contenu bilingue, mais aucun `<link rel="alternate" hreflang="...">` n'est présent.
-**Impact :** Si les versions FR et EN coexistent sur le même domaine, Google pourrait choisir la mauvaise version par langue.
-**TO CONFIRM :** Vérifier si l'alternance FR/EN est gérée côté client uniquement (sans changer d'URL) ou via des routes dédiées (`/en/...`). Si côté client uniquement → pas de problème hreflang.
+## GEO / AI Search Readiness : 51 / 100
+
+**Search & Entity Grounding Check (6 requêtes WebSearch, 2026-12-28) :**
+
+| Requête | Type | annavignaud.fr cité ? |
+|---------|------|----------------------|
+| "Anna Vignaud designer portfolio" | Marque | Non (LinkedIn/GitHub cités) |
+| "Anna Vignaud UX designer France" | Marque | Non (LinkedIn cité) |
+| "portfolio UX designer Paris interfaces paiement" | Catégorie | Non |
+| "designer interfaces paiement France RGAA" | Catégorie | Non |
+| "UX designer checkout payment France portfolio" | Use-case | Non |
+| "audit RGAA designer freelance France 2026" | Use-case | Non |
+
+Le domaine n'est cité sur aucune des 6 requêtes. malt.fr domine les requêtes catégorie.
+
+**Recheck :** 2027-01-27
 
 ---
 
-## ⚪ LOW — Backlog
+## E-E-A-T : 68 / 100
 
-### L1 — Favicon limitée
-Seul format ICO 256×256. Ajouter `apple-touch-icon` (180×180 PNG) et icône 512×512 pour PWA/Android.
-
-### L2 — Footer lien GitHub mort
-`href="#"` pour GitHub. À compléter ou supprimer.
-
-### L3 — Pas de `<meta name="author">`
-Renforce les signaux de paternité pour E-E-A-T. Ajouter `author: "Anna Vignaud"` dans le metadata.
-
-### L4 — Pas d'OG image par projet
-Les pages projets héritent de l'OG image globale. Générer une image dynamique par projet (avec le titre du projet et la couleur de fond) améliorerait le CTR sur les partages LinkedIn.
-
-### L5 — Description projets tronquée potentiellement
-`contextBody?.slice(0, 155)` peut couper en milieu de phrase. Préférer un champ `summary` dédié dans les données projets.
+| Dimension | Score | Points forts | Lacunes principales |
+|-----------|-------|-------------|-------------------|
+| Expérience | 72 | Métriques réelles, rétrospectives, méthodes citées | Pas d'artefacts de process visuels |
+| Expertise | 74 | RGAA 127 critères, PSP/LCB-FT, 320 tokens design system | Pas de certifications listées |
+| Autorité | 55 | Schema Person + LinkedIn | Zéro backlink externe, zéro témoignage |
+| Confiance | 62 | Contact visible, projets fictifs clairement labellisés | Pas de Mentions Légales (obligatoire), pas de RGPD |
 
 ---
 
-## Inventaire des pages
-| Page | Statut metadata | Schema.org | OG Image |
-|------|----------------|------------|----------|
-| `/` | ✅ Présent | ❌ Absent | ✅ Dynamique |
-| `/about` | ❌ Absent | ❌ Absent | ❌ Héritée |
-| `/boite-a-outils` | ✅ Présent | ❌ Absent | ❌ Héritée |
-| `/projets/[slug]` (×10) | ✅ Dynamique | ❌ Absent | ❌ Héritée |
-| `/lcb-ft` | ? Non vérifié | ❌ Absent | ❌ Héritée |
-| `robots.txt` | ❌ 404 | — | — |
-| `sitemap.xml` | ❌ 404 | — | — |
+## SXO — Page-Type Match
+
+| Page | Classifiée comme | SERP attend | Sévérité |
+|------|-----------------|-------------|---------|
+| Homepage | Landing Page | Service Page (Portfolio) | MEDIUM |
+| /about | Bio page | About avec positioning clair | MEDIUM |
+| Lisière | Blog Post (Case Study) | Blog Post | ALIGNÉ |
+
+Le carousel 3D cache tout le contenu projet aux crawlers. La homepage SSR ne contient que 144 mots (artefact JS). Aucun lien cliquable vers les case studies dans l'HTML statique.
+
+---
+
+## Schema — Résumé
+
+- Person + WebSite : valides ✅
+- CreativeWork par projet : valide ✅
+- @id cohérents entre toutes les pages ✅
+- Manquant : ProfilePage sur /about, BreadcrumbList sur projets, `image` sur Person
+- Fix files prêts dans `localhost-audit/fixes/`
+
+---
+
+## Backlinks
+
+- Zero backlink entrant confirmé (Common Crawl timeout)
+- LinkedIn et GitHub doivent pointer vers `annavignaud.fr` (backlinks haute DA disponibles gratuitement en 10 min)
+- Malt.fr absent (priorité haute)
