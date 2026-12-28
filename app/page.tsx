@@ -927,27 +927,27 @@ function PToolcase() {
       {/* Left col */}
       <div style={{ flex:"0 0 44%", display:"flex", flexDirection:"column", justifyContent:"space-between", paddingRight:8 }}>
         <div>
-          <div style={{ fontFamily:"var(--font-prata),Georgia,serif", fontWeight:400, fontSize:14,
+          <div style={{ fontFamily:"'Prata',Georgia,serif", fontWeight:400, fontSize:14,
             color:"#000", lineHeight:1.1, marginBottom:4 }}>Méthodes<br/>&amp; outils UX</div>
           <div style={{ width:20, height:1.5, background:"#000", marginBottom:5 }} />
-          <div style={{ fontFamily:"var(--font-fira),Arial,sans-serif", fontSize:7, letterSpacing:"0.07em",
+          <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:7, letterSpacing:"0.07em",
             textTransform:"uppercase", color:"rgba(0,0,0,0.5)", lineHeight:1.4 }}>4 phases<br/>30+ méthodes</div>
         </div>
         <div>
           <div style={{ display:"flex", gap:3, flexWrap:"wrap", marginBottom:3 }}>
             {["Figma","Miro","Maze","Notion"].map(t => (
-              <span key={t} style={{ fontFamily:"var(--font-fira),Arial,sans-serif", fontWeight:700, fontSize:5.5,
+              <span key={t} style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontWeight:700, fontSize:5.5,
                 padding:"1.5px 4px", background:"rgba(0,0,0,0.07)", color:"#000", letterSpacing:"0.05em" }}>{t}</span>
             ))}
           </div>
-          <div style={{ fontFamily:"var(--font-fira),Arial,sans-serif", fontSize:6, letterSpacing:"0.1em",
+          <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:6, letterSpacing:"0.1em",
             color:"rgba(0,0,0,0.5)", textTransform:"uppercase" }}>UX · Recherche</div>
         </div>
       </div>
       {/* Right col: double diamond */}
       <div style={{ flex:1, background:"rgba(0,0,0,0.03)", borderRadius:"8px 0 0 8px",
         padding:"9px 8px", display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
-        <div style={{ fontFamily:"var(--font-fira),Arial,sans-serif", fontSize:6, letterSpacing:"0.1em",
+        <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:6, letterSpacing:"0.1em",
           textTransform:"uppercase", color:"rgba(0,0,0,0.45)" }}>Double diamant</div>
         <svg viewBox="20 50 960 290" style={{ width:"100%", height:"auto", display:"block" }}>
           {/* Left diamond */}
@@ -964,8 +964,8 @@ function PToolcase() {
         <div style={{ display:"flex", justifyContent:"space-around" }}>
           {phases.map((p, i) => (
             <div key={p.name} style={{ textAlign:"center" }}>
-              <div style={{ fontFamily:"var(--font-fira),Arial,sans-serif", fontSize:5.5, color:"#000" }}>{p.name}</div>
-              <div style={{ fontFamily:"var(--font-fira),Arial,sans-serif", fontSize:4.5,
+              <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:5.5, color:"#000" }}>{p.name}</div>
+              <div style={{ fontFamily:"'Fira Sans',Arial,sans-serif", fontSize:4.5,
                 color: i % 2 === 0 ? "#C93C1A" : "rgba(0,0,0,0.45)" }}>{p.sub}</div>
             </div>
           ))}
@@ -1129,7 +1129,7 @@ function PLivreBlanc() {
           <span style={{ fontFamily:"var(--font-inter),'Inter',sans-serif", fontWeight:700,
             fontSize:7, letterSpacing:"0.16em", textTransform:"uppercase",
             color:"rgba(255,255,255,0.4)", display:"block", marginBottom:8 }}>Livre blanc</span>
-          <div style={{ fontFamily:"var(--font-prata), Georgia, serif", fontWeight:400, fontSize:12,
+          <div style={{ fontFamily:"'Prata', Georgia, serif", fontWeight:400, fontSize:12,
             color:"#fff", lineHeight:1.35, letterSpacing:"-0.01em" }}>
             L&apos;accessibilité<br/>dans le monde<br/>du paiement
           </div>
@@ -1216,22 +1216,22 @@ function HoverCard({ tile, x, y }: { tile: Tile; x: number; y: number }) {
         <TilePoster tile={tile} />
       </div>
       {badge && (
-        <span style={{ display: "inline-block", fontFamily: "var(--font-fira), Arial, sans-serif", fontWeight: 700,
+        <span style={{ display: "inline-block", fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
           fontSize: 9, padding: "3px 8px", borderRadius: 4,
           background: "rgba(0,0,0,0.06)", color: "#000000", letterSpacing: "0.08em",
           textTransform: "uppercase", marginBottom: 8 }}>
           {badge}
         </span>
       )}
-      <p style={{ fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 400,
+      <p style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
         fontSize: 20, color: "#000000", margin: "0 0 6px", letterSpacing: "-0.01em" }}>
         {tile.title}
       </p>
-      <p style={{ fontFamily: "var(--font-fira), Arial, sans-serif",
+      <p style={{ fontFamily: "'Fira Sans', Arial, sans-serif",
         fontSize: 12, color: "rgba(0,0,0,0.6)", margin: "0 0 12px", lineHeight: 1.5 }}>
         {desc}
       </p>
-      <span style={{ display: "inline-block", fontFamily: "var(--font-fira), Arial, sans-serif", fontWeight: 700,
+      <span style={{ display: "inline-block", fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
         fontSize: 12, padding: "5px 12px", borderRadius: 4, background: "#000000", color: "#ffffff" }}>
         {tile.kind === "contact" ? t.hoverContact
           : tile.kind === "project" ? t.hoverProject
@@ -1568,17 +1568,17 @@ export default function RibbonPage() {
           animation: "frameUp 0.7s 1s both" }}>
           <h1
             style={{
-              fontFamily: "var(--font-fira), Arial, sans-serif",
+              fontFamily: "'Fira Sans', Arial, sans-serif",
               fontWeight: 300, lineHeight: 1.15, letterSpacing: "-0.01em",
               fontSize: "clamp(28px,3vw,46px)", color: "#000000", margin: "0 0 16px",
               whiteSpace: "nowrap" }}
           >
-            <span style={{ display: "block" }}>Boostez vos <span style={{ fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 700 }}>metrics</span></span>
+            <span style={{ display: "block" }}>Boostez vos <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>metrics</span></span>
             <span style={{ display: "block" }}>en plaçant l&rsquo;humain</span>
-            <span style={{ display: "block" }}>au <span style={{ fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 700 }}>cœur</span> du design.</span>
+            <span style={{ display: "block" }}>au <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 700 }}>cœur</span> du design.</span>
           </h1>
           <p
-            style={{ fontFamily: "var(--font-fira), Arial, sans-serif", fontSize: 16,
+            style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 16,
               color: "#000000", lineHeight: 1.6, margin: 0, maxWidth: 400 }}
             dangerouslySetInnerHTML={{ __html: t.subtext }}
           />
@@ -1589,31 +1589,31 @@ export default function RibbonPage() {
       {!mobile && (
         <div style={{ position: "absolute", bottom: 42, right: 32, width: 220,
           textAlign: "right", zIndex: 20, animation: "frameUp 0.7s 1.1s both" }}>
-          <p style={{ fontFamily: "var(--font-fira), Arial, sans-serif", fontWeight: 700,
+          <p style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
             fontSize: 9, letterSpacing: "0.18em", textTransform: "uppercase", color: "#000000",
             margin: "0 0 4px" }}>
             {t.nowPassing}
           </p>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "flex-end",
             gap: 2, marginBottom: 8 }}>
-            <span style={{ fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 400,
+            <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
               fontSize: "clamp(64px,7vw,88px)", color: "#000000", lineHeight: 1,
               letterSpacing: "-0.03em" }}>
               {String(frontIdx + 1).padStart(2, "0")}
             </span>
-            <span style={{ fontFamily: "var(--font-fira), Arial, sans-serif", fontWeight: 700,
+            <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
               fontSize: 16, color: "#000000" }}>/{N}</span>
           </div>
           <button
             onClick={() => navigateToProject(frontTile)}
             style={{ background: "none", border: "none", cursor: "pointer",
               textAlign: "right", padding: 0, display: "block", width: "100%" }}>
-            <span style={{ fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 400,
+            <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
               fontSize: 16, color: "#000000", letterSpacing: "-0.01em" }}>
               {frontTile.title} ↗
             </span>
             <br />
-            <span style={{ fontFamily: "var(--font-fira), Arial, sans-serif", fontSize: 12, color: "#000000" }}>
+            <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontSize: 12, color: "#000000" }}>
               {td(frontTile.id) || frontTile.desc}
             </span>
           </button>
@@ -1623,7 +1623,7 @@ export default function RibbonPage() {
       {/* ── MOBILE top title ── */}
       {mobile && (
         <div style={{ position: "absolute", top: 60, left: 20, right: 20, zIndex: 20 }}>
-          <h1 style={{ fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 400,
+          <h1 style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
             fontSize: "clamp(36px,8.4vw,48px)", letterSpacing: "-0.02em", lineHeight: 1,
             color: "#000000", margin: "0 0 4px" }}>
             {t.mobileTitle}
@@ -1636,14 +1636,14 @@ export default function RibbonPage() {
         <div style={{ position: "absolute", bottom: 40, left: 0, right: 0,
           textAlign: "center", zIndex: 20 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "center", gap: 2 }}>
-            <span style={{ fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 400,
+            <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
               fontSize: 48, color: "#000000", letterSpacing: "-0.03em" }}>
               {String(frontIdx + 1).padStart(2, "0")}
             </span>
-            <span style={{ fontFamily: "var(--font-fira), Arial, sans-serif", fontWeight: 700,
+            <span style={{ fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
               fontSize: 14, color: "#000000" }}>/{N}</span>
           </div>
-          <p style={{ fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 400,
+          <p style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
             fontSize: 14, color: "#000000", margin: "2px 0 0", letterSpacing: "0em" }}>
             {frontTile.title}
           </p>
@@ -1655,7 +1655,7 @@ export default function RibbonPage() {
         position: "absolute", bottom: 0, left: 0, right: 0, height: 32,
         display: "flex", alignItems: "center", justifyContent: "space-between",
         padding: "0 28px", zIndex: 20,
-        fontFamily: "var(--font-fira), Arial, sans-serif", fontWeight: 700,
+        fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
         fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "#000000",
         animation: "frameUp 0.6s 1.2s both",
       }}>

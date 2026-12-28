@@ -47,7 +47,7 @@ export function SiteHeader() {
           style={{
             background: "none", border: "none", cursor: "pointer",
             padding: "8px 18px", borderRadius: 6,
-            fontFamily: "var(--font-fira), Arial, sans-serif",
+            fontFamily: "'Fira Sans', Arial, sans-serif",
             fontWeight: a11y ? 700 : 400, fontSize: 13, letterSpacing: "0.04em",
             color: "#000000", transition: "background 0.15s",
           }}
@@ -63,7 +63,7 @@ export function SiteHeader() {
         onClick={() => go("/", isHome ? "right" : "zoom-out")}
         style={{
           background: "none", border: "none", cursor: "pointer",
-          fontFamily: "var(--font-prata), Georgia, serif", fontWeight: 400,
+          fontFamily: "'Prata', Georgia, serif", fontWeight: 400,
           fontSize: 20, color: "#000000", padding: 0, lineHeight: 1,
         }}
       >
@@ -81,7 +81,7 @@ export function SiteHeader() {
 
         {/* CTA */}
         <a href={`mailto:${EMAIL}`} style={{
-          fontFamily: "var(--font-fira), Arial, sans-serif", fontWeight: 700,
+          fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
           fontSize: 13, letterSpacing: "0.01em", color: "#ffffff",
           padding: "8px 18px", background: "#000000", borderRadius: 0,
           textDecoration: "none", transition: "background 0.15s ease",
@@ -107,7 +107,7 @@ function NavLink({ label, onClick, active, href }: { label: string; onClick: () 
       onMouseLeave={() => setHov(false)}
       style={{
         textDecoration: "none", cursor: "pointer",
-        fontFamily: "var(--font-fira), Arial, sans-serif",
+        fontFamily: "'Fira Sans', Arial, sans-serif",
         fontWeight: active ? 700 : 500, fontSize: 17, color: "#000000",
         padding: "4px 0", display: "flex", flexDirection: "column",
         alignItems: "flex-start", gap: 2,
