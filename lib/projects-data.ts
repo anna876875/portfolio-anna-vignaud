@@ -64,7 +64,7 @@ export const PROJECT_TILES: Tile[] = [
   { id:5,  slug:"rgaa",        kind:"project", label:"PROJECT 05", title:"Se former à la RGAA", desc:"Audit RGAA 4.1 · Score 94/100",            href:null, design:"rgaa"    },
   { id:7,  slug:"pennyjuice",  kind:"project", label:"PROJECT 07", title:"PennyJuice",  desc:"E-commerce dual-funnel · B2B & B2C",      href:null, coverImage:"/projects/pennyjuice/cover-famille.png", coverBg:"#FFF8F0", heroMockup: true },
   { id:8,  slug:"tool-case",   kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null, design:"toolcase" },
-  { id:10, slug:"planning",    kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null, design:"planning" },
+
   { id:11, slug:"kineo",      kind:"project", label:"PROJECT 11", title:"Kineo",       desc:"App kiné – suivi patient, séances guidées, alertes praticien", href:null, coverImage:"/projects/kineo/01-dashboard-praticien.png", coverBg:"#1A1A1A" },
 ];
 
