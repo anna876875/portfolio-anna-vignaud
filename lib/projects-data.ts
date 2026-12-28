@@ -66,7 +66,6 @@ export const PROJECT_TILES: Tile[] = [
   { id:8,  slug:"tool-case",   kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null, design:"toolcase" },
   { id:10, slug:"planning",    kind:"project", label:"PROJECT 10", title:"Planning",    desc:"Gestion d'équipes, congés et plannings",   href:null, design:"planning" },
   { id:11, slug:"kineo",      kind:"project", label:"PROJECT 11", title:"Kineo",       desc:"App kiné – suivi patient, séances guidées, alertes praticien", href:null, coverImage:"/projects/kineo/01-dashboard-praticien.png", coverBg:"#1A1A1A" },
-  { id:12, slug:"livre-blanc-accessibilite", kind:"project", label:"LIVRE BLANC", title:"Accessibilité & Paiement", desc:"L'accessibilité dans le monde du paiement · UX Research", href:null, design:"livreblanc" },
 ];
 
 
