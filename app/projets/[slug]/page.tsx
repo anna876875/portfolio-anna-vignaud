@@ -40,6 +40,25 @@ export default async function ProjectPage(
   const tile = PROJECT_TILES.find(t => t.slug === slug);
   if (!tile) notFound();
 
+  if (tile.maintenance) {
+    return (
+      <main style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1.5rem", padding: "2rem", background: "#171717", color: "#fff", textAlign: "center" }}>
+        <p style={{ fontFamily: "var(--font-caveat, cursive)", fontSize: "clamp(1.5rem, 4vw, 2.5rem)", color: "#C43D20", letterSpacing: "0.01em" }}>
+          En cours de maintenance
+        </p>
+        <h1 style={{ fontFamily: "var(--font-clash, sans-serif)", fontSize: "clamp(2rem, 6vw, 4rem)", fontWeight: 600, letterSpacing: "-0.03em", margin: 0 }}>
+          {tile.title}
+        </h1>
+        <p style={{ fontFamily: "var(--font-inter, sans-serif)", fontSize: "1rem", color: "rgba(255,255,255,0.5)", maxWidth: "36ch", lineHeight: 1.6 }}>
+          Ce projet est en cours de préparation. Revenez bientôt pour découvrir le case study complet.
+        </p>
+        <a href="/" style={{ marginTop: "1rem", fontFamily: "var(--font-inter, sans-serif)", fontSize: "0.875rem", color: "rgba(255,255,255,0.4)", textDecoration: "underline", textUnderlineOffset: "4px" }}>
+          ← Retour au portfolio
+        </a>
+      </main>
+    );
+  }
+
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://annavignaud.fr";
   const type    = TILE_TYPES[tile.id]?.fr ?? tile.desc;
   const desc    = projectDesc(tile.id, tile.desc);
