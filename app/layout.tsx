@@ -23,19 +23,25 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://annavignaud.fr";
+const DESC = "Product designer UX/UI depuis 3 ans — interfaces de paiement, audit RGAA, conversion. Figma · React · Next.js.";
+
 export const metadata: Metadata = {
-  title: "Anna · Vibe Coder",
-  description: "Portfolio d'Anna, vibe coder. Je crée des produits centrés sur l'utilisateur que les gens aiment utiliser.",
+  metadataBase: new URL(SITE_URL),
+  title: "Anna Vignaud · Product Designer UX/UI",
+  description: DESC,
+  authors: [{ name: "Anna Vignaud" }],
   openGraph: {
-    title: "Anna · Vibe Coder",
-    description: "Portfolio d'Anna, vibe coder. UI/UX · React · Figma · 3D.",
+    title: "Anna Vignaud · Product Designer UX/UI",
+    description: DESC,
     type: "website",
     locale: "fr_FR",
+    url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Anna · Vibe Coder",
-    description: "Portfolio d'Anna, vibe coder. UI/UX · React · Figma · 3D.",
+    title: "Anna Vignaud · Product Designer UX/UI",
+    description: DESC,
   },
 };
 
