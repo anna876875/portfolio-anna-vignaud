@@ -4,6 +4,14 @@ import { PROJECT_TILES, MODAL_CONTENT, TILE_TYPES } from "@/lib/projects-data";
 import ProjectPageContent from "./ProjectPageContent";
 import { PortfolioHtmlPage, hasPortfolioHtml } from "./PortfolioHtmlPage";
 
+function projectDesc(id: number, fallback: string): string {
+  const body = MODAL_CONTENT[id]?.fr?.contextBody;
+  if (!body) return fallback;
+  if (body.length <= 155) return body;
+  const cut = body.lastIndexOf(" ", 155);
+  return body.slice(0, cut > 0 ? cut : 155) + "…";
+}
+
 export async function generateStaticParams() {
   return PROJECT_TILES.map(t => ({ slug: t.slug }));
 }
@@ -15,9 +23,8 @@ export async function generateMetadata(
   const tile = PROJECT_TILES.find(t => t.slug === slug);
   if (!tile) return { title: "Projet introuvable" };
 
-  const content = MODAL_CONTENT[tile.id]?.fr;
-  const type    = TILE_TYPES[tile.id]?.fr ?? tile.desc;
-  const desc    = content?.contextBody?.slice(0, 155) ?? tile.desc;
+  const type = TILE_TYPES[tile.id]?.fr ?? tile.desc;
+  const desc = projectDesc(tile.id, tile.desc);
 
   return {
     title: `${tile.title} — ${type} · Anna Vignaud`,
@@ -33,9 +40,33 @@ export default async function ProjectPage(
   const tile = PROJECT_TILES.find(t => t.slug === slug);
   if (!tile) notFound();
 
-  if (hasPortfolioHtml(slug)) {
-    return <PortfolioHtmlPage slug={slug} />;
-  }
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://annavignaud.fr";
+  const type    = TILE_TYPES[tile.id]?.fr ?? tile.desc;
+  const desc    = projectDesc(tile.id, tile.desc);
 
-  return <ProjectPageContent slug={slug} />;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    "@id": `${baseUrl}/projets/${slug}/#work`,
+    name: tile.title,
+    description: desc,
+    url: `${baseUrl}/projets/${slug}`,
+    creator: { "@id": `${baseUrl}/#anna` },
+    genre: "Portfolio Case Study",
+    keywords: type,
+    inLanguage: "fr-FR",
+  };
+
+  return (
+    <>
+      <script
+        id={`schema-${slug}`}
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      />
+      {hasPortfolioHtml(slug)
+        ? <PortfolioHtmlPage slug={slug} />
+        : <ProjectPageContent slug={slug} />}
+    </>
+  );
 }

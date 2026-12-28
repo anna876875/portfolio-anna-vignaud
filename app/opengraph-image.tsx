@@ -40,13 +40,13 @@ export default async function Image() {
             style={{
               fontSize: 13,
               fontWeight: 600,
-              color: "#A259FF",
+              color: "#C93C1A",
               letterSpacing: "0.18em",
               textTransform: "uppercase",
               marginBottom: 40,
             }}
           >
-            Portfolio · 2025
+            Portfolio · 2026
           </div>
 
           {/* Nom */}
@@ -68,7 +68,7 @@ export default async function Image() {
             style={{
               fontSize: 36,
               fontWeight: 300,
-              color: "#A259FF",
+              color: "#C93C1A",
               letterSpacing: "-0.01em",
               marginBottom: 40,
             }}
@@ -86,7 +86,7 @@ export default async function Image() {
               maxWidth: 580,
             }}
           >
-            Recherche utilisateur · Design d'interface · Développement frontend
+            Interfaces de paiement · Audit RGAA · Conversion · Figma · React
           </div>
 
           {/* Tags projets */}
@@ -97,17 +97,17 @@ export default async function Image() {
               marginTop: 48,
             }}
           >
-            {["PayNow", "LCB-FT Sentinelle", "Onboarding", "App Révision"].map((tag) => (
+            {["Lisière", "LCB-FT", "PayNow", "Kineo"].map((tag) => (
               <div
                 key={tag}
                 style={{
                   fontSize: 13,
                   fontWeight: 500,
-                  color: "#A259FF",
+                  color: "#C93C1A",
                   padding: "6px 16px",
                   borderRadius: 100,
-                  border: "1px solid rgba(162,89,255,0.25)",
-                  background: "rgba(162,89,255,0.05)",
+                  border: "1px solid rgba(201,60,26,0.2)",
+                  background: "rgba(201,60,26,0.04)",
                 }}
               >
                 {tag}
@@ -128,7 +128,7 @@ export default async function Image() {
             letterSpacing: "0.06em",
           }}
         >
-          anna-v.design
+          Anna Vignaud
         </div>
       </div>
     ),
