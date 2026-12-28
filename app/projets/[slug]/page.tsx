@@ -22,7 +22,7 @@ export async function generateMetadata(
   return {
     title: `${tile.title} — ${type} · Anna Vignaud`,
     description: desc,
-    openGraph: { title: tile.title, description: desc, type: "article" },
+    openGraph: { title: tile.title, description: desc, type: "website" },
   };
 }
 

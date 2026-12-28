@@ -75,8 +75,8 @@ export function SiteHeader() {
 
         {/* Nav links */}
         <div style={{ display: "flex", gap: 24 }}>
-          <NavLink label={labels.home}  onClick={() => go("/", "zoom-out")} active={pathname === "/"} />
-          <NavLink label={labels.about} onClick={() => go("/about")}        active={pathname === "/about"} />
+          <NavLink label={labels.home}  onClick={() => go("/", "zoom-out")} active={pathname === "/"} href="/" />
+          <NavLink label={labels.about} onClick={() => go("/about")}        active={pathname === "/about"} href="/about" />
         </div>
 
         {/* CTA */}
@@ -97,14 +97,16 @@ export function SiteHeader() {
   );
 }
 
-function NavLink({ label, onClick, active }: { label: string; onClick: () => void; active: boolean }) {
+function NavLink({ label, onClick, active, href }: { label: string; onClick: () => void; active: boolean; href: string }) {
   const [hov, setHov] = useState(false);
   return (
-    <button onClick={onClick}
+    <a
+      href={href}
+      onClick={(e) => { e.preventDefault(); onClick(); }}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
-        background: "none", border: "none", cursor: "pointer",
+        textDecoration: "none", cursor: "pointer",
         fontFamily: "'Fira Sans', Arial, sans-serif",
         fontWeight: active ? 700 : 500, fontSize: 17, color: "#000000",
         padding: "4px 0", display: "flex", flexDirection: "column",
@@ -122,6 +124,6 @@ function NavLink({ label, onClick, active }: { label: string; onClick: () => voi
           ? "transform 0.2s ease"
           : "none",
       }} />
-    </button>
+    </a>
   );
 }

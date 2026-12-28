@@ -316,10 +316,8 @@ export default function AboutPage() {
             aria-label="Liens footer"
           >
             {([
-              ["Accueil",      "/"],
-              ["Expériences",  "/work"],
-              ["GitHub",       "#"],
-              ["LinkedIn",     "https://www.linkedin.com/in/anna-vignaud-559367208"],
+              ["Accueil",   "/"],
+              ["LinkedIn",  "https://www.linkedin.com/in/anna-vignaud-559367208"],
             ] as [string, string][]).map(([label, href]) => (
               <a key={label} href={href} className="hig-caption2 footer-link"
                 target={href.startsWith("http") ? "_blank" : undefined}
