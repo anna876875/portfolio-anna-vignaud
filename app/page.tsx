@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { setNavDir } from "@/components/ui/navDir";
 import { useLang } from "@/components/ui/LanguageContext";
+import { SiteFooter } from "@/components/ui/SiteFooter";
 import {
   PROJECT_TILES as TILES,
   MODAL_CONTENT,
@@ -1408,6 +1409,7 @@ export default function RibbonPage() {
   /* wheel — spin the ring */
   useEffect(() => {
     const h = (e: WheelEvent) => {
+      if (window.scrollY > 20) return; // laisser défiler vers le footer
       e.preventDefault();
       const kick = e.deltaY * 0.18;
       angleRef.current += kick;
@@ -1481,10 +1483,11 @@ export default function RibbonPage() {
     : `scale(${scale}) rotateZ(-10deg) rotateY(32deg)`;
 
   return (
+  <>
     <div
       data-page-root=""
       style={{
-        position: "fixed", inset: 0, overflow: "hidden",
+        position: "relative", width: "100%", height: "100dvh", overflow: "hidden",
         background: "#ffffff",
         userSelect: "none",
         touchAction: "none",
@@ -1668,5 +1671,7 @@ export default function RibbonPage() {
         <HoverCard tile={hoveredTile} x={mousePos.x} y={mousePos.y} />
       )}
     </div>
+    <SiteFooter />
+  </>
   );
 }
