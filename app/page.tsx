@@ -1470,6 +1470,7 @@ export default function RibbonPage() {
 
   function handleTileClick(tile: Tile) {
     if (dragDistRef.current > 5) return;
+    if (tile.href) { window.open(tile.href, "_blank", "noopener,noreferrer"); return; }
     navigateToProject(tile);
   }
 
@@ -1605,7 +1606,7 @@ export default function RibbonPage() {
               fontSize: 16, color: "#000000" }}>/{N}</span>
           </div>
           <button
-            onClick={() => navigateToProject(frontTile)}
+            onClick={() => frontTile.href ? window.open(frontTile.href, "_blank", "noopener,noreferrer") : navigateToProject(frontTile)}
             style={{ background: "none", border: "none", cursor: "pointer",
               textAlign: "right", padding: 0, display: "block", width: "100%" }}>
             <span style={{ fontFamily: "'Prata', Georgia, serif", fontWeight: 400,

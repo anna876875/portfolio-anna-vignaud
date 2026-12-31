@@ -62,7 +62,7 @@ export const PROJECT_TILES: Tile[] = [
   { id:2,  slug:"lcb-ft",      kind:"project", label:"PROJECT 02", title:"LCB-FT",      desc:"Remplacement logiciel NOTO — conformité",  href:null, design:"lcbft", coverImage:"/projects/lcb-ft/dashboard.png", heroMockup: true },
   { id:3,  slug:"paynow",      kind:"project", label:"PROJECT 03", title:"PayNow",      desc:"Dashboard SUS 51 → 84",                    href:null, design:"paynow", coverImage:"/paynow-screens/dashboard.png", heroMockup: true },
   { id:4,  slug:"calendrier",  kind:"project", label:"PROJECT 04", title:"Lycée Don Bosco", desc:"Calendrier connecté · groupes + discussion · Vibe Coding", href:null, coverImage:"/miniatures/don-bosco.webp", coverBg:"#F5F0EB" },
-  { id:5,  slug:"rgaa",        kind:"project", label:"PROJECT 05", title:"Se former à la RGAA", desc:"Audit RGAA 4.1 · Score 94/100",            href:null, design:"rgaa"    },
+  { id:5,  slug:"rgaa",        kind:"project", label:"PROJECT 05", title:"Se former à la RGAA", desc:"Audit RGAA 4.1 · Score 94/100",            href:"https://accessibilite-paiement.lovable.app", design:"rgaa", coverImage:"/miniatures/rgaa.webp", coverBg:"#F5F5F5" },
   { id:7,  slug:"pennyjuice",  kind:"project", label:"PROJECT 07", title:"PennyJuice",  desc:"E-commerce dual-funnel · B2B & B2C",      href:null, coverImage:"/projects/pennyjuice/cover-famille.png", coverBg:"#FFF8F0", heroMockup: true },
   { id:8,  slug:"tool-case",   kind:"project", label:"PROJECT 08", title:"Tool-case",   desc:"Kit composants + documentation design",    href:null, design:"toolcase" },
 
