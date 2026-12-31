@@ -1,7 +1,6 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-const TO     = "vignaudanna87520@gmail.com";
+const TO = "vignaudanna87520@gmail.com";
 
 export async function POST(req: Request) {
   try {
@@ -14,11 +13,11 @@ export async function POST(req: Request) {
     }
 
     if (!process.env.RESEND_API_KEY) {
-      // Graceful degradation en dev si la clé n'est pas configurée
-      console.log("[contact form]", { name, email, message });
+      console.log("[contact form — pas de clé Resend]", { name, email, message });
       return Response.json({ ok: true });
     }
 
+    const resend = new Resend(process.env.RESEND_API_KEY);
     await resend.emails.send({
       from: "Portfolio <onboarding@resend.dev>",
       to:   TO,
