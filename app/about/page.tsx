@@ -5,10 +5,16 @@ import { ArrowLeft, MessageSquare, Mic } from "lucide-react";
 export const metadata: Metadata = {
   title: "À propos — Anna Vignaud · Product Designer UX/UI",
   description: "Parcours d'Anna Vignaud, product designer UX/UI spécialisée en interfaces de paiement et conversion. 3 ans d'expérience, Figma, React, accessibilité RGAA.",
+  alternates: { canonical: "/about" },
   openGraph: {
     title: "À propos — Anna Vignaud · Product Designer UX/UI",
     description: "Parcours d'Anna Vignaud, product designer UX/UI spécialisée en interfaces de paiement et conversion.",
     type: "profile",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "À propos — Anna Vignaud · Product Designer UX/UI",
+    description: "Parcours d'Anna Vignaud, product designer UX/UI spécialisée en interfaces de paiement et conversion. 3 ans d'expérience, Figma, React, accessibilité RGAA.",
   },
 };
 import { Button, Badge } from "@/components/ui";

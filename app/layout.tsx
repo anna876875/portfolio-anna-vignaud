@@ -31,6 +31,7 @@ export const metadata: Metadata = {
   title: "Anna Vignaud · Product Designer UX/UI",
   description: DESC,
   authors: [{ name: "Anna Vignaud" }],
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Anna Vignaud · Product Designer UX/UI",
     description: DESC,

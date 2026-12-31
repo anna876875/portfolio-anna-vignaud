@@ -1,0 +1,29 @@
+# Anna Vignaud — Product Designer UX/UI
+
+> Product designer spécialisée en interfaces de paiement, accessibilité (RGAA) et UX orientée conversion. Basée à Toulouse, France. Disponible pour des missions freelance.
+
+## À propos
+
+Anna Vignaud est une product designer UX/UI avec 3 ans d'expérience dans la conception d'interfaces B2B complexes, de back-offices de paiement et de produits SaaS. Elle travaille avec Figma, React et Next.js et maîtrise les audits d'accessibilité RGAA.
+
+- LinkedIn: https://www.linkedin.com/in/anna-vignaud-559367208
+- Contact: https://annavignaud.fr/about
+- Portfolio: https://annavignaud.fr
+
+## Projets
+
+- [Lisière — Refonte tunnel d'achat](https://annavignaud.fr/projets/e-commerce): Refonte d'un tunnel d'achat 5 étapes → 2 étapes de saisie. Concept personnel e-commerce.
+- [LCB-FT Prism](https://annavignaud.fr/projets/lcb-ft): Conception d'un logiciel de conformité LCB-FT pour remplacer NOTO. Client confidentiel.
+- [PayNow — Back-office PSP](https://annavignaud.fr/projets/paynow): Refonte d'un back-office de prestataire de services de paiement. Score SUS passé de 51 à 84.
+- [Lycée Don Bosco — Calendrier connecté](https://annavignaud.fr/projets/calendrier): Application calendrier avec groupes et fil de discussion — Vibe Coding.
+- [Se former à la RGAA](https://annavignaud.fr/projets/rgaa): Audit RGAA 4.1, score 94/100, conformité WCAG AA.
+- [PennyJuice — E-commerce dual-funnel](https://annavignaud.fr/projets/pennyjuice): Architecture dual-funnel B2B & B2C pour une boutique de jus bio.
+- [Tool-case — Boîte à outils UX](https://annavignaud.fr/projets/tool-case): Kit composants + documentation design système.
+- [Kineo — App santé](https://annavignaud.fr/projets/kineo): Application kiné — suivi patient, séances guidées, alertes praticien.
+
+## Structure du site
+
+- Page d'accueil: https://annavignaud.fr
+- À propos / CV: https://annavignaud.fr/about
+- Boîte à outils UX: https://annavignaud.fr/boite-a-outils
+- Tous les projets: https://annavignaud.fr/sitemap.xml

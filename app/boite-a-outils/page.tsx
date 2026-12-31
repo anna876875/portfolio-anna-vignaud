@@ -6,6 +6,7 @@ const html = loadPortfolioHtml("boite-a-outils.html");
 export const metadata = {
   title: "Boîte à outils UX · Anna Vignaud",
   description: "Ma boîte à outils UX : méthodologie double diamant, outils de découverte, définition, développement et livraison.",
+  alternates: { canonical: "/boite-a-outils" },
 };
 
 export default function BoiteAOutilsPage() {

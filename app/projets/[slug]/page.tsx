@@ -29,7 +29,9 @@ export async function generateMetadata(
   return {
     title: `${tile.title} — ${type} · Anna Vignaud`,
     description: desc,
+    alternates: { canonical: `/projets/${slug}` },
     openGraph: { title: tile.title, description: desc, type: "website" },
+    twitter: { card: "summary_large_image", title: tile.title, description: desc },
   };
 }
 
