@@ -1409,7 +1409,8 @@ export default function RibbonPage() {
   /* wheel — spin the ring */
   useEffect(() => {
     const h = (e: WheelEvent) => {
-      if (window.scrollY > 20) return; // laisser défiler vers le footer
+      const scroller = document.querySelector("[data-page-scroll]") as HTMLElement | null;
+      if (scroller && scroller.scrollTop > 20) return;
       e.preventDefault();
       const kick = e.deltaY * 0.18;
       angleRef.current += kick;
@@ -1664,6 +1665,17 @@ export default function RibbonPage() {
         animation: "frameUp 0.6s 1.2s both",
       }}>
         <span>© 2026 ANNA</span>
+        <button
+          onClick={() => {
+            const s = document.querySelector("[data-page-scroll]") as HTMLElement | null;
+            s?.scrollTo({ top: window.innerHeight + 1, behavior: "smooth" });
+          }}
+          style={{ background: "none", border: "none", cursor: "pointer", padding: 0,
+            fontFamily: "'Fira Sans', Arial, sans-serif", fontWeight: 700,
+            fontSize: 9, letterSpacing: "0.12em", textTransform: "uppercase", color: "#000000" }}
+        >
+          Contact ↓
+        </button>
       </footer>
 
       {/* ── HOVER CARD ── */}
