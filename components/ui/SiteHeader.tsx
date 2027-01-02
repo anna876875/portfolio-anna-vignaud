@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useCallback } from "react";
+import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang } from "@/components/ui/LanguageContext";
 import { setNavDir, type NavType } from "@/components/ui/navDir";
@@ -153,9 +153,7 @@ export function SiteHeader() {
   const pathname  = usePathname();
   const router    = useRouter();
   const isHome    = pathname === "/";
-  const [a11y,    setA11y]    = useState(false);
-  const [expert,  setExpert]  = useState(false);
-  const closeTimer            = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [a11y, setA11y] = useState(false);
 
   if (PORTFOLIO_ROUTES.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
     return null;
@@ -166,22 +164,12 @@ export function SiteHeader() {
     router.push(href);
   }
 
-  const openPanel  = useCallback(() => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setExpert(true);
-  }, []);
-
-  const closePanel = useCallback(() => {
-    closeTimer.current = setTimeout(() => setExpert(false), 120);
-  }, []);
-
   return (
     <header
-      onMouseLeave={closePanel}
       style={{
         position: "fixed", inset: "0 0 auto 0", zIndex: 4000,
         background: "#ffffff", boxSizing: "border-box",
-        borderBottom: expert ? "none" : `1px solid ${SEP}`,
+        borderBottom: `1px solid ${SEP}`,
       }}
     >
       {/* ── Barre principale ── */}
@@ -225,41 +213,9 @@ export function SiteHeader() {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 28 }}>
 
           <div style={{ display: "flex", gap: 24, alignItems: "center" }}>
-            <NavLink label={labels.home}  onClick={() => go("/", "zoom-out")} active={pathname === "/"} href="/" />
-            <NavLink label={labels.about} onClick={() => go("/about")}        active={pathname === "/about"} href="/about" />
-
-            {/* Expertise — avec dropdown */}
-            <button
-              onMouseEnter={openPanel}
-              onClick={() => setExpert(v => !v)}
-              aria-expanded={expert}
-              aria-haspopup="true"
-              style={{
-                background: "none", border: "none", cursor: "pointer", padding: "4px 0",
-                fontFamily: FIRA, fontWeight: 500, fontSize: 17, color: "#000",
-                display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2,
-              }}
-            >
-              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                {labels.expertise}
-                <svg
-                  width="10" height="6" viewBox="0 0 10 6" fill="none"
-                  style={{
-                    transform: expert ? "rotate(180deg)" : "rotate(0deg)",
-                    transition: "transform 0.2s ease",
-                    opacity: 0.5,
-                  }}
-                >
-                  <path d="M1 1l4 4 4-4" stroke="#000" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </span>
-              <span style={{
-                display: "block", height: 2, width: "100%", background: RED,
-                transformOrigin: "left center",
-                transform: expert ? "scaleX(1)" : "scaleX(0)",
-                transition: "transform 0.2s ease",
-              }} />
-            </button>
+            <NavLink label={labels.home}      onClick={() => go("/", "zoom-out")}    active={pathname === "/"}          href="/" />
+            <NavLink label={labels.about}     onClick={() => go("/about")}           active={pathname === "/about"}     href="/about" />
+            <NavLink label={labels.expertise} onClick={() => go("/expertise")}       active={pathname === "/expertise"} href="/expertise" />
           </div>
 
           {/* CTA */}
@@ -278,8 +234,6 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* ── Panneau expertise ── */}
-      <ExpertisePanel visible={expert} onMouseEnter={openPanel} />
     </header>
   );
 }
